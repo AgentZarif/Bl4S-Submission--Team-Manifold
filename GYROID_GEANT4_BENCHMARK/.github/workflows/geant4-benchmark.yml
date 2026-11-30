@@ -1,0 +1,68 @@
+name: Geant4 slab benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/**'
+      - 'analysis/**'
+      - 'tests/**'
+      - 'README.md'
+      - 'environment.yml'
+      - 'CMakeLists.txt'
+      - '.github/workflows/geant4-benchmark.yml'
+jobs:
+  build-and-run:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+      - name: Configure and build Option 4
+        run: |
+          cmake -S . -B build-opt4 -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DGYROID_EM_OPTION=4
+          cmake --build build-opt4 --parallel 2
+      - name: Run independent target and empty samples
+        run: |
+          mkdir -p results/opt4
+          cd results/opt4
+          ../../build-opt4/gyroid_g4_slab 10000 target 202611301 2.5
+          ../../build-opt4/gyroid_g4_slab 10000 empty 202611302 2.5
+      - name: Reconstruct Option 4 angles from plane hits
+        run: |
+          python analysis/analyze_slab.py \
+            --target results/opt4/hits_target.csv \
+            --empty results/opt4/hits_empty.csv \
+            --output results/opt4/slab_analysis.json
+      - name: Configure and build Option 3
+        run: |
+          cmake -S . -B build-opt3 -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DGYROID_EM_OPTION=3
+          cmake --build build-opt3 --parallel 2
+      - name: Run Option 3 cross-check
+        run: |
+          mkdir -p results/opt3
+          cd results/opt3
+          ../../build-opt3/gyroid_g4_slab 10000 target 202611303 2.5
+          ../../build-opt3/gyroid_g4_slab 10000 empty 202611304 2.5
+      - name: Reconstruct Option 3 angles from plane hits
+        run: |
+          python analysis/analyze_slab.py \
+            --target results/opt3/hits_target.csv \
+            --empty results/opt3/hits_empty.csv \
+            --output results/opt3/slab_analysis.json
+      - name: Run analysis unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Upload event-level CSV and JSON analysis files
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroid-geant4-slab-benchmark
+          path: |
+            results/**/*.csv
+            results/**/*.json
+          if-no-files-found: error

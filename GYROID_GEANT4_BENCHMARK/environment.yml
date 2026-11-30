@@ -1,0 +1,11 @@
+name: gyroid-geant4
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - geant4=11.4.3
+  - cmake>=3.16
+  - ninja
+  - cxx-compiler
+  - pandas
+  - numpy
