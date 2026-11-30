@@ -3,24 +3,25 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'src/**'
-      - 'analysis/**'
-      - 'tests/**'
-      - 'README.md'
-      - 'environment.yml'
-      - 'CMakeLists.txt'
-      - '.github/workflows/geant4-benchmark.yml'
+      - 'GYROID_GEANT4_BENCHMARK/src/**'
+      - 'GYROID_GEANT4_BENCHMARK/analysis/**'
+      - 'GYROID_GEANT4_BENCHMARK/tests/**'
+      - 'GYROID_GEANT4_BENCHMARK/README.md'
+      - 'GYROID_GEANT4_BENCHMARK/environment.yml'
+      - 'GYROID_GEANT4_BENCHMARK/CMakeLists.txt'
+      - 'GYROID_GEANT4_BENCHMARK/.github/workflows/geant4-benchmark.yml'
 jobs:
   build-and-run:
     runs-on: ubuntu-24.04
     defaults:
       run:
         shell: bash -el {0}
+        working-directory: GYROID_GEANT4_BENCHMARK
     steps:
       - uses: actions/checkout@v4
       - uses: mamba-org/setup-micromamba@v2
         with:
-          environment-file: environment.yml
+          environment-file: GYROID_GEANT4_BENCHMARK/environment.yml
           cache-environment: true
       - name: Configure and build Option 4
         run: |
@@ -63,6 +64,6 @@ jobs:
         with:
           name: gyroid-geant4-slab-benchmark
           path: |
-            results/**/*.csv
-            results/**/*.json
+            GYROID_GEANT4_BENCHMARK/results/**/*.csv
+            GYROID_GEANT4_BENCHMARK/results/**/*.json
           if-no-files-found: error

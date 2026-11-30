@@ -44,17 +44,16 @@ Official references:
 
 ## Remote run using GitHub Actions
 
-1. Create a **public** GitHub repository.
-2. Copy the *contents* of this folder into the repository root, including `.github/workflows/geant4-benchmark.yml`.
-3. Commit and push.
-4. Open **Actions → Geant4 slab benchmark → Run workflow**. A push to the listed files also triggers it.
-5. Download the `gyroid-geant4-slab-benchmark` workflow artifact. It contains `hits_target.csv`, `hits_empty.csv`, and hit-only `slab_analysis.json` summaries for both EM options.
+This project is maintained in the `GYROID_GEANT4_BENCHMARK/` subfolder. After pushing changes to its source, analysis, tests, configuration, or workflow, GitHub Actions automatically builds and runs the benchmark. You can also start it from **Actions → Geant4 slab benchmark → Run workflow**.
+
+Download the `gyroid-geant4-slab-benchmark` workflow artifact. It contains `hits_target.csv`, `hits_empty.csv`, and hit-only `slab_analysis.json` summaries for both EM options.
 
 GitHub's current documentation says standard GitHub-hosted runner usage is free for public repositories. This does not guarantee workflow success: conda package resolution, upstream availability, or build configuration can still fail. If it fails, retain the logs and diagnose rather than claiming a result.
 
 ## Local run (only on a machine with enough resources)
 
 ```bash
+cd GYROID_GEANT4_BENCHMARK
 micromamba create -f environment.yml -y
 micromamba activate gyroid-geant4
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGYROID_EM_OPTION=4
