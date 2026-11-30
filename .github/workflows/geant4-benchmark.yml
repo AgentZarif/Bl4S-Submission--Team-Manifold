@@ -9,7 +9,7 @@ on:
       - 'GYROID_GEANT4_BENCHMARK/README.md'
       - 'GYROID_GEANT4_BENCHMARK/environment.yml'
       - 'GYROID_GEANT4_BENCHMARK/CMakeLists.txt'
-      - 'GYROID_GEANT4_BENCHMARK/.github/workflows/geant4-benchmark.yml'
+      - '.github/workflows/geant4-benchmark.yml'
 jobs:
   build-and-run:
     runs-on: ubuntu-24.04
