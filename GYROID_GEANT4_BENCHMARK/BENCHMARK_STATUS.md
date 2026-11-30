@@ -1,6 +1,6 @@
-# Geant4 benchmark starter — status
+# Geant4 benchmark — run status
 
-As of 30 November 2026, this directory contains a reviewable Geant4 11.4 C++ starter, a GitHub Actions workflow, and a Python reconstruction/analysis pipeline.
+As of 30 November 2026, the Geant4 11.4 C++ slab benchmark has been built and run locally and on GitHub Actions. Both EM Option 3 and Option 4 completed 10,000-event target/empty samples, and all four analysis unit tests passed. The [successful Actions run](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46461821898) contains the full CSV and JSON outputs. Local output files are under the ignored `results/` directory.
 
 ## Implemented
 - Homogeneous 8 mm PLA-equivalent slab target and empty-reference geometry.
@@ -11,18 +11,23 @@ As of 30 November 2026, this directory contains a reviewable Geant4 11.4 C++ sta
 - Truth direction and kinetic-energy columns are explicitly diagnostic.
 - Python analysis reconstructs slopes from smeared x/y positions only, requires all six planes, and applies a common 16 × 16 mm target-footprint cut to target and empty samples.
 - Four Python unit tests pass on synthetic fixtures.
+- Analysis from the simulated samples:
+
+| Physics option | Target tracks | Empty tracks | Excess sigma x (mrad) | Excess sigma y (mrad) | Highland reference (mrad) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EM Option 3 | 7,959 | 7,966 | 1.276 | 1.413 | 0.745 |
+| EM Option 4 | 7,949 | 7,962 | 1.372 | 1.620 | 0.745 |
+
+These are reconstructed slab-simulation diagnostics, not measured beam results or validation. The difference from the Highland reference requires investigation.
 
 ## Not yet established
-- The C++ project has **not** been compiled or executed with Geant4 in this environment.
-- No Geant4 or beam data results exist in this package.
+- No measured beam-data results are included; the available output is simulation-only.
 - The slab is not a gyroid; no STL import has been implemented.
 - PLA composition/density/radiation length and telescope plane dimensions, thickness, spacing, and resolution remain provisional.
 - Readout smearing is not a full pixel sensor or telescope digitisation model.
 
 ## Next acceptance gates
-1. Run the public GitHub Actions workflow and retain the complete build logs.
-2. Fix any compile/runtime issues before interpreting outputs.
-3. Verify six-plane track efficiency and target-footprint acceptance.
-4. Compare reconstructed target-minus-empty widths and tails against analytical Highland estimates.
-5. Compare EM Option 3 and 4, vary material and step settings, and demonstrate numerical stability.
-6. Only then add a single audited STL via tessellated geometry and verify geometry navigation.
+1. Investigate the difference between the reconstructed target-minus-empty widths and the analytical Highland reference.
+2. Verify six-plane track efficiency and target-footprint acceptance.
+3. Vary material and step settings and demonstrate numerical stability.
+4. Only then add a single audited STL via tessellated geometry and verify geometry navigation.

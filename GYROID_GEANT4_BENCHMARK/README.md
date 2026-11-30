@@ -2,7 +2,7 @@
 
 **Purpose:** run a first independent Geant4 reference benchmark for a 2.5 GeV/c electron beam crossing an 8 mm homogeneous PLA-equivalent slab, with six provisional silicon tracking planes. This is a physics-calibration stage before attempting the expensive porous gyroid mesh geometry.
 
-**Status:** starter source and CI workflow prepared; **not compiled or executed in the current environment** because Geant4 is not installed here and outbound package downloads are unavailable. Do not describe any result from this starter until the workflow has actually run successfully.
+**Status:** built and run locally with Geant4 11.4.3 and on GitHub Actions on 30 November 2026. Both EM Option 3 and Option 4 completed 10,000-event target/empty samples, and all four analysis unit tests passed. The full CSV and JSON outputs are available from the [successful Actions run](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46461821898); local outputs are in the ignored `results/` directory. These are slab-simulation results, not gyroid or detector-validation results.
 
 ## Why this route
 
@@ -77,7 +77,7 @@ For EM Option 3, configure another build directory with `-DGYROID_EM_OPTION=3`. 
 ## Explicit limitations
 
 - No gyroid STL is included in this first benchmark.
-- No beam data or Geant4 run results are included yet.
+- No beam data are included; the available results are from this simulated slab benchmark only.
 - Beam divergence/profile, tracker positions/thickness/resolution, PLA density/composition and slab material are assumptions.
 - The CSV smearing represents a simplified readout model; it is not a detector electronics simulation.
 - The truth direction/energy columns are simulator diagnostics. The reconstruction script ignores them and fits slopes from the noisy hit coordinates.
