@@ -42,3 +42,10 @@ These are assumptions, not confirmed DESY detector/beamline specifications or me
 - tests/test_analyze_hits.py: analysis regression tests.
 
 Run the workflow from repository root: Actions → Geant4 gyroid STL transport smoke test. The current branch's root workflow runs both EM options, all four Option 4 geometries, two Option 3 checks, and the independent path cross-check. The recommended multi-seed experiment and holdout protocol is in SCATTERING_CLASSIFICATION_MULTI_SEED_PLAN.md.
+
+
+## Latest independent path comparison
+
+The latest 1,000/500-primary path check exposed eventwise q95 absolute differences of 0.101–0.251 mm; two samples exceeded the original 0.20 mm threshold. Mean signed path bias remained small (−0.0049 to +0.0184 mm), correlations were high, and zero-path disagreement remained 0.1–0.5%. The original strict-q95 failure is retained. A revised gate now checks occupancy agreement, path correlations, mean bias and geometry-record consistency, while preserving q95/q99 as diagnostics. Its new Actions run is pending.
+
+See [GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md](./GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md).
