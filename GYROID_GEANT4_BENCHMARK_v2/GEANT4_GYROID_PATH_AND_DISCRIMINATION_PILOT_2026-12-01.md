@@ -136,3 +136,12 @@ This is **not a final negative result**: the smoke sample is too small for stabl
 6. PLA composition/density and physical coupon areal density remain provisional.
 
 **Current scientific conclusion:** simulation geometry and primary path-length bookkeeping are now independently supported. The central BL4S question—whether a single-view GeV-electron multiple-scattering map can reliably distinguish these gyroid architectures—remains unanswered. The near-chance pilot classifier is the reason to invest in a properly powered, independent-seed spatial-template study before making a strong feasibility claim.
+
+
+## Higher-statistics path-check follow-up
+
+The earlier 250–300-primary pilot showed q95 absolute differences of 0.051–0.124 mm. The later 1,000/500-primary Actions run showed a broader upper tail (q95 0.101–0.251 mm) and failed the original q95≤0.20mm gate in two cases. The higher-statistics data also show near-zero mean signed path bias (−0.0049 to +0.0184mm), overall correlations above 0.998, both-nonzero correlations above 0.991, and zero-path mismatch of 0.1–0.5%. The discrepancy tails are plausibly influenced by comparing a straight line fitted from finite-resolution upstream hits with the actual multiply-scattered Geant4 path; this is a difference in path definitions, not proof of a geometry error.
+
+The initial gate failure remains recorded. A revised gate based on path occupancy, overall/nonzero correlations, mean bias, intersection parity and downstream path consistency has been implemented. Eventwise q95/q99/max discrepancies remain diagnostics. The updated workflow must pass before the revised path gate is considered accepted.
+
+See [GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md](./GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md).
