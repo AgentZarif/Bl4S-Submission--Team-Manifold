@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Build independent CAD-only projected PLA path maps from the supplied STL templates.
+"""Build area-averaged CAD projected material-path templates from the STL files.
 
-The method samples point-in-solid membership on z-directed parallel rays using
-vtkSelectEnclosedPoints. Path length is the occupied z-sample count times dz.
-This is a CAD projection reference, not a Geant4 transport or detector observation.
+Each 0.5-mm pixel is sampled with multiple randomized sub-pixel rays. For each
+ray, vtkSelectEnclosedPoints classifies points along the z direction. The path
+estimate is the fraction of inside samples times the 16-mm z extent.
+
+This avoids the aliasing caused by using only one ray through each pixel centre.
+The output is a CAD forward-geometry reference, not a Geant4 transport or
+detector-observable result.
 """
 from __future__ import annotations
 
@@ -32,7 +36,6 @@ def load_surface(path: Path):
     if reader.GetOutput().GetNumberOfCells() <= 0:
         raise ValueError(f"No STL facets in {path}")
 
-    # The source meshes have z=[0,16] mm; Geant4 centres the target at z=0.
     transform = vtk.vtkTransform()
     transform.Translate(0.0, 0.0, -8.0)
     transform_filter = vtk.vtkTransformPolyDataFilter()
@@ -40,29 +43,6 @@ def load_surface(path: Path):
     transform_filter.SetInputData(reader.GetOutput())
     transform_filter.Update()
     return transform_filter.GetOutput(), reader.GetOutput().GetNumberOfCells()
-
-
-def make_point_polydata(xs: np.ndarray, ys: np.ndarray, zs: np.ndarray):
-    # Output order is [iy, ix, iz] after reshaping SelectedPoints below.
-    xx, yy, zz = np.meshgrid(xs, ys, zs, indexing="xy")
-    coords = np.column_stack((xx.ravel(), yy.ravel(), zz.ravel())).astype(np.float64)
-
-    points = vtk.vtkPoints()
-    points.SetData(numpy_to_vtk(coords, deep=True))
-
-    n = len(coords)
-    # One VTK vertex cell per sample point. Use vector arrays rather than a
-    # Python loop so the point cloud remains cheap for a 28x28x320 grid.
-    offsets = np.arange(n + 1, dtype=np.int64)
-    connectivity = np.arange(n, dtype=np.int64)
-    cells = vtk.vtkCellArray()
-    cells.SetData(numpy_to_vtkIdTypeArray(offsets, deep=True),
-                  numpy_to_vtkIdTypeArray(connectivity, deep=True))
-
-    poly = vtk.vtkPolyData()
-    poly.SetPoints(points)
-    poly.SetVerts(cells)
-    return poly, coords.shape[0]
 
 
 def sha256(path: Path) -> str:
@@ -73,16 +53,58 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def aggregate_map(grid: np.ndarray, factor: int) -> np.ndarray:
-    if grid.shape[0] % factor or grid.shape[1] % factor:
-        raise ValueError(f"factor {factor} does not divide map shape {grid.shape}")
-    n = grid.shape[0] // factor
-    return grid.reshape(n, factor, n, factor).mean(axis=(1, 3))
+def make_ray_points(half_width_mm: float, pixel_mm: float,
+                    subrays_per_pixel: int, z_samples: int, seed: int):
+    rng = np.random.default_rng(seed)
+    n_bins_float = 2.0 * half_width_mm / pixel_mm
+    n_bins = int(round(n_bins_float))
+    if not np.isclose(n_bins_float, n_bins):
+        raise ValueError("pixel size must divide the analysis window exactly")
+
+    edges = np.linspace(-half_width_mm, half_width_mm, n_bins + 1)
+    ray_x, ray_y = [], []
+    for iy in range(n_bins):
+        for ix in range(n_bins):
+            for _ in range(subrays_per_pixel):
+                ray_x.append(rng.uniform(edges[ix], edges[ix + 1]))
+                ray_y.append(rng.uniform(edges[iy], edges[iy + 1]))
+
+    ray_x = np.asarray(ray_x, dtype=float)
+    ray_y = np.asarray(ray_y, dtype=float)
+    # Randomized stratification along z avoids repeatedly sampling surfaces at
+    # the same axial phase, which can alias periodic STL facets.
+    z_phase = rng.random(len(ray_x))
+    z_fraction = (
+        np.arange(z_samples, dtype=float)[None, :] + z_phase[:, None]
+    ) / z_samples
+    z = -8.0 + 16.0 * z_fraction
+
+    coords = np.empty((len(ray_x), z_samples, 3), dtype=np.float64)
+    coords[:, :, 0] = ray_x[:, None]
+    coords[:, :, 1] = ray_y[:, None]
+    coords[:, :, 2] = z
+    coords = coords.reshape((-1, 3))
+
+    points = vtk.vtkPoints()
+    points.SetData(numpy_to_vtk(coords, deep=True))
+    n_points = len(coords)
+    offsets = np.arange(n_points + 1, dtype=np.int64)
+    connectivity = np.arange(n_points, dtype=np.int64)
+    cells = vtk.vtkCellArray()
+    cells.SetData(
+        numpy_to_vtkIdTypeArray(offsets, deep=True),
+        numpy_to_vtkIdTypeArray(connectivity, deep=True),
+    )
+    poly = vtk.vtkPolyData()
+    poly.SetPoints(points)
+    poly.SetVerts(cells)
+    return poly, len(ray_x), n_bins
 
 
 def build_template(path: Path, point_data: vtk.vtkPolyData,
-                   n_rays: int, nx: int, ny: int, nz: int,
-                   dz_mm: float) -> dict:
+                   n_rays: int, n_bins: int, subrays_per_pixel: int,
+                   z_samples: int, z_step_mm: float,
+                   half_width_mm: float, pixel_mm: float) -> dict:
     surface, triangle_count = load_surface(path)
     selector = vtk.vtkSelectEnclosedPoints()
     selector.SetInputData(point_data)
@@ -92,45 +114,53 @@ def build_template(path: Path, point_data: vtk.vtkPolyData,
 
     selected = selector.GetOutput().GetPointData().GetArray("SelectedPoints")
     inside = vtk_to_numpy(selected).astype(np.uint8, copy=False)
-    if inside.size != n_rays * nz:
+    if inside.size != n_rays * z_samples:
         raise RuntimeError(
-            f"Expected {n_rays*nz} point classifications, received {inside.size}"
+            f"Expected {n_rays*z_samples} point classifications, received {inside.size}"
         )
 
-    # meshgrid(indexing='xy') has x fastest, then y, then z; ravel therefore
-    # yields x,y,z interleaving. Reshape back to the grid and sum over z.
-    # Reshape to (ny,nx,nz) because z was the fastest varying input axis only
-    # after an explicit transpose below.
-    xx, yy, zz = np.meshgrid(
-        np.arange(nx, dtype=float), np.arange(ny, dtype=float),
-        np.arange(nz, dtype=float), indexing="ij"
-    )
-    # build_point_polydata uses indexing='xy' for 2D x/y and 1D z:
-    # its flattened order is (y,x,z), so the array shape is (ny,nx,nz).
-    occupancy = inside.reshape(ny, nx, nz)
-    path_map = occupancy.sum(axis=2).astype(float) * dz_mm
-    path_map = np.round(path_map, 4)
+    ray_occupancy = inside.reshape(n_rays, z_samples)
+    ray_paths = ray_occupancy.mean(axis=1) * 16.0
+    ray_zero = ray_paths == 0.0
+    path_map = ray_paths.reshape(n_bins, n_bins, subrays_per_pixel).mean(axis=2)
+    zero_map = ray_zero.reshape(n_bins, n_bins, subrays_per_pixel).mean(axis=2)
+
+    coarse_path = {}
+    coarse_zero = {}
+    for factor in (2, 4, 7):
+        n = n_bins // factor
+        if n * factor != n_bins:
+            continue
+        coarse_path[str(pixel_mm * factor)] = (
+            path_map.reshape(n, factor, n, factor).mean(axis=(1, 3)).round(4).tolist()
+        )
+        coarse_zero[str(pixel_mm * factor)] = (
+            zero_map.reshape(n, factor, n, factor).mean(axis=(1, 3)).round(4).tolist()
+        )
 
     return {
         "stl_file": path.name,
         "stl_sha256": sha256(path),
         "triangle_count": int(triangle_count),
-        "path_map_mm": path_map.tolist(),
+        "path_map_mm_area_averaged": path_map.round(4).tolist(),
+        "zero_path_fraction_map": zero_map.round(4).tolist(),
+        "coarse_path_maps_mm": coarse_path,
+        "coarse_zero_path_fraction_maps": coarse_zero,
         "summary": {
-            "number_of_rays": int(path_map.size),
-            "mean_path_mm": float(np.mean(path_map)),
-            "median_path_mm": float(np.median(path_map)),
-            "std_path_mm": float(np.std(path_map)),
-            "minimum_path_mm": float(np.min(path_map)),
-            "maximum_path_mm": float(np.max(path_map)),
-            "zero_material_path_count": int(np.sum(path_map == 0.0)),
-            "zero_material_path_fraction": float(np.mean(path_map == 0.0)),
-            "mean_scattering_width_proxy_sqrt_path": float(np.mean(np.sqrt(path_map))),
-            "rms_scattering_width_proxy_sqrt_mean_path": float(np.sqrt(np.mean(path_map))),
-        },
-        "coarse_maps_mm": {
-            str(factor * 0.5): aggregate_map(path_map, factor).round(4).tolist()
-            for factor in (2, 4, 7)
+            "number_of_base_pixels": int(n_bins * n_bins),
+            "rays_per_base_pixel": int(subrays_per_pixel),
+            "total_rays": int(n_rays),
+            "z_samples_per_ray": int(z_samples),
+            "mean_path_mm": float(np.mean(ray_paths)),
+            "median_path_mm": float(np.median(ray_paths)),
+            "std_path_mm": float(np.std(ray_paths)),
+            "minimum_path_mm": float(np.min(ray_paths)),
+            "maximum_path_mm": float(np.max(ray_paths)),
+            "zero_material_path_ray_count": int(np.sum(ray_zero)),
+            "zero_material_path_fraction": float(np.mean(ray_zero)),
+            "mean_cell_path_mm": float(np.mean(path_map)),
+            "mean_scattering_width_proxy_sqrt_path": float(np.mean(np.sqrt(ray_paths))),
+            "rms_scattering_width_proxy_sqrt_mean_path": float(np.sqrt(np.mean(ray_paths))),
         },
     }
 
@@ -138,21 +168,22 @@ def build_template(path: Path, point_data: vtk.vtkPolyData,
 def pairwise_summary(templates: dict) -> dict:
     output = {}
     for a, b in combinations(GEOMETRIES, 2):
-        ma = np.asarray(templates[a]["path_map_mm"], dtype=float)
-        mb = np.asarray(templates[b]["path_map_mm"], dtype=float)
+        ma = np.asarray(templates[a]["path_map_mm_area_averaged"], dtype=float)
+        mb = np.asarray(templates[b]["path_map_mm_area_averaged"], dtype=float)
         sa, sb = float(np.std(ma)), float(np.std(mb))
         output[f"{a}_vs_{b}"] = {
-            "pearson_path_map_correlation": (
+            "pearson_area_averaged_path_map_correlation": (
                 float(np.corrcoef(ma.ravel(), mb.ravel())[0, 1])
                 if sa > 0 and sb > 0 else None
             ),
             "mean_path_difference_a_minus_b_mm": float(np.mean(ma - mb)),
             "mean_absolute_path_difference_mm": float(np.mean(np.abs(ma - mb))),
             "path_map_rmse_mm": float(np.sqrt(np.mean((ma - mb) ** 2))),
-            "zero_path_pattern_mismatch_fraction": float(
-                np.mean((ma == 0.0) != (mb == 0.0))
-            ),
-            "note": "CAD-only projection comparison. Not a simulated scattering map or detector classifier result.",
+            "zero_path_fraction_map_difference_mean": float(np.mean(
+                np.asarray(templates[a]["zero_path_fraction_map"], dtype=float)
+                - np.asarray(templates[b]["zero_path_fraction_map"], dtype=float)
+            )),
+            "note": "CAD-only area-averaged projection; not a simulated scattering map or detector classifier result.",
         }
     return output
 
@@ -163,51 +194,51 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--half-width-mm", type=float, default=7.0)
     parser.add_argument("--pixel-mm", type=float, default=0.5)
-    parser.add_argument("--z-step-mm", type=float, default=0.05)
+    parser.add_argument("--subrays-per-pixel", type=int, default=4)
+    parser.add_argument("--z-samples", type=int, default=160)
+    parser.add_argument("--seed", type=int, default=90210)
     args = parser.parse_args()
 
-    if args.half_width_mm <= 0 or args.pixel_mm <= 0 or args.z_step_mm <= 0:
-        raise ValueError("window, pixel and z step must be positive")
-    n_float = 2.0 * args.half_width_mm / args.pixel_mm
-    n_xy = int(round(n_float))
-    if not np.isclose(n_float, n_xy):
-        raise ValueError("pixel size must divide the full analysis window exactly")
-    nz_float = 16.0 / args.z_step_mm
-    nz = int(round(nz_float))
-    if not np.isclose(nz_float, nz):
-        raise ValueError("z step must divide 16 mm exactly")
-
-    coords = -args.half_width_mm + args.pixel_mm * (np.arange(n_xy) + 0.5)
-    z_coords = -8.0 + args.z_step_mm * (np.arange(nz) + 0.5)
-    point_data, point_count = make_point_polydata(coords, coords, z_coords)
-    n_rays = n_xy * n_xy
+    if args.half_width_mm <= 0 or args.pixel_mm <= 0:
+        raise ValueError("window and pixel size must be positive")
+    if args.subrays_per_pixel < 1 or args.z_samples < 1:
+        raise ValueError("subrays-per-pixel and z-samples must be positive")
+    poly, n_rays, n_bins = make_ray_points(
+        args.half_width_mm, args.pixel_mm, args.subrays_per_pixel,
+        args.z_samples, args.seed,
+    )
+    z_step = 16.0 / args.z_samples
 
     templates = {}
     for name, filename in GEOMETRIES.items():
         path = args.geometry_dir / filename
         templates[name] = build_template(
-            path, point_data, n_rays, n_xy, n_xy, nz, args.z_step_mm
+            path, poly, n_rays, n_bins, args.subrays_per_pixel,
+            args.z_samples, z_step, args.half_width_mm, args.pixel_mm,
         )
 
     report = {
-        "schema_version": "cad-projected-path-1.0",
+        "schema_version": "cad-projected-path-2.0",
         "method": (
-            "vtkSelectEnclosedPoints point-in-solid sampling on z-directed rays through "
-            "the binary STL after a -8 mm z shift. Path length is inside-sample count "
-            "times z step. This is an approximate CAD path-integral reference only."
+            "Area-averaged CAD projection: multiple random sub-pixel parallel rays "
+            "per base pixel, with randomized stratified z samples classified by "
+            "vtkSelectEnclosedPoints. Each ray path is estimated as inside fraction ×16 mm."
         ),
         "analysis_window_mm": [-args.half_width_mm, args.half_width_mm],
-        "pixel_size_mm": args.pixel_mm,
-        "z_step_mm": args.z_step_mm,
-        "samples_per_ray": nz,
-        "total_3d_sample_points_per_geometry": point_count,
+        "base_pixel_size_mm": args.pixel_mm,
+        "subrays_per_base_pixel": args.subrays_per_pixel,
+        "z_samples_per_ray": args.z_samples,
+        "z_sample_step_mm": z_step,
+        "random_seed": args.seed,
+        "total_rays_per_template": n_rays,
         "templates": templates,
         "pairwise_spatial_differences": pairwise_summary(templates),
         "limitations": [
-            "Vertical parallel-ray CAD projection; no beam divergence or finite tracker resolution.",
-            "No multiple-scattering trajectory curvature, energy loss, detector resolution or event-count noise.",
-            "The output is a forward-geometry reference, not a classifier result.",
-            "A 14x14 mm central window is not guaranteed to have identical mean material path for all globally similar-volume CAD samples.",
+            "CAD-only projected path integral; no beam divergence or finite tracker resolution.",
+            "No multiple-scattering trajectory curvature, energy loss, detector response or event-count noise.",
+            "Finite sub-ray and z-sample Monte Carlo approximation; increase both to check convergence.",
+            "This is a forward-geometry reference, not an observed scattering map or a classification result.",
+            "The 14x14 mm central window need not have equal mean material path across globally similar-volume coupons.",
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -215,10 +246,9 @@ def main() -> None:
     print(json.dumps({
         "output": str(args.output),
         "rays_per_template": n_rays,
-        "z_samples_per_ray": nz,
-        "classes": {
-            key: value["summary"] for key, value in templates.items()
-        },
+        "z_samples_per_ray": args.z_samples,
+        "classes": {key: value["summary"] for key, value in templates.items()},
+        "pairs": report["pairwise_spatial_differences"],
     }, indent=2))
 
 
