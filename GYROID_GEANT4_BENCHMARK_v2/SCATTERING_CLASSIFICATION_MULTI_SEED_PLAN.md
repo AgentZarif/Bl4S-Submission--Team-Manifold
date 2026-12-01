@@ -26,7 +26,7 @@ The classifier may use only quantities reconstructed from the six tracker hit po
 
 It must **not** use Geant4 truth direction, true kinetic energy, primary material path length, target identity, random seed, or file/run ordering as an input feature. Preserve these truth fields separately for validation and debugging only.
 
-Use a common 14 × 14 mm incident analysis window, centred on the target. A 0.5 mm grid gives 28 × 28 = 784 spatial cells. The current 1,000-primary samples provide only about one accepted track per 0.5 mm cell on average, far too sparse for a stable local distribution estimate.
+Use a common 14 × 14 mm incident analysis window, centred on the target (|x|, |y| ≤ 7 mm). Its corners lie inside the assumed 20 mm-diameter uniform beam, avoiding the poorly illuminated corners of the 16 × 16 mm target footprint. A 0.5 mm grid gives 28 × 28 = 784 spatial cells. The current 1,000-primary samples provide only about one accepted track per 0.5 mm cell on average, far too sparse for a stable local distribution estimate. The initial single-track classifier used the wider ±8 mm square as an exploratory QA cut; the final spatial-map protocol should use the ±7 mm window.
 
 ## Staged event campaign
 
