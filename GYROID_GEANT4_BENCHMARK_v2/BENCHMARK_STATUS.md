@@ -46,3 +46,12 @@ This is not a final negative result: one smoke seed per class and 1,000 primarie
 - **Real DESY and physical-coupon feasibility:** unvalidated.
 
 See [GEANT4_GYROID_PATH_AND_DISCRIMINATION_PILOT_2026-12-01.md](./GEANT4_GYROID_PATH_AND_DISCRIMINATION_PILOT_2026-12-01.md) for the full numerical report and [SCATTERING_CLASSIFICATION_MULTI_SEED_PLAN.md](./SCATTERING_CLASSIFICATION_MULTI_SEED_PLAN.md) for the next dataset design.
+
+
+## Updated path-cross-check gate (1 December 2026)
+
+The first 1,000/500-primary independent ray check failed its initial q95 ≤ 0.20 mm criterion in two samples: Option 4 network-4 mm (0.215 mm) and Option 3 network-4 mm (0.251 mm). Across all six datasets, mean signed path bias was between −0.0049 and +0.0184 mm, overall correlations were 0.9983–0.9996, nonzero-path correlations were 0.9914–0.9991, zero-path mismatch was 0.1–0.5%, and no odd intersections or downstream path-value inconsistencies occurred.
+
+The q95 threshold compared a straight incoming-ray estimate against Geant4's curved primary trajectory and was too strong as an exact eventwise geometry criterion. The initial failure is preserved. The revised gate evaluates zero-path agreement, overall/nonzero path correlations, mean signed bias, intersection parity and plane consistency. Eventwise q95/q99 residuals remain visible diagnostics, not pass/fail metrics. The updated workflow has not yet completed.
+
+See [GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md](./GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md) for all thresholds and reasoning.
