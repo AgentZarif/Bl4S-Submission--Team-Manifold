@@ -175,6 +175,9 @@ def path_summary(paths: dict[int,float]) -> dict | None:
         "n_nonzero_material_path_tracks": int(len(material)),
         "mean_mm_all_tracks_including_zero": float(np.mean(v)),
         "median_mm_all_tracks_including_zero": float(np.median(v)),
+        # Backward-compatible aliases; both include zero-material trajectories.
+        "mean_mm": float(np.mean(v)),
+        "median_mm": float(np.median(v)),
         "q05_mm_all_tracks_including_zero": float(np.quantile(v,0.05)),
         "q95_mm_all_tracks_including_zero": float(np.quantile(v,0.95)),
         "mean_mm_conditional_on_material_path": float(np.mean(material)) if len(material) else 0.0,
