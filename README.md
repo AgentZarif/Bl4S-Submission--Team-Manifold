@@ -21,7 +21,7 @@ The first successful v2 Actions run [46679020972](https://github.com/AgentZarif/
 - [Path-validation and detector-only classification pilot](./GYROID_GEANT4_BENCHMARK_v2/GEANT4_GYROID_PATH_AND_DISCRIMINATION_PILOT_2026-12-01.md)
 - [Literature and novelty scope](./GYROID_GEANT4_BENCHMARK_v2/LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md)
 - [BL4S facility-feasibility audit](./GYROID_GEANT4_BENCHMARK_v2/BL4S_FACILITY_FEASIBILITY_AUDIT.md)
-- [Multi-seed classification plan](./GYROID_GEANT4_BENCHMARK_v2/SCATTERING_CLASSIFICATION_MULTI_SEED_PLAN.md)
+- [Multi-seed classification plan](./GYROID_GEANT4_BENCHMARK_v2/SCATTERING_CLASSIFICATION_MULTI_SEED_PLAN.md)\n- [Single-view MCS identifiability and topology limits](./GYROID_GEANT4_BENCHMARK_v2/SINGLE_VIEW_IDENTIFIABILITY_AND_PHYSICS.md)
 - [Stage-A spatial-map pilot code and protocol](./GYROID_GEANT4_BENCHMARK_v2/stageA/README.md)
 - [Stage-A analysis protocol freeze](./GYROID_GEANT4_BENCHMARK_v2/STAGEA_ANALYSIS_PROTOCOL_FREEZE_2026-12-01.md)
 
