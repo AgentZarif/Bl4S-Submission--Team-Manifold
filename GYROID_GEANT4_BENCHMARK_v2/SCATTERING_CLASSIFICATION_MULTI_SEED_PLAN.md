@@ -34,13 +34,13 @@ Use a common 14 × 14 mm incident analysis window, centred on the target (|x|, |
 
 Run Option 4 at the same 2.5 GeV/c scenario for all four geometries, with at least three independent seeds per class. Begin with 10,000 primaries per geometry per seed. Keep target and empty-control runs separate and pair the acquisition settings.
 
-This yields roughly 8,000 accepted tracks per seed if the present ~80% footprint acceptance persists. That is about 10 tracks per 0.5 mm pixel on average. This is a pilot to estimate map variance and seed-to-seed reproducibility, not the final classifier dataset.
+The final 14 × 14 mm analysis square retained approximately 60–65% of generated primaries in the one-seed smoke data (about 597–653 accepted tracks per 1,000 primaries). At that rate, 10,000 primaries should yield roughly 6,000–6,500 accepted tracks per geometry/seed, or about 7.6–8.3 tracks per 0.5 mm pixel averaged over 784 cells. This is a pilot to estimate map variance and seed-to-seed reproducibility, not the final classifier dataset. The older ~80% acceptance refers to the wider 16 × 16 mm square and must not be used for the final ±7 mm analysis window.
 
 ### Stage B — power-informed expansion
 
 Use Stage A to estimate the between-class map difference, within-class event variation, and seed-to-seed variation. Only then choose the final event count.
 
-For orientation, 50 accepted tracks per 0.5 mm cell over 784 cells corresponds to approximately 39,200 accepted tracks per class. At the current acceptance, that is roughly 49,000 generated primaries. One hundred accepted tracks per cell corresponds to approximately 78,400 accepted tracks, or roughly 98,000 generated primaries. These are coverage calculations, **not a formal power calculation**; nonuniform acceptance, bad pixels, and the variance of robust map estimators can require more.
+For orientation, 50 accepted tracks per 0.5 mm cell over 784 cells corresponds to approximately 39,200 accepted tracks per class. At the observed 60–65% acceptance in the final ±7 mm square, that is roughly 60,000–65,000 generated primaries. One hundred accepted tracks per cell corresponds to approximately 78,400 accepted tracks, or roughly 121,000–131,000 generated primaries. These are coverage calculations, **not a formal power calculation**; nonuniform acceptance, bad pixels, and the variance of robust map estimators can require more.
 
 Do not scale to very large runs until the pilot shows a reproducible class signal across independent seeds.
 
