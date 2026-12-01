@@ -11,6 +11,8 @@ import numpy as np
 
 GEOMETRIES = ("network4", "network8", "sheet4", "sheet8")
 METRICS = (
+    "median_dx_mrad_target_minus_empty",
+    "median_dy_mrad_target_minus_empty",
     "central68_halfwidth_x_mrad_target_minus_empty",
     "central68_halfwidth_y_mrad_target_minus_empty",
     "mad_scale_x_mrad_target_minus_empty",
