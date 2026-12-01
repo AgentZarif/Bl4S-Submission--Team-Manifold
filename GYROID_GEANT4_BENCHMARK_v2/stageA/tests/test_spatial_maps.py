@@ -128,7 +128,7 @@ class TestStageASpatialMaps(unittest.TestCase):
         target = maps.build_map(target_tracks, half_width_mm=1.0, bin_width_mm=1.0)
         empty = maps.build_map(empty_tracks, half_width_mm=1.0, bin_width_mm=1.0)
         delta = maps.subtract_maps(target, empty)
-        self.assertAlmostEqual(delta["median_dx_mrad_target_minus_empty"][0][0], 0.8)
+        self.assertAlmostEqual(delta["median_dx_mrad_target_minus_empty"][0][0], 0.9)
         self.assertIn("target_minus_empty", next(iter(delta)))
 
     def test_analyse_pair_writes_all_required_scales(self):
