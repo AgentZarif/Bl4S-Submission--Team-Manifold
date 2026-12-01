@@ -1,0 +1,109 @@
+{
+  "method": "independent percentile bootstrap over accepted complete tracks",
+  "bootstrap_replicates": 1000,
+  "random_seed": 20261130,
+  "target_csv_audit": {
+    "csv_rows": 59926,
+    "events_with_any_hit": 9998,
+    "duplicate_plane_rows": 0,
+    "out_of_range_plane_rows": 0,
+    "has_target_path_column": false
+  },
+  "empty_csv_audit": {
+    "csv_rows": 59947,
+    "events_with_any_hit": 10000,
+    "duplicate_plane_rows": 0,
+    "out_of_range_plane_rows": 0,
+    "has_target_path_column": false
+  },
+  "target_track_accounting": {
+    "generated_events": 10000,
+    "generated_count_basis": "explicit command-line run count",
+    "events_with_any_hit": 9998,
+    "zero_hit_events": 2,
+    "complete_six_plane_tracks": 9975,
+    "incomplete_events_with_some_hits": 23,
+    "tracks_inside_target_footprint": 7959,
+    "complete_track_fraction_of_generated": 0.9975,
+    "footprint_acceptance_of_complete": 0.7978947368421052,
+    "target_footprint_half_width_mm": 8.0
+  },
+  "empty_track_accounting": {
+    "generated_events": 10000,
+    "generated_count_basis": "explicit command-line run count",
+    "events_with_any_hit": 10000,
+    "zero_hit_events": 0,
+    "complete_six_plane_tracks": 9982,
+    "incomplete_events_with_some_hits": 18,
+    "tracks_inside_target_footprint": 7966,
+    "complete_track_fraction_of_generated": 0.9982,
+    "footprint_acceptance_of_complete": 0.7980364656381487,
+    "target_footprint_half_width_mm": 8.0
+  },
+  "point_estimates": {
+    "target_central68_x_mrad": 0.7858054322399954,
+    "target_central68_y_mrad": 0.8061338900000014,
+    "empty_central68_x_mrad": 0.19754775600000224,
+    "empty_central68_y_mrad": 0.19683795680000463,
+    "descriptive_quad_core_x_mrad": 0.7605689064359978,
+    "descriptive_quad_core_y_mrad": 0.7817331177386141,
+    "target_radial_q95_mrad": 2.318222547884825,
+    "target_radial_q99_mrad": 4.088898212383712,
+    "target_radial_q995_mrad": 5.755161748064792,
+    "target_radial_fraction_gt_1mrad": 0.44239226033421286,
+    "target_radial_fraction_gt_2mrad": 0.08091468777484609,
+    "target_radial_fraction_gt_4mrad": 0.010302801859530092
+  },
+  "bootstrap_95_percentile_intervals": {
+    "target_central68_x_mrad": [
+      0.7691607953300025,
+      0.8025271976140914
+    ],
+    "target_central68_y_mrad": [
+      0.7851642379099993,
+      0.8227394706600026
+    ],
+    "empty_central68_x_mrad": [
+      0.19228248635000691,
+      0.2019110890500044
+    ],
+    "empty_central68_y_mrad": [
+      0.19221031225000645,
+      0.1999701254899997
+    ],
+    "descriptive_quad_core_x_mrad": [
+      0.7433940741161862,
+      0.7779123124283136
+    ],
+    "descriptive_quad_core_y_mrad": [
+      0.760311894116835,
+      0.7987993381768999
+    ],
+    "target_radial_q95_mrad": [
+      2.2670469401566002,
+      2.3938430317699244
+    ],
+    "target_radial_q99_mrad": [
+      3.7986994426698453,
+      4.5287420160233856
+    ],
+    "target_radial_q995_mrad": [
+      4.823729200766552,
+      7.240626214173265
+    ],
+    "target_radial_fraction_gt_1mrad": [
+      0.4319638145495665,
+      0.4531976378942078
+    ],
+    "target_radial_fraction_gt_2mrad": [
+      0.0755119989948486,
+      0.08732252795577333
+    ],
+    "target_radial_fraction_gt_4mrad": [
+      0.008166855132554341,
+      0.012564392511622063
+    ]
+  },
+  "uncertainty_scope": "Statistical sampling uncertainty only; excludes all systematic and model uncertainties.",
+  "interpretation_warning": "Quadrature subtraction of central-68% quantile widths is descriptive only, not an exact deconvolution for non-Gaussian distributions. Tail quantile CIs are unstable when the number of sampled tail events is small."
+}

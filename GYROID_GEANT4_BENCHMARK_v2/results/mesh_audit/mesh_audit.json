@@ -1,0 +1,106 @@
+{
+  "method": "binary-STL facet/bounds/winding/signed-volume screening; no edge-closure claim",
+  "results": [
+    {
+      "file": "network_4mm_submission_centered.stl",
+      "size_bytes": 14717684,
+      "triangle_count": 294352,
+      "bounds_mm_min": [
+        -8.0,
+        -8.0,
+        -1.4901161415892261e-09
+      ],
+      "bounds_mm_max": [
+        8.0,
+        8.0,
+        16.0
+      ],
+      "signed_volume_mm3": 2045.5376719398907,
+      "solid_fraction_of_16mm_cube": 0.4993988456884499,
+      "degenerate_triangles": 0,
+      "zero_normal_triangles": 0,
+      "normal_winding_mismatch_triangles": 0,
+      "minimum_normal_alignment_cosine": 0.999999999989716,
+      "sha256": "8f7a0f3a7c79f30bfcad31d593b6e7f5c7e4620d8f3566345fcaa8941dcd1d54",
+      "expected_triangle_count_match": true,
+      "expected_volume_abs_difference_mm3": 0.0039719398907891446,
+      "streamed_structure_screen_pass": true
+    },
+    {
+      "file": "network_8mm_submission_centered.stl",
+      "size_bytes": 8098084,
+      "triangle_count": 161960,
+      "bounds_mm_min": [
+        -8.0,
+        -8.0,
+        -1.4901161415892261e-09
+      ],
+      "bounds_mm_max": [
+        8.0,
+        8.0,
+        16.0
+      ],
+      "signed_volume_mm3": 2045.63367144054,
+      "solid_fraction_of_16mm_cube": 0.4994222830665381,
+      "degenerate_triangles": 0,
+      "zero_normal_triangles": 0,
+      "normal_winding_mismatch_triangles": 0,
+      "minimum_normal_alignment_cosine": 0.999999999989716,
+      "sha256": "4b14ea362886658aabba4b0799bdbf7a4bcf0848bf987b8e99b63bd730baf9d5",
+      "expected_triangle_count_match": true,
+      "expected_volume_abs_difference_mm3": 0.006371440539851392,
+      "streamed_structure_screen_pass": true
+    },
+    {
+      "file": "sheet_4mm_submission_centered.stl",
+      "size_bytes": 24286284,
+      "triangle_count": 485724,
+      "bounds_mm_min": [
+        -8.0,
+        -8.0,
+        -1.4901161415892261e-09
+      ],
+      "bounds_mm_max": [
+        8.0,
+        8.0,
+        16.0
+      ],
+      "signed_volume_mm3": 2060.833952157382,
+      "solid_fraction_of_16mm_cube": 0.5031332891009234,
+      "degenerate_triangles": 0,
+      "zero_normal_triangles": 0,
+      "normal_winding_mismatch_triangles": 0,
+      "minimum_normal_alignment_cosine": 0.999999999989716,
+      "sha256": "08fd9a206b9c5d22e53ed0b2678f86a0c00d4aff272a68887500418c40605718",
+      "expected_triangle_count_match": true,
+      "expected_volume_abs_difference_mm3": 0.00115215738196639,
+      "streamed_structure_screen_pass": true
+    },
+    {
+      "file": "sheet_8mm_submission_centered.stl",
+      "size_bytes": 12536284,
+      "triangle_count": 250724,
+      "bounds_mm_min": [
+        -8.0,
+        -8.0,
+        -1.4901161415892261e-09
+      ],
+      "bounds_mm_max": [
+        8.0,
+        8.0,
+        16.0
+      ],
+      "signed_volume_mm3": 2048.7793131974627,
+      "solid_fraction_of_16mm_cube": 0.5001902620110993,
+      "degenerate_triangles": 0,
+      "zero_normal_triangles": 0,
+      "normal_winding_mismatch_triangles": 0,
+      "minimum_normal_alignment_cosine": 0.9999999999887451,
+      "sha256": "84c89aa72a55c2110cf83cdf9bb86aef2a546b9229f6495e61b5b45cf593acb6",
+      "expected_triangle_count_match": true,
+      "expected_volume_abs_difference_mm3": 0.0007131974625735893,
+      "streamed_structure_screen_pass": true
+    }
+  ],
+  "all_screen_pass": true
+}

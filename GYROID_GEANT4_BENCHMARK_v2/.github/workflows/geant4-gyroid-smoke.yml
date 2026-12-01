@@ -1,0 +1,91 @@
+name: Geant4 gyroid STL transport smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/**'
+      - 'analysis/**'
+      - 'tests/**'
+      - 'geometry/**'
+      - 'CMakeLists.txt'
+      - 'environment.yml'
+      - '.github/workflows/geant4-gyroid-smoke.yml'
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+      - name: Audit supplied STL meshes before Geant4 import
+        run: |
+          mkdir -p results/mesh_audit
+          python analysis/audit_stls.py --geometry-dir geometry --output results/mesh_audit/mesh_audit.json
+      - name: Run Python regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Configure and build Geant4 EM Option 4
+        run: |
+          set -o pipefail
+          mkdir -p results/build
+          cmake -S . -B build-opt4 -G Ninja -DCMAKE_BUILD_TYPE=Release -DGYROID_EM_OPTION=4 2>&1 | tee results/build/configure-opt4.log
+          cmake --build build-opt4 --parallel 2 2>&1 | tee results/build/build-opt4.log
+      - name: Run Option 4 empty and homogeneous slab controls
+        run: |
+          mkdir -p results/opt4/empty results/opt4/slab
+          (cd results/opt4/empty && ../../../build-opt4/gyroid_g4 600 empty 202611401 2.5)
+          (cd results/opt4/slab && ../../../build-opt4/gyroid_g4 600 slab 202611402 2.5)
+          X0=$(python -c 'import json; print(json.load(open("results/opt4/slab/run_metadata.json"))["pla_radiation_length_mm"])')
+          python analysis/analyze_hits.py \
+            --target results/opt4/slab/hits_target.csv \
+            --empty results/opt4/empty/hits_empty.csv \
+            --target-generated-events 600 --empty-generated-events 600 \
+            --highland-thickness-mm 8 --pla-x0-mm "$X0" --beam-momentum-gev-c 2.5 \
+            --output results/opt4/slab/slab_analysis.json
+      - name: Run Option 4 gyroid geometries
+        run: |
+          declare -A STL=(
+            [network4]=geometry/network_4mm_submission_centered.stl
+            [network8]=geometry/network_8mm_submission_centered.stl
+            [sheet4]=geometry/sheet_4mm_submission_centered.stl
+            [sheet8]=geometry/sheet_8mm_submission_centered.stl
+          )
+          seed=202611410
+          for shape in network4 network8 sheet4 sheet8; do
+            mkdir -p "results/opt4/$shape"
+            (cd "results/opt4/$shape" && ../../../build-opt4/gyroid_g4 300 "$shape" "$seed" 2.5 "../../../${STL[$shape]}")
+            python analysis/analyze_hits.py \
+              --target "results/opt4/$shape/hits_target.csv" \
+              --empty results/opt4/empty/hits_empty.csv \
+              --target-generated-events 300 --empty-generated-events 600 \
+              --output "results/opt4/$shape/angle_analysis.json"
+            seed=$((seed+1))
+          done
+      - name: Configure and build Geant4 EM Option 3
+        run: |
+          set -o pipefail
+          cmake -S . -B build-opt3 -G Ninja -DCMAKE_BUILD_TYPE=Release -DGYROID_EM_OPTION=3 2>&1 | tee results/build/configure-opt3.log
+          cmake --build build-opt3 --parallel 2 2>&1 | tee results/build/build-opt3.log
+      - name: Cross-check representative Option 3 gyroids
+        run: |
+          mkdir -p results/opt3/empty results/opt3/network4 results/opt3/sheet4
+          (cd results/opt3/empty && ../../../build-opt3/gyroid_g4 300 empty 202611430 2.5)
+          (cd results/opt3/network4 && ../../../build-opt3/gyroid_g4 250 network4 202611431 2.5 ../../../geometry/network_4mm_submission_centered.stl)
+          (cd results/opt3/sheet4 && ../../../build-opt3/gyroid_g4 250 sheet4 202611432 2.5 ../../../geometry/sheet_4mm_submission_centered.stl)
+          python analysis/analyze_hits.py --target results/opt3/network4/hits_target.csv --empty results/opt3/empty/hits_empty.csv --target-generated-events 250 --empty-generated-events 300 --output results/opt3/network4/angle_analysis.json
+          python analysis/analyze_hits.py --target results/opt3/sheet4/hits_target.csv --empty results/opt3/empty/hits_empty.csv --target-generated-events 250 --empty-generated-events 300 --output results/opt3/sheet4/angle_analysis.json
+      - name: Upload reproducibility artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroid-geant4-stl-smoke
+          path: |
+            results/**/*.csv
+            results/**/*.json
+            results/**/*.txt
+            results/**/*.log
+          if-no-files-found: warn

@@ -1,0 +1,11 @@
+test_generated_count_cannot_be_below_recorded_events (test_analyze_hits.TestAnalyzeHits.test_generated_count_cannot_be_below_recorded_events) ... ok
+test_highland_reference_uses_supplied_beam_momentum (test_analyze_hits.TestAnalyzeHits.test_highland_reference_uses_supplied_beam_momentum) ... ok
+test_inferred_generated_count_is_labelled_as_lower_bound (test_analyze_hits.TestAnalyzeHits.test_inferred_generated_count_is_labelled_as_lower_bound) ... ok
+test_reconstruct_ignores_truth_columns_and_counts_no_hit_events (test_analyze_hits.TestAnalyzeHits.test_reconstruct_ignores_truth_columns_and_counts_no_hit_events) ... ok
+test_slope_reconstruction_exact_line (test_analyze_hits.TestAnalyzeHits.test_slope_reconstruction_exact_line) ... ok
+test_target_path_diagnostic_is_not_angle_input (test_analyze_hits.TestAnalyzeHits.test_target_path_diagnostic_is_not_angle_input) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.034s
+
+OK

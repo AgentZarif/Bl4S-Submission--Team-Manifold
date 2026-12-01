@@ -1,0 +1,12 @@
+{
+  "geant4_version_number": 1143,
+  "em_option": 4,
+  "geometry": "sheet4",
+  "generated_events_requested": 300,
+  "seed": 202611412,
+  "momentum_GeV_c": 2.5,
+  "stl_path": "../../../geometry/sheet_4mm_submission_centered.stl",
+  "pla_model": "C3H4O2 repeat unit",
+  "pla_density_g_cm3": 1.24,
+  "pla_radiation_length_mm": 315.424
+}
