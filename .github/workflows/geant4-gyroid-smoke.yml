@@ -80,6 +80,13 @@ jobs:
           python -c 'import json; assert json.load(open("results/opt3/network4/angle_analysis.json"))["target_path_length"]["median_mm"]>0'
           python -c 'import json; assert json.load(open("results/opt3/sheet4/angle_analysis.json"))["target_path_length"]["median_mm"]>0'
 
+      - name: Independent STL ray-trace cross-check of Geant4 material paths
+        run: |
+          python analysis/crosscheck_path_lengths.py \
+            --results-dir results \
+            --geometry-dir geometry \
+            --output results/path_crosscheck/path_crosscheck.json
+
       - name: Upload reproducibility artifacts
         if: always()
         uses: actions/upload-artifact@v4
