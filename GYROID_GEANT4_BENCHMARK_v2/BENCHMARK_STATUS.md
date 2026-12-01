@@ -55,3 +55,8 @@ The first 1,000/500-primary independent ray check failed its initial q95 ≤ 0.2
 The q95 threshold compared a straight incoming-ray estimate against Geant4's curved primary trajectory and was too strong as an exact eventwise geometry criterion. The initial failure is preserved. The revised gate evaluates zero-path agreement, overall/nonzero path correlations, mean signed bias, intersection parity and plane consistency. Eventwise q95/q99 residuals remain visible diagnostics, not pass/fail metrics. The updated workflow has not yet completed.
 
 See [GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md](./GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md) for all thresholds and reasoning.
+
+
+## Higher-statistics detector-only classification follow-up
+
+On the 1,000-primary-per-class Option 4 data, the 14 × 14 mm beam-contained analysis window retained 2,479 detector tracks (class counts 653, 608, 597, 621). Five-fold random-event classification using only incident x/y and reconstructed Δθx/Δθy achieved 24.49–27.19% accuracy and 24.26–26.89% balanced accuracy, against 25% four-class chance. These results are still one-seed-per-class and are not an independent-seed generalization test. They do show that simple per-track features are insufficient; see the full pilot report for details.
