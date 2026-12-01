@@ -124,7 +124,7 @@ This is another reason not to say that our work is the first electron-MCS imagin
 
 ### Few-projection XCT of printed TPMS (published June 2026)
 
-**“Elastic Registration for Non-Destructive Testing of Additively Manufactured TPMS Lattice Structures,” Journal of Nondestructive Evaluation 45(2), article 52 (2026), DOI: 10.1007/s10921-026-01342-w.**
+**A. Alsheghri, A. Malaekah, A. Alhendawi, M. Tauheed, J. El Bsat, H. Valchanov, V. Brailovski and F. Guibault, “Elastic Registration for Non-Destructive Testing of Additively Manufactured TPMS Lattice Structures,” Journal of Nondestructive Evaluation 45(2), article 52 (published June 2026), DOI: 10.1007/s10921-026-01342-w.**
 
 The abstract describes an elastic-registration framework intended to reduce TPMS CT inspection from hours of scanning to approximately 100–200 seconds by using a few CT projections and deforming a prior CAD model. Its case studies include gyroid-based TPMS architectures.
 
@@ -141,4 +141,4 @@ The current detector-only single-track pilot is near the four-class chance basel
 ## Additional references
 
 4. Schütze, P. et al. (2024), “electronCT — An Imaging Technique Using Very-high Energy Electrons,” arXiv:2409.20091. https://arxiv.org/abs/2409.20091
-5. “Elastic Registration for Non-Destructive Testing of Additively Manufactured TPMS Lattice Structures” (2026), Journal of Nondestructive Evaluation 45(2), 52. https://doi.org/10.1007/s10921-026-01342-w
+5. Alsheghri, A. et al. (2026), “Elastic Registration for Non-Destructive Testing of Additively Manufactured TPMS Lattice Structures,” Journal of Nondestructive Evaluation 45(2), 52, published June 2026. https://doi.org/10.1007/s10921-026-01342-w
