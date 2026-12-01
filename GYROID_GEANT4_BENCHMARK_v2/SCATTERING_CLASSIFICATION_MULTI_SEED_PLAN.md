@@ -28,6 +28,19 @@ It must **not** use Geant4 truth direction, true kinetic energy, primary materia
 
 Use a common 14 × 14 mm incident analysis window, centred on the target (|x|, |y| ≤ 7 mm). Its corners lie inside the assumed 20 mm-diameter uniform beam, avoiding the poorly illuminated corners of the 16 × 16 mm target footprint. A 0.5 mm grid gives 28 × 28 = 784 spatial cells. The current 1,000-primary samples provide only about one accepted track per 0.5 mm cell on average, far too sparse for a stable local distribution estimate. The initial single-track classifier used the wider ±8 mm square as an exploratory QA cut; the final spatial-map protocol should use the ±7 mm window.
 
+
+## Hierarchical scientific endpoints
+
+The four-class task should not be treated as a single all-or-nothing outcome. The simulation-truth path pilot showed strong exploratory differences between network and sheet architectures, while the network-4 vs network-8 global path-distribution comparison did not show a difference. These are not detector-observable classification results, but they motivate a hierarchy of predeclared questions:
+
+**Primary endpoint — architecture discrimination:** network vs sheet, with pitch balanced and evaluated both pooled across pitches and separately at 4 mm and 8 mm. The binary chance baseline is 50%.
+
+**Secondary endpoint — pitch discrimination:** 4 mm vs 8 mm, evaluated separately within network and within sheet architecture. Each is a binary task with a 50% chance baseline.
+
+**Exploratory endpoint — four-class discrimination:** network-4, network-8, sheet-4 and sheet-8 simultaneously, with a 25% chance baseline.
+
+This hierarchy avoids letting a pitch effect masquerade as an architecture effect, or vice versa. It also allows a scientifically useful partial result: the method might identify network vs sheet while failing to resolve pitch. All endpoints must use detector-observable spatial maps only and be evaluated on untouched seed-level holdouts. Do not infer any of these outcomes from the Geant4 truth path distributions alone.
+
 ## Staged event campaign
 
 ### Stage A — independent-seed pilot
