@@ -53,10 +53,11 @@ def make_synthetic_seed_pair(root: Path, geometry: str, seed: int, pattern):
             for k in range(10):
                 spread = (k - 4.5) * 0.01
                 target_rows.append((event, x0, y0, 0.0, 0.0,
-                                    0.2 + centre + spread, 0.1 + 0.5 * centre + spread))
+                                    (0.2 + 0.05 * centre + spread) / 1000.0,
+                                    (0.1 + 0.025 * centre + spread) / 1000.0))
                 empty_rows.append((event, x0, y0, 0.0, 0.0,
-                                   0.2 + (k - 4.5) * 0.02,
-                                   0.1 + (k - 4.5) * 0.015))
+                                   (0.2 + (k - 4.5) * 0.02) / 1000.0,
+                                   (0.1 + (k - 4.5) * 0.015) / 1000.0))
                 event += 1
     target_path = root / f"{geometry}_{seed}_target.csv"
     empty_path = root / f"{geometry}_{seed}_empty.csv"
