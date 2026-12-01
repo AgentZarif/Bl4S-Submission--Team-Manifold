@@ -103,3 +103,8 @@ The final acceptance threshold for accuracy, balanced accuracy, and confidence i
 ## Current decision
 
 **Do not claim successful gyroid classification yet.** The current evidence validates initial Geant4 import/transport and independently supports the material-path diagnostic. The detector-observable discrimination problem is still open. Stage A is the next meaningful research simulation after the current CI path cross-check completes.
+
+
+## Latest baseline classifier checkpoint
+
+The 1,000-primary-per-class pilot provided 2,479 accepted tracks in the 14 × 14 mm analysis window (roughly 600 tracks/class). Eight standard event-level classifiers using incident x/y and projected scattering Δθx/Δθy remained at 24.5–27.2% accuracy, against 25% chance. This reinforces that Stage A must build repeatable spatial maps across independent seeds rather than relying on global per-track classification. Do not treat random-event cross-validation within one seed as a final holdout result.
