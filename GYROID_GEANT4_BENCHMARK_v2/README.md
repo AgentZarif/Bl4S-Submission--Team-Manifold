@@ -49,3 +49,10 @@ Run the workflow from repository root: Actions → Geant4 gyroid STL transport s
 The latest 1,000/500-primary path check exposed eventwise q95 absolute differences of 0.101–0.251 mm; two samples exceeded the original 0.20 mm threshold. Mean signed path bias remained small (−0.0049 to +0.0184 mm), correlations were high, and zero-path disagreement remained 0.1–0.5%. The original strict-q95 failure is retained. A revised gate now checks occupancy agreement, path correlations, mean bias and geometry-record consistency, while preserving q95/q99 as diagnostics. Its new Actions run is pending.
 
 See [GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md](./GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md).
+
+
+## Current validation status
+
+The revised path geometry-consistency gate passed in Actions run [46686990533](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46686990533). The six datasets met the correlation, mean-bias, zero-path and geometry-record criteria. Two eventwise q95 warnings (0.215 and 0.251 mm) remain reported, not suppressed.
+
+The literature/novelty boundary is documented in [LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md](./LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md). The proposed novelty is finite-library single/sparse-view TPMS discrimination, not invention of MCS tomography.
