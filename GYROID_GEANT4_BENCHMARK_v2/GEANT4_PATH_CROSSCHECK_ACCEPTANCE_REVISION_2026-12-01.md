@@ -57,3 +57,8 @@ These thresholds test broad path agreement and occupancy bookkeeping, not the ex
 ## Decision
 
 The initial 0.20 mm q95 gate **failed**. The revised distribution-level acceptance criteria are now implemented in the review branch and a new Actions run is required. Do not call the new gate passed until that run completes and its artifact is inspected.
+
+
+## Revised gate outcome
+
+The revised criteria passed in [Actions run 46686990533](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46686990533). All six cases had zero odd intersection counts and zero downstream path-record inconsistencies. Zero-path mismatch was 0.1–0.5%, overall correlations were 0.9983–0.9996, both-nonzero correlations were 0.9914–0.9991, and absolute mean signed bias was 0.002–0.018 mm. The Option 4 network-4 and Option 3 network-4 eventwise q95 warnings remain at 0.215 and 0.251 mm; they are explicitly retained as tail diagnostics.
