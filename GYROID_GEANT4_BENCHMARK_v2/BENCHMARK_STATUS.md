@@ -60,3 +60,19 @@ See [GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md](./GEANT4_PATH_CRO
 ## Higher-statistics detector-only classification follow-up
 
 On the 1,000-primary-per-class Option 4 data, the 14 × 14 mm beam-contained analysis window retained 2,479 detector tracks (class counts 653, 608, 597, 621). Five-fold random-event classification using only incident x/y and reconstructed Δθx/Δθy achieved 24.49–27.19% accuracy and 24.26–26.89% balanced accuracy, against 25% four-class chance. These results are still one-seed-per-class and are not an independent-seed generalization test. They do show that simple per-track features are insufficient; see the full pilot report for details.
+
+
+## Revised path gate — successful Actions rerun
+
+The revised path-agreement gate passed in [Actions run 46686990533](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46686990533). The uploaded artifact [gyroid-geant4-stl-smoke](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46686990533) was inspected independently.
+
+All six datasets passed:
+- overall correlations: 0.9983–0.9996;
+- correlations conditioned on both paths being nonzero: 0.9914–0.9991;
+- mean signed G4-minus-ray bias: −0.0049 to +0.0184 mm;
+- zero-path mismatch: 0.1–0.5%;
+- zero odd-intersection events and zero downstream path-record inconsistencies.
+
+The eventwise q95 residual remains 0.215 mm for Option 4 network-4 mm and 0.251 mm for Option 3 network-4 mm, both flagged by the 0.20 mm diagnostic warning. They do not fail the revised geometry/path gate because the ray model is straight while the Geant4 trajectory is multiply scattered. These upper-tail residuals remain open for investigation.
+
+The targeted novelty/precedent audit is in [LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md](./LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md).
