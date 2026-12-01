@@ -110,3 +110,35 @@ Not defensible:
 1. Jansen, H. & Schütze, P. (2018), Applied Physics Letters 112, 144101. DOI: https://doi.org/10.1063/1.5005503 ; arXiv: https://arxiv.org/abs/1709.01009
 2. Evsevleev, S. et al. (2021), Materials 14(11), 3002. DOI: https://doi.org/10.3390/ma14113002
 3. Seehanam, S., Chanchareon, W. & Promoppatum, P. (2023), Heliyon 9(5), e15711. DOI: https://doi.org/10.1016/j.heliyon.2023.e15711
+
+
+## 7. Additional prior art found in the December 2026 update
+
+### ElectronCT — relativistic-electron MCS imaging (2024)
+
+**P. Schütze et al., “electronCT — An Imaging Technique Using Very-high Energy Electrons,” arXiv:2409.20091 (2024).**
+
+This work describes projectional 2D imaging based on multiple Coulomb scattering of very-high-energy electrons (50–250 MeV), with a single detection layer used to determine the beam profile after the sample. It reports experimental measurements at 155 MeV at DESY's ARES linac using a mouse phantom and Timepix3 detectors, and presents both projectional and tomographic reconstructions.
+
+This is another reason not to say that our work is the first electron-MCS imaging method. The distinction we can investigate is the **GeV track-telescope regime with upstream/downstream tracking**, plus a finite predefined TPMS classification task. electronCT uses a different energy range and detection architecture; it does not by itself answer whether our particular four gyroid classes can be separated using a DESY-style track telescope.
+
+### Few-projection XCT of printed TPMS (published June 2026)
+
+**“Elastic Registration for Non-Destructive Testing of Additively Manufactured TPMS Lattice Structures,” Journal of Nondestructive Evaluation 45(2), article 52 (2026), DOI: 10.1007/s10921-026-01342-w.**
+
+The abstract describes an elastic-registration framework intended to reduce TPMS CT inspection from hours of scanning to approximately 100–200 seconds by using a few CT projections and deforming a prior CAD model. Its case studies include gyroid-based TPMS architectures.
+
+This makes “few-view reconstruction/classification of gyroids” too broad to claim as novel across imaging modalities. Our question must remain modality- and measurement-specific: whether GeV track-based MCS observables, collected with a limited number of sample orientations, can distinguish a fixed printed-gyroid library under beamline track-count and alignment constraints. We cannot claim that sparse-view TPMS inspection itself is new.
+
+### Revised novelty statement
+
+A suitably cautious statement is:
+
+> “We test whether detector-level track-based multiple-scattering maps from a GeV electron beam can distinguish a predefined set of nominally material-matched 3D-printed gyroid TPMS templates under a single- or limited-view measurement protocol. The work adapts established MCS imaging and track-telescope techniques to a constrained finite-template discrimination problem; it does not propose a new general tomography method.”
+
+The current detector-only single-track pilot is near the four-class chance baseline. The spatial-map and multi-seed test must demonstrate reproducible above-chance performance before the proposal can claim that the chosen measurement protocol is effective.
+
+## Additional references
+
+4. Schütze, P. et al. (2024), “electronCT — An Imaging Technique Using Very-high Energy Electrons,” arXiv:2409.20091. https://arxiv.org/abs/2409.20091
+5. “Elastic Registration for Non-Destructive Testing of Additively Manufactured TPMS Lattice Structures” (2026), Journal of Nondestructive Evaluation 45(2), 52. https://doi.org/10.1007/s10921-026-01342-w
