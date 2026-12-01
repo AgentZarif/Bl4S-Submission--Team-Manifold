@@ -145,3 +145,42 @@ The earlier 250–300-primary pilot showed q95 absolute differences of 0.051–0
 The initial gate failure remains recorded. A revised gate based on path occupancy, overall/nonzero correlations, mean bias, intersection parity and downstream path consistency has been implemented. Eventwise q95/q99/max discrepancies remain diagnostics. The updated workflow must pass before the revised path gate is considered accepted.
 
 See [GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md](./GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md).
+
+
+## 8. Higher-statistics detector-only classification follow-up
+
+The successful 1,000-primary-per-class Option 4 data from Actions run 46683869656 were independently analysed with the same six-plane hit-only reconstruction. There were 3,990 complete six-plane tracks across the four classes. Restricting incident intercepts to the beam-contained 14 × 14 mm square (|x|, |y| ≤ 7 mm) retained 2,479 tracks:
+
+| Class | Tracks in 14 × 14 mm window |
+|---|---:|
+| Network 4 mm | 653 |
+| Network 8 mm | 608 |
+| Sheet 4 mm | 597 |
+| Sheet 8 mm | 621 |
+
+A five-fold stratified random-event cross-validation using only incident intercept (x,y) and reconstructed projected scattering angles (Δθx, Δθy) gave:
+
+| Classifier | Accuracy | Balanced accuracy |
+|---|---:|---:|
+| RBF SVM | 25.98% | 25.31% |
+| KNN-15 | 27.19% | 26.89% |
+| Random forest | 26.02% | 25.94% |
+| Extra Trees | 25.17% | 25.07% |
+| QDA | 26.66% | 25.94% |
+| LDA | 25.49% | 24.80% |
+| Gaussian Naive Bayes | 26.87% | 26.07% |
+| Logistic regression | 24.49% | 24.26% |
+
+The four-class chance baseline is 25%. The pooled SVM confusion matrix was:
+
+| True \\ Predicted | Network 4 | Network 8 | Sheet 4 | Sheet 8 |
+|---|---:|---:|---:|---:|
+| Network 4 | 398 | 118 | 41 | 96 |
+| Network 8 | 351 | 124 | 44 | 89 |
+| Sheet 4 | 349 | 105 | 41 | 102 |
+| Sheet 8 | 356 | 122 | 62 | 81 |
+
+The model is heavily biased toward predicting Network 4 mm. This is not a useful classifier. It reinforces that global per-track features do not currently distinguish the four classes.
+
+This still does not settle the proposed spatial-map hypothesis: the data contain only one independent random seed per class, and approximately 600 accepted tracks/class spread across 784 half-millimetre bins provide less than one track per pixel on average. Random-event folds do not test generalization to new seed-level realizations. The next meaningful test remains multi-seed maps and untouched seed-bank holdout.
+
