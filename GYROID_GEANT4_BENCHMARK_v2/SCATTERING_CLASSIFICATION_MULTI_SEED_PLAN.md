@@ -108,3 +108,12 @@ The final acceptance threshold for accuracy, balanced accuracy, and confidence i
 ## Latest baseline classifier checkpoint
 
 The 1,000-primary-per-class pilot provided 2,479 accepted tracks in the 14 × 14 mm analysis window (roughly 600 tracks/class). Eight standard event-level classifiers using incident x/y and projected scattering Δθx/Δθy remained at 24.5–27.2% accuracy, against 25% chance. This reinforces that Stage A must build repeatable spatial maps across independent seeds rather than relying on global per-track classification. Do not treat random-event cross-validation within one seed as a final holdout result.
+
+
+## Prior-art boundary
+
+Before calling the experiment novel, use the [literature and novelty scope audit](./LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md). Track-based MCS tomography with position-resolved variance maps and sample rotations is established prior art; the proposed question is finite-template single/sparse-view discrimination of printed TPMS, not a new tomography method.
+
+## Multi-angle contingency
+
+If Stage A single-view maps remain close to chance, the next simulation should test a small number of known sample rotations (for example 0°, 45°, 90°, 135°) for finite-template classification. This is a sparse-view extension of established TBMST, not unrestricted 3D tomography. Physical rotation/holder feasibility must be confirmed before including it in the main BL4S proposal.
