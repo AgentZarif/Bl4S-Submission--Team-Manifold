@@ -2,10 +2,6 @@ name: Geant4 Stage-A gyroid spatial-map pilot
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'GYROID_GEANT4_BENCHMARK_v2/stageA/**'
-      - '.github/workflows/geant4-stageA-multiseed.yml'
 
 jobs:
   stage-a-pilot:
