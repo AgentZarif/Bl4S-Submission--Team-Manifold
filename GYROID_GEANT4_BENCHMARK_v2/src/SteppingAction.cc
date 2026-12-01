@@ -25,9 +25,10 @@ void SteppingAction::UserSteppingAction(const G4Step* step) {
   const auto* volume = pre->GetTouchableHandle()->GetVolume();
   if (!volume) return;
 
-  // Accumulate the primary's actual path length inside the target. At the
-  // downstream tracker planes this is a completed target-path diagnostic.
-  if (volume->GetName() == "TargetLV") {
+  // GetVolume() returns the physical placement, whose name is TargetPV.
+  // TargetLV is the logical-volume name and must not be compared here.
+  // Accumulate the primary's actual path length through the PLA target.
+  if (volume->GetName() == "TargetPV") {
     gGyroidTargetPath[eventId] += step->GetStepLength();
     return;
   }
