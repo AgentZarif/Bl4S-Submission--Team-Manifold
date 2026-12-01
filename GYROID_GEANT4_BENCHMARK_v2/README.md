@@ -41,4 +41,4 @@ These are assumptions, not confirmed DESY detector/beamline specifications or me
 - analysis/audit_stls.py: streamed binary STL integrity screen.
 - tests/test_analyze_hits.py: analysis regression tests.
 
-Run the workflow from repository root: Actions → Geant4 gyroid STL transport smoke test. The current branch's root workflow runs both EM options, all four Option 4 geometries, two Option 3 checks, and the independent path cross-check.
+Run the workflow from repository root: Actions → Geant4 gyroid STL transport smoke test. The current branch's root workflow runs both EM options, all four Option 4 geometries, two Option 3 checks, and the independent path cross-check. The recommended multi-seed experiment and holdout protocol is in SCATTERING_CLASSIFICATION_MULTI_SEED_PLAN.md.
