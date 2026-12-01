@@ -1,0 +1,105 @@
+# Multi-seed scattering-classification plan
+
+**Purpose:** determine whether the four nominally areal-density-matched gyroid coupons can be distinguished from detector-observable electron-scattering maps, without using Geant4 truth variables.
+
+## Current starting point
+
+The first successful 2.5 GeV/c Geant4 smoke run contains 1,000 primaries per Option 4 target (about 774–801 accepted tracks per geometry) and one random seed per class. A five-fold classifier using only incident x/y and reconstructed Δθx/Δθy reached 24.7–28.1% four-class accuracy, against 25% chance. A simple position-binned covariance classifier was similarly near chance.
+
+That result is not a final negative result, because the current map is very sparse and there are no independent-seed holdouts. It does mean that the next simulation must be an actual map-and-classification experiment, not another collection of global RMS plots.
+
+## Fixed class library
+
+1. Network gyroid, 4 mm pitch.
+2. Network gyroid, 8 mm pitch.
+3. Sheet gyroid, 4 mm pitch.
+4. Sheet gyroid, 8 mm pitch.
+
+All targets remain the current 16 × 16 × 16 mm STL coupons. CAD solid fractions are close to 50%, but not mathematically identical. Physical samples must still be weighed and their areal density measured. Do not call them physically mass-matched until that measurement exists.
+
+## Observable data contract
+
+The classifier may use only quantities reconstructed from the six tracker hit positions:
+- incident track intercept (x,y) at the target plane;
+- projected scattering-angle change (Δθx, Δθy);
+- event selection/track-quality information that would be available in the real detector.
+
+It must **not** use Geant4 truth direction, true kinetic energy, primary material path length, target identity, random seed, or file/run ordering as an input feature. Preserve these truth fields separately for validation and debugging only.
+
+Use a common 14 × 14 mm incident analysis window, centred on the target. A 0.5 mm grid gives 28 × 28 = 784 spatial cells. The current 1,000-primary samples provide only about one accepted track per 0.5 mm cell on average, far too sparse for a stable local distribution estimate.
+
+## Staged event campaign
+
+### Stage A — independent-seed pilot
+
+Run Option 4 at the same 2.5 GeV/c scenario for all four geometries, with at least three independent seeds per class. Begin with 10,000 primaries per geometry per seed. Keep target and empty-control runs separate and pair the acquisition settings.
+
+This yields roughly 8,000 accepted tracks per seed if the present ~80% footprint acceptance persists. That is about 10 tracks per 0.5 mm pixel on average. This is a pilot to estimate map variance and seed-to-seed reproducibility, not the final classifier dataset.
+
+### Stage B — power-informed expansion
+
+Use Stage A to estimate the between-class map difference, within-class event variation, and seed-to-seed variation. Only then choose the final event count.
+
+For orientation, 50 accepted tracks per 0.5 mm cell over 784 cells corresponds to approximately 39,200 accepted tracks per class. At the current acceptance, that is roughly 49,000 generated primaries. One hundred accepted tracks per cell corresponds to approximately 78,400 accepted tracks, or roughly 98,000 generated primaries. These are coverage calculations, **not a formal power calculation**; nonuniform acceptance, bad pixels, and the variance of robust map estimators can require more.
+
+Do not scale to very large runs until the pilot shows a reproducible class signal across independent seeds.
+
+### Stage C — untouched holdout
+
+Separate random seeds into:
+- template/training seeds;
+- validation seeds used only for selecting analysis settings;
+- a final untouched test-seed bank.
+
+No tracks from the final test seeds may influence template construction, feature selection, nuisance tuning, or classifier hyperparameters.
+
+## Spatial-map features
+
+Primary map estimators should be robust to rare large-angle events:
+- median Δθx and Δθy per cell (diagnostic);
+- central-68% half-width in each projected axis;
+- median radial scattering magnitude;
+- robust MAD-based scale in x/y;
+- event-count and accepted-track fraction per cell.
+
+Tail fractions (for example r > 2 mrad and r > 4 mrad) should be reported separately and only used as classification features after their sample-size uncertainty is acceptable. Do not use raw per-cell RMS as the sole map descriptor: the smoke data show strong tail sensitivity.
+
+Compare maps against the empty reference without assuming that non-Gaussian quantile widths subtract in quadrature. Where detector response and empty scattering matter, use an explicit likelihood/convolution model or matched-control calibration.
+
+## Validation metrics
+
+Report:
+- four-class confusion matrix;
+- balanced accuracy and per-class recall;
+- confidence intervals resampled by independent seed, not merely by event;
+- per-seed template correlations and class margins;
+- permutation baseline;
+- sensitivity to pixel size, map estimator, and analysis window;
+- performance on untouched holdout seeds.
+
+The test must compare network 4 mm vs network 8 mm separately, because the first global path-distribution comparison did not separate these two network pitches. The network-vs-sheet distinction in Geant4 truth path distributions is promising but is not proof that measured scattering can recover it.
+
+## Nuisance/robustness matrix
+
+After the nominal 2.5 GeV/c pilot, test at least:
+- beam divergence and spatial profile variations;
+- detector hit resolution and finite active-area effects;
+- target translation and rotation;
+- momentum setting;
+- PLA density/material-budget variation.
+
+A lower DESY momentum may increase scattering, but it also changes tails and possibly classification robustness. Treat momentum selection as an optimization using simulation, not an assumption that stronger scattering is always better.
+
+## Provisional go/no-go logic
+
+Proceed to the full high-statistics campaign only if:
+1. the path-length geometry cross-check passes;
+2. the detector-only spatial maps show repeatable structure across independent seeds;
+3. a frozen analysis performs above chance on validation seeds without using truth information;
+4. nuisance scans do not erase the observed class margins.
+
+The final acceptance threshold for accuracy, balanced accuracy, and confidence intervals must be declared before opening the untouched test seeds. Do not tune the threshold after seeing the test results.
+
+## Current decision
+
+**Do not claim successful gyroid classification yet.** The current evidence validates initial Geant4 import/transport and independently supports the material-path diagnostic. The detector-observable discrimination problem is still open. Stage A is the next meaningful research simulation after the current CI path cross-check completes.
