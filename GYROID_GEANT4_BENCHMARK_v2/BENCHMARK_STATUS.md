@@ -76,3 +76,19 @@ All six datasets passed:
 The eventwise q95 residual remains 0.215 mm for Option 4 network-4 mm and 0.251 mm for Option 3 network-4 mm, both flagged by the 0.20 mm diagnostic warning. They do not fail the revised geometry/path gate because the ray model is straight while the Geant4 trajectory is multiply scattered. These upper-tail residuals remain open for investigation.
 
 The targeted novelty/precedent audit is in [LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md](./LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md).
+
+## Stage-A spatial-map campaign (1 December 2026)
+
+The complete three-seed Stage-A workflow [46696091683](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46696091683) succeeded. It generated 12 target datasets (4 geometries × 3 seeds × 10,000 primaries) and three empty controls, for 150,000 primary electrons total. Each target sample yielded about 6,159–6,320 accepted tracks in the common ±7 mm analysis window.
+
+At 1 mm binning (14 × 14 cells), the median target occupancy was about 32 tracks/cell and at least 172/196 cells had 25 or more tracks. The 0.5 mm grid was sparse (median 8 tracks/cell); the 2 mm and 3.5 mm grids were more populated but lose spatial detail.
+
+The Stage-A seed-map summary found higher within-class than between-class median spatial-map correlations for robust spread metrics at 1 mm (for example central-68% x width 0.403 vs 0.020; median radial scattering 0.433 vs 0.001).
+
+An exploratory leave-one-seed-group-out map-template diagnostic assigned 11/12 maps correctly at 1 mm (target-minus-empty and target-only representations both 11/12). It achieved 9/12 at 0.5 mm, 6/12 at 2 mm and 5/12 at 3.5 mm for target-minus-empty. The only 1 mm error was sheet-4 mm assigned to network-8 mm. Network-4, network-8 and sheet-8 were each correctly assigned in all three held-out folds; sheet-4 was correct in two of three.
+
+**Do not call this a final classifier result.** It is 12 held-out maps but only three seed groups; the 1 mm scale and template score are exploratory choices made after inspecting Stage A. Stage B must use new untouched seeds and report sheet-4 class recall and score margins. Full report and reproducible evaluator: [Stage-A template diagnostic](./reports/STAGEA_TEMPLATE_DIAGNOSTIC_2026-12-02.md), [evaluator script](./reports/evaluate_stageA_seed_holdout_templates.py), [Stage-B plan](./reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md).
+
+## Path cross-check gate
+
+The revised distribution-level independent path gate passed in [run 46690228605](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46690228605). Across six geometry/physics cases, overall path correlations were 0.9983–0.9996, nonzero-path correlations were 0.9914–0.9991, signed mean bias was −0.0049 to +0.0184 mm, and zero-path disagreement was 0.1–0.5%. Eventwise q95 residuals (0.101–0.251 mm) remain reported as diagnostics because the independent straight-ray path is not identical to the curved, multiply-scattered Geant4 primary path. The earlier strict q95 gate failure remains part of the record.
