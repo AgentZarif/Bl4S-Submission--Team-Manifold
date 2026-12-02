@@ -314,6 +314,8 @@ def main() -> None:
             "bin_width_mm": 1.0,
             "shape_cells": [16, 8],
             "minimum_cell_tracks": MIN_CELL_TRACKS,
+            "target_translation_mm": [0.0, 0.0],
+            "registration_method": "fixed_origin_no_registration",
             "features": list(FEATURES),
             "primary_representation": "target_minus_empty",
             "sensitivity_representation": "target_only",
