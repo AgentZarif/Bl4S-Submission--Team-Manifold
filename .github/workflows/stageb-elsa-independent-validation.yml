@@ -149,6 +149,10 @@ jobs:
                       raise SystemExit(f"{path}: {key} expected {value!r}; got {item.get(key)!r}")
           PY
 
+          mkdir -p "$RUN_ROOT/preflight" "$RUN_ROOT/build"
+          cp -R "$ROOT/results/stageB/preflight/." "$RUN_ROOT/preflight/"
+          cp -R "$ROOT/results/stageB/build/." "$RUN_ROOT/build/"
+
           python - <<'PY'
           import hashlib, json, os
           from pathlib import Path
@@ -303,6 +307,10 @@ jobs:
                   if item.get(key) != value:
                       raise SystemExit(f"{path}: {key} expected {value!r}; got {item.get(key)!r}")
           PY
+
+          mkdir -p "$TEST_ROOT/preflight" "$TEST_ROOT/build"
+          cp -R "$ROOT/results/stageB/preflight/." "$TEST_ROOT/preflight/"
+          cp -R "$ROOT/results/stageB/build/." "$TEST_ROOT/build/"
 
           python - <<'PY'
           import hashlib, json, os
