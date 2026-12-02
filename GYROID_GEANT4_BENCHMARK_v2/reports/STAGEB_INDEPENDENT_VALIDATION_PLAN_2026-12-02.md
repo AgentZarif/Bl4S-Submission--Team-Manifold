@@ -111,3 +111,7 @@ The response is not monotonic at sub-bin shifts, which is consistent with sensit
 5. Report four-class performance and class-specific recall, especially sheet-4 mm, both before and after registration.
 
 Do not freeze the final test protocol until the alignment/registration strategy is fixed on validation seeds.
+
+## Prior-art constraint on the Stage-B claim
+
+The Stage-B result must be framed against the established TBMST technique of Jansen & Schütze (2018), which already uses GeV electrons, a tracking telescope, position-resolved angular-variance maps and multiple rotations for 3D reconstruction. Do not present those components as new. Stage B tests the narrower fixed-view classification of this finite gyroid library, not arbitrary 3D reconstruction. The final report must state that a single projection is not a general 3D reconstruction and that X-ray CT is already a conventional TPMS characterization method. See PRIOR_ART_AND_NOVELTY_BOUNDARY_2026-12-02.md.
