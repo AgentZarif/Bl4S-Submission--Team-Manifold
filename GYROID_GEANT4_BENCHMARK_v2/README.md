@@ -84,6 +84,14 @@ The workflow is [.github/workflows/elsa-gyroid-pilot.yml](../../.github/workflow
 
 The completed ELSA Gaussian-beam pilot is summarized in [reports/ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md](./reports/ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md), with machine-readable output in [reports/ELSA_GAUSSIAN_BEAM_PILOT_AUDIT_2026-12-02.json](./reports/ELSA_GAUSSIAN_BEAM_PILOT_AUDIT_2026-12-02.json). The primary 16 × 8 mm² result is 10/12 at 2.9 GeV/c and 12/12 at 3.2 GeV/c across only three held-out seed groups per energy. Treat this as an exploratory simulated pilot, not final classifier performance.
 
+A position-independent global-summary control achieved only 7/12 at 3.2 GeV/c, versus 12/12 for the spatial maps; see [reports/ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json](./reports/ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json). This is exploratory evidence that spatial pattern adds information, not a definitive independence proof. The four CAD meshes also have slightly different solid fractions; in particular sheet-4 mm is about 0.69% higher in solid volume than the mean of the other three. Any physical claim must account for coupon mass/areal-density differences.
+
+## Stage-B independent validation
+
+The frozen Stage-B evaluator is [reports/evaluate_stageB_fixed_window.py](./reports/evaluate_stageB_fixed_window.py), and its synthetic tests are in [tests/test_stageB_fixed_window.py](./tests/test_stageB_fixed_window.py). The manually triggered two-phase workflow is [../.github/workflows/stageb-elsa-independent-validation.yml](../.github/workflows/stageb-elsa-independent-validation.yml); protocol and proposed decision thresholds are in [reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md](./reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md).
+
+**No Stage-B run has been launched yet.** In GitHub Actions, select “Stage-B ELSA independent gyroid validation” and first run phase `fit_validation`. Review its three-seed validation output and the physical/facility inputs before starting `final_test`. For `final_test`, supply the successful fit/validation Actions run ID and explicitly set `confirm_final_test=true`. The workflow verifies the training artifact and evaluator hash before opening the ten-seed holdout. It does not auto-dispatch either phase.
+
 The ELSA 115μs ANEMONE rolling-shutter readout creates an additional track-rate question. Do not assume the beamline's 100kHz recommendation is compatible with clean six-plane tracking; ask the ELSA operators for the usable track-association rate. See reports/ELSA_ANEMONE_RATE_AND_ROLLING_SHUTTER_FEASIBILITY_2026-12-02.md.
 
 
