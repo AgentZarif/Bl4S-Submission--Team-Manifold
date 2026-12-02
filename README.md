@@ -22,6 +22,7 @@ The first successful v2 Actions run [46679020972](https://github.com/AgentZarif/
 - [Position-independent global-summary control](./GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json)
 - [Global-summary baseline evaluator](./GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_elsa_global_summary_baseline.py)
 - [Stage-B independent validation protocol](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md)
+- [Team input and Stage-B execution checklist](./GYROID_GEANT4_BENCHMARK_v2/reports/USER_INPUT_CHECKLIST_BEFORE_STAGEB_AND_PROPOSAL_2026-12-02.md)
 - [Stage-B fixed-window evaluator](./GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageB_fixed_window.py)
 - [Stage-B manually gated workflow](./.github/workflows/stageb-elsa-independent-validation.yml)
 - [Merged-main Geant4 smoke and path audit](./GYROID_GEANT4_BENCHMARK_v2/reports/MERGED_MAIN_SMOKE_AUDIT_2026-12-02.md)
