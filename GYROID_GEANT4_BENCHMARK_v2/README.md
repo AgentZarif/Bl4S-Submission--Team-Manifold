@@ -87,6 +87,7 @@ The completed ELSA Gaussian-beam pilot is summarized in [reports/ELSA_GAUSSIAN_B
 A position-independent global-summary control achieved only 7/12 at 3.2 GeV/c, versus 12/12 for the spatial maps; see [reports/ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json](./reports/ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json). This is exploratory evidence that spatial pattern adds information, not a definitive independence proof. The four CAD meshes also have slightly different solid fractions; in particular sheet-4 mm is about 0.69% higher in solid volume than the mean of the other three. Any physical claim must account for coupon mass/areal-density differences.
 
 ## Stage-B independent validation
+- [Team input and Stage-B execution checklist](./reports/USER_INPUT_CHECKLIST_BEFORE_STAGEB_AND_PROPOSAL_2026-12-02.md)
 
 The frozen Stage-B evaluator is [reports/evaluate_stageB_fixed_window.py](./reports/evaluate_stageB_fixed_window.py), and its synthetic tests are in [tests/test_stageB_fixed_window.py](./tests/test_stageB_fixed_window.py). The manually triggered two-phase workflow is [../.github/workflows/stageb-elsa-independent-validation.yml](../.github/workflows/stageb-elsa-independent-validation.yml); protocol and proposed decision thresholds are in [reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md](./reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md).
 
