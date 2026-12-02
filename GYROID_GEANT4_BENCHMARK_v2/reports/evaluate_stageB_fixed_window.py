@@ -316,6 +316,13 @@ def main() -> None:
             "minimum_cell_tracks": MIN_CELL_TRACKS,
             "target_translation_mm": [0.0, 0.0],
             "registration_method": "fixed_origin_no_registration",
+            "decision_thresholds": {
+                "overall_accuracy_min": 0.80,
+                "balanced_accuracy_min": 0.75,
+                "per_class_recall_min": 0.70,
+                "seed_group_bootstrap_accuracy_95pct_lower_min_exclusive": 0.25,
+                "within_seed_permutation_p_max_exclusive": 0.05,
+            },
             "features": list(FEATURES),
             "primary_representation": "target_minus_empty",
             "sensitivity_representation": "target_only",
