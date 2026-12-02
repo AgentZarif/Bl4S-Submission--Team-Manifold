@@ -147,6 +147,7 @@ def evaluate_window(tt,ee,hx,hy,bw):
 
 
 def main():
+    global SEEDS
     p=argparse.ArgumentParser()
     p.add_argument("--results-dir",type=Path,required=True,
                    help="Extracted Stage-A artifact root containing targets/ and empty/")
@@ -155,7 +156,6 @@ def main():
     p.add_argument("--min-cell-tracks",type=int,default=5)
     p.add_argument("--seeds",type=int,nargs="+",default=list(SEEDS))
     a=p.parse_args()
-    global SEEDS
     SEEDS=tuple(a.seeds)
     targets,empty={},{}
     for s in SEEDS:
