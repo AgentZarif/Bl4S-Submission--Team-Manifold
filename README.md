@@ -20,6 +20,7 @@ The first successful v2 Actions run [46679020972](https://github.com/AgentZarif/
 - [Geant4 v2 benchmark status](./GYROID_GEANT4_BENCHMARK_v2/BENCHMARK_STATUS.md)
 - [ELSA Gaussian-beam pilot results and audit](./GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md)
 - [Position-independent global-summary control](./GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json)
+- [Global-summary baseline evaluator](./GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_elsa_global_summary_baseline.py)
 - [Stage-B independent validation protocol](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md)
 - [Stage-B fixed-window evaluator](./GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageB_fixed_window.py)
 - [Stage-B manually gated workflow](./.github/workflows/stageb-elsa-independent-validation.yml)
