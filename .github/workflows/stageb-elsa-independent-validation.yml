@@ -191,6 +191,7 @@ jobs:
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
               "classifier": "mean Pearson correlation across seven maps; highest score wins",
+              "control_baseline": "position-independent seven-number global scattering summaries; nearest training-class centroid with training-only feature scaling",
               "target_translation_mm": [0.0, 0.0],
               "registration_method": "fixed_origin_no_registration",
               "decision_thresholds": {
@@ -225,6 +226,7 @@ jobs:
               "features": "seven frozen hit-derived spatial maps",
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
+              "control_baseline": "position-independent seven-number global scattering summaries; nearest training-class centroid with training-only feature scaling",
               "target_translation_mm": [0.0, 0.0],
               "registration_method": "fixed_origin_no_registration",
               "decision_thresholds": protocol["decision_thresholds"],
@@ -267,6 +269,7 @@ jobs:
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
               "classifier": "mean Pearson correlation across seven maps; highest score wins",
+              "control_baseline": "position-independent seven-number global scattering summaries; nearest training-class centroid with training-only feature scaling",
               "target_translation_mm": [0.0, 0.0],
               "registration_method": "fixed_origin_no_registration",
               "decision_thresholds": {
@@ -462,6 +465,7 @@ jobs:
               "bin_width_mm": 1.0,
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
+              "control_baseline": "position-independent seven-number global scattering summaries; nearest training-class centroid with training-only feature scaling",
               "target_translation_mm": [0.0, 0.0],
               "registration_method": "fixed_origin_no_registration",
               "decision_thresholds": {
@@ -487,6 +491,7 @@ jobs:
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
               "classifier": "mean Pearson correlation across seven maps; highest score wins",
+              "control_baseline": "position-independent seven-number global scattering summaries; nearest training-class centroid with training-only feature scaling",
               "target_translation_mm": [0.0, 0.0],
               "registration_method": "fixed_origin_no_registration",
               "decision_thresholds": {
