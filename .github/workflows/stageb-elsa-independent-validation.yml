@@ -191,6 +191,15 @@ jobs:
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
               "classifier": "mean Pearson correlation across seven maps; highest score wins",
+              "target_translation_mm": [0.0, 0.0],
+              "registration_method": "fixed_origin_no_registration",
+              "decision_thresholds": {
+                  "overall_accuracy_min": 0.80,
+                  "balanced_accuracy_min": 0.75,
+                  "per_class_recall_min": 0.70,
+                  "seed_group_bootstrap_accuracy_95pct_lower_min_exclusive": 0.25,
+                  "within_seed_permutation_p_max_exclusive": 0.05
+              }
           }
           manifest = {
               "campaign": "Stage-B ELSA fixed-window independent validation",
@@ -216,6 +225,9 @@ jobs:
               "features": "seven frozen hit-derived spatial maps",
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
+              "target_translation_mm": [0.0, 0.0],
+              "registration_method": "fixed_origin_no_registration",
+              "decision_thresholds": protocol["decision_thresholds"],
               "evaluator_sha256": hashlib.sha256(evaluator.read_bytes()).hexdigest(),
               "simulation_sources_sha256": simulation_sources_sha256
           }
@@ -255,6 +267,15 @@ jobs:
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
               "classifier": "mean Pearson correlation across seven maps; highest score wins",
+              "target_translation_mm": [0.0, 0.0],
+              "registration_method": "fixed_origin_no_registration",
+              "decision_thresholds": {
+                  "overall_accuracy_min": 0.80,
+                  "balanced_accuracy_min": 0.75,
+                  "per_class_recall_min": 0.70,
+                  "seed_group_bootstrap_accuracy_95pct_lower_min_exclusive": 0.25,
+                  "within_seed_permutation_p_max_exclusive": 0.05
+              }
           }
           protocol_sha = hashlib.sha256(json.dumps(protocol, sort_keys=True).encode()).hexdigest()
           if manifest.get("analysis_protocol_sha256") != protocol_sha:
@@ -435,6 +456,15 @@ jobs:
               "bin_width_mm": 1.0,
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
+              "target_translation_mm": [0.0, 0.0],
+              "registration_method": "fixed_origin_no_registration",
+              "decision_thresholds": {
+                  "overall_accuracy_min": 0.80,
+                  "balanced_accuracy_min": 0.75,
+                  "per_class_recall_min": 0.70,
+                  "seed_group_bootstrap_accuracy_95pct_lower_min_exclusive": 0.25,
+                  "within_seed_permutation_p_max_exclusive": 0.05
+              },
               "evaluator_sha256": hashlib.sha256(evaluator.read_bytes()).hexdigest(),
               "simulation_sources_sha256": source_hash.hexdigest()
           }
@@ -451,6 +481,15 @@ jobs:
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
               "classifier": "mean Pearson correlation across seven maps; highest score wins",
+              "target_translation_mm": [0.0, 0.0],
+              "registration_method": "fixed_origin_no_registration",
+              "decision_thresholds": {
+                  "overall_accuracy_min": 0.80,
+                  "balanced_accuracy_min": 0.75,
+                  "per_class_recall_min": 0.70,
+                  "seed_group_bootstrap_accuracy_95pct_lower_min_exclusive": 0.25,
+                  "within_seed_permutation_p_max_exclusive": 0.05
+              }
           }
           manifest["analysis_protocol_sha256"] = hashlib.sha256(json.dumps(protocol, sort_keys=True).encode()).hexdigest()
           (root / "campaign_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
