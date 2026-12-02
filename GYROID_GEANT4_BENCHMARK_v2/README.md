@@ -81,3 +81,6 @@ The Geant4 generator now supports a separate `elsa_gaussian` profile while prese
 The workflow is [.github/workflows/elsa-gyroid-pilot.yml](../../.github/workflows/elsa-gyroid-pilot.yml). Its current runs are 46876627264 and 46876799636. They must complete and their artifacts must be inspected before interpreting any classification result. The Stage-A 16×8mm crop result is only retrospective crop analysis; it is not ELSA validation.
 
 The ELSA 115μs ANEMONE rolling-shutter readout creates an additional track-rate question. Do not assume the beamline's 100kHz recommendation is compatible with clean six-plane tracking; ask the ELSA operators for the usable track-association rate. See reports/ELSA_ANEMONE_RATE_AND_ROLLING_SHUTTER_FEASIBILITY_2026-12-02.md.
+
+
+ELSA facility-specific constraints are documented in `GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_FACILITY_FEASIBILITY_AUDIT_2026-12-02.md`, including beam scenario assumptions, ANEMONE active area, rolling-shutter rate question and required operator confirmations.
