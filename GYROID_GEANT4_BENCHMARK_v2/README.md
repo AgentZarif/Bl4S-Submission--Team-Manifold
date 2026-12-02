@@ -22,7 +22,7 @@ These corrections were merged into `main` through [PR #1](https://github.com/Age
 - add regression coverage for zero-path events;
 - add an independent VTK STL ray-trace cross-check and a root-level CI workflow.
 
-The root-level smoke workflow passed on the branch revision in [run 46876799638](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46876799638) and again on the merged-main revision in [run 46883877174](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46883877174). The merged-main artifact is summarized in reports/MERGED_MAIN_SMOKE_AUDIT_2026-12-02.md. The separate ELSA Gaussian-beam transport pilots are still in progress and are not yet validated.
+The root-level smoke workflow passed on the branch revision in [run 46876799638](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46876799638) and again on merged-main [run 46883877174](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46883877174). The merged-main artifact is summarized in reports/MERGED_MAIN_SMOKE_AUDIT_2026-12-02.md. Three ELSA Gaussian-beam simulation runs also completed successfully; their classifier results and limitations are in reports/ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md.
 
 ## Model assumptions still provisional
 
