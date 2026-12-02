@@ -1,0 +1,127 @@
+name: Geant4 Stage-A gyroid spatial-map pilot
+
+on:
+  workflow_dispatch:
+
+jobs:
+  stage-a-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash -el {0}
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: GYROID_GEANT4_BENCHMARK_v2/environment.yml
+          cache-environment: true
+
+      - name: Audit STL geometry inputs
+        run: |
+          mkdir -p results/stageA/preflight
+          python analysis/audit_stls.py --geometry-dir geometry --output results/stageA/preflight/mesh_audit.json
+
+      - name: Run Stage-A Python regression tests
+        run: python -m unittest discover -s stageA/tests -p 'test_*.py' -v
+
+      - name: Build Geant4 EM Option 4
+        run: |
+          set -o pipefail
+          mkdir -p results/stageA/build
+          cmake -S . -B build-stageA-opt4 -G Ninja -DCMAKE_BUILD_TYPE=Release -DGYROID_EM_OPTION=4 2>&1 | tee results/stageA/build/configure-opt4.log
+          cmake --build build-stageA-opt4 --parallel 2 2>&1 | tee results/stageA/build/build-opt4.log
+
+      - name: Run three-seed empty controls
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
+          RUN_ROOT="$ROOT/results/stageA"
+          SEEDS=(202612101 202612102 202612103)
+          for seed in "${SEEDS[@]}"; do
+            OUT="$RUN_ROOT/empty/seed-$seed"
+            mkdir -p "$OUT"
+            echo "Running empty control: seed=$seed, events=10000"
+            (cd "$OUT" && "$ROOT/build-stageA-opt4/gyroid_g4" 10000 empty "$seed" 2.5 2>&1 | tee run.log)
+          done
+
+      - name: Run 12 gyroid target samples and build spatial maps
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
+          RUN_ROOT="$ROOT/results/stageA"
+          SEEDS=(202612101 202612102 202612103)
+          declare -A STL=(
+            [network4]=geometry/network_4mm_submission_centered.stl
+            [network8]=geometry/network_8mm_submission_centered.stl
+            [sheet4]=geometry/sheet_4mm_submission_centered.stl
+            [sheet8]=geometry/sheet_8mm_submission_centered.stl
+          )
+          for geometry in network4 network8 sheet4 sheet8; do
+            for seed in "${SEEDS[@]}"; do
+              OUT="$RUN_ROOT/targets/$geometry/seed-$seed"
+              MAP="$RUN_ROOT/maps/$geometry/seed-$seed/spatial_maps.json"
+              EMPTY="$RUN_ROOT/empty/seed-$seed/hits_empty.csv"
+              mkdir -p "$OUT" "$(dirname "$MAP")"
+              echo "Running target: geometry=$geometry seed=$seed events=10000"
+              (cd "$OUT" && "$ROOT/build-stageA-opt4/gyroid_g4" 10000 "$geometry" "$seed" 2.5 "$ROOT/${STL[$geometry]}" 2>&1 | tee run.log)
+
+              python stageA/build_spatial_maps.py \
+                --target "$OUT/hits_target.csv" \
+                --empty "$EMPTY" \
+                --geometry "$geometry" \
+                --seed "$seed" \
+                --output "$MAP" \
+                --half-width-mm 7.0 \
+                --bin-widths-mm 0.5 1.0 2.0 3.5
+
+              python -c 'import json,sys; p=json.load(open(sys.argv[1])); t=p["target_track_audit"]["tracks_inside_analysis_window"]; e=p["empty_track_audit"]["tracks_inside_analysis_window"]; assert t >= 4000 and e >= 4000, (sys.argv[1],t,e)' "$MAP"
+            done
+          done
+
+      - name: Summarize within-class and between-class spatial-map reproducibility
+        run: |
+          python stageA/summarize_stageA.py \
+            --results-dir results/stageA \
+            --seeds 202612101 202612102 202612103 \
+            --min-cell-tracks 5 \
+            --output results/stageA/stageA_summary.json
+
+      - name: Write campaign manifest
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("results/stageA")
+          manifest = {
+              "campaign": "Stage-A three-seed gyroid spatial-map pilot",
+              "geant4_em_option": 4,
+              "momentum_GeV_c": 2.5,
+              "events_per_target_seed": 10000,
+              "events_per_empty_seed": 10000,
+              "seeds": [202612101, 202612102, 202612103],
+              "geometries": ["network4", "network8", "sheet4", "sheet8"],
+              "analysis_window_mm": [-7.0, 7.0],
+              "map_bin_widths_mm": [0.5, 1.0, 2.0, 3.5],
+              "map_features": "Detector hit-derived only; truth and target_path_mm excluded",
+              "status": "partial_or_complete; inspect run logs and map summaries",
+              "files": sorted(str(p) for p in root.rglob("*") if p.is_file()),
+          }
+          (root / "campaign_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          PY
+
+      - name: Upload Stage-A raw data, run logs, maps and summaries
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroid-stageA-spatial-map-pilot
+          path: |
+            GYROID_GEANT4_BENCHMARK_v2/results/stageA/**/*.csv
+            GYROID_GEANT4_BENCHMARK_v2/results/stageA/**/*.json
+            GYROID_GEANT4_BENCHMARK_v2/results/stageA/**/*.log
+          if-no-files-found: warn
+          retention-days: 30

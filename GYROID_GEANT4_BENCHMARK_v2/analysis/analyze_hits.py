@@ -27,6 +27,8 @@ def read_hits(path: Path) -> tuple[Dict[int, dict], dict, dict]:
     duplicates = 0
     invalid_planes = 0
     target_path_column = False
+    path_value_inconsistency_events = set()
+    max_path_value_spread_mm = 0.0
     with path.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         required = {"event", "plane", "x_mm", "y_mm"}
@@ -46,7 +48,17 @@ def read_hits(path: Path) -> tuple[Dict[int, dict], dict, dict]:
             events[event][plane] = (float(row["x_mm"]), float(row["y_mm"]))
             if target_path_column and plane >= 3:
                 value = float(row["target_path_mm"] or 0.0)
-                if value > 0.0:
+                if not math.isfinite(value) or value < -1.0e-9:
+                    raise ValueError(f"{path}: invalid target_path_mm={value} for event {event}")
+                value = max(0.0, value)
+                if event in path_lengths:
+                    spread = abs(path_lengths[event] - value)
+                    max_path_value_spread_mm = max(max_path_value_spread_mm, spread)
+                    if spread > 1.0e-6:
+                        path_value_inconsistency_events.add(event)
+                else:
+                    # Zero is a physical result: a ray can pass entirely through
+                    # the gyroid's void without entering PLA. Do not discard it.
                     path_lengths[event] = value
     if not events:
         raise ValueError(f"{path}: no valid hit records")
@@ -56,6 +68,9 @@ def read_hits(path: Path) -> tuple[Dict[int, dict], dict, dict]:
         "duplicate_plane_rows": duplicates,
         "out_of_range_plane_rows": invalid_planes,
         "has_target_path_column": target_path_column,
+        "events_with_downstream_path_record": len(path_lengths),
+        "path_value_inconsistency_events": len(path_value_inconsistency_events),
+        "max_downstream_path_plane_spread_mm": max_path_value_spread_mm,
     }
     return events, path_lengths, audit
 
@@ -150,14 +165,25 @@ def path_summary(paths: dict[int,float]) -> dict | None:
     if not paths:
         return None
     v = np.asarray(list(paths.values()),dtype=float)
+    zero = v <= 1.0e-9
+    material = v[~zero]
     return {
+        "n_observed_downstream_tracks": int(len(v)),
         "n_tracks_with_path_diagnostic": int(len(v)),
+        "n_zero_material_path_tracks": int(np.sum(zero)),
+        "zero_material_path_fraction": float(np.mean(zero)),
+        "n_nonzero_material_path_tracks": int(len(material)),
+        "mean_mm_all_tracks_including_zero": float(np.mean(v)),
+        "median_mm_all_tracks_including_zero": float(np.median(v)),
+        # Backward-compatible aliases; both include zero-material trajectories.
         "mean_mm": float(np.mean(v)),
         "median_mm": float(np.median(v)),
-        "q05_mm": float(np.quantile(v,0.05)),
-        "q95_mm": float(np.quantile(v,0.95)),
+        "q05_mm_all_tracks_including_zero": float(np.quantile(v,0.05)),
+        "q95_mm_all_tracks_including_zero": float(np.quantile(v,0.95)),
+        "mean_mm_conditional_on_material_path": float(np.mean(material)) if len(material) else 0.0,
+        "median_mm_conditional_on_material_path": float(np.median(material)) if len(material) else 0.0,
         "max_mm": float(np.max(v)),
-        "note": "Primary track step length inside TargetLV; geometry diagnostic only, not used in hit-angle reconstruction.",
+        "note": "Primary-track step length inside the PLA target; zero-length trajectories are retained because they pass entirely through void. This is a Geant4 geometry diagnostic, not an experimentally observed path-length measurement and not used in hit-angle reconstruction.",
     }
 
 

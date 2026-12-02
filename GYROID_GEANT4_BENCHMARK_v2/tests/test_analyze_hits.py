@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"analysis"))
 import analyze_hits
 
 
-def write_run(path:Path, event_ids, add_path=True):
+def write_run(path:Path, event_ids, add_path=True, path_by_event=None):
     fields=["event","plane","x_mm","y_mm"]
     if add_path: fields.append("target_path_mm")
     fields += ["truth_tx_mrad","truth_ty_mrad","truth_kinetic_GeV"]
@@ -20,7 +20,9 @@ def write_run(path:Path, event_ids, add_path=True):
                 y=-0.0001*zz + (-0.5*kick*max(0.0,(zz+25.0)/50.0) if plane>=3 else 0)
                 row={"event":eid,"plane":plane,"x_mm":x,"y_mm":y,
                      "truth_tx_mrad":999,"truth_ty_mrad":999,"truth_kinetic_GeV":999}
-                if add_path: row["target_path_mm"]=8.0 if plane>=3 else 0.0
+                if add_path:
+                    path_value = 8.0 if path_by_event is None else path_by_event[eid]
+                    row["target_path_mm"] = path_value if plane >= 3 else 0.0
                 w.writerow(row)
 
 class TestAnalyzeHits(unittest.TestCase):
@@ -46,6 +48,27 @@ class TestAnalyzeHits(unittest.TestCase):
             self.assertIsNotNone(a["target_path_length"])
             self.assertAlmostEqual(a["target_path_length"]["median_mm"],8.0)
             self.assertAlmostEqual(a["empty_path_length"]["median_mm"],8.0)
+
+
+    def test_zero_material_paths_are_retained_in_path_summary(self):
+        with tempfile.TemporaryDirectory() as d:
+            target=Path(d)/"t.csv"; empty=Path(d)/"e.csv"
+            ids=[(0,0.2),(1,0.4),(2,-0.3),(3,0.5)]
+            target_paths={0:0.0,1:0.0,2:4.0,3:8.0}
+            empty_paths={i:0.0 for i,_ in ids}
+            write_run(target,ids,True,target_paths)
+            write_run(empty,[(i,0.0) for i,_ in ids],True,empty_paths)
+            a=analyze_hits.analyze(target,empty,target_generated_events=4,empty_generated_events=4)
+            tp=a["target_path_length"]
+            ep=a["empty_path_length"]
+            self.assertEqual(tp["n_observed_downstream_tracks"],4)
+            self.assertEqual(tp["n_zero_material_path_tracks"],2)
+            self.assertAlmostEqual(tp["zero_material_path_fraction"],0.5)
+            self.assertAlmostEqual(tp["mean_mm_all_tracks_including_zero"],3.0)
+            self.assertAlmostEqual(tp["median_mm_all_tracks_including_zero"],2.0)
+            self.assertEqual(ep["n_zero_material_path_tracks"],4)
+            self.assertEqual(ep["zero_material_path_fraction"],1.0)
+            self.assertAlmostEqual(ep["mean_mm_all_tracks_including_zero"],0.0)
 
     def test_generated_count_cannot_be_below_recorded_events(self):
         with tempfile.TemporaryDirectory() as d:

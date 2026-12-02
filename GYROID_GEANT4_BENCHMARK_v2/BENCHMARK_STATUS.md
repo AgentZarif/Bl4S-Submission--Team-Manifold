@@ -1,21 +1,142 @@
 # Benchmark v2 status
 
-**Prepared, not executed.** This package adds actual STL import and geometry checks but no Geant4 gyroid results exist until the GitHub Actions workflow runs successfully.
+**Status: initial Geant4 gyroid transport and independent geometry/path audit completed; measured-scattering discrimination remains unproven.**
 
-Completed locally:
-- Reconstructed all four uploaded slab hit datasets from hit coordinates only.
-- Found no duplicate or out-of-range plane rows.
-- Confirmed STL binary lengths and facet counts for all four cleaned meshes.
-- Streamed through all facets: no degenerate triangles, no zero normals, no stored-normal / winding mismatches; all bounds are x,y=[−8,8] mm and z=[0,16] mm; signed volumes are positive and match the previously audited CAD volumes.
-- Added C++ binary-STL importer, `G4TessellatedSolid::CheckStructure()` gate, target path-length diagnostics, and run metadata.
-- Added Python event accounting, angle/tail summaries, mesh audit, bootstrap utility, and regression tests. Six unit tests now pass.
-- Corrected the old slab denominators using the explicit 10,000-event run count and produced 1,000-replicate bootstrap supplements in `reports/`.
-- The streamed STL audit passes for all four supplied files (facet count, file integrity, bounds, degeneracy, normal/winding alignment and positive signed volume). This is not an edge-closure proof.
+## Successful v2 transport run
 
-Not completed:
-- No local Geant4 compiler/runtime is available here, so the new C++ v2 source has not been compiled.
-- No Geant4 gyroid STL has been transported yet.
-- No physical coupon or DESY detector configuration has been validated.
-- No gyroid classification statistics or calibrated error rate exist.
+The first complete v2 GitHub Actions run is [46679020972](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46679020972). It built Geant4 11.4.3 with EM Options 3 and 4, imported all four supplied STL meshes, and generated low-statistics hit datasets.
 
-The immediate next external action is to run the GitHub Actions workflow and supply the artifact and full logs. If the STL import, closure check or navigation fails, fix that before increasing the statistics.
+All four geometries reported Geant4 tessellated-solid structure defect bitmask 0. Geant4 volumes matched the independent signed-volume audit to displayed precision. Target and all six tracker-plane overlap checks reported OK. No G4Exception, warning, error or stuck-track message was found in the six geometry logs.
+
+## Samples
+
+| EM option | Geometry | Primaries requested | Complete six-plane tracks | Accepted in 16 × 16 mm window |
+|---|---|---:|---:|---:|
+| 4 | Network 4 mm | 1,000 | 997 | 801 |
+| 4 | Network 8 mm | 1,000 | 998 | 790 |
+| 4 | Sheet 4 mm | 1,000 | 996 | 774 |
+| 4 | Sheet 8 mm | 1,000 | 999 | 801 |
+| 3 | Network 4 mm | 500 | 498 | 396 |
+| 3 | Sheet 4 mm | 500 | 499 | 401 |
+
+## Independent path-length validation
+
+A separate VTK OBBTree ray/triangle-intersection calculation used the incident line fitted from the three upstream tracker hits and the exact supplied STL. It was compared event-by-event with the Geant4 primary target step-length sum.
+
+Across all six datasets, Pearson correlations were 0.9986–0.9997. Mean absolute differences were 0.027–0.043 mm and the 95th-percentile absolute differences were 0.051–0.124 mm. Larger rare discrepancies are expected because Geant4 tracks scatter and curve inside the target whereas the independent comparison uses the straight incoming line.
+
+The reproducible script analysis/crosscheck_path_lengths.py and its root-level Actions workflow integration are in the review branch; the workflow rerun is pending.
+
+## Analysis correction
+
+The old path reader discarded target_path_mm=0. That omitted electrons which passed entirely through void. The review branch now retains zero-material paths, reports their fraction, and distinguishes all-track from conditional-on-material path summaries. A regression test was added for this case.
+
+## Preliminary discrimination result
+
+An exploratory 5-fold random-event classifier using only incident x/y and reconstructed Δθx/Δθy achieved 24.7–28.1% accuracy for four classes, against 25% chance. A simple position-binned covariance model was similarly near chance.
+
+This is not a final negative result: one smoke seed per class and 1,000 primaries are insufficient for stable spatial maps. It is nevertheless a critical warning: reliable discrimination is **not yet demonstrated**, and global RMS differences are tail-dominated and unstable.
+
+## Current gate decision
+
+- **Geant4 STL import / closure / overlap:** provisional pass.
+- **Primary path bookkeeping:** independently cross-checked at q95 level.
+- **Zero-material path accounting:** corrected in review branch; CI rerun pending.
+- **Detector-observable classification:** open; preliminary results near chance.
+- **Real DESY and physical-coupon feasibility:** unvalidated.
+
+See [GEANT4_GYROID_PATH_AND_DISCRIMINATION_PILOT_2026-12-01.md](./GEANT4_GYROID_PATH_AND_DISCRIMINATION_PILOT_2026-12-01.md) for the full numerical report and [SCATTERING_CLASSIFICATION_MULTI_SEED_PLAN.md](./SCATTERING_CLASSIFICATION_MULTI_SEED_PLAN.md) for the next dataset design.
+
+
+## Updated path-cross-check gate (1 December 2026)
+
+The first 1,000/500-primary independent ray check failed its initial q95 ≤ 0.20 mm criterion in two samples: Option 4 network-4 mm (0.215 mm) and Option 3 network-4 mm (0.251 mm). Across all six datasets, mean signed path bias was between −0.0049 and +0.0184 mm, overall correlations were 0.9983–0.9996, nonzero-path correlations were 0.9914–0.9991, zero-path mismatch was 0.1–0.5%, and no odd intersections or downstream path-value inconsistencies occurred.
+
+The q95 threshold compared a straight incoming-ray estimate against Geant4's curved primary trajectory and was too strong as an exact eventwise geometry criterion. The initial failure is preserved. The revised gate evaluates zero-path agreement, overall/nonzero path correlations, mean signed bias, intersection parity and plane consistency. Eventwise q95/q99 residuals remain visible diagnostics, not pass/fail metrics. The updated workflow has not yet completed.
+
+See [GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md](./GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md) for all thresholds and reasoning.
+
+
+## Higher-statistics detector-only classification follow-up
+
+On the 1,000-primary-per-class Option 4 data, the 14 × 14 mm beam-contained analysis window retained 2,479 detector tracks (class counts 653, 608, 597, 621). Five-fold random-event classification using only incident x/y and reconstructed Δθx/Δθy achieved 24.49–27.19% accuracy and 24.26–26.89% balanced accuracy, against 25% four-class chance. These results are still one-seed-per-class and are not an independent-seed generalization test. They do show that simple per-track features are insufficient; see the full pilot report for details.
+
+
+## Revised path gate — successful Actions rerun
+
+The revised path-agreement gate passed in [Actions run 46686990533](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46686990533). The uploaded artifact [gyroid-geant4-stl-smoke](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46686990533) was inspected independently.
+
+All six datasets passed:
+- overall correlations: 0.9983–0.9996;
+- correlations conditioned on both paths being nonzero: 0.9914–0.9991;
+- mean signed G4-minus-ray bias: −0.0049 to +0.0184 mm;
+- zero-path mismatch: 0.1–0.5%;
+- zero odd-intersection events and zero downstream path-record inconsistencies.
+
+The eventwise q95 residual remains 0.215 mm for Option 4 network-4 mm and 0.251 mm for Option 3 network-4 mm, both flagged by the 0.20 mm diagnostic warning. They do not fail the revised geometry/path gate because the ray model is straight while the Geant4 trajectory is multiply scattered. These upper-tail residuals remain open for investigation.
+
+The targeted novelty/precedent audit is in [LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md](./LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md).
+
+## Stage-A spatial-map campaign (1 December 2026)
+
+The complete three-seed Stage-A workflow [46696091683](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46696091683) succeeded. It generated 12 target datasets (4 geometries × 3 seeds × 10,000 primaries) and three empty controls, for 150,000 primary electrons total. Each target sample yielded about 6,159–6,320 accepted tracks in the common ±7 mm analysis window.
+
+At 1 mm binning (14 × 14 cells), the median target occupancy was about 32 tracks/cell and at least 172/196 cells had 25 or more tracks. The 0.5 mm grid was sparse (median 8 tracks/cell); the 2 mm and 3.5 mm grids were more populated but lose spatial detail.
+
+The Stage-A seed-map summary found higher within-class than between-class median spatial-map correlations for robust spread metrics at 1 mm (for example central-68% x width 0.403 vs 0.020; median radial scattering 0.433 vs 0.001).
+
+An exploratory leave-one-seed-group-out map-template diagnostic assigned 11/12 maps correctly at 1 mm (target-minus-empty and target-only representations both 11/12). It achieved 9/12 at 0.5 mm, 6/12 at 2 mm and 5/12 at 3.5 mm for target-minus-empty. The only 1 mm error was sheet-4 mm assigned to network-8 mm. Network-4, network-8 and sheet-8 were each correctly assigned in all three held-out folds; sheet-4 was correct in two of three.
+
+**Do not call this a final classifier result.** It is 12 held-out maps but only three seed groups; the 1 mm scale and template score are exploratory choices made after inspecting Stage A. Stage B must use new untouched seeds and report sheet-4 class recall and score margins. Full report and reproducible evaluator: [Stage-A template diagnostic](./reports/STAGEA_TEMPLATE_DIAGNOSTIC_2026-12-02.md), [evaluator script](./reports/evaluate_stageA_seed_holdout_templates.py), [Stage-B plan](./reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md).
+
+## Path cross-check gate
+
+The revised distribution-level independent path gate passed in [run 46690228605](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46690228605). Across six geometry/physics cases, overall path correlations were 0.9983–0.9996, nonzero-path correlations were 0.9914–0.9991, signed mean bias was −0.0049 to +0.0184 mm, and zero-path disagreement was 0.1–0.5%. Eventwise q95 residuals (0.101–0.251 mm) remain reported as diagnostics because the independent straight-ray path is not identical to the curved, multiply-scattered Geant4 primary path. The earlier strict q95 gate failure remains part of the record.
+
+
+## Stage-A detector/alignment sensitivity follow-up (2 December 2026)
+
+The reduced-order reproduction script [reproduce_stageA_nuisance_sensitivity.py](./reports/reproduce_stageA_nuisance_sensitivity.py) was rerun against the downloaded Stage-A artifact and reproduced the reported results exactly.
+
+It adds Gaussian noise to the recorded hit coordinates to test effective per-hit resolutions and shifts reconstructed incident x0/y0 coordinates for held-out target maps while leaving scattering angles fixed. It is **not** a new Geant4 simulation, translated STL run, or measured mechanical tolerance.
+
+Exploratory score (12 held-out maps from three seed groups):
+- Effective hit resolution 3 / 5 / 7 μm: 11/12, 10/12, 9/12.
+- Horizontal map shift 0.0–0.3 mm: 11/12 in each tested step; 0.4 mm: 8/12; 0.5 mm: 7/12; 0.6–0.9 mm: 6/12; 1.0 mm: 4/12.
+- Vertical-only 0.5 mm shift: 11/12; combined x=0.5,y=0.5 mm: 8/12.
+
+The non-monotonic sub-bin response is consistent with sensitivity to the hard 1 mm grid phase and finite map statistics. Do not interpolate this into a mechanical alignment tolerance. Stage B now needs randomized x/y offsets, true translated-STL Geant4 runs, grid-phase tests or continuous/smoothed maps, independent hit resolution scenarios, and registration strategy selection on training/validation seeds only.
+
+Full discussion: [Stage-A nuisance report](./reports/STAGEA_NUISANCE_SENSITIVITY_2026-12-02.md). The current Stage-B plan includes these gates.
+
+## Prior-art / novelty boundary (2 December 2026)
+
+A targeted literature review has confirmed that the basic method is established prior art: Jansen & Schütze (2018) demonstrated GeV-electron track-based multiple-scattering tomography with position-resolved angular-variance maps and multi-angle reconstruction. The 2024 electronCT work is another MCS-based projection/tomography approach using a different pencil-beam/single-downstream-layer setup. X-ray CT has already been used to characterize printed gyroid/TPMS structures, including a multi-method TPMS quality-assessment paper published 1 December 2026.
+
+Therefore this project must not claim to invent MCS tomography, position-resolved scattering maps, single-view full 3D reconstruction, or superiority to CT. The potential contribution is narrower: a controlled fixed-view, detector-only classification test of a finite library of nominally material-matched gyroid architecture/pitch variants. This remains provisional pending a broader systematic search. See [prior-art review](./reports/PRIOR_ART_AND_NOVELTY_BOUNDARY_2026-12-02.md).
+
+
+## ELSA Gaussian-beam scenario (2 December 2026)
+
+A separate Geant4 mode now models an ELSA-like Gaussian transverse beam and a 20 × 10 mm² telescope active area. The original uniform-disk 20 × 20 mm DESY-like scenario remains the default and has not been changed.
+
+The candidate ELSA scenario uses:
+- 2.9 and 3.2 GeV/c settings in separate samples;
+- Gaussian σx = 4.0 mm, σy = 2.0 mm;
+- angular divergences 0.5 and 0.2 mrad;
+- a 20 × 10 mm² tracker active area;
+- 16 × 8 mm² candidate analysis window.
+
+These are provisional scenarios within the published adjustable-beam ranges, not confirmed ELSA settings. The Stage-A rectangular crop gives 12/12 exploratory template assignments at 16 × 8 mm, but it was only a retrospective crop of 2.5 GeV/c uniform-disk data. A new independent-seed Geant4 ELSA-mode campaign has been launched:
+- [run 46876627264](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46876627264) (first evaluator-fixed ELSA run);
+- [run 46876799636](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46876799636) (newer source revision including C++ header hygiene).
+The runs are in progress; their maps and classification results must be inspected before making any ELSA performance claim.
+
+The ELSA ANEMONE telescope specifies a 115 μs rolling shutter. The beamline document's 100 kHz recommended rate is not proof of a 100 kHz usable six-plane tracking rate. A simple Poisson-window occupancy sanity check shows why the actual trigger/association rate must be confirmed with ELSA. See [ELSA readout rate note](./reports/ELSA_ANEMONE_RATE_AND_ROLLING_SHUTTER_FEASIBILITY_2026-12-02.md).
+
+## Material comparison
+
+A Geant4 11.4.3 EM Option 4 material probe compared provisional PLA and effective sintered-alumina wall models in [run 46873959766](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46873959766). The archived X0 comparison gives a first-order 14.5689% alumina macro solid fraction to match the current 50%-solid PLA t/X0 budget. This is not equal areal mass, not a manufactured coupon, and not evidence that the exact 4 mm sheet geometry is printable. See [material review](./reports/SAMPLE_MATERIAL_FIRE_SAFETY_AND_RADIATION_LENGTH_REVIEW_2026-12-02.md).
+
+
+ELSA facility-specific constraints are documented in `GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_FACILITY_FEASIBILITY_AUDIT_2026-12-02.md`, including beam scenario assumptions, ANEMONE active area, rolling-shutter rate question and required operator confirmations.
