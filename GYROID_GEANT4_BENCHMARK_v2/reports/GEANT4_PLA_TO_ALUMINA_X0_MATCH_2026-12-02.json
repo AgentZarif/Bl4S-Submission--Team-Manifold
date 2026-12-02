@@ -1,0 +1,46 @@
+{
+  "geantd4_run": {
+    "github_actions_run_id": 46873959766,
+    "github_actions_run_url": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46873959766",
+    "artifact_id": 15599373380,
+    "geant4_version_number": 1143,
+    "em_option": 4,
+    "primary_momentum_GeV_c": 2.5,
+    "generated_events_for_material_probe": 1
+  },
+  "reference_material": {
+    "mode": "pla",
+    "model": "PLA_RepeatUnit_Estimate",
+    "composition_model": "C3H4O2 repeat unit",
+    "density_g_cm3": 1.24,
+    "radiation_length_mm": 315.423,
+    "mass_radiation_length_g_cm2": 39.112452
+  },
+  "candidate_material": {
+    "mode": "alumina",
+    "model": "Al2O3_DLP_Sintered_Approx",
+    "composition_model": "Al2O3 by mass composition",
+    "effective_density_g_cm3": 3.04,
+    "radiation_length_mm": 91.9075,
+    "mass_radiation_length_g_cm2": 27.93988,
+    "density_interpretation": "3.04 g/cm3 is the measured bulk density reported for one sintered porous DLP alumina TPMS ceramic; it includes residual microporosity within the ceramic wall material. The STL gyroid shell geometry represents the separate larger-scale periodic void architecture."
+  },
+  "matching_design": {
+    "sample_depth_mm": 16.0,
+    "reference_macro_solid_volume_fraction": 0.5,
+    "reference_t_over_x0": 0.025362766824232854,
+    "candidate_required_macro_solid_volume_fraction": 0.14568928074363632,
+    "candidate_required_macro_solid_volume_fraction_percent": 14.568928074363633,
+    "candidate_effective_solid_thickness_mm": 2.331028491898181,
+    "reference_areal_mass_g_cm2": 0.992,
+    "candidate_areal_mass_g_cm2": 0.7086326615370471,
+    "candidate_to_reference_areal_mass_ratio": 0.7143451763443043
+  },
+  "interpretation": [
+    "Candidate and reference have matched first-order t/X0, not matched areal mass.",
+    "The candidate is a homogeneous effective-wall material model using porous sintered alumina density; larger-scale TPMS void volume is represented by the STL solid fraction.",
+    "The required 14.57% macro solid fraction lies in the 12.5-20% CAD volume-fraction printability interval reported for the cited DLP alumina TPMS process, but that does not certify our exact geometries.",
+    "The candidate is still provisional. Actual ceramic composition, residual porosity, as-fired density, dimensional shrinkage, minimum wall thickness, and facility acceptance are not yet measured or approved.",
+    "Do not transfer Stage-A PLA scattering results to alumina. The entire transport and classification campaign must be rerun if alumina is selected."
+  ]
+}
