@@ -82,6 +82,8 @@ The Geant4 generator now supports a separate `elsa_gaussian` profile while prese
 
 The workflow is [.github/workflows/elsa-gyroid-pilot.yml](../../.github/workflows/elsa-gyroid-pilot.yml). The corrected branch runs are [46876627264](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46876627264) and [46876799636](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46876799636); the merged-main rerun is [46883876953](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46883876953). They must complete and their artifacts must be inspected before interpreting any classification result. The Stage-A 16×8mm crop result is only retrospective crop analysis; it is not ELSA validation.
 
+The completed ELSA Gaussian-beam pilot is summarized in [reports/ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md](./reports/ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md), with machine-readable output in [reports/ELSA_GAUSSIAN_BEAM_PILOT_AUDIT_2026-12-02.json](./reports/ELSA_GAUSSIAN_BEAM_PILOT_AUDIT_2026-12-02.json). The primary 16 × 8 mm² result is 10/12 at 2.9 GeV/c and 12/12 at 3.2 GeV/c across only three held-out seed groups per energy. Treat this as an exploratory simulated pilot, not final classifier performance.
+
 The ELSA 115μs ANEMONE rolling-shutter readout creates an additional track-rate question. Do not assume the beamline's 100kHz recommendation is compatible with clean six-plane tracking; ask the ELSA operators for the usable track-association rate. See reports/ELSA_ANEMONE_RATE_AND_ROLLING_SHUTTER_FEASIBILITY_2026-12-02.md.
 
 
