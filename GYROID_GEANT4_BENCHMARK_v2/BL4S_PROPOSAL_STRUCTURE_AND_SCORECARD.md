@@ -67,14 +67,14 @@ All current coupons are 16 × 16 × 16 mm³. The CAD solid fractions are close, 
 
 ## Open items before proposal claims are frozen
 
-1. Run the manually gated Stage-B fit/validation campaign using five training and three validation seed groups at 3.2 GeV/c; review class-specific recall and score margins before deciding whether to open the final test.
+1. Run the manually gated Stage-B fit/validation campaign using five training and three validation seed groups at 3.2 GeV/c; review class-specific recall, global-summary comparison and score margins before deciding whether to open the final test.
 2. Stage B is a nominal centred-target, fixed-origin test only. If it passes, conduct a separate Stage-C translated-STL/registration robustness campaign before claiming tolerance to sample-position errors.
 3. Only after the classifier, evaluator hash, analysis window, feature set and thresholds are frozen, run the ten untouched final-test seed groups. Do not use the Stage-B final test for tuning.
 4. Obtain ELSA operator confirmation of beam profile/axis conventions, divergences, energy spread, six-plane tracking rate, the meaning of the 115 μs rolling shutter, TLU/DAQ association and detector material/response.
-4. Confirm sample holder, footprint/clearance, alignment/translation procedure and whether the desired low-rate beam is available.
-5. Obtain the exact PLA filament SDS and technical datasheet, list all additives/support/coatings/adhesives/cleaners and obtain written safety approval; PLA is not automatically accepted.
-6. Weigh and measure the four printed coupons. Either correct the CAD solid fractions to a common target or explicitly account for the current ~0.69% sheet-4 excess in material-budget analysis.
-7. Keep novelty limited to a finite-library fixed-view classification study; MCS tomography, position-resolved maps and CT-based TPMS characterization are established prior art.
+5. Confirm sample holder, footprint/clearance, alignment/translation procedure and whether the desired low-rate beam is available.
+6. Obtain the exact PLA filament SDS and technical datasheet, list all additives/support/coatings/adhesives/cleaners and obtain written safety approval; PLA is not automatically accepted.
+7. Weigh and measure the four printed coupons. Either correct the CAD solid fractions to a common target or explicitly account for the current ~0.69% sheet-4 excess in material-budget analysis.
+8. Keep novelty limited to a finite-library fixed-view classification study; MCS tomography, position-resolved maps and CT-based TPMS characterization are established prior art.
 
 ## Five-category judge scorecard
 
