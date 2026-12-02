@@ -63,7 +63,11 @@ Ask the BL4S/ELSA contact for written answers, or for referral to the operator w
 10. Is the exact PLA product described in the attached SDS/TDS acceptable under ELSA safety rules? Do not infer approval from a generic statement about PLA. Request written acceptance of the exact coupon, mass, additives and all holder/adhesive/coating materials.
 11. If PLA is not acceptable, what non-flammable material or sample form is permitted, and can the facility advise on a ceramic alternative?
 
-## D. What is not needed yet
+## D. Stage-B scope limitation
+
+The Stage-B classifier assumes a nominally centred target at (0,0) mm and uses a fixed-origin map grid with no spatial registration. It is a nominal simulation test, not an alignment-tolerance study. The earlier reduced-order sensitivity check showed that horizontal displacement can reduce classification performance. A separate Stage-C campaign must test genuinely translated STL targets and any registration method before the proposal claims tolerance to sample-position errors. ELSA must also confirm what sample-positioning accuracy its holder can achieve.
+
+## E. What is not needed yet
 
 The team does **not** need to:
 - manually run Geant4 locally;
