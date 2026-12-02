@@ -143,10 +143,16 @@ jobs:
                   "hit_coordinate_smearing_um": 3,
                   "momentum_GeV_c": 3.2,
                   "generated_events_requested": 20000,
+                  "em_option": 4,
+                  "material_mode": "pla",
+                  "material_model": "PLA_RepeatUnit_Estimate",
+                  "material_density_g_cm3": 1.24,
               }
               for key, value in expected.items():
                   if item.get(key) != value:
                       raise SystemExit(f"{path}: {key} expected {value!r}; got {item.get(key)!r}")
+              if abs(item.get("material_radiation_length_mm", 0.0) - 315.423) > 0.1:
+                  raise SystemExit(f"{path}: unexpected PLA radiation length")
           PY
 
           mkdir -p "$RUN_ROOT/preflight" "$RUN_ROOT/build"
@@ -221,6 +227,29 @@ jobs:
               raise SystemExit("Training bank is not the frozen 3.2 GeV/c configuration")
           if manifest.get("analysis_window_mm") != {"x": [-8, 8], "y": [-4, 4]}:
               raise SystemExit("Training bank window does not match frozen protocol")
+          protocol = {
+              "momentum_GeV_c": 3.2,
+              "window_mm": {"x": [-8, 8], "y": [-4, 4]},
+              "bin_width_mm": 1.0,
+              "features": "seven hit-derived spatial maps",
+              "minimum_cell_tracks": 5,
+              "primary_representation": "target_minus_empty",
+              "classifier": "mean Pearson correlation across seven maps; highest score wins",
+          }
+          protocol_sha = hashlib.sha256(json.dumps(protocol, sort_keys=True).encode()).hexdigest()
+          if manifest.get("analysis_protocol_sha256") != protocol_sha:
+              raise SystemExit("The analysis protocol changed after fit/validation")
+          expected_config = {
+              "beam_profile": "elsa_gaussian",
+              "beam_sigma_x_mm": 4.0,
+              "beam_sigma_y_mm": 2.0,
+              "beam_divergence_x_mrad_rms": 0.5,
+              "beam_divergence_y_mrad_rms": 0.2,
+              "tracker_active_size_mm": [20, 10],
+          }
+          for key, value in expected_config.items():
+              if manifest.get(key) != value:
+                  raise SystemExit(f"Training manifest has unexpected {key}")
           analysis = root / "validation_analysis.json"
           if not analysis.is_file():
               raise SystemExit("Validation analysis output is missing")
@@ -302,10 +331,16 @@ jobs:
                   "hit_coordinate_smearing_um": 3,
                   "momentum_GeV_c": 3.2,
                   "generated_events_requested": 20000,
+                  "em_option": 4,
+                  "material_mode": "pla",
+                  "material_model": "PLA_RepeatUnit_Estimate",
+                  "material_density_g_cm3": 1.24,
               }
               for key, value in expected.items():
                   if item.get(key) != value:
                       raise SystemExit(f"{path}: {key} expected {value!r}; got {item.get(key)!r}")
+              if abs(item.get("material_radiation_length_mm", 0.0) - 315.423) > 0.1:
+                  raise SystemExit(f"{path}: unexpected PLA radiation length")
           PY
 
           mkdir -p "$TEST_ROOT/preflight" "$TEST_ROOT/build"
