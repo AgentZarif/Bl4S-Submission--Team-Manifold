@@ -437,6 +437,7 @@ def main() -> None:
             "primary_representation": "target_minus_empty",
             "sensitivity_representation": "target_only",
             "classifier": "mean Pearson correlation across seven spatial maps; highest score wins",
+            "control_baseline": "position-independent seven-number global scattering summaries; nearest training-class centroid with training-only feature scaling",
             "forbidden_inputs": ["target identity as feature", "seed identity as feature", "truth_*", "target_path_mm"],
             "holdout_unit": "entire seed group",
         },
