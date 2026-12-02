@@ -8,6 +8,8 @@ The first successful v2 GitHub Actions run is [46679020972](https://github.com/A
 
 An independent VTK ray/triangle calculation compared incoming straight-ray path lengths against Geant4 primary step-length sums for six datasets. Correlations were 0.9986–0.9997 and q95 absolute discrepancies were 0.051–0.124 mm. See GEANT4_GYROID_PATH_AND_DISCRIMINATION_PILOT_2026-12-01.md.
 
+The merged-main build, STL-screen and path-comparison results are summarized in [reports/MERGED_MAIN_SMOKE_AUDIT_2026-12-02.md](./reports/MERGED_MAIN_SMOKE_AUDIT_2026-12-02.md). The run passed its software-level geometry/path gates; this does not validate the gyroid classifier.
+
 ## Critical scientific limitation
 
 A preliminary five-fold classifier using only measured incident x/y and reconstructed scattering angles achieved 24.7–28.1% accuracy for four classes (25% chance). These are one-seed smoke data, not final classifier results, but the experiment has **not yet demonstrated reliable scattering-based discrimination**. Do not use Geant4 truth path length as an experimental classifier feature.
