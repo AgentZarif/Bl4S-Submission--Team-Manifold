@@ -43,7 +43,7 @@ All current coupons are 16 × 16 × 16 mm³. The CAD solid fractions are close, 
 
 2. **Question and hypothesis.** State the architecture and pitch questions separately. Emphasize the finite library and the possibility that a single projection is insufficient.
 
-3. **Why BL4S.** A GeV electron beam and upstream/downstream tracker telescope provide the track and scattering observables required for this test. The experiment specifically uses charged-particle tracking and MCS; it is not a generic materials-science print inspection.
+8. **Why BL4S.** A GeV electron beam and upstream/downstream tracker telescope provide the track and scattering observables required for this test. The experiment specifically uses charged-particle tracking and MCS; it is not a generic materials-science print inspection.
 
 4. **Experimental setup.** Place one printed coupon at a fixed sample position between upstream and downstream tracker planes. Use a common incident-position window and acquire empty-reference data. Candidate ELSA setup: the 20 × 10 mm² ANEMONE active area, a 16 × 8 mm² analysis window and separate 2.9/3.2 GeV/c settings. The pilot used σx=4.0 mm, σy=2.0 mm and 0.5/0.2 mrad RMS divergences, but these are scenario inputs, not operator-confirmed beam settings. Do not promise a rotator, low-rate tracking or a particular telescope layout until ELSA confirms it.
 
@@ -68,7 +68,8 @@ All current coupons are 16 × 16 × 16 mm³. The CAD solid fractions are close, 
 ## Open items before proposal claims are frozen
 
 1. Run the manually gated Stage-B fit/validation campaign using five training and three validation seed groups at 3.2 GeV/c; review class-specific recall and score margins before deciding whether to open the final test.
-2. Only after the classifier, evaluator hash, analysis window, feature set and thresholds are frozen, run the ten untouched final-test seed groups. Do not use the Stage-B final test for tuning.
+2. Stage B is a nominal centred-target, fixed-origin test only. If it passes, conduct a separate Stage-C translated-STL/registration robustness campaign before claiming tolerance to sample-position errors.
+3. Only after the classifier, evaluator hash, analysis window, feature set and thresholds are frozen, run the ten untouched final-test seed groups. Do not use the Stage-B final test for tuning.
 3. Obtain ELSA operator confirmation of beam profile/axis conventions, divergences, energy spread, six-plane tracking rate, the meaning of the 115 μs rolling shutter, TLU/DAQ association and detector material/response.
 4. Confirm sample holder, footprint/clearance, alignment/translation procedure and whether the desired low-rate beam is available.
 5. Obtain the exact PLA filament SDS and technical datasheet, list all additives/support/coatings/adhesives/cleaners and obtain written safety approval; PLA is not automatically accepted.
