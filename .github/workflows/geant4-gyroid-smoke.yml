@@ -31,6 +31,10 @@ jobs:
           mkdir -p results/mesh_audit
           python analysis/audit_stls.py --geometry-dir geometry --output results/mesh_audit/mesh_audit.json
 
+      - name: Parse manually gated Stage-B workflow YAML
+        run: |
+          ruby -e 'require "yaml"; YAML.parse_file("../.github/workflows/stageb-elsa-independent-validation.yml"); puts "Stage-B workflow YAML parses successfully"'
+
       - name: Run Python regression tests
         run: python -m unittest discover -s tests -v
 
