@@ -289,6 +289,8 @@ jobs:
               raise SystemExit("The fit/validation bank does not use the frozen fixed-origin classifier")
           if manifest.get("decision_thresholds") != protocol["decision_thresholds"]:
               raise SystemExit("Decision thresholds in the training manifest do not match the hashed protocol")
+          if manifest.get("control_baseline") != protocol["control_baseline"]:
+              raise SystemExit("The global-summary control baseline does not match the hashed protocol")
           expected_config = {
               "beam_profile": "elsa_gaussian",
               "beam_sigma_x_mm": 4.0,
