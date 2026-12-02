@@ -79,3 +79,11 @@ Download the Actions artifact from run 46883877174. Key files:
 - `opt3/` and `opt4/` — representative run logs, metadata, hit CSVs and angle analyses.
 
 The complete raw result is retained in the GitHub Actions artifact; this report is a numerical summary, not a replacement for the artifact.
+
+## Merge reproducibility comparison
+
+The artifact from pre-merge branch smoke run [46876799638](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46876799638), artifact ID `15601046751`, was compared with the merged-main artifact from run 46883877174, artifact ID `15604702591`.
+
+Both archives contain the same 49 file paths. **47 of 49 files are byte-for-byte identical**, including the complete path-crosscheck JSON, mesh audit, test log, material metadata, representative target hit CSVs, angle-analysis JSONs, run logs, and compiled build logs. The only two differences are the CMake configure logs, each differing only in the reported wall time for the final configure step (1.0 s versus 1.5 s for EM Option 4; 1.0 s versus 1.3 s for EM Option 3).
+
+This confirms that the merged-main revision reproduces the earlier successful smoke outputs for the fixed seeds and configuration. It is a software/run reproducibility comparison, not an independent-seed physics validation.
