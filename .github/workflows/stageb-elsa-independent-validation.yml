@@ -1,6 +1,13 @@
 name: Stage-B ELSA independent gyroid validation
 
 on:
+  # One-time controlled launch hook. Only the dedicated trigger-file push
+  # starts the fit/validation phase; no push event can open final_test.
+  push:
+    branches:
+      - main
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/STAGEB_RUN_FIT_VALIDATION.trigger"
   workflow_dispatch:
     inputs:
       phase:
@@ -78,7 +85,7 @@ jobs:
           cmake --build build-stageB-opt4 --parallel 2 2>&1 | tee results/stageB/build/build-opt4.log
 
       - name: Run training and validation seed groups
-        if: ${{ inputs.phase == 'fit_validation' }}
+        if: ${{ github.event_name == 'push' || inputs.phase == 'fit_validation' }}
         run: |
           set -euo pipefail
           ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
@@ -509,7 +516,7 @@ jobs:
           PY
 
       - name: Upload fit/validation artifact
-        if: ${{ always() && inputs.phase == 'fit_validation' }}
+        if: ${{ always() && (github.event_name == 'push' || inputs.phase == 'fit_validation') }}
         uses: actions/upload-artifact@v4
         with:
           name: stageb-fit-validation
