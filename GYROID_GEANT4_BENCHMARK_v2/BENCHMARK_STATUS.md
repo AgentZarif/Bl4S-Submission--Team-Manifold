@@ -137,3 +137,6 @@ The ELSA ANEMONE telescope specifies a 115 μs rolling shutter. The beamline doc
 ## Material comparison
 
 A Geant4 11.4.3 EM Option 4 material probe compared provisional PLA and effective sintered-alumina wall models in [run 46873959766](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46873959766). The archived X0 comparison gives a first-order 14.5689% alumina macro solid fraction to match the current 50%-solid PLA t/X0 budget. This is not equal areal mass, not a manufactured coupon, and not evidence that the exact 4 mm sheet geometry is printable. See [material review](./reports/SAMPLE_MATERIAL_FIRE_SAFETY_AND_RADIATION_LENGTH_REVIEW_2026-12-02.md).
+
+
+ELSA facility-specific constraints are documented in `GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_FACILITY_FEASIBILITY_AUDIT_2026-12-02.md`, including beam scenario assumptions, ANEMONE active area, rolling-shutter rate question and required operator confirmations.
