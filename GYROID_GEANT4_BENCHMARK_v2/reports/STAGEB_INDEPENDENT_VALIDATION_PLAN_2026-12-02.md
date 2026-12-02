@@ -83,3 +83,31 @@ Proceed toward a proposal claim of reliable architecture discrimination only if:
 If network-vs-sheet works but pitch classification fails, narrow the research question to architecture discrimination. If sheet-4 remains confused with network-8, do not conceal it by reporting only binary averages; either refine the physical target library or reduce the claim to the distinctions actually supported.
 
 If the detector-only map classifier fails, revisit the scientific question before scaling simulation further. Do not use Geant4 truth path length as a proxy for an observable.
+
+
+## Stage-A nuisance scan update (2 December 2026)
+
+A post-pilot reduced-order stress test has now been added in [STAGEA_NUISANCE_SENSITIVITY_2026-12-02.md](./STAGEA_NUISANCE_SENSITIVITY_2026-12-02.md). It reprocessed the existing six-plane hits, without Geant4 re-transport.
+
+Effective hit resolution:
+- 3 μm baseline: 11/12 correct.
+- 5 μm: 10/12.
+- 7 μm: 9/12.
+
+Horizontal map displacement of held-out target runs:
+- 0.1–0.3 mm: 11/12 in this pilot.
+- 0.4 mm: 8/12.
+- 0.5 mm: 7/12.
+- 0.6–0.9 mm: 6/12.
+- 1.0 mm: 4/12.
+
+The response is not monotonic at sub-bin shifts, which is consistent with sensitivity to the hard 1 mm grid phase. A 0.5 mm y-only shift retained 11/12, while a 0.5 mm shift in both axes gave 8/12. These are not measured mechanical tolerances; translation was applied to reconstructed x0/y0 while holding scattering angles fixed.
+
+**Stage-B requirements are therefore strengthened:**
+1. Include randomized x/y sample offsets and a translated-STL Geant4 run, not only coordinate relabelling.
+2. Compare a frozen, bounded spatial-registration fit against fixed-origin maps. Train/validation seeds may be used to choose the registration strategy; final test seeds may not.
+3. Test bin-grid phase sensitivity and a smoothed/continuous map representation.
+4. Include 3, 5 and 7 μm independent hit noise, then separate correlated plane-alignment errors.
+5. Report four-class performance and class-specific recall, especially sheet-4 mm, both before and after registration.
+
+Do not freeze the final test protocol until the alignment/registration strategy is fixed on validation seeds.
