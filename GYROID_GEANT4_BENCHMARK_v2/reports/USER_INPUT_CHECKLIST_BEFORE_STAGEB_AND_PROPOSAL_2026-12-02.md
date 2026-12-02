@@ -22,7 +22,7 @@ These are **simulation assumptions**, not ELSA-confirmed settings or physical sa
 2. Select **Stage-B ELSA independent gyroid validation**.
 3. Choose phase **fit_validation** and start the workflow. Leave the other inputs at their defaults.
 4. The workflow runs five training seed groups and three validation seed groups: 40 Geant4 runs and 800,000 primaries total. Its artifact is named `stageb-fit-validation`.
-5. Inspect `validation_analysis.json` in that artifact. Check the overall and balanced accuracy, each class's recall, especially sheet-4 mm, the score margins, the valid-cell counts and the target-only sensitivity result. Do not open the final-test phase just because the job completed successfully.
+5. Inspect `validation_analysis.json` in that artifact. Check the overall and balanced accuracy, each class's recall, especially sheet-4 mm, the score margins, the valid-cell counts and the target-only sensitivity result. Also compare the position-independent global-summary baseline with the spatial-map classifier on those same held-out seed groups. Do not open the final-test phase just because the job completed successfully.
 6. Only after the validation result and protocol are reviewed, return to the same workflow and choose **final_test**. Enter the successful fit/validation Actions run ID in `fit_validation_run_id`, and set `confirm_final_test` to true. The workflow verifies the training artifact hashes, source/evaluator freeze, material model and run metadata before generating the ten untouched test seed groups.
 7. Do not change the evaluator, window, bins, features, threshold or CADs after opening final-test data. A changed method requires a new untouched test bank.
 
