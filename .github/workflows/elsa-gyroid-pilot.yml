@@ -1,0 +1,75 @@
+name: ELSA Gaussian-beam gyroid pilot
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'GYROID_GEANT4_BENCHMARK_v2/src/**'
+      - 'GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageA_rectangular_windows.py'
+      - 'GYROID_GEANT4_BENCHMARK_v2/geometry/**'
+      - 'GYROID_GEANT4_BENCHMARK_v2/CMakeLists.txt'
+      - 'GYROID_GEANT4_BENCHMARK_v2/environment.yml'
+      - '.github/workflows/elsa-gyroid-pilot.yml'
+
+jobs:
+  elsa-gaussian-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash -el {0}
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: GYROID_GEANT4_BENCHMARK_v2/environment.yml
+          cache-environment: true
+
+      - name: Audit four PLA gyroid STL geometries
+        run: python analysis/audit_stls.py --geometry-dir geometry --output results/mesh_audit/mesh_audit.json
+
+      - name: Build Geant4 EM Option 4
+        run: |
+          set -o pipefail
+          mkdir -p results/build
+          cmake -S . -B build-opt4 -G Ninja -DCMAKE_BUILD_TYPE=Release -DGYROID_EM_OPTION=4 2>&1 | tee results/build/configure-opt4.log
+          cmake --build build-opt4 --parallel 2 2>&1 | tee results/build/build-opt4.log
+
+      - name: Run ELSA secondary-user Gaussian-beam scenarios
+        run: |
+          declare -A STL=(
+            [network4]=geometry/network_4mm_submission_centered.stl
+            [network8]=geometry/network_8mm_submission_centered.stl
+            [sheet4]=geometry/sheet_4mm_submission_centered.stl
+            [sheet8]=geometry/sheet_8mm_submission_centered.stl
+          )
+          for setting in 2p9 3p2; do
+            if [ "$setting" = "2p9" ]; then
+              momentum=2.9
+              seeds=(202612201 202612202 202612203)
+            else
+              momentum=3.2
+              seeds=(202612211 202612212 202612213)
+            fi
+            for seed in "${seeds[@]}"; do
+              mkdir -p "results/elsa/$setting/empty/seed-$seed"
+              (cd "results/elsa/$setting/empty/seed-$seed" && "$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2/build-opt4/gyroid_g4" 10000 empty "$seed" "$momentum" pla elsa_gaussian 4.0 2.0 0.5 0.2)
+              for shape in network4 network8 sheet4 sheet8; do
+                mkdir -p "results/elsa/$setting/targets/$shape/seed-$seed"
+                (cd "results/elsa/$setting/targets/$shape/seed-$seed" && "$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2/build-opt4/gyroid_g4" 10000 "$shape" "$seed" "$momentum" "$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2/${STL[$shape]}" pla elsa_gaussian 4.0 2.0 0.5 0.2)
+              done
+            done
+            python reports/evaluate_stageA_rectangular_windows.py --results-dir "results/elsa/$setting" --seeds ${seeds[*]} --bin-width-mm 1.0 --output "results/elsa/$setting/rectangular_window_analysis.json"
+          done
+
+      - name: Upload ELSA pilot data and analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elsa-gaussian-gyroid-pilot
+          path: |
+            GYROID_GEANT4_BENCHMARK_v2/results/elsa/**/*.csv
+            GYROID_GEANT4_BENCHMARK_v2/results/elsa/**/*.json
+            GYROID_GEANT4_BENCHMARK_v2/results/build/*.log
+          if-no-files-found: warn

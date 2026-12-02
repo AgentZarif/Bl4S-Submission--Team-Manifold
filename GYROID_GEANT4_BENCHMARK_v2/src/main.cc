@@ -28,6 +28,9 @@ int main(int argc, char** argv) {
   double momentumGeV = 2.5;
   std::string stlPath;
   std::string materialMode = "pla";
+  std::string beamProfile = "uniform_disk";
+  double beamSigmaXmm = 4.0, beamSigmaYmm = 2.0;
+  double beamDivergenceXMrad = 1.0, beamDivergenceYMrad = 1.0;
   if (argc >= 2) events = std::max(1, std::atoi(argv[1]));
   if (argc >= 3) geometry = argv[2];
   if (argc >= 4) seed = std::strtol(argv[3], nullptr, 10);
@@ -41,16 +44,30 @@ int main(int argc, char** argv) {
     if (argc >= 6) stlPath = argv[5];
     if (argc >= 7) materialMode = argv[6];
   } else if (argc >= 6) {
-    // For empty/slab material-property checks, argv[5] is the material mode.
+    // For empty/slab runs, argv[5] is the material mode.
     materialMode = argv[5];
   }
 
+  const int beamArg = isMesh ? 7 : 6;
+  if (argc > beamArg) beamProfile = argv[beamArg];
+  if (argc > beamArg+1) beamSigmaXmm = std::strtod(argv[beamArg+1], nullptr);
+  if (argc > beamArg+2) beamSigmaYmm = std::strtod(argv[beamArg+2], nullptr);
+  if (argc > beamArg+3) beamDivergenceXMrad = std::strtod(argv[beamArg+3], nullptr);
+  if (argc > beamArg+4) beamDivergenceYMrad = std::strtod(argv[beamArg+4], nullptr);
+
   const bool isValidMaterial = materialMode == "pla" || materialMode == "alumina";
+  const bool isValidBeam = beamProfile == "uniform_disk" || beamProfile == "elsa_gaussian";
+  const bool isValidBeamConfig =
+      beamProfile == "uniform_disk" ||
+      (beamSigmaXmm > 0.0 && beamSigmaYmm > 0.0);
   if ((!isEmpty && !isSlab && !isMesh) || seed <= 0 || momentumGeV <= 0.0 ||
-      !isValidMaterial || (isMesh && stlPath.empty()) || (!isMesh && !stlPath.empty())) {
+      !isValidMaterial || !isValidBeam || !isValidBeamConfig ||
+      beamDivergenceXMrad < 0.0 || beamDivergenceYMrad < 0.0 ||
+      (isMesh && stlPath.empty()) || (!isMesh && !stlPath.empty())) {
     std::cerr << "Usage: gyroid_g4 [events] [empty|slab|network4|network8|sheet4|sheet8] "
-                 "[seed] [momentum_GeV_c] [stl_path_for_mesh] [material: pla|alumina]\n"
-                 "For empty/slab material metadata runs, provide material as argument 5.\n";
+                 "[seed] [momentum_GeV_c] [stl_path_for_mesh] [material: pla|alumina] "
+                 "[beam: uniform_disk|elsa_gaussian] [sigmaX_mm sigmaY_mm divX_mrad divY_mrad]\n"
+                 "For empty/slab runs, provide material as argument 5 and beam profile as argument 6.\n";
     return 2;
   }
 
@@ -72,13 +89,23 @@ int main(int argc, char** argv) {
          << " seed=" << seed
          << " momentum_GeV_c=" << momentumGeV
          << " material=" << materialMode
+         << " beam_profile=" << beamProfile
+         << " beam_sigma_x_mm=" << beamSigmaXmm
+         << " beam_sigma_y_mm=" << beamSigmaYmm
+         << " beam_divergence_x_mrad=" << beamDivergenceXMrad
+         << " beam_divergence_y_mrad=" << beamDivergenceYMrad
+         << " tracker_active_size_x_mm=20"
+         << " tracker_active_size_y_mm=" << (beamProfile == "elsa_gaussian" ? 10 : 20)
          << " stl_path=" << (stlPath.empty() ? "none" : stlPath)
          << G4endl;
 
+  const double trackerHalfYmm = (beamProfile == "elsa_gaussian") ? 5.0 : 10.0;
   auto runManager = std::make_unique<G4RunManager>();
-  runManager->SetUserInitialization(new DetectorConstruction(geometry, stlPath, materialMode));
+  runManager->SetUserInitialization(new DetectorConstruction(geometry, stlPath, materialMode, trackerHalfYmm));
   runManager->SetUserInitialization(new GyroidPhysicsList());
-  runManager->SetUserInitialization(new ActionInitialization(momentumGeV));
+  runManager->SetUserInitialization(new ActionInitialization(
+      momentumGeV, beamProfile, beamSigmaXmm, beamSigmaYmm,
+      beamDivergenceXMrad, beamDivergenceYMrad));
   runManager->Initialize();
 
   const std::string geantMaterialName =

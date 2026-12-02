@@ -153,7 +153,10 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--bin-width-mm",type=float,default=1.)
     p.add_argument("--min-cell-tracks",type=int,default=5)
+    p.add_argument("--seeds",type=int,nargs="+",default=list(SEEDS))
     a=p.parse_args()
+    global SEEDS
+    SEEDS=tuple(a.seeds)
     targets,empty={},{}
     for s in SEEDS:
         empty[s]=read_reconstruct(a.results_dir/"empty"/f"seed-{s}"/"hits_empty.csv")

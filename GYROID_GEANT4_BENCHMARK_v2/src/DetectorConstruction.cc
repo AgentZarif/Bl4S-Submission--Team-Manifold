@@ -20,10 +20,16 @@
 
 DetectorConstruction::DetectorConstruction(std::string geometryMode,
                                            std::string stlPath,
-                                           std::string materialMode)
+                                           std::string materialMode,
+                                           double trackerHalfYmm)
   : geometryMode_(std::move(geometryMode)),
     stlPath_(std::move(stlPath)),
-    materialMode_(std::move(materialMode)) {}
+    materialMode_(std::move(materialMode)),
+    trackerHalfYmm_(trackerHalfYmm) {
+  if (trackerHalfYmm_ <= 0.0 || trackerHalfYmm_ > 10.0) {
+    throw std::invalid_argument("Tracker half-height must be in (0,10] mm");
+  }
+}
 
 G4VPhysicalVolume* DetectorConstruction::Construct() {
   auto* nist = G4NistManager::Instance();
@@ -32,8 +38,8 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
 
   G4Material* targetMaterial = nullptr;
   if (materialMode_ == "pla") {
-    // Provisional repeat-unit model. Replace with the exact approved filament
-    // formulation and measured printed density before any facility claim.
+    // Provisional repeat-unit model; replace with approved filament formulation
+    // and measured printed density before any facility-specific proposal claim.
     auto* carbon = nist->FindOrBuildElement("C");
     auto* hydrogen = nist->FindOrBuildElement("H");
     auto* oxygen = nist->FindOrBuildElement("O");
@@ -43,8 +49,8 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
     pla->AddElement(oxygen, 2);
     targetMaterial = pla;
   } else if (materialMode_ == "alumina") {
-    // Candidate fired DLP-alumina model. Density is the published bulk density
-    // of one sintered TPMS ceramic process (3.04 g/cm3), not a project measurement.
+    // Candidate porous sintered-alumina effective wall material. Density is
+    // literature-based, not a measurement of a project sample.
     auto* aluminium = nist->FindOrBuildElement("Al");
     auto* oxygen = nist->FindOrBuildElement("O");
     auto* alumina = new G4Material("Al2O3_DLP_Sintered_Approx", 3.04*g/cm3, 2);
@@ -63,7 +69,6 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
   if (geometryMode_ != "empty") {
     G4VSolid* targetSolid = nullptr;
     if (geometryMode_ == "slab") {
-      // 16 x 16 x 8 mm homogeneous calibration control.
       targetSolid = new G4Box("MaterialSlabSolid", 8.*mm, 8.*mm, 4.*mm);
     } else if (geometryMode_ == "network4" || geometryMode_ == "network8" ||
                geometryMode_ == "sheet4" || geometryMode_ == "sheet8") {
@@ -84,9 +89,11 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
            << " volume_mm3=" << targetSolid->GetCubicVolume()/mm3 << G4endl;
   }
 
-  // Six provisional silicon tracker planes: three before and three after target.
+  // Six provisional silicon planes. The ELSA scenario uses a 20 x 10 mm area;
+  // the DESY-like default retains the 20 x 20 mm area. Plane z positions and
+  // silicon thickness remain placeholders pending facility confirmation.
   constexpr G4double planeHalfX = 10.*mm;
-  constexpr G4double planeHalfY = 10.*mm;
+  const G4double planeHalfY = trackerHalfYmm_*mm;
   constexpr G4double planeHalfZ = 25.*um;
   auto* planeSolid = new G4Box("TrackerPlaneSolid", planeHalfX, planeHalfY, planeHalfZ);
   auto* planeLV = new G4LogicalVolume(planeSolid, silicon, "TrackerPlaneLV");
