@@ -58,15 +58,22 @@ class StageBFixedWindowTests(unittest.TestCase):
         def fake_group(seed):
             empty_counts = np.full((16, 8), 30, dtype=int)
             empty_metrics = {name: np.zeros((16, 8), dtype=float) for name in stageb.FEATURES}
-            empty = {"counts": empty_counts, "metrics": empty_metrics, "tracks": 30 * 128}
+            empty = {
+                "counts": empty_counts,
+                "metrics": empty_metrics,
+                "tracks": 30 * 128,
+                "global_summary": np.zeros(len(stageb.FEATURES), dtype=float),
+            }
             targets = {}
             for index, geometry in enumerate(stageb.GEOMETRIES):
                 base = rng.normal(size=(16, 8)) + index * np.linspace(0.0, 1.0, 128).reshape(16, 8)
                 metrics = {name: base + rng.normal(scale=0.01, size=(16, 8)) for name in stageb.FEATURES}
+                global_values = np.full(len(stageb.FEATURES), index * 0.3, dtype=float) + rng.normal(scale=0.02, size=len(stageb.FEATURES))
                 targets[geometry] = {
                     "counts": np.full((16, 8), 30, dtype=int),
                     "metrics": metrics,
                     "tracks": 30 * 128,
+                    "global_summary": global_values,
                 }
             return {"empty": empty, "targets": targets}
         training = {s: fake_group(s) for s in (1, 2, 3)}
@@ -77,6 +84,39 @@ class StageBFixedWindowTests(unittest.TestCase):
         self.assertEqual(len(result["per_seed_group_accuracy"]), 2)
         self.assertIn("seed_group_bootstrap_95_percent_interval_accuracy", result)
         self.assertIn("within_seed_label_permutation_test", result)
+
+    def test_global_summary_baseline_uses_same_heldout_seed_groups(self):
+        rng = np.random.default_rng(43)
+
+        def fake_group(seed):
+            empty = {
+                "counts": np.full((16, 8), 30, dtype=int),
+                "metrics": {name: np.zeros((16, 8), dtype=float) for name in stageb.FEATURES},
+                "tracks": 30 * 128,
+                "global_summary": np.zeros(len(stageb.FEATURES), dtype=float),
+            }
+            targets = {}
+            for index, geometry in enumerate(stageb.GEOMETRIES):
+                targets[geometry] = {
+                    "counts": np.full((16, 8), 30, dtype=int),
+                    "metrics": {name: np.zeros((16, 8), dtype=float) for name in stageb.FEATURES},
+                    "tracks": 30 * 128,
+                    "global_summary": np.full(len(stageb.FEATURES), index + rng.normal(scale=0.01)),
+                }
+            return {"empty": empty, "targets": targets}
+
+        training = {seed: fake_group(seed) for seed in (1, 2, 3)}
+        evaluation = {seed: fake_group(seed) for seed in (10, 11)}
+        result = stageb.evaluate_global_summary(training, evaluation, "target_minus_empty")
+        self.assertEqual(result["total"], 8)
+        self.assertEqual(result["correct"], 8)
+        self.assertEqual(len(result["per_seed_group_accuracy"]), 2)
+        self.assertEqual(result["confusion_matrix_actual_rows_predicted_columns"], [
+            [2, 0, 0, 0],
+            [0, 2, 0, 0],
+            [0, 0, 2, 0],
+            [0, 0, 0, 2],
+        ])
 
 
 if __name__ == "__main__":
