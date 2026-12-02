@@ -109,23 +109,44 @@ Official sources:
 
 ## 8. Geant4-derived radiation-length comparison: first result
 
-The review branch now builds and runs both material definitions using the same Geant4 11.4.3 EM Option 4 build. The comparison step completed successfully in Actions run [46873959766](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46873959766).
+The review branch successfully built and ran both material definitions in the same Geant4 11.4.3 EM Option 4 build. The full CI run and archived artifact are:
+- Actions run [46873959766](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46873959766)
+- Artifact ID 15599373380, archived in the workflow.
 
-The C++ Geant4 material-property output for the provisional models was:
-- PLA repeat-unit approximation (C3H4O2), density 1.24 g/cm³: X0 = 315.424 mm (from the previous validated slab logs).
-- Al2O3_DLP_Sintered_Approx, elemental Al2O3, density 3.04 g/cm³: X0 = 91.9075 mm and mass radiation length 27.9399 g/cm².
+The **exact archived Geant4 metadata** gives:
 
-Matching the effective (t/X_0) of a 16 mm target at 50% PLA solid fraction gives:
+| Geant4 material model | Density (g/cm³) | Radiation length X0 (mm) | Mass radiation length (g/cm²) |
+|---|---:|---:|---:|
+| PLA_RepeatUnit_Estimate (C3H4O2) | 1.24 | 315.423 | 39.112452 |
+| Al2O3_DLP_Sintered_Approx | 3.04 | 91.9075 | 27.93988 |
+
+For the candidate alumina, 3.04 g/cm³ is **not the theoretical density of fully dense α-Al2O3**. It is the effective bulk density reported for the sintered ceramic wall material in the cited DLP TPMS study (relative density about 76.27%, with residual microporosity). The Geant4 model therefore treats the ceramic wall as a homogeneous effective Al2O3 material at 3.04 g/cm³; the larger-scale void space of the gyroid is represented separately by the STL solid-volume fraction. This is a two-scale homogenization approximation. The paper also reports trace spinel and manufacturing-dependent shrinkage, which the simplified pure-Al2O3 model does not represent.
+
+Matching the first-order radiation-length budget of a 16 mm target at 50% PLA solid fraction gives:
 
 [
-f_{\mathrm{Al_2O_3}}=0.50\frac{91.9075}{315.424}=0.14569\approx14.57\%.
+\left(\frac{t}{X_0}\right)_{\rm PLA}
+=\frac{0.50\times16}{315.423}
+=0.0253628,
+\qquad
+f_{\rm Al_2O_3}
+=0.50\frac{91.9075}{315.423}
+=0.145689
+\approx14.5689\%.
 ]
 
-The matched radiation-length budget is (t/X_0\approx0.02536). The corresponding idealized areal masses are about 0.992 g/cm² for the 50%-solid PLA model and 0.709 g/cm² for the 14.57%-solid alumina model. Thus equal (t/X_0) is deliberately **not** equal areal mass.
+The candidate's effective ceramic-wall thickness would be about 2.331 mm within a 16 mm coupon. The idealized areal masses would be:
+- PLA reference: 0.992 g/cm²;
+- alumina candidate at matched t/X0: 0.70863 g/cm².
 
-This value is now derived from the actual Geant4-computed X0 for these two provisional material models, rather than from an element-mixture hand estimate. It is still not a manufactured sample: actual sintered density, porosity, shrinkage, feature dimensions and facility acceptance have not been measured.
+Thus equal (t/X_0) is deliberately **not** equal areal mass. The target is matched first-order radiation-length budget, because that is more directly relevant to multiple scattering.
 
-The 14.57% estimate lies within the 12.5–20% relative-volume range that Santos et al. report as printable/open-porosity range for their particular alumina DLP TPMS geometries. Their paper is:
+The 14.5689% macro solid-volume fraction lies within the 12.5–20% CAD volume-fraction range used for the particular DLP alumina TPMS structures in Santos et al. The paper reports 15 × 15 × 15 mm³ TPMS parts, 100 μm layer resolution, debinding/sintering at 1600 °C, and substantial anisotropic shrinkage; it does not demonstrate our exact 4 mm/8 mm sheet and network geometries. The paper is:
+
 S. Santos, C. Matos, I. Duarte, S. M. Olhero & G. Miranda, “Effect of TPMS reinforcement on the mechanical properties of aluminium–alumina interpenetrating phase composites,” *Progress in Additive Manufacturing* 10, 1187–1199 (2025; published online 18 June 2024), DOI: https://doi.org/10.1007/s40964-024-00698-7.
 
-This does not establish our exact 4 mm/8 mm network and sheet coupons are printable at 14.57%, or that the as-fired density will be 3.04 g/cm³. The citation demonstrates a candidate manufacturing route, not a quote or promise from a supplier.
+The matching calculation is archived as [GEANT4_PLA_TO_ALUMINA_X0_MATCH_2026-12-02.json](./GEANT4_PLA_TO_ALUMINA_X0_MATCH_2026-12-02.json) and is reproduced by [calculate_material_match.py](./calculate_material_match.py).
+
+**What this validates:** the two provisional Geant4 material models have been instantiated in one build, their radiation lengths have been read from Geant4, and a first-order t/X0-equivalent macro solid fraction has been calculated reproducibly.
+
+**What this does not validate:** actual ceramic composition, residual porosity, as-fired wall density, the exact gyroid printability at 14.57%, as-built geometry/shrinkage, sample safety approval, or experimental scattering performance. The required 14.57% is a design starting point only. The actual ceramic process and material would need a supplier or university partner, printed coupons, measured dimensions/mass/density, and a new Geant4 transport/classification campaign.
