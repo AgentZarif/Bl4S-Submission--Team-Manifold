@@ -19,7 +19,10 @@ The first successful v2 Actions run [46679020972](https://github.com/AgentZarif/
 
 - [Geant4 v2 benchmark status](./GYROID_GEANT4_BENCHMARK_v2/BENCHMARK_STATUS.md)
 - [ELSA Gaussian-beam pilot results and audit](./GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md)
-- [Machine-readable ELSA pilot audit](./GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_GAUSSIAN_BEAM_PILOT_AUDIT_2026-12-02.json)
+- [Position-independent global-summary control](./GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json)
+- [Stage-B independent validation protocol](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md)
+- [Stage-B fixed-window evaluator](./GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageB_fixed_window.py)
+- [Stage-B manually gated workflow](./.github/workflows/stageb-elsa-independent-validation.yml)
 - [Merged-main Geant4 smoke and path audit](./GYROID_GEANT4_BENCHMARK_v2/reports/MERGED_MAIN_SMOKE_AUDIT_2026-12-02.md)
 - [Path-validation and detector-only classification pilot](./GYROID_GEANT4_BENCHMARK_v2/GEANT4_GYROID_PATH_AND_DISCRIMINATION_PILOT_2026-12-01.md)
 - [Literature and novelty scope](./GYROID_GEANT4_BENCHMARK_v2/LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md)
