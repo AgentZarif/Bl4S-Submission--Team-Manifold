@@ -72,3 +72,12 @@ A reduced-order sensitivity script is available at reports/reproduce_stageA_nuis
 ## Prior art and novelty boundary
 
 Track-based GeV-electron MCS tomography and position-resolved scattering maps were already demonstrated by Jansen & Schütze (2018). X-ray CT has also been applied to printed gyroids/TPMS. The present work must therefore be framed as a finite-library, fixed-view classification study—not a new tomography technique or a replacement for CT. See reports/PRIOR_ART_AND_NOVELTY_BOUNDARY_2026-12-02.md for the reviewed references and claim-by-claim boundary.
+
+
+## ELSA-specific simulation mode
+
+The Geant4 generator now supports a separate `elsa_gaussian` profile while preserving the old `uniform_disk` default. In ELSA mode the tracker active area is set to 20 × 10 mm²; the candidate scenario uses Gaussian σx=4mm, σy=2mm and divergences 0.5/0.2mrad at 2.9 and 3.2GeV/c. These inputs are provisional, not confirmed machine settings.
+
+The workflow is [.github/workflows/elsa-gyroid-pilot.yml](../../.github/workflows/elsa-gyroid-pilot.yml). Its current runs are 46876627264 and 46876799636. They must complete and their artifacts must be inspected before interpreting any classification result. The Stage-A 16×8mm crop result is only retrospective crop analysis; it is not ELSA validation.
+
+The ELSA 115μs ANEMONE rolling-shutter readout creates an additional track-rate question. Do not assume the beamline's 100kHz recommendation is compatible with clean six-plane tracking; ask the ELSA operators for the usable track-association rate. See reports/ELSA_ANEMONE_RATE_AND_ROLLING_SHUTTER_FEASIBILITY_2026-12-02.md.
