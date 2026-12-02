@@ -108,3 +108,9 @@ Exploratory score (12 held-out maps from three seed groups):
 The non-monotonic sub-bin response is consistent with sensitivity to the hard 1 mm grid phase and finite map statistics. Do not interpolate this into a mechanical alignment tolerance. Stage B now needs randomized x/y offsets, true translated-STL Geant4 runs, grid-phase tests or continuous/smoothed maps, independent hit resolution scenarios, and registration strategy selection on training/validation seeds only.
 
 Full discussion: [Stage-A nuisance report](./reports/STAGEA_NUISANCE_SENSITIVITY_2026-12-02.md). The current Stage-B plan includes these gates.
+
+## Prior-art / novelty boundary (2 December 2026)
+
+A targeted literature review has confirmed that the basic method is established prior art: Jansen & Schütze (2018) demonstrated GeV-electron track-based multiple-scattering tomography with position-resolved angular-variance maps and multi-angle reconstruction. The 2024 electronCT work is another MCS-based projection/tomography approach using a different pencil-beam/single-downstream-layer setup. X-ray CT has already been used to characterize printed gyroid/TPMS structures, including a multi-method TPMS quality-assessment paper published 1 December 2026.
+
+Therefore this project must not claim to invent MCS tomography, position-resolved scattering maps, single-view full 3D reconstruction, or superiority to CT. The potential contribution is narrower: a controlled fixed-view, detector-only classification test of a finite library of nominally material-matched gyroid architecture/pitch variants. This remains provisional pending a broader systematic search. See [prior-art review](./reports/PRIOR_ART_AND_NOVELTY_BOUNDARY_2026-12-02.md).
