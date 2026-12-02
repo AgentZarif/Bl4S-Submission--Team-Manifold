@@ -95,7 +95,7 @@ If PLA is refused, use the ceramic fallback only after identifying a real DLP/si
 
 ## 6. Required before ELSA can be called feasible
 
-1. Complete and inspect the 2.9/3.2 GeV independent-seed Geant4 pilot.
+1. ~~Complete and inspect the 2.9/3.2 GeV pilot.~~ Completed in Actions runs 46876627264, 46876799636 and 46883876953; see [ELSA pilot results](./ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md). Independent Stage-B validation is still required.
 2. Confirm the actual ELSA beam profile and axis conventions; tune σx/σy/divergences to operator advice.
 3. Obtain plane z positions, material budget, efficiency and detector response details.
 4. Obtain the demonstrated ANEMONE/TLU track rate and rolling-shutter hit-association model.
@@ -137,3 +137,17 @@ The two momentum settings must be reported separately. Do not pool their maps or
 ## 9. Run-metadata completeness note
 
 The current C++ `run_metadata.json` records the geometry, seed, momentum, material model and material radiation length, but it does not yet serialize the ELSA beam-profile name, Gaussian widths, angular divergences or tracker active dimensions. Those ELSA inputs are defined by the version-controlled workflow command and the source revision, so the present run remains reproducible from the repository; however, a downloaded per-run metadata file is not self-describing. Add these fields to the run metadata before the next full validation campaign, and include the analysis-window/binning settings in a separate analysis manifest.
+
+## 10. Completed ELSA Gaussian-beam pilot (2 December 2026)
+
+The first ELSA-style simulation pilot is now complete. Three successful Actions campaigns used the same three seed groups at each energy, four gyroid target geometries plus a matched empty control, and 10,000 primaries per run. The merged-main campaign used 300,000 primaries total.
+
+On the preselected 16 × 8 mm² window with 1 mm bins:
+- 2.9 GeV/c: 10/12 held-out-seed class assignments correct; sheet-4 mm recall 1/3.
+- 3.2 GeV/c: 12/12 assignments correct; all four classes recalled 3/3, but sheet-4 mm top-versus-runner-up margins were only 0.0206, 0.0354 and 0.0506.
+
+Independent reconstruction from the raw tracker CSVs found 125–128 of 128 cells with at least five tracks for each target/seed map, with at least 125 paired-valid cells after empty-control masking. The pilot used only three seed groups per energy, so these results remain exploratory. They do not demonstrate real telescope performance.
+
+The Actions logs explicitly record the configured ELSA Gaussian beam (σx=4.0 mm, σy=2.0 mm; divergences0.5/0.2mrad RMS), active tracker20×10mm², and the separate beam momenta. The per-run metadata still omits these settings, and the JSON analysis purpose field retains a stale Stage-A label; both provenance issues are documented in the pilot results report. The exact PLA filament is still unapproved.
+
+**Facility decision remains conditional:** the completed Geant4 pilot removes the simulation-completion blocker but not the operator/readout, beam-profile, holder, detector-response and sample-safety blockers. ELSA must not be described as confirmed feasible until these are resolved.
