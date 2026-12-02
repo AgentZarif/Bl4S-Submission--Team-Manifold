@@ -56,3 +56,10 @@ See [GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md](./GEANT4_PATH_CRO
 The revised path geometry-consistency gate passed in Actions run [46686990533](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46686990533). The six datasets met the correlation, mean-bias, zero-path and geometry-record criteria. Two eventwise q95 warnings (0.215 and 0.251 mm) remain reported, not suppressed.
 
 The literature/novelty boundary is documented in [LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md](./LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md). The proposed novelty is finite-library single/sparse-view TPMS discrimination, not invention of MCS tomography.
+
+
+## Stage-A spatial-map result
+
+The three-seed, 10,000-primary-per-target campaign completed in [Actions run 46696091683](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46696091683). It generated 12 gyroid target maps and three empty controls. The 1 mm grid had a median of about 32 tracks per cell and showed the best within-class spatial-map reproducibility among the tested map scales.
+
+An exploratory held-out-seed template diagnostic reached 11/12 correct assignments at 1 mm, but only three seed groups were available and sheet-4 mm was confused with network-8 mm once. Treat this as pilot evidence only, not final classification performance. See reports/STAGEA_TEMPLATE_DIAGNOSTIC_2026-12-02.md and reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md.
