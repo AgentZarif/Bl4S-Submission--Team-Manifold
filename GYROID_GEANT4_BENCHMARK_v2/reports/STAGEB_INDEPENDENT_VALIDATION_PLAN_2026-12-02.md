@@ -188,3 +188,22 @@ Before Stage-B generation:
 
 The ELSA pilot's 30 raw hit CSVs and 30 run metadata files were byte-identical across three same-seed campaign executions. This establishes reproducible output for the pilot seeds; it does not substitute for the new Stage-B seed groups.
 
+## CAD material-volume and global-summary confound controls
+
+The ELSA pilot result report now includes a position-independent global-summary diagnostic. At 3.2 GeV/c, the seven global scattering summaries classified only 7/12 held-out class assignments, compared with 12/12 for the seven position-resolved maps. This is consistent with spatial pattern carrying additional information, but the comparator is exploratory and only three seed groups are available. See [ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json](./ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json) and the associated script.
+
+The four CAD STLs do not have exactly equal solid fractions:
+- network-4 mm: 49.9399%;
+- network-8 mm: 49.9422%;
+- sheet-4 mm: 50.3133%;
+- sheet-8 mm: 50.0190%.
+
+The sheet-4 mm STL is about 0.693% higher in solid volume than the mean of the other three. Pearson spatial-map correlation is invariant to a uniform affine rescaling of each flattened feature map, so a pure global scale difference is not sufficient by itself to explain the spatial-template score. But local wall distribution and physical as-built mass differences remain confounds.
+
+**Required before a topology-only claim:**
+1. Either regenerate all four CADs to a common measured solid fraction, or preserve the existing geometries and explicitly limit the claim to classification of these four as-supplied CAD meshes.
+2. In the physical campaign, record coupon mass, dimensions and calculated areal density for each coupon; target a predeclared mass-matching tolerance.
+3. Add a global-summary-only baseline to Stage-B reporting (already developed for the pilot) to show whether position-resolved maps add information beyond a single overall scattering vector.
+4. Include the measured mass/areal-density spread as a nuisance parameter; if it is large enough to change class assignments, revise the sample fabrication or narrow the claim.
+
+The Stage-B final-test bank must not be used to tune solid fractions, global features or nuisance ranges. These decisions belong in the fit/validation phase.
