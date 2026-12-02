@@ -89,3 +89,43 @@ A metal alloy such as AlSi10Mg is another non-polymer option, but it requires a 
 **Path B — PLA not approved or approval uncertain:** pivot to a fully sintered ceramic (alumina is the first candidate) or a metal alloy. Re-design all four classes at matched as-built (t/X_0), then rerun the full Geant4 validation. Do not submit the current PLA-based simulation as if it validates the new material.
 
 **Current decision:** material eligibility is **not passed**. The official non-combustible restriction makes written material approval a prerequisite. The alumina route is technically supported by published DLP ceramic TPMS demonstrations and has a promising first-order radiation-length match, but no fabrication partner, final safety approval or as-built coupons have yet been secured.
+
+
+## 7. Facility-specific safety decision: ELSA is not governed by the same wording as DESY/CERN
+
+The official BL4S 2027 Example Experiments document states that only non-combustible, non-biological materials can be tested at CERN and DESY. This is the relevant hard restriction for those two sites.
+
+The separate ELSA 2027 feasibility prompt uses different wording: it **strongly discourages** radioactive and/or flammable targets, requires all materials and detectors to fit the dedicated footprint, and states that access is subject to operational rules and safety guidelines. The BL4S FAQ says all potentially hazardous materials, including fire and toxicity hazards, must be evaluated individually, and asks teams to contact the organizers early.
+
+Therefore:
+- **DESY/CERN:** do not propose an unapproved PLA specimen under the non-combustible-only rule.
+- **ELSA/Bonn:** PLA is not automatically approved, but the wording allows a facility-specific review rather than stating an absolute non-combustible-only prohibition. Submit the exact filament SDS, technical datasheet, printed coupon composition, mass/dimensions and any adhesives/coatings/support residues for written approval.
+- **All facilities:** the organizer/facility safety decision is authoritative. Do not infer approval from an SDS phrase such as “not flammable” without written confirmation.
+
+Official sources:
+- BL4S 2027 Example Experiments: https://beamlineforschools.cern/wp-content/uploads/2026/10/BL4S_Example_Experiments_2027.pdf
+- ELSA 2027 feasibility prompt: https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf
+- BL4S FAQ: https://beamlineforschools.cern/faqs/
+
+## 8. Geant4-derived radiation-length comparison: first result
+
+The review branch now builds and runs both material definitions using the same Geant4 11.4.3 EM Option 4 build. The comparison step completed successfully in Actions run [46873959766](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46873959766).
+
+The C++ Geant4 material-property output for the provisional models was:
+- PLA repeat-unit approximation (C3H4O2), density 1.24 g/cm³: X0 = 315.424 mm (from the previous validated slab logs).
+- Al2O3_DLP_Sintered_Approx, elemental Al2O3, density 3.04 g/cm³: X0 = 91.9075 mm and mass radiation length 27.9399 g/cm².
+
+Matching the effective (t/X_0) of a 16 mm target at 50% PLA solid fraction gives:
+
+[
+f_{\mathrm{Al_2O_3}}=0.50\frac{91.9075}{315.424}=0.14569\approx14.57\%.
+]
+
+The matched radiation-length budget is (t/X_0\approx0.02536). The corresponding idealized areal masses are about 0.992 g/cm² for the 50%-solid PLA model and 0.709 g/cm² for the 14.57%-solid alumina model. Thus equal (t/X_0) is deliberately **not** equal areal mass.
+
+This value is now derived from the actual Geant4-computed X0 for these two provisional material models, rather than from an element-mixture hand estimate. It is still not a manufactured sample: actual sintered density, porosity, shrinkage, feature dimensions and facility acceptance have not been measured.
+
+The 14.57% estimate lies within the 12.5–20% relative-volume range that Santos et al. report as printable/open-porosity range for their particular alumina DLP TPMS geometries. Their paper is:
+S. Santos, C. Matos, I. Duarte, S. M. Olhero & G. Miranda, “Effect of TPMS reinforcement on the mechanical properties of aluminium–alumina interpenetrating phase composites,” *Progress in Additive Manufacturing* 10, 1187–1199 (2025; published online 18 June 2024), DOI: https://doi.org/10.1007/s40964-024-00698-7.
+
+This does not establish our exact 4 mm/8 mm network and sheet coupons are printable at 14.57%, or that the as-fired density will be 3.04 g/cm³. The citation demonstrates a candidate manufacturing route, not a quote or promise from a supplier.
