@@ -38,3 +38,7 @@ The independent geometry/path validation gate also passed: [run 46690228605](htt
 ## Stage-A nuisance sensitivity
 
 The Stage-A pilot is also sensitive to detector and map-registration assumptions. In reduced-order reprocessing of its existing hit files, the exploratory 11/12 map-template score became 10/12 at 5 μm and 9/12 at 7 μm effective hit resolution; a 0.5 mm horizontal map shift gave 7/12 and a 1 mm shift 4/12. This is not full Geant4 re-transport and does not establish a mechanical tolerance. See GYROID_GEANT4_BENCHMARK_v2/reports/STAGEA_NUISANCE_SENSITIVITY_2026-12-02.md and the reproducibility script in the same reports folder.
+
+## Prior-art boundary
+
+The core GeV-electron track-based multiple-scattering map technique is prior art (Jansen & Schütze, 2018). X-ray CT has also been used for printed gyroid/TPMS characterization. The potential contribution here is the narrower fixed-view classification of a predefined nominally material-matched gyroid library, not invention of MCS tomography or superiority to CT. See GYROID_GEANT4_BENCHMARK_v2/reports/PRIOR_ART_AND_NOVELTY_BOUNDARY_2026-12-02.md.
