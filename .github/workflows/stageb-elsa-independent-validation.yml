@@ -126,6 +126,15 @@ jobs:
           from pathlib import Path
           root = Path("results/stageB/fit_validation")
           evaluator = Path("reports/evaluate_stageB_fixed_window.py")
+          protocol = {
+              "momentum_GeV_c": 3.2,
+              "window_mm": {"x": [-8, 8], "y": [-4, 4]},
+              "bin_width_mm": 1.0,
+              "features": "seven hit-derived spatial maps",
+              "minimum_cell_tracks": 5,
+              "primary_representation": "target_minus_empty",
+              "classifier": "mean Pearson correlation across seven maps; highest score wins",
+          }
           manifest = {
               "campaign": "Stage-B ELSA fixed-window independent validation",
               "phase": "fit_validation",
@@ -152,24 +161,40 @@ jobs:
               "primary_representation": "target_minus_empty",
               "evaluator_sha256": hashlib.sha256(evaluator.read_bytes()).hexdigest()
           }
+          manifest["analysis_protocol_sha256"] = hashlib.sha256(json.dumps(protocol, sort_keys=True).encode()).hexdigest()
+          manifest["files_sha256"] = {
+              str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+              for path in sorted(root.rglob("*"))
+              if path.is_file() and path.name != "campaign_manifest.json"
+          }
           (root / "campaign_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           PY
 
       - name: Verify imported training-bank manifest
         if: ${{ inputs.phase == 'final_test' }}
+        env:
+          FIT_VALIDATION_RUN_ID: ${{ inputs.fit_validation_run_id }}
         run: |
           python - <<'PY'
-          import json
+          import hashlib, json, os
           from pathlib import Path
           root = Path("results/stageB/fit_validation")
           manifest = json.loads((root / "campaign_manifest.json").read_text())
           expected = [202612301, 202612302, 202612303, 202612304, 202612305]
+          if manifest.get("actions_run_id") != int(os.environ["FIT_VALIDATION_RUN_ID"]):
+              raise SystemExit("The imported artifact run ID does not match the supplied fit-validation run ID")
           if manifest.get("training_seeds") != expected:
               raise SystemExit("Training manifest does not match frozen Stage-B seed list")
           if manifest.get("momentum_GeV_c") != 3.2:
               raise SystemExit("Training bank is not the frozen 3.2 GeV/c configuration")
           if manifest.get("analysis_window_mm") != {"x": [-8, 8], "y": [-4, 4]}:
               raise SystemExit("Training bank window does not match frozen protocol")
+          analysis = root / "validation_analysis.json"
+          if not analysis.is_file():
+              raise SystemExit("Validation analysis output is missing")
+          evaluator = Path("reports/evaluate_stageB_fixed_window.py")
+          if hashlib.sha256(evaluator.read_bytes()).hexdigest() != manifest.get("evaluator_sha256"):
+              raise SystemExit("The Stage-B evaluator changed after fit/validation; do not run the final test")
           PY
 
       - name: Run untouched final-test seed groups
@@ -247,6 +272,21 @@ jobs:
               "primary_representation": "target_minus_empty",
               "evaluator_sha256": hashlib.sha256(evaluator.read_bytes()).hexdigest()
           }
+          manifest["files_sha256"] = {
+              str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+              for path in sorted(root.rglob("*"))
+              if path.is_file() and path.name != "campaign_manifest.json"
+          }
+          protocol = {
+              "momentum_GeV_c": 3.2,
+              "window_mm": {"x": [-8, 8], "y": [-4, 4]},
+              "bin_width_mm": 1.0,
+              "features": "seven hit-derived spatial maps",
+              "minimum_cell_tracks": 5,
+              "primary_representation": "target_minus_empty",
+              "classifier": "mean Pearson correlation across seven maps; highest score wins",
+          }
+          manifest["analysis_protocol_sha256"] = hashlib.sha256(json.dumps(protocol, sort_keys=True).encode()).hexdigest()
           (root / "campaign_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           PY
 
