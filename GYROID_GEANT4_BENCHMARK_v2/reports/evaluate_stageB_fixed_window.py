@@ -94,10 +94,28 @@ def load_tracks(csv_path: Path) -> tuple[np.ndarray, dict[str, int]]:
     }
 
 
+def global_summary(tracks: np.ndarray) -> np.ndarray:
+    """Return seven position-independent robust scattering summaries."""
+    if len(tracks) == 0:
+        return np.full(len(FEATURES), np.nan, dtype=float)
+    dx, dy = tracks[:, 2], tracks[:, 3]
+    radial = np.hypot(dx, dy)
+    return np.array([
+        np.median(dx),
+        np.median(dy),
+        (np.quantile(dx, 0.84) - np.quantile(dx, 0.16)) / 2.0,
+        (np.quantile(dy, 0.84) - np.quantile(dy, 0.16)) / 2.0,
+        1.4826 * np.median(np.abs(dx - np.median(dx))),
+        1.4826 * np.median(np.abs(dy - np.median(dy))),
+        np.median(radial),
+    ], dtype=float)
+
+
 def build_map(tracks: np.ndarray) -> dict[str, Any]:
     nx, ny = int(2 * HALF_X_MM / BIN_MM), int(2 * HALF_Y_MM / BIN_MM)
     counts = np.zeros((nx, ny), dtype=int)
     values = {name: np.full((nx, ny), np.nan) for name in FEATURES}
+    whole_window_summary = global_summary(tracks)
     if len(tracks):
         ix = np.clip(np.floor((tracks[:, 0] + HALF_X_MM) / BIN_MM).astype(int), 0, nx - 1)
         iy = np.clip(np.floor((tracks[:, 1] + HALF_Y_MM) / BIN_MM).astype(int), 0, ny - 1)
@@ -118,7 +136,12 @@ def build_map(tracks: np.ndarray) -> dict[str, Any]:
             values[FEATURES[4]][i, j] = 1.4826 * np.median(np.abs(dx - np.median(dx)))
             values[FEATURES[5]][i, j] = 1.4826 * np.median(np.abs(dy - np.median(dy)))
             values[FEATURES[6]][i, j] = np.median(radial)
-    return {"counts": counts, "metrics": values, "tracks": len(tracks)}
+    return {
+        "counts": counts,
+        "metrics": values,
+        "tracks": len(tracks),
+        "global_summary": whole_window_summary,
+    }
 
 
 def load_seed_group(root: Path, seed: int) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -156,6 +179,93 @@ def build_templates(training: dict[int, dict[str, Any]], representation: str):
             average = np.divide(total, n, out=np.full(stack.shape[1:], np.nan), where=n > 0)
             templates[geometry][feature] = (average, n > 0)
     return templates
+
+
+def global_feature_view(target: dict[str, Any], empty: dict[str, Any],
+                        representation: str) -> np.ndarray:
+    target_summary = np.asarray(target["global_summary"], dtype=float)
+    if representation == "target_only":
+        return target_summary
+    return target_summary - np.asarray(empty["global_summary"], dtype=float)
+
+
+def evaluate_global_summary(training: dict[int, dict[str, Any]],
+                            evaluation: dict[int, dict[str, Any]],
+                            representation: str) -> dict[str, Any]:
+    """Position-independent nearest-centroid baseline; fit only on training seeds."""
+    training_values = np.stack([
+        global_feature_view(training[seed]["targets"][geometry], training[seed]["empty"], representation)
+        for seed in sorted(training)
+        for geometry in GEOMETRIES
+    ])
+    if not np.all(np.isfinite(training_values)):
+        raise ValueError("Non-finite global summary encountered in training bank")
+    scale = np.maximum(np.std(training_values, axis=0, ddof=1), 1.0e-6)
+    templates = {
+        geometry: np.mean(np.stack([
+            global_feature_view(training[seed]["targets"][geometry], training[seed]["empty"], representation)
+            for seed in sorted(training)
+        ]), axis=0)
+        for geometry in GEOMETRIES
+    }
+
+    rows = []
+    for seed in sorted(evaluation):
+        sample = evaluation[seed]
+        for actual in GEOMETRIES:
+            observed = global_feature_view(
+                sample["targets"][actual], sample["empty"], representation
+            )
+            if not np.all(np.isfinite(observed)):
+                raise ValueError(f"Non-finite global summary for seed {seed}, {actual}")
+            distances = {
+                candidate: float(np.linalg.norm((observed - templates[candidate]) / scale))
+                for candidate in GEOMETRIES
+            }
+            ranked = sorted(distances.items(), key=lambda item: item[1])
+            predicted = ranked[0][0]
+            rows.append({
+                "seed": seed,
+                "actual": actual,
+                "predicted": predicted,
+                "correct": predicted == actual,
+                "nearest_centroid_distances": distances,
+                "runner_up_minus_best_distance": float(ranked[1][1] - ranked[0][1]),
+            })
+
+    confusion = [[0 for _ in GEOMETRIES] for _ in GEOMETRIES]
+    for row in rows:
+        confusion[GEOMETRIES.index(row["actual"])][GEOMETRIES.index(row["predicted"])] += 1
+    recall = {
+        geometry: confusion[i][i] / sum(confusion[i]) if sum(confusion[i]) else 0.0
+        for i, geometry in enumerate(GEOMETRIES)
+    }
+    precision = {}
+    for i, geometry in enumerate(GEOMETRIES):
+        predicted_total = sum(confusion[r][i] for r in range(len(GEOMETRIES)))
+        precision[geometry] = confusion[i][i] / predicted_total if predicted_total else 0.0
+    seed_accuracy = {}
+    for seed in sorted(evaluation):
+        group = [row for row in rows if row["seed"] == seed]
+        seed_accuracy[str(seed)] = {
+            "correct": sum(int(row["correct"]) for row in group),
+            "total": len(group),
+            "accuracy": sum(int(row["correct"]) for row in group) / len(group),
+        }
+    correct = sum(int(row["correct"]) for row in rows)
+    return {
+        "method": "seven position-independent whole-window scattering summaries; nearest class centroid in training-standardized Euclidean distance",
+        "representation": representation,
+        "correct": correct,
+        "total": len(rows),
+        "accuracy": correct / len(rows),
+        "balanced_accuracy": float(np.mean(list(recall.values()))),
+        "confusion_matrix_actual_rows_predicted_columns": confusion,
+        "per_class_recall": recall,
+        "per_class_precision": precision,
+        "per_seed_group_accuracy": seed_accuracy,
+        "fold_predictions": rows,
+    }
 
 
 def correlation(a: np.ndarray, b: np.ndarray, mask: np.ndarray) -> float | None:
@@ -334,8 +444,14 @@ def main() -> None:
         "evaluation_seeds": args.eval_seeds,
         "data_audit": stats,
         "results": {
-            "target_minus_empty": evaluate(training, evaluation, "target_minus_empty"),
-            "target_only": evaluate(training, evaluation, "target_only"),
+            "position_resolved_maps": {
+                "target_minus_empty": evaluate(training, evaluation, "target_minus_empty"),
+                "target_only": evaluate(training, evaluation, "target_only"),
+            },
+            "global_summary_baseline": {
+                "target_minus_empty": evaluate_global_summary(training, evaluation, "target_minus_empty"),
+                "target_only": evaluate_global_summary(training, evaluation, "target_only"),
+            },
         },
         "script_sha256": sha256_file(Path(__file__).resolve()),
     }
@@ -349,9 +465,10 @@ def main() -> None:
             "correct": output["results"]["target_minus_empty"]["correct"],
             "total": output["results"]["target_minus_empty"]["total"],
             "accuracy": output["results"]["target_minus_empty"]["accuracy"],
-            "per_class_recall": output["results"]["target_minus_empty"]["per_class_recall"],
-            "seed_group_bootstrap_95_percent_interval_accuracy": output["results"]["target_minus_empty"]["seed_group_bootstrap_95_percent_interval_accuracy"],
-            "permutation_p": output["results"]["target_minus_empty"]["within_seed_label_permutation_test"]["p_value_upper_tail"],
+            "per_class_recall": output["results"]["position_resolved_maps"]["target_minus_empty"]["per_class_recall"],
+            "seed_group_bootstrap_95_percent_interval_accuracy": output["results"]["position_resolved_maps"]["target_minus_empty"]["seed_group_bootstrap_95_percent_interval_accuracy"],
+            "permutation_p": output["results"]["position_resolved_maps"]["target_minus_empty"]["within_seed_label_permutation_test"]["p_value_upper_tail"],
+            "global_summary_baseline_correct": output["results"]["global_summary_baseline"]["target_minus_empty"]["correct"],
         },
         "output": str(args.output),
     }, indent=2))
