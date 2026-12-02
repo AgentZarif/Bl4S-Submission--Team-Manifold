@@ -27,20 +27,30 @@ int main(int argc, char** argv) {
   long seed = 20261130;
   double momentumGeV = 2.5;
   std::string stlPath;
+  std::string materialMode = "pla";
   if (argc >= 2) events = std::max(1, std::atoi(argv[1]));
   if (argc >= 3) geometry = argv[2];
   if (argc >= 4) seed = std::strtol(argv[3], nullptr, 10);
   if (argc >= 5) momentumGeV = std::strtod(argv[4], nullptr);
-  if (argc >= 6) stlPath = argv[5];
 
   const bool isEmpty = geometry == "empty";
   const bool isSlab = geometry == "slab";
   const bool isMesh = geometry == "network4" || geometry == "network8" ||
                       geometry == "sheet4" || geometry == "sheet8";
+  if (isMesh) {
+    if (argc >= 6) stlPath = argv[5];
+    if (argc >= 7) materialMode = argv[6];
+  } else if (argc >= 6) {
+    // For empty/slab material-property checks, argv[5] is the material mode.
+    materialMode = argv[5];
+  }
+
+  const bool isValidMaterial = materialMode == "pla" || materialMode == "alumina";
   if ((!isEmpty && !isSlab && !isMesh) || seed <= 0 || momentumGeV <= 0.0 ||
-      (isMesh && stlPath.empty()) || (!isMesh && !stlPath.empty())) {
+      !isValidMaterial || (isMesh && stlPath.empty()) || (!isMesh && !stlPath.empty())) {
     std::cerr << "Usage: gyroid_g4 [events] [empty|slab|network4|network8|sheet4|sheet8] "
-                 "[seed] [momentum_GeV_c] [stl_path_for_mesh_modes]\n";
+                 "[seed] [momentum_GeV_c] [stl_path_for_mesh] [material: pla|alumina]\n"
+                 "For empty/slab material metadata runs, provide material as argument 5.\n";
     return 2;
   }
 
@@ -61,27 +71,36 @@ int main(int argc, char** argv) {
          << " events=" << events
          << " seed=" << seed
          << " momentum_GeV_c=" << momentumGeV
+         << " material=" << materialMode
          << " stl_path=" << (stlPath.empty() ? "none" : stlPath)
          << G4endl;
 
   auto runManager = std::make_unique<G4RunManager>();
-  runManager->SetUserInitialization(new DetectorConstruction(geometry, stlPath));
+  runManager->SetUserInitialization(new DetectorConstruction(geometry, stlPath, materialMode));
   runManager->SetUserInitialization(new GyroidPhysicsList());
   runManager->SetUserInitialization(new ActionInitialization(momentumGeV));
   runManager->Initialize();
 
-  G4Material* pla = nullptr;
+  const std::string geantMaterialName =
+      materialMode == "pla" ? "PLA_RepeatUnit_Estimate" : "Al2O3_DLP_Sintered_Approx";
+  G4Material* sampleMaterial = nullptr;
   auto* materialTable = G4Material::GetMaterialTable();
   if (materialTable) {
     for (auto* material : *materialTable) {
-      if (material && material->GetName() == "PLA_RepeatUnit_Estimate") {
-        pla = material;
+      if (material && material->GetName() == geantMaterialName) {
+        sampleMaterial = material;
         break;
       }
     }
   }
-  const double plaDensity = pla ? pla->GetDensity()/(g/cm3) : 0.0;
-  const double plaRadlen = pla ? pla->GetRadlen()/mm : 0.0;
+  if (!sampleMaterial) {
+    std::cerr << "Could not find material in Geant4 table: " << geantMaterialName << "\n";
+    return 4;
+  }
+
+  const double materialDensity = sampleMaterial->GetDensity()/(g/cm3);
+  const double materialRadlen = sampleMaterial->GetRadlen()/mm;
+  const double materialRadlenMass = (sampleMaterial->GetRadlen()/cm)*materialDensity;
   {
     std::ofstream meta("run_metadata.json");
     meta << "{\n"
@@ -92,13 +111,25 @@ int main(int argc, char** argv) {
          << "  \"seed\": " << seed << ",\n"
          << "  \"momentum_GeV_c\": " << momentumGeV << ",\n"
          << "  \"stl_path\": \"" << (stlPath.empty() ? "none" : stlPath) << "\",\n"
-         << "  \"pla_model\": \"C3H4O2 repeat unit\",\n"
-         << "  \"pla_density_g_cm3\": " << plaDensity << ",\n"
-         << "  \"pla_radiation_length_mm\": " << plaRadlen << "\n"
-         << "}\n";
+         << "  \"material_mode\": \"" << materialMode << "\",\n"
+         << "  \"material_model\": \"" << geantMaterialName << "\",\n"
+         << "  \"material_density_g_cm3\": " << materialDensity << ",\n"
+         << "  \"material_radiation_length_mm\": " << materialRadlen << ",\n"
+         << "  \"material_radiation_length_g_cm2\": " << materialRadlenMass;
+  if (materialMode == "pla") {
+    meta << ",\n  \"pla_model\": \"C3H4O2 repeat unit\""
+         << ",\n  \"pla_density_g_cm3\": " << materialDensity
+         << ",\n  \"pla_radiation_length_mm\": " << materialRadlen;
   }
-  G4cout << "PLA_METADATA density_g_cm3=" << plaDensity
-         << " geant4_radlen_mm=" << plaRadlen << G4endl;
+  meta << "\n}\n";
+  }
+
+  G4cout << "MATERIAL_METADATA mode=" << materialMode
+         << " model=" << geantMaterialName
+         << " density_g_cm3=" << materialDensity
+         << " radiation_length_mm=" << materialRadlen
+         << " radiation_length_g_cm2=" << materialRadlenMass
+         << G4endl;
 
   runManager->BeamOn(events);
   runManager.reset();
