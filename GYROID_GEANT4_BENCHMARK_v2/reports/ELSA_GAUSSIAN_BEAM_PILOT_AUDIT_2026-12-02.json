@@ -1,0 +1,220 @@
+{
+  "schema": "elsa-gaussian-pilot-audit-summary-1.0",
+  "date": "2026-12-02",
+  "primary_actions_run": 46883876953,
+  "source_commit_sha": "027ae4e0d15cd38cc6dd86a825762971677ea35f",
+  "primary_artifact_id": 15610476118,
+  "primary_artifact_sha256": "353f7bcab855ec8614e52225c8f169fa6251c2481137b2046512f9da087ab070",
+  "run_configuration": {
+    "geant4": "11.4.3",
+    "em_option": 4,
+    "runs_per_campaign": 30,
+    "primaries_per_run": 10000,
+    "total_primaries": 300000,
+    "beam_profile": "elsa_gaussian",
+    "sigma_x_mm": 4,
+    "sigma_y_mm": 2,
+    "divergence_x_mrad_rms": 0.5,
+    "divergence_y_mrad_rms": 0.2,
+    "tracker_active_size_mm": [
+      20,
+      10
+    ],
+    "momenta_GeV_c": [
+      2.9,
+      3.2
+    ],
+    "material_model": "C3H4O2 repeat-unit PLA approximation",
+    "density_g_cm3": 1.24,
+    "radiation_length_mm": 315.423
+  },
+  "primary_classifier": {
+    "window_mm": {
+      "x": [
+        -8,
+        8
+      ],
+      "y": [
+        -4,
+        4
+      ]
+    },
+    "bins": [
+      16,
+      8
+    ],
+    "bin_width_mm": 1,
+    "minimum_tracks_per_cell": 5,
+    "maps": [
+      "median_delta_theta_x",
+      "median_delta_theta_y",
+      "central68_halfwidth_x",
+      "central68_halfwidth_y",
+      "MAD_scale_x",
+      "MAD_scale_y",
+      "median_radial_deflection"
+    ],
+    "primary_representation": "target_minus_empty",
+    "sensitivity_representation": "target_only",
+    "holdout_unit": "entire seed group; leave-one-seed-group-out templates; 3 seed groups per energy",
+    "class_order": [
+      "network4",
+      "network8",
+      "sheet4",
+      "sheet8"
+    ]
+  },
+  "results": {
+    "2.9_GeV_c": {
+      "correct": 10,
+      "total": 12,
+      "accuracy": 0.8333333333,
+      "balanced_accuracy": 0.8333333333,
+      "confusion_matrix_actual_rows_predicted_columns": [
+        [
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          3
+        ]
+      ],
+      "per_class_recall": {
+        "network4": 1,
+        "network8": 1,
+        "sheet4": 0.3333333333333333,
+        "sheet8": 1
+      },
+      "per_seed_correct": {
+        "202612201": 3,
+        "202612202": 4,
+        "202612203": 3
+      },
+      "score_margin": {
+        "minimum": 0.0102103287,
+        "median": 0.2753898718,
+        "sheet4_median": 0.039646622
+      }
+    },
+    "3.2_GeV_c": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1,
+      "balanced_accuracy": 1,
+      "confusion_matrix_actual_rows_predicted_columns": [
+        [
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3
+        ]
+      ],
+      "per_class_recall": {
+        "network4": 1,
+        "network8": 1,
+        "sheet4": 1,
+        "sheet8": 1
+      },
+      "per_seed_correct": {
+        "202612211": 4,
+        "202612212": 4,
+        "202612213": 4
+      },
+      "score_margin": {
+        "minimum": 0.0205793625,
+        "median": 0.2759951754,
+        "sheet4_median": 0.0354102991,
+        "sheet4_individual": [
+          0.0205793625,
+          0.0354102991,
+          0.050553
+        ]
+      }
+    }
+  },
+  "independently_reconstructed_occupancy": {
+    "tracks_per_target_run_in_window": {
+      "minimum": 9069,
+      "maximum": 9167
+    },
+    "valid_cells_with_at_least_5_tracks_per_target_run": {
+      "minimum": 125,
+      "maximum": 128,
+      "total": 128
+    },
+    "valid_paired_target_empty_cells": {
+      "minimum": 125,
+      "maximum": 128,
+      "total": 128
+    },
+    "target_cells_with_at_least_25_tracks": {
+      "minimum": 101,
+      "maximum": 110,
+      "total": 128
+    },
+    "median_cell_occupancy_tracks": {
+      "minimum": 51.5,
+      "maximum": 59
+    }
+  },
+  "repeat_run_comparison": {
+    "actions_run_ids": [
+      46876627264,
+      46876799636,
+      46883876953
+    ],
+    "artifact_ids": [
+      15607450591,
+      15608200636,
+      15610476118
+    ],
+    "identical_raw_hit_csvs": 30,
+    "total_raw_hit_csvs": 30,
+    "identical_run_metadata_files": 30,
+    "total_run_metadata_files": 30,
+    "classifier_prediction_changes": 0,
+    "maximum_score_difference": 2.220446049250313e-16
+  },
+  "known_provenance_issues": [
+    "rectangular_window_analysis.json purpose field contains stale Stage-A description; ELSA mode and beam parameters confirmed by Actions RUN_CONFIG logs",
+    "run_metadata.json omits beam profile, Gaussian widths, angular divergences, and tracker dimensions",
+    "Energy spread, actual beam profile, detailed ANEMONE/DAQ response and timing not simulated",
+    "Exact physical PLA filament and ELSA safety approval not established"
+  ],
+  "interpretation": "Promising but exploratory ELSA-style simulated result. Three seed groups per energy are insufficient for final generalization; 2.9 GeV/c struggles with sheet4, while 3.2 GeV/c gives 12/12 but has modest sheet4 score margins."
+}
