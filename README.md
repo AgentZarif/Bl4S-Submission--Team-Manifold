@@ -61,3 +61,9 @@ The Stage-A retrospective crop study found a promising 16 × 8 mm² analysis win
 
 
 ELSA facility-specific constraints are documented in `GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_FACILITY_FEASIBILITY_AUDIT_2026-12-02.md`, including beam scenario assumptions, ANEMONE active area, rolling-shutter rate question and required operator confirmations.
+
+## Stage-B independent validation
+
+The manually gated Stage-B ELSA campaign is now running: [Actions run 46912760636](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46912760636). This is the five-training / three-validation seed phase at 3.2 GeV/c, 800,000 primaries. Its independent ten-seed final test is not launched and remains manually gated pending review of the validation artifact. The protocol, evaluator, same-held-out global-summary control and team-input checklist are linked above.
+
+The pilot global-summary control gives 7/12 at 3.2 GeV/c versus 12/12 for the position-resolved maps; both remain exploratory given the three-seed pilot. The four CAD fractions are not exactly matched; sheet-4 mm is about 0.69% higher in solid volume than the mean of the other three. Do not make an architecture-only physical claim without measured coupon mass/areal density or corrected CAD matching.
