@@ -63,3 +63,8 @@ The literature/novelty boundary is documented in [LITERATURE_AND_NOVELTY_SCOPE_2
 The three-seed, 10,000-primary-per-target campaign completed in [Actions run 46696091683](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46696091683). It generated 12 gyroid target maps and three empty controls. The 1 mm grid had a median of about 32 tracks per cell and showed the best within-class spatial-map reproducibility among the tested map scales.
 
 An exploratory held-out-seed template diagnostic reached 11/12 correct assignments at 1 mm, but only three seed groups were available and sheet-4 mm was confused with network-8 mm once. Treat this as pilot evidence only, not final classification performance. See reports/STAGEA_TEMPLATE_DIAGNOSTIC_2026-12-02.md and reports/STAGEB_INDEPENDENT_VALIDATION_PLAN_2026-12-02.md.
+
+
+## Detector-resolution and map-registration sensitivity
+
+A reduced-order sensitivity script is available at reports/reproduce_stageA_nuisance_sensitivity.py, with results discussed in reports/STAGEA_NUISANCE_SENSITIVITY_2026-12-02.md. It reprocesses existing Stage-A hit records; it is not a translated-Geant4 target study. The pilot map-template score changes from 11/12 at 3 μm to 10/12 at 5 μm and 9/12 at 7 μm effective hit resolution. A 0.5 mm horizontal coordinate shift reduces the score to 7/12, and a 1 mm shift to 4/12. These three-seed figures are exploratory, not mechanical tolerances. Stage B must test randomized two-axis offsets, grid phase, a pre-frozen registration method and actual translated-geometry Geant4 runs.
