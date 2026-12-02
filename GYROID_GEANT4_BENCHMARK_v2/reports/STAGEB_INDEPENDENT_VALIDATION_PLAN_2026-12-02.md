@@ -21,6 +21,7 @@ Candidate ELSA analysis frozen from the completed pilot:
 - nominal target translation fixed at (0,0) mm and a fixed-origin map grid; Stage B tests ideal centring only;
 - map-template classifier: for each candidate class, average the Pearson correlations across the seven corresponding spatial maps; assign the highest-scoring class;
 - **Primary representation:** target-minus-matched-empty; target-only is a predeclared sensitivity comparison, not an opportunity to choose whichever performs better on final-test data.
+- **Control comparison:** a position-independent seven-number global-scattering summary with a nearest class centroid, feature scaling fitted on training groups only. It must use the same training and held-out seed groups as the spatial-map classifier; it is a comparator, not a substitute primary method.
 - keep the 16 × 8 mm² window, 1 mm binning, seven observables and score aggregation fixed before opening Stage-B test seeds. The alternate windows in the pilot's exploratory JSON must not be mined for a better Stage-B result.
 
 All analysis is hit-only. Prohibited features remain target ID, seed ID, truth direction, truth energy and Geant4 target_path_mm.
