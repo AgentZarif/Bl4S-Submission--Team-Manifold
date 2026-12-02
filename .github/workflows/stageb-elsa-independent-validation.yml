@@ -280,6 +280,12 @@ jobs:
           protocol_sha = hashlib.sha256(json.dumps(protocol, sort_keys=True).encode()).hexdigest()
           if manifest.get("analysis_protocol_sha256") != protocol_sha:
               raise SystemExit("The analysis protocol changed after fit/validation")
+          if manifest.get("target_translation_mm") != [0.0, 0.0]:
+              raise SystemExit("The fit/validation bank is not the nominal centred-target configuration")
+          if manifest.get("registration_method") != "fixed_origin_no_registration":
+              raise SystemExit("The fit/validation bank does not use the frozen fixed-origin classifier")
+          if manifest.get("decision_thresholds") != protocol["decision_thresholds"]:
+              raise SystemExit("Decision thresholds in the training manifest do not match the hashed protocol")
           expected_config = {
               "beam_profile": "elsa_gaussian",
               "beam_sigma_x_mm": 4.0,
