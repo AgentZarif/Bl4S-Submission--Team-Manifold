@@ -1,0 +1,168 @@
+{
+  "schema": "elsa-global-summary-baseline-1.0",
+  "source_actions_run": 46883876953,
+  "source_artifact_id": 15610476118,
+  "source_artifact_sha256": "353f7bcab855ec8614e52225c8f169fa6251c2481137b2046512f9da087ab070",
+  "method": "For each sample, summarize the entire 16x8 mm window by seven position-independent values (median dx/dy, central68 widths x/y, MAD scales x/y, median radial deflection). Train class centroids on two seed groups, scale each feature by pooled training standard deviation, classify held-out seed group by nearest centroid. Leave-one-seed-group-out.",
+  "features": [
+    "median_dx",
+    "median_dy",
+    "central68_width_x",
+    "central68_width_y",
+    "mad_x",
+    "mad_y",
+    "median_radial"
+  ],
+  "class_order": [
+    "network4",
+    "network8",
+    "sheet4",
+    "sheet8"
+  ],
+  "results": {
+    "2.9_GeV_c": {
+      "target_only": {
+        "correct": 4,
+        "total": 12,
+        "accuracy": 0.3333333333333333,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            3,
+            0
+          ]
+        ]
+      },
+      "target_minus_empty": {
+        "correct": 3,
+        "total": 12,
+        "accuracy": 0.25,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    "3.2_GeV_c": {
+      "target_only": {
+        "correct": 7,
+        "total": 12,
+        "accuracy": 0.5833333333333334,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            2,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            1
+          ]
+        ]
+      },
+      "target_minus_empty": {
+        "correct": 7,
+        "total": 12,
+        "accuracy": 0.5833333333333334,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            2,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "comparison": {
+    "3.2_GeV_c_position_resolved_map_classifier": {
+      "target_minus_empty_correct": 12,
+      "total": 12
+    },
+    "3.2_GeV_c_global_summary_baseline": {
+      "target_minus_empty_correct": 7,
+      "total": 12
+    }
+  },
+  "limitations": [
+    "Only three seed groups per momentum; 12 class predictions are clustered into three seed folds, not 12 independent samples.",
+    "Nearest-centroid baseline is a simple diagnostic comparator, not an optimized global-feature classifier.",
+    "This does not remove CAD volume-fraction or physical sample-mass confounding; it only suggests global position-independent summaries are insufficient to reproduce the spatial-map pilot result."
+  ],
+  "interpretation": "The result is consistent with position-resolved map patterns carrying information beyond a single set of global scattering summaries. Treat as exploratory evidence, not confirmation of architecture-specific physical discrimination."
+}
