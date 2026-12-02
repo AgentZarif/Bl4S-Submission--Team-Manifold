@@ -151,3 +151,38 @@ The pilot supports a **promising fixed-view finite-library classification hypoth
 The next defensible computational step is an independent Stage-B campaign at 3.2 GeV/c using new seed groups, a frozen 16 × 8 mm² / 1 mm / seven-map / target-minus-empty protocol, 20,000 primaries per run, and a train/validation/final-test split (5/3/10 seed groups). The final 10 groups must remain untouched until the analysis and decision thresholds are frozen. The 2.9 GeV/c pilot remains a separately reported lower-performing comparison, not a pooled energy.
 
 Even a successful Stage-B simulation would establish only simulated detector-level discrimination under the specified model. It would not establish real ELSA feasibility until the ANEMONE/DAQ rate, beam profile, detector response, sample holder and exact material safety are confirmed.
+
+## Position-independent global-summary control
+
+I also evaluated a deliberately simpler control that removes spatial position from the data. Each target/empty run was reduced to seven global scattering summaries over the complete 16 × 8 mm² window (the same seven kinds of observables, but one number per feature rather than 128-cell maps). A nearest-class-centroid classifier was trained on two seed groups and evaluated on the held-out group, repeating across the three seeds. Feature distances were standardized using only the two training groups.
+
+| Energy | Target-only global summaries | Target-minus-empty global summaries | Position-resolved map classifier |
+|---|---:|---:|---:|
+| 2.9 GeV/c | 4/12 (33.3%) | 3/12 (25.0%) | 10/12 (83.3%) |
+| 3.2 GeV/c | 7/12 (58.3%) | 7/12 (58.3%) | 12/12 (100%) |
+
+For the 3.2 GeV/c target-minus-empty global-summary baseline, the confusion matrix (actual rows, predicted columns; network-4, network-8, sheet-4, sheet-8) is
+
+```
+[[2, 1, 0, 0],
+ [1, 2, 0, 0],
+ [0, 0, 2, 1],
+ [0, 0, 2, 1]]
+```
+
+This is consistent with the position-resolved map pattern carrying information not captured by one position-independent global scattering summary. It is **not** definitive evidence: the global baseline is a simple exploratory nearest-centroid comparator, only three seed groups are available, and other global-only models could perform differently. The reproducible script is [evaluate_elsa_global_summary_baseline.py](./evaluate_elsa_global_summary_baseline.py); machine-readable results are in [ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json](./ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json).
+
+## CAD solid-fraction mismatch and mass-control limitation
+
+The merged-main STL signed-volume audit gives these CAD solid fractions in the common 16 mm cube:
+
+| Geometry | CAD solid fraction |
+|---|---:|
+| Network-4 mm | 49.9399% |
+| Network-8 mm | 49.9422% |
+| Sheet-4 mm | 50.3133% |
+| Sheet-8 mm | 50.0190% |
+
+The sheet-4 mm mesh is approximately 0.693% higher in solid volume than the mean of the other three classes. With the same wall material and nominal density, that is a small but real CAD material-volume difference. A uniform global rescaling of a map feature does not by itself explain Pearson spatial-map correlation, because Pearson correlation is invariant to a positive affine transformation; however, class-specific local wall distributions, manufacturing deviations and as-built mass differences are not removed by that invariance.
+
+Accordingly, the current result must be described as classification of the **four supplied CAD meshes as they stand**, not as proof that architecture alone is identifiable at exactly matched areal density. For a physical experiment, weigh every printed coupon, measure the external dimensions and report the as-built mass/areal-density spread. Before making a topology-only claim, either regenerate the CAD samples to a common solid fraction or include a material-budget-matched control/nuisance study. The final proposal must continue to say “nominally material-matched” until this is resolved.
