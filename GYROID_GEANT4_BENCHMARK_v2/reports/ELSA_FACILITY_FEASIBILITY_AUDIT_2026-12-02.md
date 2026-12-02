@@ -136,7 +136,7 @@ The two momentum settings must be reported separately. Do not pool their maps or
 
 ## 9. Run-metadata completeness note
 
-The current C++ `run_metadata.json` records the geometry, seed, momentum, material model and material radiation length, but it does not yet serialize the ELSA beam-profile name, Gaussian widths, angular divergences or tracker active dimensions. Those ELSA inputs are defined by the version-controlled workflow command and the source revision, so the present run remains reproducible from the repository; however, a downloaded per-run metadata file is not self-describing. Add these fields to the run metadata before the next full validation campaign, and include the analysis-window/binning settings in a separate analysis manifest.
+The three original ELSA pilot artifacts (runs 46876627264, 46876799636 and 46883876953) used a C++ version whose per-run `run_metadata.json` recorded geometry, seed, momentum and material but omitted the beam-profile name, Gaussian widths, divergences and tracker dimensions. The source was updated in commit `17f7f87af8239f17244199f9f6b965d9051dd178` to serialize those settings, plane positions/thickness and hit smearing. The first ELSA rerun using the updated metadata writer is [run 46903378452](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46903378452); its artifact must be inspected to confirm the emitted JSON fields before Stage-B is launched. The Stage-B workflow independently checks every run-metadata file against the frozen beam/detector configuration and records per-file checksums plus an analysis-protocol hash.
 
 ## 10. Completed ELSA Gaussian-beam pilot (2 December 2026)
 
