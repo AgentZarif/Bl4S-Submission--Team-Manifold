@@ -114,3 +114,26 @@ Full discussion: [Stage-A nuisance report](./reports/STAGEA_NUISANCE_SENSITIVITY
 A targeted literature review has confirmed that the basic method is established prior art: Jansen & Schütze (2018) demonstrated GeV-electron track-based multiple-scattering tomography with position-resolved angular-variance maps and multi-angle reconstruction. The 2024 electronCT work is another MCS-based projection/tomography approach using a different pencil-beam/single-downstream-layer setup. X-ray CT has already been used to characterize printed gyroid/TPMS structures, including a multi-method TPMS quality-assessment paper published 1 December 2026.
 
 Therefore this project must not claim to invent MCS tomography, position-resolved scattering maps, single-view full 3D reconstruction, or superiority to CT. The potential contribution is narrower: a controlled fixed-view, detector-only classification test of a finite library of nominally material-matched gyroid architecture/pitch variants. This remains provisional pending a broader systematic search. See [prior-art review](./reports/PRIOR_ART_AND_NOVELTY_BOUNDARY_2026-12-02.md).
+
+
+## ELSA Gaussian-beam scenario (2 December 2026)
+
+A separate Geant4 mode now models an ELSA-like Gaussian transverse beam and a 20 × 10 mm² telescope active area. The original uniform-disk 20 × 20 mm DESY-like scenario remains the default and has not been changed.
+
+The candidate ELSA scenario uses:
+- 2.9 and 3.2 GeV/c settings in separate samples;
+- Gaussian σx = 4.0 mm, σy = 2.0 mm;
+- angular divergences 0.5 and 0.2 mrad;
+- a 20 × 10 mm² tracker active area;
+- 16 × 8 mm² candidate analysis window.
+
+These are provisional scenarios within the published adjustable-beam ranges, not confirmed ELSA settings. The Stage-A rectangular crop gives 12/12 exploratory template assignments at 16 × 8 mm, but it was only a retrospective crop of 2.5 GeV/c uniform-disk data. A new independent-seed Geant4 ELSA-mode campaign has been launched:
+- [run 46876627264](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46876627264) (first evaluator-fixed ELSA run);
+- [run 46876799636](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46876799636) (newer source revision including C++ header hygiene).
+The runs are in progress; their maps and classification results must be inspected before making any ELSA performance claim.
+
+The ELSA ANEMONE telescope specifies a 115 μs rolling shutter. The beamline document's 100 kHz recommended rate is not proof of a 100 kHz usable six-plane tracking rate. A simple Poisson-window occupancy sanity check shows why the actual trigger/association rate must be confirmed with ELSA. See [ELSA readout rate note](./reports/ELSA_ANEMONE_RATE_AND_ROLLING_SHUTTER_FEASIBILITY_2026-12-02.md).
+
+## Material comparison
+
+A Geant4 11.4.3 EM Option 4 material probe compared provisional PLA and effective sintered-alumina wall models in [run 46873959766](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46873959766). The archived X0 comparison gives a first-order 14.5689% alumina macro solid fraction to match the current 50%-solid PLA t/X0 budget. This is not equal areal mass, not a manufactured coupon, and not evidence that the exact 4 mm sheet geometry is printable. See [material review](./reports/SAMPLE_MATERIAL_FIRE_SAFETY_AND_RADIATION_LENGTH_REVIEW_2026-12-02.md).
