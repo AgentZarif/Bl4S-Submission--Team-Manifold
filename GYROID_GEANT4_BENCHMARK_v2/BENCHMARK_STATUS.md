@@ -92,3 +92,19 @@ An exploratory leave-one-seed-group-out map-template diagnostic assigned 11/12 m
 ## Path cross-check gate
 
 The revised distribution-level independent path gate passed in [run 46690228605](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46690228605). Across six geometry/physics cases, overall path correlations were 0.9983–0.9996, nonzero-path correlations were 0.9914–0.9991, signed mean bias was −0.0049 to +0.0184 mm, and zero-path disagreement was 0.1–0.5%. Eventwise q95 residuals (0.101–0.251 mm) remain reported as diagnostics because the independent straight-ray path is not identical to the curved, multiply-scattered Geant4 primary path. The earlier strict q95 gate failure remains part of the record.
+
+
+## Stage-A detector/alignment sensitivity follow-up (2 December 2026)
+
+The reduced-order reproduction script [reproduce_stageA_nuisance_sensitivity.py](./reports/reproduce_stageA_nuisance_sensitivity.py) was rerun against the downloaded Stage-A artifact and reproduced the reported results exactly.
+
+It adds Gaussian noise to the recorded hit coordinates to test effective per-hit resolutions and shifts reconstructed incident x0/y0 coordinates for held-out target maps while leaving scattering angles fixed. It is **not** a new Geant4 simulation, translated STL run, or measured mechanical tolerance.
+
+Exploratory score (12 held-out maps from three seed groups):
+- Effective hit resolution 3 / 5 / 7 μm: 11/12, 10/12, 9/12.
+- Horizontal map shift 0.0–0.3 mm: 11/12 in each tested step; 0.4 mm: 8/12; 0.5 mm: 7/12; 0.6–0.9 mm: 6/12; 1.0 mm: 4/12.
+- Vertical-only 0.5 mm shift: 11/12; combined x=0.5,y=0.5 mm: 8/12.
+
+The non-monotonic sub-bin response is consistent with sensitivity to the hard 1 mm grid phase and finite map statistics. Do not interpolate this into a mechanical alignment tolerance. Stage B now needs randomized x/y offsets, true translated-STL Geant4 runs, grid-phase tests or continuous/smoothed maps, independent hit resolution scenarios, and registration strategy selection on training/validation seeds only.
+
+Full discussion: [Stage-A nuisance report](./reports/STAGEA_NUISANCE_SENSITIVITY_2026-12-02.md). The current Stage-B plan includes these gates.
