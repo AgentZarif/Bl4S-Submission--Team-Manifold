@@ -12,15 +12,15 @@ An independent VTK ray/triangle calculation compared incoming straight-ray path 
 
 A preliminary five-fold classifier using only measured incident x/y and reconstructed scattering angles achieved 24.7–28.1% accuracy for four classes (25% chance). These are one-seed smoke data, not final classifier results, but the experiment has **not yet demonstrated reliable scattering-based discrimination**. Do not use Geant4 truth path length as an experimental classifier feature.
 
-## Review branch corrections
+## Merged path-validation corrections
 
-The branch fix/gyroid-v2-path-diagnostic-and-ci:
-- fixes the Geant4 physical-volume name used by the primary target-path diagnostic (TargetPV);
-- retains zero-material tracks in path summaries rather than dropping rays that pass through void;
-- adds regression coverage for zero paths;
-- adds an independent VTK STL ray-trace script and a root-level GitHub Actions gate.
+These corrections were merged into `main` through [PR #1](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/pull/1) on 2 December 2026:
+- use the physical placement name `TargetPV` for the primary target-path diagnostic;
+- retain zero-material trajectories in path summaries rather than dropping rays that pass through void;
+- add regression coverage for zero-path events;
+- add an independent VTK STL ray-trace cross-check and a root-level CI workflow.
 
-Do not treat the review-branch ray-check gate as passed until its latest Actions run completes successfully.
+The merged root-level smoke workflow passed on the current source revision in [run 46876799638](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46876799638). The separate ELSA Gaussian-beam transport pilots are still in progress and are not yet validated.
 
 ## Model assumptions still provisional
 
@@ -53,7 +53,7 @@ See [GEANT4_PATH_CROSSCHECK_ACCEPTANCE_REVISION_2026-12-01.md](./GEANT4_PATH_CRO
 
 ## Current validation status
 
-The revised path geometry-consistency gate passed in Actions run [46686990533](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46686990533). The six datasets met the correlation, mean-bias, zero-path and geometry-record criteria. Two eventwise q95 warnings (0.215 and 0.251 mm) remain reported, not suppressed.
+The revised path geometry-consistency gate passed in Actions run [46690228605](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46690228605). The six datasets met the correlation, mean-bias, zero-path and geometry-record criteria. Two eventwise q95 warnings (0.215 and 0.251 mm) remain reported, not suppressed.
 
 The literature/novelty boundary is documented in [LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md](./LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md). The proposed novelty is finite-library single/sparse-view TPMS discrimination, not invention of MCS tomography.
 
