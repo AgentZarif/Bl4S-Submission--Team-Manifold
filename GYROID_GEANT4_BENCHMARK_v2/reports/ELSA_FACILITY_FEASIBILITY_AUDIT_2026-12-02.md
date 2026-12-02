@@ -107,3 +107,19 @@ If PLA is refused, use the ceramic fallback only after identifying a real DLP/si
 ## Decision
 
 **ELSA is a plausible conditional facility, not yet a feasible confirmed setup.** The telescope active-area geometry can accommodate the 16 × 8 mm² candidate map region, and the beam momentum range can cover 2.9 and 3.2 GeV. The unresolved blockers are beam-profile confirmation, realistic telescope/DAQ modelling, rolling-shutter track rate, sample holder, and material safety approval.
+
+## 7. Analytical prior for Gaussian map-cell occupancy
+
+Before interpreting the ELSA pilot, the proposed beam/window combination has a strongly nonuniform *expected* cell occupancy. For independent Gaussian coordinates with sigma-x = 4 mm and sigma-y = 2 mm, the 16 × 8 mm² analysis rectangle (x = ±8 mm, y = ±4 mm) spans ±2 sigma on each axis. The ideal incident-beam fraction inside that rectangle is
+
+P_window = erf(2/√2)² ≈ 0.9111
+
+or about 91.1% of generated primaries, before tracker acceptance, target scattering, or reconstruction cuts.
+
+With 1 mm square bins, the outer corner cell x ∈ [7,8] mm, y ∈ [3,4] mm has ideal probability
+
+[Φ(2) − Φ(1.75)] × [Φ(2) − Φ(1.5)] ≈ 7.63 × 10⁻⁴
+
+which corresponds to only about 7.6 incident primaries per 10,000 generated. The central cell x,y ∈ [−0.5,0.5] mm receives about 196 incident primaries per 10,000. Thus the nominal central-to-corner occupancy ratio is approximately 26:1. These are analytical expectations from the ideal input distribution, not measured run counts.
+
+The current map evaluator requires at least five reconstructed tracks per cell to populate each cell's seven map observables. Because tracker losses and target scattering reduce the incident counts, the corner cells may fall below that threshold. The pilot report must therefore include per-cell occupancy and the number of finite cells per class/seed. Do not interpret a high classifier score as evidence that the full 128-cell window was used when some cells were masked. If edge occupancy is inadequate, increase event statistics or predeclare a smaller analysis window using training/validation data; do not select a new window after inspecting final-test performance.
