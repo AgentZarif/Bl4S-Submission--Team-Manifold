@@ -1,23 +1,26 @@
 # Stage-B independent gyroid-map validation campaign
 
 **Prepared:** 2 December 2026  
-**Basis:** Stage-A run 46696091683 and the Stage-A template diagnostic report  
+**Basis:** Stage-A run 46696091683, ELSA pilot runs 46876627264 / 46876799636 / 46883876953, and the completed ELSA Gaussian-beam pilot report  
 **Status:** proposed; no Stage-B runs have been launched
 
 ## Objective
 
-Test whether the four CAD gyroid classes can be classified using detector-hit-derived, position-resolved multiple-scattering maps on entirely new random seeds. The Stage-A maps are development data only and must never appear in the final test set.
+Test whether the four CAD gyroid classes can be classified using detector-hit-derived, position-resolved multiple-scattering maps on entirely new random seeds under the ELSA Gaussian-beam scenario. Neither Stage-A nor the ELSA pilot seed groups may appear in the Stage-B final test set.
 
-The primary challenge is sheet-4 mm, which was misclassified as network-8 mm in one of three Stage-A leave-one-seed-out folds and had weak correct-template margins.
+The ELSA pilot gave 10/12 at 2.9 GeV/c and 12/12 at 3.2 GeV/c on the preselected 16 × 8 mm² window. At 2.9 GeV/c, sheet-4 mm recall was only 1/3. At 3.2 GeV/c it was 3/3, but its three top-versus-runner-up margins were only 0.0206, 0.0354 and 0.0506. Stage B must primarily test the 3.2 GeV/c result on new seed groups; the small sheet-4 mm margins make this the key stress class.
 
 ## Freeze before data generation
 
-Candidate analysis selected from Stage A:
-- 14 × 14 mm² analysis window, x,y ∈ [−7,+7] mm;
-- 1.0 mm spatial bins, 14 × 14 map cells;
+Candidate ELSA analysis frozen from the completed pilot:
+- **Primary energy: 3.2 GeV/c only.** Keep 2.9 GeV/c as a separately reported secondary comparison; do not pool energies.
+- 16 × 8 mm² centred analysis window, x ∈ [−8,+8] mm and y ∈ [−4,+4] mm;
+- 1.0 mm spatial bins, 16 × 8 = 128 map cells;
 - seven maps: median Δθx, median Δθy, central-68% half-width x/y, MAD scale x/y, median radial scattering;
+- minimum five reconstructed tracks per cell; use the same missing-cell mask rule for templates and held-out maps;
 - map-template classifier: for each candidate class, average the Pearson correlations across the seven corresponding spatial maps; assign the highest-scoring class;
-- target-only and target-minus-empty representations retained as a declared sensitivity comparison, not as an opportunity to pick whichever wins on test data.
+- **Primary representation:** target-minus-matched-empty; target-only is a predeclared sensitivity comparison, not an opportunity to choose whichever performs better on final-test data.
+- keep the 16 × 8 mm² window, 1 mm binning, seven observables and score aggregation fixed before opening Stage-B test seeds. The alternate windows in the pilot's exploratory JSON must not be mined for a better Stage-B result.
 
 All analysis is hit-only. Prohibited features remain target ID, seed ID, truth direction, truth energy and Geant4 target_path_mm.
 
@@ -25,13 +28,15 @@ The seven-metric score is a pilot-selected candidate. It must be reviewed and fr
 
 ## Independent seed split
 
-Use 18 new seed groups that do not overlap with Stage-A seeds 202612101–202612103:
+Use 18 new seed groups that do not overlap with Stage-A seeds 202612101–202612103 or ELSA pilot seeds 202612201–202612203 and 202612211–202612213. Proposed fixed seed manifest:
 
 | Partition | Seed groups | Use |
 |---|---:|---|
 | Training | 5 | Build one map template per class |
 | Validation | 3 | Verify the frozen pipeline and predeclared go/no-go rule |
 | Final test | 10 | Untouched final generalization estimate |
+
+Use seed groups 202612301–202612305 for training, 202612306–202612308 for validation, and 202612309–202612318 for final test. Record and hash this manifest in the fit/validation artifact before final-test generation.
 
 A seed group consists of four target runs (network-4, network-8, sheet-4, sheet-8) and one empty-control run. Use the same seed label across the five runs to match the initial beam-generation sequence, but do not claim exact event-by-event pairing after transport begins. In any evaluation, the entire seed group is held out together.
 
@@ -46,9 +51,7 @@ Do not inspect final-test raw CSVs, maps or labels before the classifier freeze.
 
 ## Event budget and runtime feasibility
 
-Stage A ran 150,000 primaries (120,000 target + 30,000 empty) in 25 minutes 31 seconds on the successful GitHub-hosted runner. Linear scaling is only a rough planning estimate, but it gives a useful compute bound.
-
-For Stage B, use 20,000 primaries per target and empty run to target approximately 60–65 accepted tracks per 1 mm cell:
+The merged-main ELSA pilot ran 300,000 primaries (24 target runs + 6 empty controls) in about 50 minutes on the successful GitHub-hosted runner. Linear scaling is only a rough planning estimate. Use 20,000 primaries per target and empty run to increase occupancy, especially in the low-illumination edge cells:
 - **Fit/validation:** 8 groups × 5 runs/group × 20,000 = 800,000 primaries. Linear Stage-A estimate ≈ 136 minutes.
 - **Final test:** 10 groups × 5 runs/group × 20,000 = 1,000,000 primaries. Linear Stage-A estimate ≈ 170 minutes.
 - **Total:** 18 groups × 5 runs/group × 20,000 = 1,800,000 primary electrons. Linear Stage-A estimate ≈ 306 minutes across both separate jobs.
@@ -80,7 +83,7 @@ After nominal validation, test predeclared nuisance ranges:
 - PLA density/composition uncertainty;
 - CAD/print dimensional tolerances and actual coupon areal-density deviations.
 
-The model presently assumes a uniform 10 mm-radius beam, 1 mrad RMS divergence, six 20 × 20 mm² silicon planes, 50 μm thickness, 3 μm hit smearing, and a provisional C3H4O2 PLA model at 1.24 g/cm³. These assumptions are not confirmed DESY specifications or measured coupon properties. Nuisance ranges should be finalized after the official beamline configuration is confirmed.
+The ELSA Stage-B nominal model should use the pilot configuration: independent Gaussian transverse coordinates σx=4.0 mm and σy=2.0 mm, angular divergences 0.5/0.2 mrad RMS, six 20 × 10 mm² silicon planes at z=−75,−50,−25,+25,+50,+75 mm, 50 μm silicon, 3 μm hit-coordinate smearing, and the provisional C3H4O2 PLA model at 1.24 g/cm³. The beam widths/divergences remain scenario inputs, not operator-confirmed settings; the plane positions, plane material budget and response model are also provisional. Add measured ELSA energy spread, beam profile and DAQ response only after operators supply the corresponding details.
 
 ## Go/no-go logic
 
@@ -130,17 +133,11 @@ The Stage-B result must be framed against the established TBMST technique of Jan
 
 ## Facility-specific ELSA scenario gate (added 2 December 2026)
 
-A separate preliminary ELSA Geant4 mode has been added without changing the existing uniform-disk default:
-- 2.9 and 3.2 GeV/c electron scenarios run separately;
-- Gaussian transverse source widths σx = 4.0 mm and σy = 2.0 mm;
-- independent angular divergences 0.5 mrad and 0.2 mrad;
-- six tracker planes with a 20 × 10 mm² active area;
-- candidate 16 × 8 mm² map window, fitting the 16 × 16 mm sample and leaving 2 mm horizontal / 1 mm vertical margins to the nominal tracker edge;
-- provisional PLA repeat-unit material, which still requires ELSA-specific fire-safety review.
+A separate ELSA Gaussian-beam mode has been exercised successfully without changing the uniform-disk default. Three corrected campaigns (46876627264, 46876799636 and merged-main 46883876953) each ran 300,000 primaries: three seed groups per energy, four target geometries plus matched empty controls, and 10,000 primaries per run. The merged-main result is documented in [ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md](./ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md).
 
-These source widths/divergences are **scenario inputs within the published adjustable-beam ranges**, not ELSA-confirmed beam settings. The actual beam profile and orientation conventions must be agreed with the operators.
+The Actions logs confirm the configured beam profile and settings: σx=4.0 mm, σy=2.0 mm, divergences0.5/0.2mrad RMS, 20×10mm² active tracker and separate 2.9/3.2GeV/c momenta. These remain **scenario inputs**, not operator-confirmed beam settings. The run_metadata.json files omit the beam profile and dimensions; the Stage-B implementation must serialize them. The reused Stage-A evaluator also leaves a stale Stage-A purpose string in its JSON output; Stage-B must write a correct ELSA-specific analysis manifest.
 
-The first ELSA pilot uses three new seed groups per energy, four target geometries plus matched empty controls, and 10,000 primaries per run. This is a feasibility pilot only. It is not the Stage-B final independent classifier test.
+The 3.2 GeV/c pilot result is 12/12 (three seed groups), but the sheet-4 mm score margins are small. The 2.9 GeV/c result is 10/12 with sheet-4 mm recall 1/3. Both energies remain separately reported. Neither is a final independent classification test.
 
 ### ELSA rolling-shutter and rate gate
 
@@ -160,3 +157,34 @@ The beamline's recommended 100 kHz ceiling must not be adopted as the telescope'
 ### Material condition for ELSA
 
 The ELSA prompt strongly discourages flammable targets and requires early safety review. PLA is not automatically approved. Obtain written review of the exact filament SDS, technical datasheet, printed material, mass, geometry, colourants, support residues, coatings, adhesives and cleaning materials. If ELSA rejects PLA, the existing PLA Stage-A results do not transfer to alumina; the STL wall fraction/material model and entire transport campaign must be redone. The Geant4-derived alumina t/X0 estimate is archived in the sample-material review and JSON report.
+
+## ELSA pilot result and Stage-B decision (2 December 2026)
+
+The completed ELSA pilot is reported in [ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md](./ELSA_GAUSSIAN_BEAM_PILOT_RESULTS_2026-12-02.md). The primary 16 × 8 mm², 1 mm, seven-map target-minus-empty diagnostic gives:
+- 2.9 GeV/c: 10/12; sheet-4 mm recall 1/3.
+- 3.2 GeV/c: 12/12; all three held-out sheet-4 mm cases correct, but median class margin only 0.0354 and minimum 0.0206.
+
+The primary Stage-B hypothesis is therefore fixed at **3.2 GeV/c**. The 2.9 GeV/c pilot result is not pooled with it and should remain a separate comparison. This energy choice is a development-stage decision made using the pilot; the new Stage-B final-test seed groups are untouched.
+
+### Proposed pre-registered Stage-B decision rule
+
+Before generating or opening the final-test artifact, the team should freeze these proposed thresholds:
+1. Overall accuracy at least 80% across the 40 final-test class assignments (10 seed groups × 4 classes).
+2. Balanced accuracy at least 75%.
+3. Recall at least 70% for every class, especially sheet-4 mm.
+4. A seed-group bootstrap 95% lower confidence bound for overall accuracy above the 25% four-class chance baseline.
+5. A seed-group permutation test with p < 0.05 under a predeclared within-seed label-permutation scheme.
+
+These are proposed go/no-go criteria, not observed results. They must be agreed, written to the protocol hash and committed before final-test data are inspected. A failed validation phase means revise the method using development data and allocate a new untouched final-test seed set; do not tune against the existing Stage-B final test.
+
+### Stage-B data-provenance fixes
+
+Before Stage-B generation:
+- write beam profile, sigmas, divergences, tracker dimensions, plane positions/thickness, hit resolution, energy and material radiation length into every per-run metadata file;
+- generate a separate analysis manifest containing window, binning, feature list, cell occupancy threshold, classifier score, template seed list and source commit;
+- remove the inherited Stage-A purpose label from the ELSA output metadata;
+- package per-file SHA-256 checksums, raw hits, empty controls, analysis JSON and all Geant4 logs;
+- keep training/validation and final-test artifacts separate, with final-test data not downloaded until the freeze is recorded.
+
+The ELSA pilot's 30 raw hit CSVs and 30 run metadata files were byte-identical across three same-seed campaign executions. This establishes reproducible output for the pilot seeds; it does not substitute for the new Stage-B seed groups.
+
