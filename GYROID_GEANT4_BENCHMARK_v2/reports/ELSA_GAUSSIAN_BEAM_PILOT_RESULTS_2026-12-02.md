@@ -40,7 +40,7 @@ The carried-over detector model uses six 50 μm silicon planes at z = −75, −
 
 The target material is a provisional PLA repeat-unit model C3H4O2 at 1.24 g/cm³. Geant4 reports radiation length 315.423 mm and mass radiation length 39.1124 g/cm². This is not a measurement of a manufactured coupon and does not constitute ELSA safety approval.
 
-The exact beam settings are verified from the Actions job logs. The per-run `run_metadata.json` files do **not** currently store the Gaussian widths, divergences, beam-profile name or tracker dimensions. Those settings are recoverable from the source revision and workflow command, but the metadata schema needs fixing before Stage B.
+The exact beam settings are verified from the Actions job logs. The three pilot artifacts' per-run `run_metadata.json` files do **not** store the Gaussian widths, divergences, beam-profile name or tracker dimensions. The C++ writer was updated in commit `17f7f87af8239f17244199f9f6b965d9051dd178`; ELSA rerun [46903378452](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46903378452) is the first campaign expected to include the new fields. Inspect its artifact and metadata JSON before relying on the updated schema in Stage B.
 
 ## Frozen primary analysis and held-out protocol
 
@@ -140,7 +140,7 @@ Primary merged-main ZIP SHA-256:
 ## Data/provenance issues found
 
 1. Both generated `rectangular_window_analysis.json` files carry a stale `purpose` string saying they are retrospective crops of Stage-A 2.5 GeV/c uniform-disk data. This is an inherited label from the reused Stage-A evaluator, not the actual campaign configuration. The ELSA Gaussian settings are confirmed by the Actions `RUN_CONFIG` logs and the versioned ELSA workflow. This label must be corrected in the analysis writer for subsequent campaigns.
-2. Per-run `run_metadata.json` omits the beam-profile name, Gaussian sigmas, angular divergences and tracker active dimensions. These must be serialized in the next campaign.
+2. The three pilot artifacts predate the run-metadata schema correction. Commit `17f7f87af8239f17244199f9f6b965d9051dd178` now serializes beam profile, Gaussian sigmas, divergences, tracker dimensions, plane positions/thickness and hit smearing; verify those fields in the pending rerun artifact 46903378452 before Stage B.
 3. The pilot omits the ELSA energy spread, actual measured beam profile, detector efficiency/segmentation response, readout timing, multi-track association and pile-up. These require operator information and further modelling.
 4. The exact PLA material is not identified. A repeat-unit approximation in Geant4 does not settle fire safety or sample density.
 
