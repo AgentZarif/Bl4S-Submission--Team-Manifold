@@ -35,16 +35,27 @@ Use 18 new seed groups that do not overlap with Stage-A seeds 202612101–202612
 
 A seed group consists of four target runs (network-4, network-8, sheet-4, sheet-8) and one empty-control run. Use the same seed label across the five runs to match the initial beam-generation sequence, but do not claim exact event-by-event pairing after transport begins. In any evaluation, the entire seed group is held out together.
 
-## Event budget
+### Separate compute phases
 
-Stage A used 10,000 primaries per target/seed and produced about 6,230 tracks inside the analysis window (median about 32 tracks per 1 mm cell). For Stage B, use 20,000 primaries per target and empty run to target approximately 60–65 accepted tracks per 1 mm cell.
+Run Stage B in two sequential campaigns, not one 300-minute job:
 
-The proposed total is:
-- 18 seed groups × 4 target geometries × 20,000 = 1,440,000 target primaries;
-- 18 empty controls × 20,000 = 360,000 empty primaries;
-- total = 1,800,000 primary electrons.
+1. **Fit/validation phase:** 5 training + 3 validation seed groups = 8 groups.
+2. **Final-test phase:** 10 untouched test seed groups, launched only after the frozen classifier, code commit, feature list, nuisance policy and numerical decision thresholds have been recorded.
 
-Run training/validation and final test in separate campaigns/artifacts. Do not upload or inspect final-test labels until the trained templates, evaluator code, nuisance policy and acceptance criteria have been frozen and hashed. Each artifact should contain the seed manifest, geometry identifiers, run logs, CSVs, maps, code commit SHA and SHA-256 checksums.
+Do not inspect final-test raw CSVs, maps or labels before the classifier freeze. Keep the final-test artifact separate from the fit/validation artifact. The seed manifest may be pre-generated and hashed; it must not be used to tune the method.
+
+## Event budget and runtime feasibility
+
+Stage A ran 150,000 primaries (120,000 target + 30,000 empty) in 25 minutes 31 seconds on the successful GitHub-hosted runner. Linear scaling is only a rough planning estimate, but it gives a useful compute bound.
+
+For Stage B, use 20,000 primaries per target and empty run to target approximately 60–65 accepted tracks per 1 mm cell:
+- **Fit/validation:** 8 groups × 5 runs/group × 20,000 = 800,000 primaries. Linear Stage-A estimate ≈ 136 minutes.
+- **Final test:** 10 groups × 5 runs/group × 20,000 = 1,000,000 primaries. Linear Stage-A estimate ≈ 170 minutes.
+- **Total:** 18 groups × 5 runs/group × 20,000 = 1,800,000 primary electrons. Linear Stage-A estimate ≈ 306 minutes across both separate jobs.
+
+Each phase is expected to remain below the 300-minute per-job limit with margin, subject to compile/setup/analysis overhead and event-rate variability. Use a 300-minute job timeout, but split each phase into smaller resumable seed batches if the measured rate or failure recovery requires it. Do not assume the 306-minute total can be run as one job.
+
+Each artifact should contain the phase name, seed manifest, geometry identifiers, run logs, raw hit CSVs, maps, code commit SHA, analysis protocol hash and SHA-256 checksums. The final-test artifact should not be downloaded or analysed until the freeze is complete.
 
 ## Primary metrics and reporting
 
