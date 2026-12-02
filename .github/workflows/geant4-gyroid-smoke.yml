@@ -46,12 +46,7 @@ jobs:
           mkdir -p results/materials/pla results/materials/alumina
           (cd results/materials/pla && ../../../build-opt4/gyroid_g4 1 empty 202612001 2.5 pla)
           (cd results/materials/alumina && ../../../build-opt4/gyroid_g4 1 empty 202612002 2.5 alumina)
-          python reports/calculate_material_match.py \\
-            --reference results/materials/pla/run_metadata.json \\
-            --candidate results/materials/alumina/run_metadata.json \\
-            --reference-solid-fraction 0.50 \\
-            --target-depth-mm 16.0 \\
-            --output results/materials/pla_to_alumina_match.json
+          python reports/calculate_material_match.py --reference results/materials/pla/run_metadata.json --candidate results/materials/alumina/run_metadata.json --reference-solid-fraction 0.50 --target-depth-mm 16.0 --output results/materials/pla_to_alumina_match.json
 
       - name: Run Option 4 empty, slab and all gyroid geometries
         run: |
