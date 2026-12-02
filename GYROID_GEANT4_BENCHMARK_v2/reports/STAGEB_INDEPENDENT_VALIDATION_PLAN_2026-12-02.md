@@ -18,6 +18,7 @@ Candidate ELSA analysis frozen from the completed pilot:
 - 1.0 mm spatial bins, 16 × 8 = 128 map cells;
 - seven maps: median Δθx, median Δθy, central-68% half-width x/y, MAD scale x/y, median radial scattering;
 - minimum five reconstructed tracks per cell; use the same missing-cell mask rule for templates and held-out maps;
+- nominal target translation fixed at (0,0) mm and a fixed-origin map grid; Stage B tests ideal centring only;
 - map-template classifier: for each candidate class, average the Pearson correlations across the seven corresponding spatial maps; assign the highest-scoring class;
 - **Primary representation:** target-minus-matched-empty; target-only is a predeclared sensitivity comparison, not an opportunity to choose whichever performs better on final-test data.
 - keep the 16 × 8 mm² window, 1 mm binning, seven observables and score aggregation fixed before opening Stage-B test seeds. The alternate windows in the pilot's exploratory JSON must not be mined for a better Stage-B result.
@@ -75,13 +76,19 @@ The Stage-A 11/12 result is not the target performance threshold. It is an explo
 
 ## Robustness scans
 
-After nominal validation, test predeclared nuisance ranges:
-- incident beam divergence and nonuniform spatial profile;
-- momentum setting and momentum spread within the permitted beam range;
-- hit-position resolution and tracker active-area/efficiency assumptions;
-- target translation and rotation;
-- PLA density/composition uncertainty;
-- CAD/print dimensional tolerances and actual coupon areal-density deviations.
+### Stage-C robustness campaign — separate from the nominal Stage-B test
+
+Stage B is deliberately a **nominal, fixed-origin** test. It does not demonstrate tolerance to misplacement. Do not tune sample registration on the Stage-B final-test results.
+
+If nominal Stage-B passes, conduct a separate nuisance/robustness campaign:
+- generate genuinely translated target geometries in Geant4 (not only relabel x0/y0 in an existing CSV);
+- use randomized x/y offsets, for example ±0.25, ±0.5 and ±1.0 mm, with offsets assigned by seed group and kept independent of the class;
+- compare the frozen fixed-origin classifier with a bounded registration method;
+- select any registration bounds and interpolation strategy using Stage-C development/validation seeds only;
+- if a registered classifier is selected, run a new untouched robustness test bank after that method is frozen;
+- separately test rotation, hit-position resolution, correlated plane alignment, beam divergence/profile, momentum spread, efficiency, PLA density/composition, CAD/print tolerances and coupon areal-density differences.
+
+A favourable nominal Stage-B final test supports a claim only for a well-centred fixed-view measurement. A more general experimental feasibility claim additionally requires Stage-C alignment robustness and operator-confirmed positioning capability.
 
 The ELSA Stage-B nominal model should use the pilot configuration: independent Gaussian transverse coordinates σx=4.0 mm and σy=2.0 mm, angular divergences 0.5/0.2 mrad RMS, six 20 × 10 mm² silicon planes at z=−75,−50,−25,+25,+50,+75 mm, 50 μm silicon, 3 μm hit-coordinate smearing, and the provisional C3H4O2 PLA model at 1.24 g/cm³. The beam widths/divergences remain scenario inputs, not operator-confirmed settings; the plane positions, plane material budget and response model are also provisional. Add measured ELSA energy spread, beam profile and DAQ response only after operators supply the corresponding details.
 
@@ -117,14 +124,7 @@ Horizontal map displacement of held-out target runs:
 
 The response is not monotonic at sub-bin shifts, which is consistent with sensitivity to the hard 1 mm grid phase. A 0.5 mm y-only shift retained 11/12, while a 0.5 mm shift in both axes gave 8/12. These are not measured mechanical tolerances; translation was applied to reconstructed x0/y0 while holding scattering angles fixed.
 
-**Stage-B requirements are therefore strengthened:**
-1. Include randomized x/y sample offsets and a translated-STL Geant4 run, not only coordinate relabelling.
-2. Compare a frozen, bounded spatial-registration fit against fixed-origin maps. Train/validation seeds may be used to choose the registration strategy; final test seeds may not.
-3. Test bin-grid phase sensitivity and a smoothed/continuous map representation.
-4. Include 3, 5 and 7 μm independent hit noise, then separate correlated plane-alignment errors.
-5. Report four-class performance and class-specific recall, especially sheet-4 mm, both before and after registration.
-
-Do not freeze the final test protocol until the alignment/registration strategy is fixed on validation seeds.
+**Stage-B scope decision:** the first Stage-B campaign is fixed to a centred (0,0) mm target and fixed-origin analysis. It intentionally does not claim to test translation or registration robustness. Those tests have been moved to the separate Stage-C campaign above. Report the Stage-A translation sensitivity prominently, and make any claim from Stage B conditional on accurate sample centring.
 
 ## Prior-art constraint on the Stage-B claim
 
@@ -176,6 +176,17 @@ Before generating or opening the final-test artifact, the team should freeze the
 5. A seed-group permutation test with p < 0.05 under a predeclared within-seed label-permutation scheme.
 
 These are proposed go/no-go criteria, not observed results. They must be agreed, written to the protocol hash and committed before final-test data are inspected. A failed validation phase means revise the method using development data and allocate a new untouched final-test seed set; do not tune against the existing Stage-B final test.
+
+### Fixed, pre-registered numerical decision thresholds
+
+The final Stage-B test is judged against the following thresholds, declared before its data are generated or inspected:
+- overall accuracy ≥ 80% over 40 class assignments;
+- balanced accuracy ≥ 75%;
+- recall ≥ 70% for each class, especially sheet-4 mm;
+- seed-group bootstrap 95% lower confidence bound for accuracy > 25%;
+- within-seed class-label permutation test p < 0.05.
+
+These are proposed acceptance thresholds for the simulation claim, not estimates of physical experiment success. They are stored as part of the hashed Stage-B protocol. Validation results may be used to decide whether to proceed; the final-test results must not be used to change the thresholds or classifier.
 
 ### Stage-B data-provenance fixes
 
