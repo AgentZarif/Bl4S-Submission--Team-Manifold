@@ -26,3 +26,10 @@ The first successful v2 Actions run [46679020972](https://github.com/AgentZarif/
 - [Stage-A analysis protocol freeze](./GYROID_GEANT4_BENCHMARK_v2/STAGEA_ANALYSIS_PROTOCOL_FREEZE_2026-12-01.md)
 
 The current Stage-A run is a pilot to measure map occupancy and seed-to-seed reproducibility. It is not a successful classifier result and should not be described as one.
+
+
+## Latest Stage-A research result
+
+The Stage-A gyroid spatial-map campaign completed successfully: [GitHub Actions run 46696091683](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46696091683). Its three-seed pilot produced a promising 11/12 exploratory leave-one-seed-out map-template result at 1 mm binning, but one sheet-4 mm map was confused with network-8 mm. The sample contains only three seed groups; this is not a final classification result.
+
+The independent geometry/path validation gate also passed: [run 46690228605](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46690228605). See the Stage-A report and Stage-B independent validation plan in GYROID_GEANT4_BENCHMARK_v2/reports/.
