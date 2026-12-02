@@ -133,3 +133,7 @@ theta0(3.2 GeV/c) / theta0(2.9 GeV/c) ≈ 2.9 / 3.2 = 0.906,
 and the corresponding core variance ratio is approximately 0.821. The 3.2 GeV/c setting is thus expected to have roughly 9.4% smaller core RMS scattering (about 17.9% smaller variance) than 2.9 GeV/c, before considering energy spread, detailed energy loss, non-Gaussian tails, and detector effects.
 
 The two momentum settings must be reported separately. Do not pool their maps or use the higher-statistics energy to conceal weaker separation at the other setting. The exact simulation results, not this leading scaling estimate, determine whether either setting is useful.
+
+## 9. Run-metadata completeness note
+
+The current C++ `run_metadata.json` records the geometry, seed, momentum, material model and material radiation length, but it does not yet serialize the ELSA beam-profile name, Gaussian widths, angular divergences or tracker active dimensions. Those ELSA inputs are defined by the version-controlled workflow command and the source revision, so the present run remains reproducible from the repository; however, a downloaded per-run metadata file is not self-describing. Add these fields to the run metadata before the next full validation campaign, and include the analysis-window/binning settings in a separate analysis manifest.
