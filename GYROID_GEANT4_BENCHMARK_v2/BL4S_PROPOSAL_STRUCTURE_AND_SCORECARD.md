@@ -1,6 +1,6 @@
 # BL4S 2027 proposal structure and scorecard
 
-**Status:** planning outline, not a submission-ready proposal. Final claims depend on the Stage-A spatial-map pilot and facility confirmations. The student team must write and understand the submitted text.
+**Status:** planning outline, not a submission-ready proposal. Stage-A and the first ELSA-style Gaussian-beam simulation pilot are complete; independent Stage-B validation and all physical/facility confirmations remain open. The student team must write and understand the submitted text.
 
 ## Working title
 
@@ -35,7 +35,7 @@ Do not equate a successful STL import or a difference in Geant4 truth path lengt
 | 3 | Sheet gyroid | 4 mm | 50.313% |
 | 4 | Sheet gyroid | 8 mm | 50.019% |
 
-All current coupons are 16 × 16 × 16 mm³. Their CAD material volumes are close, but not identical, to an 8 mm homogeneous PLA reference. Use “nominally material-matched CAD designs” until the actual printed samples are weighed and their areal densities measured.
+All current coupons are 16 × 16 × 16 mm³. The CAD solid fractions are close, but not equal: sheet-4 mm is 50.3133%, about 0.69% higher in solid volume than the mean of the other three designs. Use “nominally material-matched CAD designs” rather than “mass matched” until CAD fractions are controlled and each printed coupon is weighed and its areal density measured.
 
 ## Proposal narrative — recommended order
 
@@ -45,7 +45,7 @@ All current coupons are 16 × 16 × 16 mm³. Their CAD material volumes are clos
 
 3. **Why BL4S.** A GeV electron beam and upstream/downstream tracker telescope provide the track and scattering observables required for this test. The experiment specifically uses charged-particle tracking and MCS; it is not a generic materials-science print inspection.
 
-4. **Experimental setup.** Place one printed coupon at a fixed sample position between upstream and downstream tracker planes. Use a common incident-position window and acquire empty-reference data. Do not promise a rotator unless the facility confirms one. Use 2.5 GeV/c only as a proposed starting setting within the listed DESY range, pending confirmation.
+4. **Experimental setup.** Place one printed coupon at a fixed sample position between upstream and downstream tracker planes. Use a common incident-position window and acquire empty-reference data. Candidate ELSA setup: the 20 × 10 mm² ANEMONE active area, a 16 × 8 mm² analysis window and separate 2.9/3.2 GeV/c settings. The pilot used σx=4.0 mm, σy=2.0 mm and 0.5/0.2 mrad RMS divergences, but these are scenario inputs, not operator-confirmed beam settings. Do not promise a rotator, low-rate tracking or a particular telescope layout until ELSA confirms it.
 
 5. **Measurements and controls.** Record six-plane hits, reconstruct the incident and outgoing tracks, and form position-resolved scattering maps. Acquire an empty reference with the same nominal settings and a homogeneous PLA reference if the beam-time allocation permits. Randomize coupon order if practical. Weigh and measure coupons before interpreting architecture effects.
 
@@ -58,18 +58,22 @@ All current coupons are 16 × 16 × 16 mm³. Their CAD material volumes are clos
 - Geant4 11.4.3 built for EM Options 3 and 4.
 - All four STL meshes imported; Geant4 structure-defect bitmask 0 and tracker overlap checks OK.
 - The corrected primary material-path diagnostic passed the revised independent geometry/path consistency gate (six cases). The original strict eventwise q95 gate failure is preserved as a warning.
-- A detector-only per-track classifier on one seed/class achieved near four-class chance (about 24.5–27.2% vs 25% chance).
-- A three-seed Stage-A spatial-map pilot is running to estimate map occupancy and seed-to-seed reproducibility.
+- A detector-only per-track classifier achieved near four-class chance in the initial pilot.
+- The Stage-A three-seed spatial-map diagnostic produced 11/12 exploratory leave-one-seed-out assignments at 1 mm; sheet-4 mm was confused once.
+- The ELSA Gaussian-beam pilot gave 10/12 at 2.9 GeV/c (sheet-4 recall 1/3) and 12/12 at 3.2 GeV/c over only three seed groups per energy. The sheet-4 margins at 3.2 GeV/c remain modest.
+- A position-independent global-summary control gave 7/12 at 3.2 GeV/c, compared with 12/12 for position-resolved maps. This is exploratory support for spatial-pattern information, not final validation.
+- Three repeated ELSA campaigns with identical seeds produced byte-identical raw hit CSVs; this demonstrates same-seed computational reproducibility, not independent-seed generalization.
 - Literature review confirms track-based MCS tomography and electronCT are established prior art; XCT including few-projection TPMS registration is also established.
 
 ## Open items before proposal claims are frozen
 
-1. Stage-A output: per-cell occupancy, within-class versus between-class seed map correlations, and map-scale sensitivity.
-2. If Stage A suggests a repeatable signal, a larger independent-seed campaign and a frozen detector-only classifier with untouched holdout seeds.
-3. Confirm DESY sample-plane beam profile/divergence, telescope planes/material, active area, spatial resolution, trigger/readout and usable rate.
-4. Confirm sample holder, coupon dimensions/clearance, alignment procedure and any polymer material restrictions.
-5. Obtain PLA product composition/density information and measure coupon mass and areal density.
-6. Targeted prior-art review and careful wording of what is and is not novel.
+1. Run the manually gated Stage-B fit/validation campaign using five training and three validation seed groups at 3.2 GeV/c; review class-specific recall and score margins before deciding whether to open the final test.
+2. Only after the classifier, evaluator hash, analysis window, feature set and thresholds are frozen, run the ten untouched final-test seed groups. Do not use the Stage-B final test for tuning.
+3. Obtain ELSA operator confirmation of beam profile/axis conventions, divergences, energy spread, six-plane tracking rate, the meaning of the 115 μs rolling shutter, TLU/DAQ association and detector material/response.
+4. Confirm sample holder, footprint/clearance, alignment/translation procedure and whether the desired low-rate beam is available.
+5. Obtain the exact PLA filament SDS and technical datasheet, list all additives/support/coatings/adhesives/cleaners and obtain written safety approval; PLA is not automatically accepted.
+6. Weigh and measure the four printed coupons. Either correct the CAD solid fractions to a common target or explicitly account for the current ~0.69% sheet-4 excess in material-budget analysis.
+7. Keep novelty limited to a finite-library fixed-view classification study; MCS tomography, position-resolved maps and CT-based TPMS characterization are established prior art.
 
 ## Five-category judge scorecard
 
