@@ -123,3 +123,13 @@ With 1 mm square bins, the outer corner cell x ∈ [7,8] mm, y ∈ [3,4] mm has 
 which corresponds to only about 7.6 incident primaries per 10,000 generated. The central cell x,y ∈ [−0.5,0.5] mm receives about 196 incident primaries per 10,000. Thus the nominal central-to-corner occupancy ratio is approximately 26:1. These are analytical expectations from the ideal input distribution, not measured run counts.
 
 The current map evaluator requires at least five reconstructed tracks per cell to populate each cell's seven map observables. Because tracker losses and target scattering reduce the incident counts, the corner cells may fall below that threshold. The pilot report must therefore include per-cell occupancy and the number of finite cells per class/seed. Do not interpret a high classifier score as evidence that the full 128-cell window was used when some cells were masked. If edge occupancy is inadequate, increase event statistics or predeclare a smaller analysis window using training/validation data; do not select a new window after inspecting final-test performance.
+
+## 8. Keep the two ELSA momenta as separate configurations
+
+For the same material path and in the leading high-energy Highland scaling, the core RMS scattering angle is approximately proportional to 1/p. Therefore,
+
+theta0(3.2 GeV/c) / theta0(2.9 GeV/c) ≈ 2.9 / 3.2 = 0.906,
+
+and the corresponding core variance ratio is approximately 0.821. The 3.2 GeV/c setting is thus expected to have roughly 9.4% smaller core RMS scattering (about 17.9% smaller variance) than 2.9 GeV/c, before considering energy spread, detailed energy loss, non-Gaussian tails, and detector effects.
+
+The two momentum settings must be reported separately. Do not pool their maps or use the higher-statistics energy to conceal weaker separation at the other setting. The exact simulation results, not this leading scaling estimate, determine whether either setting is useful.
