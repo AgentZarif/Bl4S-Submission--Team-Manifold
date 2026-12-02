@@ -12,7 +12,7 @@ The four cleaned STL geometries, Geant4 C++ source, hit-only analysis, regressio
 
 The first successful v2 Actions run [46679020972](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46679020972) imported all four gyroids with Geant4 CheckStructure() defect bitmask 0 and passed tracker-overlap checks. An independent VTK ray-trace matched Geant4 primary material paths with correlations above 0.9986 and 95th-percentile absolute differences below 0.125 mm.
 
-**Important:** the first scattering-classification pilot using only measured incident position and projected scattering angles achieved near-chance four-class performance. Reliable experimental discrimination remains unproven. The review branch [PR #1](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/pull/1) corrects path summaries to retain zero-material trajectories and adds the independent path cross-check to CI. See the v2 benchmark status and numerical report before interpreting results.
+**Important:** the initial per-track classifier was near four-class chance. The later three-seed spatial-map pilot reached 11/12 exploratory leave-one-seed-out assignments at 1 mm binning, but one sheet-4 mm map was confused with network-8 mm. The scale was selected after exploratory comparisons, and three seed groups are not a final generalization test. Reliable experimental discrimination remains unproven. [PR #1](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/pull/1) was merged into `main` on 2 December 2026; it corrects the Geant4 target-volume path lookup, retains zero-material trajectories, adds the independent STL ray-trace gate, and includes the conditional ELSA feasibility pilot. See the v2 reports before interpreting the results.
 
 
 ## BL4S 2027 research notes
@@ -21,11 +21,12 @@ The first successful v2 Actions run [46679020972](https://github.com/AgentZarif/
 - [Path-validation and detector-only classification pilot](./GYROID_GEANT4_BENCHMARK_v2/GEANT4_GYROID_PATH_AND_DISCRIMINATION_PILOT_2026-12-01.md)
 - [Literature and novelty scope](./GYROID_GEANT4_BENCHMARK_v2/LITERATURE_AND_NOVELTY_SCOPE_2026-12-01.md)
 - [BL4S facility-feasibility audit](./GYROID_GEANT4_BENCHMARK_v2/BL4S_FACILITY_FEASIBILITY_AUDIT.md)
-- [Multi-seed classification plan](./GYROID_GEANT4_BENCHMARK_v2/SCATTERING_CLASSIFICATION_MULTI_SEED_PLAN.md)\n- [Single-view MCS identifiability and topology limits](./GYROID_GEANT4_BENCHMARK_v2/SINGLE_VIEW_IDENTIFIABILITY_AND_PHYSICS.md)
+- [Multi-seed classification plan](./GYROID_GEANT4_BENCHMARK_v2/SCATTERING_CLASSIFICATION_MULTI_SEED_PLAN.md)
+- [Single-view MCS identifiability and topology limits](./GYROID_GEANT4_BENCHMARK_v2/SINGLE_VIEW_IDENTIFIABILITY_AND_PHYSICS.md)
 - [Stage-A spatial-map pilot code and protocol](./GYROID_GEANT4_BENCHMARK_v2/stageA/README.md)
 - [Stage-A analysis protocol freeze](./GYROID_GEANT4_BENCHMARK_v2/STAGEA_ANALYSIS_PROTOCOL_FREEZE_2026-12-01.md)
 
-The current Stage-A run is a pilot to measure map occupancy and seed-to-seed reproducibility. It is not a successful classifier result and should not be described as one.
+The Stage-A campaign is complete, but it remains exploratory: its three seed groups establish a useful development result, not a final classifier performance estimate.
 
 
 ## Latest Stage-A research result
