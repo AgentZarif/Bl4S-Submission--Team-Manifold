@@ -47,7 +47,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_stageB_fixed_window.py' -v
 
       - name: Require explicit final-test approval
-        if: ${{ inputs.phase }} == 'final_test'
+        if: ${{ inputs.phase == 'final_test' }}
         env:
           CONFIRM_FINAL_TEST: ${{ inputs.confirm_final_test }}
           FIT_VALIDATION_RUN_ID: ${{ inputs.fit_validation_run_id }}
@@ -57,7 +57,7 @@ jobs:
           test -n "$FIT_VALIDATION_RUN_ID" || { echo "fit_validation_run_id is required."; exit 2; }
 
       - name: Download fit/validation artifact
-        if: ${{ inputs.phase }} == 'final_test'
+        if: ${{ inputs.phase == 'final_test' }}
         uses: actions/download-artifact@v4
         with:
           name: stageb-fit-validation
@@ -78,7 +78,7 @@ jobs:
           cmake --build build-stageB-opt4 --parallel 2 2>&1 | tee results/stageB/build/build-opt4.log
 
       - name: Run training and validation seed groups
-        if: ${{ inputs.phase }} == 'fit_validation'
+        if: ${{ inputs.phase == 'fit_validation' }}
         run: |
           set -euo pipefail
           ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
@@ -156,7 +156,7 @@ jobs:
           PY
 
       - name: Verify imported training-bank manifest
-        if: ${{ inputs.phase }} == 'final_test'
+        if: ${{ inputs.phase == 'final_test' }}
         run: |
           python - <<'PY'
           import json
@@ -173,7 +173,7 @@ jobs:
           PY
 
       - name: Run untouched final-test seed groups
-        if: ${{ inputs.phase }} == 'final_test'
+        if: ${{ inputs.phase == 'final_test' }}
         env:
           FIT_VALIDATION_RUN_ID: ${{ inputs.fit_validation_run_id }}
         run: |
@@ -251,7 +251,7 @@ jobs:
           PY
 
       - name: Upload fit/validation artifact
-        if: always() && ${{ inputs.phase }} == 'fit_validation'
+        if: ${{ always() && inputs.phase == 'fit_validation' }}
         uses: actions/upload-artifact@v4
         with:
           name: stageb-fit-validation
@@ -260,7 +260,7 @@ jobs:
           retention-days: 30
 
       - name: Upload final-test artifact
-        if: always() && ${{ inputs.phase }} == 'final_test'
+        if: ${{ always() && inputs.phase == 'final_test' }}
         uses: actions/upload-artifact@v4
         with:
           name: stageb-final-test
