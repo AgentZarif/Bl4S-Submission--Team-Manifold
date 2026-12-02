@@ -33,3 +33,8 @@ The current Stage-A run is a pilot to measure map occupancy and seed-to-seed rep
 The Stage-A gyroid spatial-map campaign completed successfully: [GitHub Actions run 46696091683](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46696091683). Its three-seed pilot produced a promising 11/12 exploratory leave-one-seed-out map-template result at 1 mm binning, but one sheet-4 mm map was confused with network-8 mm. The sample contains only three seed groups; this is not a final classification result.
 
 The independent geometry/path validation gate also passed: [run 46690228605](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46690228605). See the Stage-A report and Stage-B independent validation plan in GYROID_GEANT4_BENCHMARK_v2/reports/.
+
+
+## Stage-A nuisance sensitivity
+
+The Stage-A pilot is also sensitive to detector and map-registration assumptions. In reduced-order reprocessing of its existing hit files, the exploratory 11/12 map-template score became 10/12 at 5 μm and 9/12 at 7 μm effective hit resolution; a 0.5 mm horizontal map shift gave 7/12 and a 1 mm shift 4/12. This is not full Geant4 re-transport and does not establish a mechanical tolerance. See GYROID_GEANT4_BENCHMARK_v2/reports/STAGEA_NUISANCE_SENSITIVITY_2026-12-02.md and the reproducibility script in the same reports folder.
