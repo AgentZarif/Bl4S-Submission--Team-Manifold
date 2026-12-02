@@ -68,3 +68,7 @@ An exploratory held-out-seed template diagnostic reached 11/12 correct assignmen
 ## Detector-resolution and map-registration sensitivity
 
 A reduced-order sensitivity script is available at reports/reproduce_stageA_nuisance_sensitivity.py, with results discussed in reports/STAGEA_NUISANCE_SENSITIVITY_2026-12-02.md. It reprocesses existing Stage-A hit records; it is not a translated-Geant4 target study. The pilot map-template score changes from 11/12 at 3 μm to 10/12 at 5 μm and 9/12 at 7 μm effective hit resolution. A 0.5 mm horizontal coordinate shift reduces the score to 7/12, and a 1 mm shift to 4/12. These three-seed figures are exploratory, not mechanical tolerances. Stage B must test randomized two-axis offsets, grid phase, a pre-frozen registration method and actual translated-geometry Geant4 runs.
+
+## Prior art and novelty boundary
+
+Track-based GeV-electron MCS tomography and position-resolved scattering maps were already demonstrated by Jansen & Schütze (2018). X-ray CT has also been applied to printed gyroids/TPMS. The present work must therefore be framed as a finite-library, fixed-view classification study—not a new tomography technique or a replacement for CT. See reports/PRIOR_ART_AND_NOVELTY_BOUNDARY_2026-12-02.md for the reviewed references and claim-by-claim boundary.
