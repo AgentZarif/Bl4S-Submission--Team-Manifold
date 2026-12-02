@@ -164,6 +164,25 @@ jobs:
           from pathlib import Path
           root = Path("results/stageB/fit_validation")
           evaluator = Path("reports/evaluate_stageB_fixed_window.py")
+          source_files = (
+              list(Path("src").glob("*"))
+              + list(Path("geometry").glob("*.stl"))
+              + [
+                  Path("CMakeLists.txt"),
+                  Path("environment.yml"),
+                  Path("analysis/audit_stls.py"),
+                  Path("tests/test_stageB_fixed_window.py"),
+                  Path("reports/evaluate_stageB_fixed_window.py"),
+                  Path("../.github/workflows/stageb-elsa-independent-validation.yml"),
+              ]
+          )
+          source_hash = hashlib.sha256()
+          for source in sorted(source_files):
+              if not source.is_file():
+                  raise SystemExit(f"Missing frozen Stage-B source file: {source}")
+              source_hash.update(str(source).encode("utf-8"))
+              source_hash.update(source.read_bytes())
+          simulation_sources_sha256 = source_hash.hexdigest()
           protocol = {
               "momentum_GeV_c": 3.2,
               "window_mm": {"x": [-8, 8], "y": [-4, 4]},
@@ -197,7 +216,8 @@ jobs:
               "features": "seven frozen hit-derived spatial maps",
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
-              "evaluator_sha256": hashlib.sha256(evaluator.read_bytes()).hexdigest()
+              "evaluator_sha256": hashlib.sha256(evaluator.read_bytes()).hexdigest(),
+              "simulation_sources_sha256": simulation_sources_sha256
           }
           manifest["analysis_protocol_sha256"] = hashlib.sha256(json.dumps(protocol, sort_keys=True).encode()).hexdigest()
           manifest["files_sha256"] = {
@@ -256,6 +276,26 @@ jobs:
           evaluator = Path("reports/evaluate_stageB_fixed_window.py")
           if hashlib.sha256(evaluator.read_bytes()).hexdigest() != manifest.get("evaluator_sha256"):
               raise SystemExit("The Stage-B evaluator changed after fit/validation; do not run the final test")
+          source_files = (
+              list(Path("src").glob("*"))
+              + list(Path("geometry").glob("*.stl"))
+              + [
+                  Path("CMakeLists.txt"),
+                  Path("environment.yml"),
+                  Path("analysis/audit_stls.py"),
+                  Path("tests/test_stageB_fixed_window.py"),
+                  Path("reports/evaluate_stageB_fixed_window.py"),
+                  Path("../.github/workflows/stageb-elsa-independent-validation.yml"),
+              ]
+          )
+          source_hash = hashlib.sha256()
+          for source in sorted(source_files):
+              if not source.is_file():
+                  raise SystemExit(f"Missing frozen Stage-B source file: {source}")
+              source_hash.update(str(source).encode("utf-8"))
+              source_hash.update(source.read_bytes())
+          if source_hash.hexdigest() != manifest.get("simulation_sources_sha256"):
+              raise SystemExit("Geant4 source, geometry, environment, or Stage-B workflow changed after fit/validation")
           file_hashes = manifest.get("files_sha256", {})
           if not file_hashes:
               raise SystemExit("The training artifact has no file-integrity manifest")
@@ -354,6 +394,22 @@ jobs:
           root = Path("results/stageB/final_test")
           manifest_fit = json.loads((fit_root / "campaign_manifest.json").read_text())
           evaluator = Path("reports/evaluate_stageB_fixed_window.py")
+          source_files = (
+              list(Path("src").glob("*"))
+              + list(Path("geometry").glob("*.stl"))
+              + [
+                  Path("CMakeLists.txt"),
+                  Path("environment.yml"),
+                  Path("analysis/audit_stls.py"),
+                  Path("tests/test_stageB_fixed_window.py"),
+                  Path("reports/evaluate_stageB_fixed_window.py"),
+                  Path("../.github/workflows/stageb-elsa-independent-validation.yml"),
+              ]
+          )
+          source_hash = hashlib.sha256()
+          for source in sorted(source_files):
+              source_hash.update(str(source).encode("utf-8"))
+              source_hash.update(source.read_bytes())
           manifest = {
               "campaign": "Stage-B ELSA untouched final test",
               "phase": "final_test",
@@ -379,7 +435,8 @@ jobs:
               "bin_width_mm": 1.0,
               "minimum_cell_tracks": 5,
               "primary_representation": "target_minus_empty",
-              "evaluator_sha256": hashlib.sha256(evaluator.read_bytes()).hexdigest()
+              "evaluator_sha256": hashlib.sha256(evaluator.read_bytes()).hexdigest(),
+              "simulation_sources_sha256": source_hash.hexdigest()
           }
           manifest["files_sha256"] = {
               str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
