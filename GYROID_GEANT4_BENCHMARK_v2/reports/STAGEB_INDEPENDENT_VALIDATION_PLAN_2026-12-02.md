@@ -126,3 +126,37 @@ Do not freeze the final test protocol until the alignment/registration strategy 
 ## Prior-art constraint on the Stage-B claim
 
 The Stage-B result must be framed against the established TBMST technique of Jansen & Schütze (2018), which already uses GeV electrons, a tracking telescope, position-resolved angular-variance maps and multiple rotations for 3D reconstruction. Do not present those components as new. Stage B tests the narrower fixed-view classification of this finite gyroid library, not arbitrary 3D reconstruction. The final report must state that a single projection is not a general 3D reconstruction and that X-ray CT is already a conventional TPMS characterization method. See PRIOR_ART_AND_NOVELTY_BOUNDARY_2026-12-02.md.
+
+
+## Facility-specific ELSA scenario gate (added 2 December 2026)
+
+A separate preliminary ELSA Geant4 mode has been added without changing the existing uniform-disk default:
+- 2.9 and 3.2 GeV/c electron scenarios run separately;
+- Gaussian transverse source widths σx = 4.0 mm and σy = 2.0 mm;
+- independent angular divergences 0.5 mrad and 0.2 mrad;
+- six tracker planes with a 20 × 10 mm² active area;
+- candidate 16 × 8 mm² map window, fitting the 16 × 16 mm sample and leaving 2 mm horizontal / 1 mm vertical margins to the nominal tracker edge;
+- provisional PLA repeat-unit material, which still requires ELSA-specific fire-safety review.
+
+These source widths/divergences are **scenario inputs within the published adjustable-beam ranges**, not ELSA-confirmed beam settings. The actual beam profile and orientation conventions must be agreed with the operators.
+
+The first ELSA pilot uses three new seed groups per energy, four target geometries plus matched empty controls, and 10,000 primaries per run. This is a feasibility pilot only. It is not the Stage-B final independent classifier test.
+
+### ELSA rolling-shutter and rate gate
+
+The published ANEMONE readout is a 115 μs rolling shutter. The ELSA feasibility prompt separately recommends limiting beam rate to 100 kHz, but it does not say that 100 kHz is a valid six-plane track-reconstruction rate.
+
+For a simple Poisson-arrival sanity check, a 115 μs interval has expected arrivals μ = R × 115 μs. At 100 kHz, μ = 11.5; at 1 kHz, μ = 0.115. The probability of at least two arrivals in one such interval would be about 99.987% and 0.613%, respectively, **if** the 115 μs interval behaved like a single event gate. Mimosa26 rolling-shutter row timing and the TLU/DAQ matching scheme may behave differently, so this is not a detector pile-up prediction.
+
+Before ELSA is marked feasible, ask the operators for:
+1. the practical track-rate limit for six-plane reconstruction;
+2. what the 115 μs shutter period represents (frame readout, effective row integration, or minimum frame spacing);
+3. how six-plane hits are associated in time and whether more than one beam electron can be tracked in one readout frame;
+4. whether a controlled low-rate mode (e.g. 100 Hz–1 kHz) is available without affecting beam quality;
+5. how trigger/TLU timing and spill/pause structure are recorded.
+
+The beamline's recommended 100 kHz ceiling must not be adopted as the telescope's usable rate without confirmation. The rate/rolling-shutter study is recorded in [ELSA_ANEMONE_RATE_AND_ROLLING_SHUTTER_FEASIBILITY_2026-12-02.md](./ELSA_ANEMONE_RATE_AND_ROLLING_SHUTTER_FEASIBILITY_2026-12-02.md).
+
+### Material condition for ELSA
+
+The ELSA prompt strongly discourages flammable targets and requires early safety review. PLA is not automatically approved. Obtain written review of the exact filament SDS, technical datasheet, printed material, mass, geometry, colourants, support residues, coatings, adhesives and cleaning materials. If ELSA rejects PLA, the existing PLA Stage-A results do not transfer to alumina; the STL wall fraction/material model and entire transport campaign must be redone. The Geant4-derived alumina t/X0 estimate is archived in the sample-material review and JSON report.
