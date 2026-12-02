@@ -122,6 +122,34 @@ jobs:
             --output "$RUN_ROOT/validation_analysis.json"
 
           python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("results/stageB/fit_validation")
+          metadata_files = sorted(root.rglob("run_metadata.json"))
+          if len(metadata_files) != 40:
+              raise SystemExit(f"Expected 40 Stage-B fit/validation metadata files, got {len(metadata_files)}")
+          for path in metadata_files:
+              item = json.loads(path.read_text())
+              expected = {
+                  "beam_profile": "elsa_gaussian",
+                  "beam_sigma_x_mm": 4.0,
+                  "beam_sigma_y_mm": 2.0,
+                  "beam_divergence_x_mrad_rms": 0.5,
+                  "beam_divergence_y_mrad_rms": 0.2,
+                  "tracker_active_size_x_mm": 20,
+                  "tracker_active_size_y_mm": 10,
+                  "tracker_plane_z_mm": [-75, -50, -25, 25, 50, 75],
+                  "tracker_plane_thickness_um": 50,
+                  "hit_coordinate_smearing_um": 3,
+                  "momentum_GeV_c": 3.2,
+                  "generated_events_requested": 20000,
+              }
+              for key, value in expected.items():
+                  if item.get(key) != value:
+                      raise SystemExit(f"{path}: {key} expected {value!r}; got {item.get(key)!r}")
+          PY
+
+          python - <<'PY'
           import hashlib, json, os
           from pathlib import Path
           root = Path("results/stageB/fit_validation")
@@ -195,6 +223,16 @@ jobs:
           evaluator = Path("reports/evaluate_stageB_fixed_window.py")
           if hashlib.sha256(evaluator.read_bytes()).hexdigest() != manifest.get("evaluator_sha256"):
               raise SystemExit("The Stage-B evaluator changed after fit/validation; do not run the final test")
+          file_hashes = manifest.get("files_sha256", {})
+          if not file_hashes:
+              raise SystemExit("The training artifact has no file-integrity manifest")
+          for relative, expected_sha in file_hashes.items():
+              source = root / relative
+              if not source.is_file():
+                  raise SystemExit(f"Training artifact file missing: {relative}")
+              actual_sha = hashlib.sha256(source.read_bytes()).hexdigest()
+              if actual_sha != expected_sha:
+                  raise SystemExit(f"Training artifact checksum mismatch: {relative}")
           PY
 
       - name: Run untouched final-test seed groups
@@ -237,6 +275,34 @@ jobs:
             --eval-seeds 202612309 202612310 202612311 202612312 202612313 202612314 202612315 202612316 202612317 202612318 \
             --evaluation-label final_test \
             --output "$TEST_ROOT/final_test_analysis.json"
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("results/stageB/final_test")
+          metadata_files = sorted(root.rglob("run_metadata.json"))
+          if len(metadata_files) != 50:
+              raise SystemExit(f"Expected 50 final-test metadata files, got {len(metadata_files)}")
+          for path in metadata_files:
+              item = json.loads(path.read_text())
+              expected = {
+                  "beam_profile": "elsa_gaussian",
+                  "beam_sigma_x_mm": 4.0,
+                  "beam_sigma_y_mm": 2.0,
+                  "beam_divergence_x_mrad_rms": 0.5,
+                  "beam_divergence_y_mrad_rms": 0.2,
+                  "tracker_active_size_x_mm": 20,
+                  "tracker_active_size_y_mm": 10,
+                  "tracker_plane_z_mm": [-75, -50, -25, 25, 50, 75],
+                  "tracker_plane_thickness_um": 50,
+                  "hit_coordinate_smearing_um": 3,
+                  "momentum_GeV_c": 3.2,
+                  "generated_events_requested": 20000,
+              }
+              for key, value in expected.items():
+                  if item.get(key) != value:
+                      raise SystemExit(f"{path}: {key} expected {value!r}; got {item.get(key)!r}")
+          PY
 
           python - <<'PY'
           import hashlib, json, os
