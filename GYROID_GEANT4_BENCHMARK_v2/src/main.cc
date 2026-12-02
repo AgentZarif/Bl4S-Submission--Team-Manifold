@@ -142,7 +142,17 @@ int main(int argc, char** argv) {
          << "  \"material_model\": \"" << geantMaterialName << "\",\n"
          << "  \"material_density_g_cm3\": " << materialDensity << ",\n"
          << "  \"material_radiation_length_mm\": " << materialRadlen << ",\n"
-         << "  \"material_radiation_length_g_cm2\": " << materialRadlenMass;
+         << "  \"material_radiation_length_g_cm2\": " << materialRadlenMass << ",\n"
+         << "  \"beam_profile\": \"" << beamProfile << "\",\n"
+         << "  \"beam_sigma_x_mm\": " << beamSigmaXmm << ",\n"
+         << "  \"beam_sigma_y_mm\": " << beamSigmaYmm << ",\n"
+         << "  \"beam_divergence_x_mrad_rms\": " << beamDivergenceXMrad << ",\n"
+         << "  \"beam_divergence_y_mrad_rms\": " << beamDivergenceYMrad << ",\n"
+         << "  \"tracker_active_size_x_mm\": 20,\n"
+         << "  \"tracker_active_size_y_mm\": " << (beamProfile == "elsa_gaussian" ? 10 : 20) << ",\n"
+         << "  \"tracker_plane_z_mm\": [-75, -50, -25, 25, 50, 75],\n"
+         << "  \"tracker_plane_thickness_um\": 50,\n"
+         << "  \"hit_coordinate_smearing_um\": 3";
   if (materialMode == "pla") {
     meta << ",\n  \"pla_model\": \"C3H4O2 repeat unit\""
          << ",\n  \"pla_density_g_cm3\": " << materialDensity
