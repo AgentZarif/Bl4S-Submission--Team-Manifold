@@ -1,6 +1,6 @@
 # Benchmark v2 status
 
-**Status: initial Geant4 gyroid transport and independent geometry/path audit completed; measured-scattering discrimination remains unproven.**
+**Status: Geant4 transport/path audit and Stage-B fit/validation simulations completed; the four-class recall gate failed (sheet-4 mm recall 1/3), the final test remains on hold, and physical-beam feasibility is unvalidated.**
 
 ## Successful v2 transport run
 
@@ -140,3 +140,10 @@ A Geant4 11.4.3 EM Option 4 material probe compared provisional PLA and effectiv
 
 
 ELSA facility-specific constraints are documented in `GYROID_GEANT4_BENCHMARK_v2/reports/ELSA_FACILITY_FEASIBILITY_AUDIT_2026-12-02.md`, including beam scenario assumptions, ANEMONE active area, rolling-shutter rate question and required operator confirmations.
+
+
+## Stage-B fit/validation update (3 December 2026)
+
+The Stage-B five-training/three-validation-seed simulation campaign completed 40 runs (800,000 requested primaries). The archived hit data and analysis JSON were recovered from [Actions run 46912760636](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46912760636). The workflow failure occurred only during console-summary printing, after the JSON analysis was written. The result is 10/12 position-resolved assignments (83.3%), but sheet-4 mm recall is 1/3 (33.3%), below the frozen 70% per-class threshold. The position-independent target-minus-empty baseline achieved 6/12. The validation gate therefore failed and the untouched ten-seed final-test phase has not been run.
+
+The summary-path bug is fixed and covered by a regression test. Full results, predeclared gate assessment, artifact provenance and CAD-derived (not measured) mass estimates are in [STAGEB_FIT_VALIDATION_RESULTS_2026-12-03.md](./reports/STAGEB_FIT_VALIDATION_RESULTS_2026-12-03.md). Actual coupon masses/dimensions, ELSA operator confirmations and PLA material-safety approval remain outstanding.
