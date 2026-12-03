@@ -14,6 +14,39 @@ SPEC.loader.exec_module(stageb)
 
 
 class StageBFixedWindowTests(unittest.TestCase):
+    def test_console_summary_reads_results_from_correct_namespaces(self):
+        output = {
+            "training_seeds": [1, 2],
+            "evaluation_seeds": [3],
+            "results": {
+                "position_resolved_maps": {
+                    "target_minus_empty": {
+                        "correct": 10,
+                        "total": 12,
+                        "accuracy": 10 / 12,
+                        "balanced_accuracy": 0.8333333333333334,
+                        "per_class_recall": {"sheet4": 1 / 3},
+                        "seed_group_bootstrap_95_percent_interval_accuracy": [0.75, 1.0],
+                        "within_seed_label_permutation_test": {
+                            "p_value_upper_tail": 0.0003,
+                        },
+                    },
+                },
+                "global_summary_baseline": {
+                    "target_minus_empty": {"correct": 6},
+                },
+            },
+        }
+        summary = stageb.build_console_summary(output, "validation")
+        self.assertEqual(summary["evaluation_label"], "validation")
+        self.assertEqual(summary["training_seeds"], [1, 2])
+        self.assertEqual(summary["evaluation_seeds"], [3])
+        self.assertEqual(summary["primary_result"]["correct"], 10)
+        self.assertEqual(summary["primary_result"]["total"], 12)
+        self.assertAlmostEqual(summary["primary_result"]["accuracy"], 10 / 12)
+        self.assertEqual(summary["primary_result"]["per_class_recall"]["sheet4"], 1 / 3)
+        self.assertEqual(summary["primary_result"]["global_summary_baseline_correct"], 6)
+
     def test_load_tracks_uses_only_six_hit_columns(self):
         z = stageb.Z_MM
         rows = []
