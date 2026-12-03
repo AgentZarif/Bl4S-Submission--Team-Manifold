@@ -1,0 +1,252 @@
+{
+  "schema": "stageB-fit-validation-summary-1.0",
+  "report_date": "2026-12-03",
+  "github_actions": {
+    "run_id": 46912760636,
+    "run_url": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46912760636",
+    "source_commit_sha": "1fd9bc3f7bbd8f2122d065580e2cbee0a3caec68",
+    "artifact_id": 15634677038,
+    "artifact_name": "stageb-fit-validation",
+    "artifact_size_bytes": 150894069,
+    "artifact_zip_sha256": "48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c",
+    "evaluator_sha256_from_analysis": "bd47968546a5aff3516ca8b0c1de7be19c4a3ca9a0385c5960c2f517d4a3b15d",
+    "workflow_conclusion": "failure_after_analysis_during_console_summary"
+  },
+  "dataset": {
+    "training_seeds": [
+      202612301,
+      202612302,
+      202612303,
+      202612304,
+      202612305
+    ],
+    "validation_seeds": [
+      202612306,
+      202612307,
+      202612308
+    ],
+    "runs": 40,
+    "primaries_per_run": 20000,
+    "total_requested_primaries": 800000,
+    "hit_csv_files": 40,
+    "run_log_files": 40,
+    "run_metadata_files": 40,
+    "run_metadata_audit": "40/40 consistent with expected configuration and directory identity",
+    "campaign_manifest_present": false,
+    "complete_tracks_in_window_per_run_min": 18066,
+    "complete_tracks_in_window_per_run_max": 18292
+  },
+  "configuration": {
+    "geant4_version": "11.4.3",
+    "em_option": 4,
+    "momentum_GeV_c": 3.2,
+    "material_model": "PLA C3H4O2 repeat-unit approximation",
+    "material_density_g_cm3": 1.24,
+    "beam_profile": "elsa_gaussian",
+    "beam_sigma_x_mm": 4,
+    "beam_sigma_y_mm": 2,
+    "beam_divergence_x_mrad_rms": 0.5,
+    "beam_divergence_y_mrad_rms": 0.2,
+    "tracker_active_area_mm": [
+      20,
+      10
+    ],
+    "tracker_plane_z_mm": [
+      -75,
+      -50,
+      -25,
+      25,
+      50,
+      75
+    ],
+    "tracker_plane_thickness_um": 50,
+    "hit_coordinate_smearing_um": 3,
+    "analysis_window_mm": {
+      "x": [
+        -8,
+        8
+      ],
+      "y": [
+        -4,
+        4
+      ]
+    },
+    "bin_width_mm": 1,
+    "cells": [
+      16,
+      8
+    ],
+    "min_tracks_per_cell": 5,
+    "map_registration": "fixed_origin_no_registration"
+  },
+  "primary_position_resolved_target_minus_empty": {
+    "correct": 10,
+    "total": 12,
+    "accuracy": 0.8333333333333334,
+    "balanced_accuracy": 0.8333333333333334,
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "class_order": [
+      "network4",
+      "network8",
+      "sheet4",
+      "sheet8"
+    ],
+    "per_class_recall": {
+      "network4": 1,
+      "network8": 1,
+      "sheet4": 0.3333333333333333,
+      "sheet8": 1
+    },
+    "per_class_precision": {
+      "network4": 1,
+      "network8": 0.6,
+      "sheet4": 1,
+      "sheet8": 1
+    },
+    "per_seed_group_accuracy": {
+      "202612306": 0.75,
+      "202612307": 1,
+      "202612308": 0.75
+    },
+    "seed_group_bootstrap_95_percent_interval_accuracy": [
+      0.75,
+      1
+    ],
+    "within_seed_label_permutation": {
+      "permutations": 10000,
+      "p_value_upper_tail": 0.00029997000299970003
+    },
+    "score_margin": {
+      "minimum": 0.014691056877509212,
+      "median": 0.4025105493843345,
+      "maximum": 0.6129205416441856,
+      "per_actual_class_median": {
+        "network4": 0.5984694777387064,
+        "network8": 0.5883440897511889,
+        "sheet4": 0.03025783306581625,
+        "sheet8": 0.22029365993561686
+      }
+    },
+    "heldout_valid_cells_per_map": 128,
+    "sheet4_errors": [
+      {
+        "seed": 202612306,
+        "actual": "sheet4",
+        "predicted": "network8"
+      },
+      {
+        "seed": 202612308,
+        "actual": "sheet4",
+        "predicted": "network8"
+      }
+    ]
+  },
+  "target_only_sensitivity": {
+    "correct": 10,
+    "total": 12,
+    "accuracy": 0.8333333333333334,
+    "confusion_matrix_identical_to_primary": true
+  },
+  "global_summary_baseline": {
+    "target_minus_empty": {
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5,
+      "per_class_recall": {
+        "network4": 0.3333333333333333,
+        "network8": 1,
+        "sheet4": 0,
+        "sheet8": 0.6666666666666666
+      }
+    },
+    "target_only": {
+      "correct": 3,
+      "total": 12,
+      "accuracy": 0.25,
+      "balanced_accuracy": 0.25
+    }
+  },
+  "predeclared_gate": {
+    "overall_accuracy": {
+      "threshold": 0.8,
+      "observed": 0.8333333333333334,
+      "pass": true
+    },
+    "balanced_accuracy": {
+      "threshold": 0.75,
+      "observed": 0.8333333333333334,
+      "pass": true
+    },
+    "every_class_recall": {
+      "threshold": 0.7,
+      "observed_minimum": 0.3333333333333333,
+      "failed_class": "sheet4",
+      "pass": false
+    },
+    "bootstrap_lower_95": {
+      "threshold_exclusive": 0.25,
+      "observed": 0.75,
+      "pass": true
+    },
+    "permutation_p": {
+      "threshold_exclusive": 0.05,
+      "observed": 0.00029997000299970003,
+      "pass": true
+    },
+    "overall_gate_pass": false,
+    "final_test_authorized": false
+  },
+  "cad_solid_fractions_and_idealized_mass": {
+    "assumptions": "16 mm cube, PLA density 1.24 g/cm3; estimate only, not actual print measurement",
+    "entries": [
+      {
+        "geometry": "network4",
+        "solid_fraction": 0.4993988456884499,
+        "idealized_mass_g": 2.53647
+      },
+      {
+        "geometry": "network8",
+        "solid_fraction": 0.4994222830665381,
+        "idealized_mass_g": 2.53659
+      },
+      {
+        "geometry": "sheet4",
+        "solid_fraction": 0.5031332891009234,
+        "idealized_mass_g": 2.55543
+      },
+      {
+        "geometry": "sheet8",
+        "solid_fraction": 0.5001902620110993,
+        "idealized_mass_g": 2.54049
+      }
+    ],
+    "sheet4_excess_over_other_three_mean_percent": 0.693,
+    "physical_coupon_masses_available": false
+  }
+}
