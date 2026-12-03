@@ -76,6 +76,21 @@ The one correct sheet-4 assignment (seed 202612307) was itself marginal: sheet-4
 
 This analysis does **not** establish why these two architectures are confused. Candidate issues to investigate on training/development data include the representational limits of the seven-map Pearson-template score, correlations between the CAD spatial patterns, and residual solid-volume/areal-density differences. Do not tune the classifier or acceptance thresholds against these held-out labels and then report the same 12 maps as independent validation.
 
+### Separate Geant4 material-path diagnostic (not a classifier input)
+
+I separately audited the Geant4 `target_path_mm` truth diagnostic at downstream tracker plane 5 for complete six-plane tracks whose reconstructed incident intercept fell inside the same 16 × 8 mm² window. This field was not read by the Stage-B evaluator and is not an admissible experimental classifier feature.
+
+| Geometry | Mean event path, averaged over the three validation seeds | Median event path, median of the three seed medians | Fraction with nonzero target path |
+|---|---:|---:|---:|
+| Network 4 mm | 7.9876 mm | 8.0000 mm | 92.45% |
+| Network 8 mm | 8.0020 mm | 8.0000 mm | 90.69% |
+| Sheet 4 mm | 8.0714 mm | 8.4786 mm | 99.51% |
+| Sheet 8 mm | 8.0175 mm | 8.2713 mm | 99.15% |
+
+There were 18,066–18,281 accepted complete tracks per held-out seed/geometry sample. In the simulation, sheet-4 mm therefore has a very different path-occupancy distribution from network-8 mm, even though the detector-only spatial-map template assigned two sheet-4 mm samples to network-8 mm. This suggests the failure lies in how the current detector-observable map representation and Pearson-template rule capture the geometry, rather than an absence of any simulated path-level difference.
+
+This is strictly a Geant4 truth-level diagnostic, not a detector measurement and not proof that the real experiment can distinguish the classes. It must not be used as a classifier input. It also does not resolve actual printed-coupon density/areal-mass matching.
+
 ## Position-independent control
 
 On the same held-out seeds, the seven-number whole-window global-summary nearest-centroid baseline achieved:
