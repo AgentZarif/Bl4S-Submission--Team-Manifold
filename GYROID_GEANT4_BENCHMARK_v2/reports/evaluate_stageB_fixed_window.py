@@ -393,6 +393,30 @@ def evaluate(training: dict[int, dict[str, Any]], evaluation: dict[int, dict[str
     }
 
 
+def build_console_summary(output: dict[str, Any], evaluation_label: str) -> dict[str, Any]:
+    """Build the CLI summary from the same schema written to validation_analysis.json."""
+    results = output["results"]
+    primary = results["position_resolved_maps"]["target_minus_empty"]
+    baseline = results["global_summary_baseline"]["target_minus_empty"]
+    permutation = primary["within_seed_label_permutation_test"]
+    return {
+        "evaluation_label": evaluation_label,
+        "training_seeds": output["training_seeds"],
+        "evaluation_seeds": output["evaluation_seeds"],
+        "primary_result": {
+            "correct": primary["correct"],
+            "total": primary["total"],
+            "accuracy": primary["accuracy"],
+            "balanced_accuracy": primary["balanced_accuracy"],
+            "per_class_recall": primary["per_class_recall"],
+            "seed_group_bootstrap_95_percent_interval_accuracy":
+                primary["seed_group_bootstrap_95_percent_interval_accuracy"],
+            "permutation_p": permutation["p_value_upper_tail"],
+            "global_summary_baseline_correct": baseline["correct"],
+        },
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--train-dir", type=Path, required=True)
@@ -458,21 +482,7 @@ def main() -> None:
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(output, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    print(json.dumps({
-        "evaluation_label": args.evaluation_label,
-        "training_seeds": args.train_seeds,
-        "evaluation_seeds": args.eval_seeds,
-        "primary_result": {
-            "correct": output["results"]["target_minus_empty"]["correct"],
-            "total": output["results"]["target_minus_empty"]["total"],
-            "accuracy": output["results"]["target_minus_empty"]["accuracy"],
-            "per_class_recall": output["results"]["position_resolved_maps"]["target_minus_empty"]["per_class_recall"],
-            "seed_group_bootstrap_95_percent_interval_accuracy": output["results"]["position_resolved_maps"]["target_minus_empty"]["seed_group_bootstrap_95_percent_interval_accuracy"],
-            "permutation_p": output["results"]["position_resolved_maps"]["target_minus_empty"]["within_seed_label_permutation_test"]["p_value_upper_tail"],
-            "global_summary_baseline_correct": output["results"]["global_summary_baseline"]["target_minus_empty"]["correct"],
-        },
-        "output": str(args.output),
-    }, indent=2))
+    print(json.dumps(build_console_summary(output, args.evaluation_label), indent=2))
 
 
 if __name__ == "__main__":
