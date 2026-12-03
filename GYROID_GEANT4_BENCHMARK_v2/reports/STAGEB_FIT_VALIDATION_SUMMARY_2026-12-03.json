@@ -248,5 +248,34 @@
     ],
     "sheet4_excess_over_other_three_mean_percent": 0.693,
     "physical_coupon_masses_available": false
+  },
+  "simulation_truth_path_diagnostic_not_classifier_input": {
+    "method": "Read Geant4 target_path_mm at downstream tracker plane 5 for complete six-plane tracks with reconstructed incident intercept in the fixed 16x8 mm2 window. Not read by the classifier.",
+    "accepted_track_count_per_validation_seed_geometry_min": 18066,
+    "accepted_track_count_per_validation_seed_geometry_max": 18281,
+    "aggregation": "Mean event path is averaged over the three seed-group means; median is the median of the three seed-group medians; nonzero fraction is averaged over seed groups.",
+    "by_geometry": {
+      "network4": {
+        "mean_event_path_mm": 7.987610364874176,
+        "median_of_seed_medians_mm": 8.000001879,
+        "nonzero_fraction": 0.9245076050977038
+      },
+      "network8": {
+        "mean_event_path_mm": 8.002016298957487,
+        "median_of_seed_medians_mm": 8.000001878,
+        "nonzero_fraction": 0.9068709104548809
+      },
+      "sheet4": {
+        "mean_event_path_mm": 8.071404136877078,
+        "median_of_seed_medians_mm": 8.478600544,
+        "nonzero_fraction": 0.995054315265531
+      },
+      "sheet8": {
+        "mean_event_path_mm": 8.017495493267665,
+        "median_of_seed_medians_mm": 8.271343854,
+        "nonzero_fraction": 0.9915033603153095
+      }
+    },
+    "interpretation": "The simulation truth-path occupancy distribution separates sheet4 from network8 even though the detector-only map-template classifier confuses two held-out sheet4 maps. This does not establish real detector separability and is not admissible as a classifier feature."
   }
 }
