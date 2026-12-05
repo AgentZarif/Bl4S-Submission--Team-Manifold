@@ -96,10 +96,10 @@ class StageCCampaignIntegrityTests(unittest.TestCase):
     def test_runtime_versions_locks_geant4_and_native_build_toolchain(self):
         package_versions = {'numpy': '2.2.4', 'pandas': '2.2.3', 'vtk': '9.4.2'}
         command_outputs = [
-            '11.4.3\\n',
-            'cmake version 3.31.5\\n',
-            '1.12.1\\n',
-            'c++ (GCC) 13.3.0\\n',
+            '11.4.3\n',
+            'cmake version 3.31.5\n',
+            '1.12.1\n',
+            'c++ (GCC) 13.3.0\n',
         ]
         with (
             patch.object(campaign.platform, 'python_version', return_value='3.12.8'),
@@ -138,7 +138,7 @@ class StageCCampaignIntegrityTests(unittest.TestCase):
             patch.object(
                 campaign.subprocess,
                 'run',
-                return_value=SimpleNamespace(stdout='11.4.2\\n', stderr=''),
+                return_value=SimpleNamespace(stdout='11.4.2\n', stderr=''),
             ),
         ):
             with self.assertRaisesRegex(RuntimeError, 'requires Geant4 11.4.3'):
