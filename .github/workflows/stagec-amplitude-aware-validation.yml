@@ -213,6 +213,14 @@ jobs:
             done
           done
 
+      - name: Audit all 50 fresh runs before classifier evaluation
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        run: |
+          set -euo pipefail
+          python reports/stagec_campaign.py verify-partition \
+            --root results/stageC/fresh_validation \
+            --seeds 202612319 202612320 202612321 202612322 202612323 202612324 202612325 202612326 202612327 202612328 \
+            --output results/stageC/fresh_validation/pre_evaluation_audit.json
       - name: Evaluate fresh validation once using frozen training bank
         if: ${{ inputs.phase == 'fresh_validation' }}
         run: |
