@@ -11,6 +11,7 @@ import math
 import platform
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -256,7 +257,32 @@ def _command_version(program: str) -> str:
     return output.splitlines()[0].strip()
 
 
-def runtime_versions() -> dict[str, str]:
+def conda_package_fingerprint() -> list[dict[str, Any]]:
+    """Return a stable identity record for every installed conda package."""
+    metadata_dir = Path(sys.prefix) / "conda-meta"
+    if not metadata_dir.is_dir():
+        raise RuntimeError(
+            f"Stage-C must run in the prepared conda environment; missing {metadata_dir}"
+        )
+
+    identity_fields = (
+        "name", "version", "build", "build_number", "subdir",
+        "channel", "url", "sha256", "md5",
+    )
+    packages: list[dict[str, Any]] = []
+    for path in sorted(metadata_dir.glob("*.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        identity = {key: record.get(key) for key in identity_fields if key in record}
+        if not all(identity.get(key) for key in ("name", "version", "build")):
+            raise RuntimeError(f"Incomplete conda package record: {path}")
+        packages.append(identity)
+
+    if not packages:
+        raise RuntimeError(f"No conda package records found in {metadata_dir}")
+    return sorted(packages, key=lambda item: (item["name"], item["version"], item["build"]))
+
+
+def runtime_versions() -> dict[str, Any]:
     """Capture analysis packages and the native toolchain used by Geant4."""
     packages = ("numpy", "pandas", "vtk")
     versions = {"python": platform.python_version()}
@@ -274,6 +300,7 @@ def runtime_versions() -> dict[str, str]:
     versions["cmake"] = _command_version("cmake")
     versions["ninja"] = _command_version("ninja")
     versions["cxx_compiler"] = _command_version("c++")
+    versions["conda_packages"] = conda_package_fingerprint()
     return versions
 
 
