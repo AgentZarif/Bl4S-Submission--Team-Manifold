@@ -47,9 +47,9 @@ jobs:
 
       - name: Validate dispatch inputs
         env:
-          PHASE: \${{ inputs.phase }}
-          CONFIRM: \${{ inputs.confirm_fresh_validation }}
-          PREFLIGHT_RUN_ID: \${{ inputs.preflight_run_id }}
+          PHASE: ${{ inputs.phase }}
+          CONFIRM: ${{ inputs.confirm_fresh_validation }}
+          PREFLIGHT_RUN_ID: ${{ inputs.preflight_run_id }}
         run: |
           set -euo pipefail
           if [[ "$PHASE" == "fresh_validation" ]]; then
@@ -73,7 +73,7 @@ jobs:
 
       - name: Download the exact Stage-B training artifact and extract only training data
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
@@ -117,13 +117,13 @@ jobs:
           mv "$ROOT/results/stageC/source/training" "$ROOT/results/stageC/training"
 
       - name: Download reviewed Stage-C preflight artifact
-        if: \${{ inputs.phase == 'fresh_validation' }}
+        if: ${{ inputs.phase == 'fresh_validation' }}
         uses: actions/download-artifact@v4
         with:
           name: stagec-preflight
           path: GYROID_GEANT4_BENCHMARK_v2/results/stageC/imported_preflight
-          run-id: \${{ inputs.preflight_run_id }}
-          github-token: \${{ github.token }}
+          run-id: ${{ inputs.preflight_run_id }}
+          github-token: ${{ github.token }}
 
       - name: Audit gyroid meshes
         run: |
@@ -144,7 +144,7 @@ jobs:
             2>&1 | tee results/stageC/preflight/build/build-opt4.log
 
       - name: Create preflight manifest
-        if: \${{ inputs.phase == 'preflight' }}
+        if: ${{ inputs.phase == 'preflight' }}
         run: |
           set -euo pipefail
           python reports/stagec_campaign.py make-preflight \
@@ -159,7 +159,7 @@ jobs:
             --output results/stageC/preflight/preflight_manifest.json
 
       - name: Verify preflight manifest before fresh simulation
-        if: \${{ inputs.phase == 'fresh_validation' }}
+        if: ${{ inputs.phase == 'fresh_validation' }}
         run: |
           set -euo pipefail
           python reports/stagec_campaign.py verify-preflight \
@@ -168,10 +168,10 @@ jobs:
             --preflight-manifest results/stageC/imported_preflight/preflight_manifest.json \
             --archive-sha256 "$(cat results/stageC/provenance/stageb_training_archive.sha256)" \
             --source-commit "$GITHUB_SHA" \
-            --preflight-run-id "\${{ inputs.preflight_run_id }}"
+            --preflight-run-id "${{ inputs.preflight_run_id }}"
 
       - name: Preserve preflight evidence
-        if: \${{ inputs.phase == 'fresh_validation' }}
+        if: ${{ inputs.phase == 'fresh_validation' }}
         run: |
           set -euo pipefail
           mkdir -p results/stageC/fresh_validation/provenance
@@ -181,7 +181,7 @@ jobs:
             results/stageC/fresh_validation/provenance/
 
       - name: Run fresh validation seed groups
-        if: \${{ inputs.phase == 'fresh_validation' }}
+        if: ${{ inputs.phase == 'fresh_validation' }}
         run: |
           set -euo pipefail
           ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
@@ -211,7 +211,7 @@ jobs:
           done
 
       - name: Evaluate fresh validation once using frozen training bank
-        if: \${{ inputs.phase == 'fresh_validation' }}
+        if: ${{ inputs.phase == 'fresh_validation' }}
         run: |
           set -euo pipefail
           python reports/stagec_evaluate_amplitude_aware.py \
@@ -222,7 +222,7 @@ jobs:
             --output results/stageC/fresh_validation/validation_analysis.json
 
       - name: Create per-file integrity manifest
-        if: \${{ inputs.phase == 'fresh_validation' }}
+        if: ${{ inputs.phase == 'fresh_validation' }}
         run: |
           set -euo pipefail
           python reports/stagec_campaign.py make-campaign-manifest \
@@ -236,7 +236,7 @@ jobs:
             --output results/stageC/fresh_validation/campaign_manifest.json
 
       - name: Upload Stage-C preflight artifact
-        if: \${{ always() && inputs.phase == 'preflight' }}
+        if: ${{ always() && inputs.phase == 'preflight' }}
         uses: actions/upload-artifact@v4
         with:
           name: stagec-preflight
@@ -245,7 +245,7 @@ jobs:
           retention-days: 90
 
       - name: Upload Stage-C fresh-validation evidence
-        if: \${{ always() && inputs.phase == 'fresh_validation' }}
+        if: ${{ always() && inputs.phase == 'fresh_validation' }}
         uses: actions/upload-artifact@v4
         with:
           name: stagec-fresh-validation
@@ -254,7 +254,7 @@ jobs:
           retention-days: 90
 
       - name: Enforce predeclared fresh-validation acceptance gates
-        if: \${{ inputs.phase == 'fresh_validation' && always() }}
+        if: ${{ inputs.phase == 'fresh_validation' && always() }}
         run: |
           set -euo pipefail
           ANALYSIS="results/stageC/fresh_validation/validation_analysis.json"
