@@ -122,6 +122,16 @@ def verify_partition(root: Path, seeds: tuple[int, ...]) -> dict[str, Any]:
     }
 
 
+def verify_partition_cli(args: argparse.Namespace) -> None:
+    audit = verify_partition(args.root, tuple(args.seeds))
+    write_json(args.output, audit)
+    print(json.dumps({
+        "seed_groups": audit["seed_groups"],
+        "verified_metadata_files": audit["verified_metadata_files"],
+        "verified_data_products": audit["verified_data_products"],
+    }, indent=2))
+
+
 def source_files(repo_root: Path) -> list[Path]:
     paths = (
         list((repo_root / "src").glob("*"))
@@ -239,6 +249,17 @@ def make_campaign_manifest(args: argparse.Namespace) -> None:
     preflight = load_json(args.preflight_manifest)
     training_audit = verify_partition(args.training_root, TRAINING_SEEDS)
     validation_audit = verify_partition(args.validation_root, VALIDATION_SEEDS)
+    if training_audit != preflight.get("training_bank_audit"):
+        raise ValueError("Training bank changed after the preflight lock")
+    current_sources = source_hashes(args.repo_root)
+    if current_sources != preflight.get("source_sha256"):
+        raise ValueError("Source files changed after the preflight lock")
+    pre_evaluation_audit_path = args.validation_root / "pre_evaluation_audit.json"
+    if not pre_evaluation_audit_path.is_file():
+        raise FileNotFoundError("Pre-evaluation run audit is missing")
+    pre_evaluation_audit = load_json(pre_evaluation_audit_path)
+    if pre_evaluation_audit != validation_audit:
+        raise ValueError("Fresh-validation run products changed after the pre-evaluation audit")
     analysis_sha = sha256_file(args.analysis)
     manifest = {
         "schema": "stageC-fresh-validation-campaign-manifest-1.0",
@@ -252,7 +273,8 @@ def make_campaign_manifest(args: argparse.Namespace) -> None:
         "training_bank_audit": training_audit,
         "fresh_validation_audit": validation_audit,
         "validation_analysis_sha256": analysis_sha,
-        "source_sha256": source_hashes(args.repo_root),
+        "pre_evaluation_audit_sha256": sha256_file(pre_evaluation_audit_path),
+        "source_sha256": current_sources,
         "acceptance_gate_pass": load_json(args.analysis).get(
             "primary_target_minus_empty", {}
         ).get("gate_pass", False),
@@ -264,6 +286,12 @@ def make_campaign_manifest(args: argparse.Namespace) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    partition = subparsers.add_parser("verify-partition")
+    partition.add_argument("--root", type=Path, required=True)
+    partition.add_argument("--seeds", type=int, nargs="+", required=True)
+    partition.add_argument("--output", type=Path, required=True)
+    partition.set_defaults(func=verify_partition_cli)
 
     preflight = subparsers.add_parser("make-preflight")
     preflight.add_argument("--repo-root", type=Path, required=True)
