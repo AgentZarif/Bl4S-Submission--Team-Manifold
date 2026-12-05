@@ -121,6 +121,7 @@ def verify_partition(root: Path, seeds: tuple[int, ...]) -> dict[str, Any]:
             f"{root}: expected {expected_count} metadata files, found {len(metadata_files)}"
         )
 
+    hit_audits: dict[str, Any] = {}
     for seed in seeds:
         run_specs = [("empty", "empty", "hits_empty.csv")]
         run_specs.extend((geometry, geometry, "hits_target.csv") for geometry in GEOMETRIES)
@@ -140,6 +141,15 @@ def verify_partition(root: Path, seeds: tuple[int, ...]) -> dict[str, Any]:
                 raise ValueError(
                     f"{metadata_path}: expected geometry {expected_geometry}, got {metadata.get('geometry')}"
                 )
+            expected_stl = (
+                "none" if expected_geometry == "empty"
+                else EXPECTED_STL_BASENAMES[expected_geometry]
+            )
+            actual_stl = str(metadata.get("stl_path", ""))
+            if Path(actual_stl).name.lower() != expected_stl.lower():
+                raise ValueError(
+                    f"{metadata_path}: expected STL basename {expected_stl!r}, got {actual_stl!r}"
+                )
             if metadata.get("seed") != seed:
                 raise ValueError(
                     f"{metadata_path}: expected seed {seed}, got {metadata.get('seed')}"
@@ -150,14 +160,20 @@ def verify_partition(root: Path, seeds: tuple[int, ...]) -> dict[str, Any]:
                     raise ValueError(
                         f"{metadata_path}: {key} expected {expected!r}, got {actual!r}"
                     )
+            if metadata.get("pla_model") != "C3H4O2 repeat unit":
+                raise ValueError(f"{metadata_path}: unexpected PLA model identifier")
+            if metadata.get("pla_density_g_cm3") != 1.24:
+                raise ValueError(f"{metadata_path}: unexpected PLA density metadata")
             if abs(float(metadata.get("material_radiation_length_mm", 0.0)) - 315.423) > 0.1:
                 raise ValueError(f"{metadata_path}: unexpected PLA radiation length")
-            with hit_path.open(newline="", encoding="utf-8") as stream:
-                reader = csv.reader(stream)
-                header = next(reader, [])
-            required = {"event", "plane", "x_mm", "y_mm"}
-            if not required.issubset(set(header)):
-                raise ValueError(f"{hit_path}: missing required tracker columns {sorted(required)}")
+            log_text = log_path.read_text(encoding="utf-8", errors="replace")
+            expected_completion = (
+                f"Wrote {hit_name} for "
+                f"{EXPECTED_METADATA['generated_events_requested']} requested primary events"
+            )
+            if expected_completion not in log_text:
+                raise ValueError(f"{log_path}: missing successful run completion marker")
+            hit_audits[str(hit_path.relative_to(root))] = audit_hit_csv(hit_path)
 
     hashes = data_file_hashes(root, seeds)
     return {
@@ -167,6 +183,7 @@ def verify_partition(root: Path, seeds: tuple[int, ...]) -> dict[str, Any]:
         "verified_data_products": len(hashes),
         "per_file_sha256": hashes,
         "configuration": EXPECTED_METADATA,
+        "hit_csv_audits": hit_audits,
     }
 
 
@@ -197,6 +214,7 @@ def source_files(repo_root: Path) -> list[Path]:
             repo_root / "reports" / "stagec_campaign.py",
             repo_root / "reports" / "STAGEC_FRESH_VALIDATION_PROTOCOL_2026-12-05.md",
             repo_root.parent / ".github" / "workflows" / "stagec-amplitude-aware-validation.yml",
+            repo_root.parent / ".github" / "workflows" / "stagec-candidate-ci.yml",
         ]
     )
     files = sorted(set(paths), key=lambda item: str(item))
