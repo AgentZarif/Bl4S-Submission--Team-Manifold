@@ -290,7 +290,9 @@ def main() -> None:
             "accuracy": sensitivity["accuracy"],
             "per_class_recall": sensitivity["per_class_recall"],
         },
-        "final_test_authorized": output["final_test_authorized"],
+        "fresh_validation_gate_pass": output["fresh_validation_gate_pass"],
+        "eligible_for_final_test_review": output["eligible_for_final_test_review"],
+        "final_test_automatically_dispatched": output["final_test_automatically_dispatched"],
     }, indent=2))
 
 
