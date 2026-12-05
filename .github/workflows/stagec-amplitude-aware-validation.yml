@@ -166,6 +166,7 @@ jobs:
             --repo-root "$PWD" \
             --training-root results/stageC/training \
             --preflight-manifest results/stageC/imported_preflight/preflight_manifest.json \
+            --mesh-audit results/stageC/preflight/mesh_audit.json \
             --archive-sha256 "$(cat results/stageC/provenance/stageb_training_archive.sha256)" \
             --source-commit "$GITHUB_SHA" \
             --preflight-run-id "${{ inputs.preflight_run_id }}"
