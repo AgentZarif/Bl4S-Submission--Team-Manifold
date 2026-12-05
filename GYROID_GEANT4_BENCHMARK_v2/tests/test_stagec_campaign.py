@@ -1,0 +1,95 @@
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+REPORTS_DIR = Path(__file__).resolve().parents[1] / 'reports'
+spec = importlib.util.spec_from_file_location('stagec_campaign', REPORTS_DIR / 'stagec_campaign.py')
+campaign = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+spec.loader.exec_module(campaign)
+
+
+class StageCCampaignIntegrityTests(unittest.TestCase):
+    def make_partition(self, root, seed=202600001):
+        run_specs = [('empty', 'empty', 'hits_empty.csv')]
+        run_specs.extend((geometry, geometry, 'hits_target.csv') for geometry in campaign.GEOMETRIES)
+        for group, geometry, hit_name in run_specs:
+            if group == 'empty':
+                run_dir = root / 'empty' / f'seed-{seed}'
+                stl_path = 'none'
+            else:
+                run_dir = root / 'targets' / group / f'seed-{seed}'
+                stl_path = f'/tmp/{campaign.EXPECTED_STL_BASENAMES[geometry]}'
+            run_dir.mkdir(parents=True, exist_ok=True)
+            metadata = dict(campaign.EXPECTED_METADATA)
+            metadata.update({
+                'geometry': geometry, 'seed': seed, 'stl_path': stl_path,
+                'material_radiation_length_mm': 315.423,
+                'pla_model': 'C3H4O2 repeat unit', 'pla_density_g_cm3': 1.24,
+            })
+            (run_dir / 'run_metadata.json').write_text(json.dumps(metadata), encoding='utf-8')
+            completion = f'Wrote {hit_name} for 20000 requested primary events'
+            (run_dir / 'run.log').write_text('synthetic completed run log\n' + completion + '\n', encoding='utf-8')
+            rows = ['event,plane,x_mm,y_mm,target_path_mm']
+            rows.extend(f'1,{plane},0.0,0.0,999' for plane in range(6))
+            (run_dir / hit_name).write_text('\n'.join(rows) + '\n', encoding='utf-8')
+        return seed
+
+    def test_partition_audit_checks_five_runs_and_hashes_every_product(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed = self.make_partition(root)
+            result = campaign.verify_partition(root, (seed,))
+            self.assertEqual(result['expected_runs'], 5)
+            self.assertEqual(result['verified_metadata_files'], 5)
+            self.assertEqual(result['verified_data_products'], 15)
+            self.assertEqual(len(result['per_file_sha256']), 15)
+            self.assertEqual(len(result['hit_csv_audits']), 5)
+            self.assertEqual(result['hit_csv_audits']['empty/seed-202600001/hits_empty.csv']['plane_hit_counts'], [1, 1, 1, 1, 1, 1])
+
+    def test_partition_audit_rejects_configuration_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed = self.make_partition(root)
+            metadata_path = root / 'targets' / 'sheet4' / f'seed-{seed}' / 'run_metadata.json'
+            metadata = json.loads(metadata_path.read_text())
+            metadata['beam_sigma_x_mm'] = 5.0
+            metadata_path.write_text(json.dumps(metadata))
+            with self.assertRaisesRegex(ValueError, 'beam_sigma_x_mm'):
+                campaign.verify_partition(root, (seed,))
+
+    def test_partition_audit_rejects_wrong_stl_even_when_geometry_label_matches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed = self.make_partition(root)
+            metadata_path = root / 'targets' / 'sheet4' / f'seed-{seed}' / 'run_metadata.json'
+            metadata = json.loads(metadata_path.read_text())
+            metadata['stl_path'] = '/tmp/network_8mm_submission_centered.stl'
+            metadata_path.write_text(json.dumps(metadata))
+            with self.assertRaisesRegex(ValueError, 'STL basename'):
+                campaign.verify_partition(root, (seed,))
+
+    def test_partition_audit_rejects_duplicate_or_invalid_tracker_hits(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed = self.make_partition(root)
+            hit_path = root / 'targets' / 'sheet4' / f'seed-{seed}' / 'hits_target.csv'
+            with hit_path.open('a', encoding='utf-8') as stream:
+                stream.write('1,0,0.0,0.0,0\n')
+            with self.assertRaisesRegex(ValueError, 'duplicate event/plane'):
+                campaign.verify_partition(root, (seed,))
+
+    def test_partition_audit_requires_geant4_completion_marker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed = self.make_partition(root)
+            log_path = root / 'targets' / 'network4' / f'seed-{seed}' / 'run.log'
+            log_path.write_text('incomplete simulation output', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'completion marker'):
+                campaign.verify_partition(root, (seed,))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,241 @@
+{
+  "schema": "training-only-amplitude-aware-map-cv-summary-1.0",
+  "report_date": "2026-12-05",
+  "status": "exploratory_development_only_not_independent_validation",
+  "source": {
+    "workflow_run_id": 46912760636,
+    "artifact_id": 15634677038,
+    "artifact_name": "stageb-fit-validation",
+    "zip_sha256": "48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c",
+    "partition_used": "training/ only"
+  },
+  "training_seed_groups": [
+    202612301,
+    202612302,
+    202612303,
+    202612304,
+    202612305
+  ],
+  "class_order": [
+    "network4",
+    "network8",
+    "sheet4",
+    "sheet8"
+  ],
+  "input_columns_used": [
+    "event",
+    "plane",
+    "x_mm",
+    "y_mm"
+  ],
+  "truth_columns_excluded": [
+    "target_path_mm",
+    "truth_tx_mrad",
+    "truth_ty_mrad",
+    "truth_kinetic_GeV"
+  ],
+  "data_audit": {
+    "runs": 25,
+    "primaries_per_run": 20000,
+    "requested_primaries": 500000,
+    "complete_tracks_per_run_min": 18125,
+    "complete_tracks_per_run_max": 18292,
+    "valid_cells_per_empty_or_target_map_min": 128,
+    "valid_cells_per_empty_or_target_map_max": 128,
+    "validation_or_final_test_files_read": false
+  },
+  "method": {
+    "map_features": [
+      "median_delta_theta_x_mrad",
+      "median_delta_theta_y_mrad",
+      "central68_halfwidth_x_mrad",
+      "central68_halfwidth_y_mrad",
+      "mad_scale_x_mrad",
+      "mad_scale_y_mrad",
+      "median_radial_mrad"
+    ],
+    "map_window_mm": {
+      "x": [
+        -8,
+        8
+      ],
+      "y": [
+        -4,
+        4
+      ]
+    },
+    "bin_width_mm": 1,
+    "minimum_tracks_per_cell": 5,
+    "registration": "fixed_origin_no_registration",
+    "primary": "target_minus_empty",
+    "sensitivity": "target_only",
+    "candidate_classifier": "cellwise class-mean templates; per-feature scales fitted on training-fold valid cells only; classify by minimum mean standardized pixelwise MSE across seven maps",
+    "comparator": "frozen mean Pearson correlation across seven map/template pairs",
+    "cross_validation": "leave one complete seed group out; four seed groups train, one seed group test, repeated five times"
+  },
+  "results": {
+    "target_minus_empty": {
+      "frozen_mean_pearson": {
+        "correct": 16,
+        "total": 20,
+        "accuracy": 0.8,
+        "balanced_accuracy": 0.8,
+        "confusion_actual_rows_predicted_columns": [
+          [
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            5
+          ]
+        ],
+        "per_class_recall": {
+          "network4": 1,
+          "network8": 1,
+          "sheet4": 0.2,
+          "sheet8": 1
+        },
+        "sheet4_predictions": [
+          {
+            "seed": 202612301,
+            "predicted": "network4"
+          },
+          {
+            "seed": 202612302,
+            "predicted": "sheet4"
+          },
+          {
+            "seed": 202612303,
+            "predicted": "network4"
+          },
+          {
+            "seed": 202612304,
+            "predicted": "sheet8"
+          },
+          {
+            "seed": 202612305,
+            "predicted": "network4"
+          }
+        ]
+      },
+      "amplitude_aware_standardized_distance": {
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1,
+        "balanced_accuracy": 1,
+        "confusion_actual_rows_predicted_columns": [
+          [
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5
+          ]
+        ],
+        "per_class_recall": {
+          "network4": 1,
+          "network8": 1,
+          "sheet4": 1,
+          "sheet8": 1
+        },
+        "score_margin_minimum": 0.00688175587801565,
+        "score_margin_median": 0.39573342836917985,
+        "score_margin_by_class_median": {
+          "network4": 0.7150234713145146,
+          "network8": 1.2246828028777896,
+          "sheet4": 0.09219126241515618,
+          "sheet8": 0.07772405328929977
+        },
+        "predictions": "all five seed groups correctly classified all four target classes"
+      }
+    },
+    "target_only": {
+      "frozen_mean_pearson": {
+        "correct": 16,
+        "total": 20,
+        "accuracy": 0.8,
+        "balanced_accuracy": 0.8
+      },
+      "amplitude_aware_standardized_distance": {
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1,
+        "balanced_accuracy": 1,
+        "confusion_actual_rows_predicted_columns": [
+          [
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5
+          ]
+        ],
+        "per_class_recall": {
+          "network4": 1,
+          "network8": 1,
+          "sheet4": 1,
+          "sheet8": 1
+        },
+        "score_margin_minimum": 0.024743201011273364,
+        "score_margin_median": 0.38759852462839695
+      }
+    }
+  },
+  "limitations": [
+    "The Stage-B validation failure informed this method search; the five training groups were used for development.",
+    "These leave-one-seed-group-out results are not an independent validation and no p-value or confidence interval is claimed.",
+    "The result is from a Geant4 simulation under provisional ELSA and PLA assumptions, not a measurement on physical coupons.",
+    "The existing Stage-B acceptance gate remains failed; do not run the sealed final test using the spent validation set."
+  ]
+}

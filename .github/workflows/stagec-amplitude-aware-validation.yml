@@ -1,0 +1,340 @@
+name: Stage-C amplitude-aware gyroid fresh validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "Run preflight first; fresh_validation requires a successful preflight artifact"
+        type: choice
+        required: true
+        default: preflight
+        options:
+          - preflight
+          - fresh_validation
+      preflight_run_id:
+        description: "Required for fresh_validation: successful preflight Actions run ID on the same commit"
+        type: string
+        required: false
+        default: ""
+      confirm_fresh_validation:
+        description: "Explicitly authorize the 50-run fresh-validation campaign"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  stagec:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash -el {0}
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+
+    steps:
+      - name: Check out the selected frozen commit
+        uses: actions/checkout@v4
+
+      - name: Set up Geant4 and Python environment
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: GYROID_GEANT4_BENCHMARK_v2/environment.yml
+          cache-environment: true
+
+      - name: Validate dispatch inputs
+        env:
+          PHASE: ${{ inputs.phase }}
+          CONFIRM: ${{ inputs.confirm_fresh_validation }}
+          PREFLIGHT_RUN_ID: ${{ inputs.preflight_run_id }}
+        run: |
+          set -euo pipefail
+          if [[ "$PHASE" == "fresh_validation" ]]; then
+            [[ "$CONFIRM" == "true" ]] || {
+              echo "fresh_validation requires confirm_fresh_validation=true"
+              exit 2
+            }
+            [[ "$PREFLIGHT_RUN_ID" =~ ^[0-9]+$ ]] || {
+              echo "fresh_validation requires a numeric preflight_run_id"
+              exit 2
+            }
+          fi
+
+      - name: Run frozen and Stage-C regression tests
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_stageB_fixed_window.py' -v
+          python -m unittest discover -s tests -p 'test_amplitude_aware_training_cv.py' -v
+          python -m unittest discover -s tests -p 'test_stagec_evaluate_amplitude_aware.py' -v
+          python -m unittest discover -s tests -p 'test_stagec_campaign.py' -v
+
+      - name: Download the exact Stage-B training artifact and extract only training data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
+          mkdir -p "$ROOT/results/stageC/source" "$ROOT/results/stageC/provenance"
+          ARCHIVE="$ROOT/results/stageC/stageb-fit-validation.zip"
+
+          curl --fail --location --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/15634677038/zip" \
+            --output "$ARCHIVE"
+
+          ACTUAL_SHA="$(sha256sum "$ARCHIVE" | awk '{print $1}')"
+          EXPECTED_SHA="48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c"
+          [[ "$ACTUAL_SHA" == "$EXPECTED_SHA" ]] || {
+            echo "Pinned Stage-B artifact SHA-256 mismatch: $ACTUAL_SHA"
+            exit 3
+          }
+          printf '%s\n' "$ACTUAL_SHA" > "$ROOT/results/stageC/provenance/stageb_training_archive.sha256"
+
+          python - "$ARCHIVE" "$ROOT/results/stageC/source" <<'PY'
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          archive = Path(sys.argv[1])
+          destination = Path(sys.argv[2])
+          with zipfile.ZipFile(archive) as source:
+              members = [item for item in source.infolist()
+                         if item.filename.startswith("training/") and not item.is_dir()]
+              if len(members) != 75:
+                  raise SystemExit(f"Expected exactly 75 training data products, found {len(members)}")
+              for item in members:
+                  path = Path(item.filename)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"Unsafe archive member path: {item.filename}")
+                  source.extract(item, destination)
+          print("Extracted only training/ from the pinned artifact; validation/ and other partitions were not extracted.")
+          PY
+
+          mv "$ROOT/results/stageC/source/training" "$ROOT/results/stageC/training"
+
+      - name: Verify preflight run succeeded on this exact commit
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFLIGHT_RUN_ID: ${{ inputs.preflight_run_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$PREFLIGHT_RUN_ID" \
+            --output "$RUNNER_TEMP/stagec-preflight-run.json"
+          python - "$RUNNER_TEMP/stagec-preflight-run.json" "$GITHUB_SHA" <<'PY'
+          import json, sys
+          from pathlib import Path
+          run = json.loads(Path(sys.argv[1]).read_text())
+          expected_sha = sys.argv[2]
+          checks = {
+              "status": run.get("status") == "completed",
+              "conclusion": run.get("conclusion") == "success",
+              "head_commit": run.get("head_sha") == expected_sha,
+              "manual_dispatch": run.get("event") == "workflow_dispatch",
+              "workflow_path": run.get("path", "").split("@", 1)[0].endswith("stagec-amplitude-aware-validation.yml"),
+          }
+          print(json.dumps({"preflight_run_id": run.get("id"), "checks": checks}, indent=2))
+          failed = [key for key, value in checks.items() if not value]
+          if failed:
+              raise SystemExit("Preflight run is not eligible: " + ", ".join(failed))
+          PY
+
+      - name: Download reviewed Stage-C preflight artifact
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: stagec-preflight
+          path: GYROID_GEANT4_BENCHMARK_v2/results/stageC/imported_preflight
+          run-id: ${{ inputs.preflight_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Audit gyroid meshes
+        run: |
+          set -euo pipefail
+          mkdir -p results/stageC/preflight
+          python analysis/audit_stls.py \
+            --geometry-dir geometry \
+            --output results/stageC/preflight/mesh_audit.json
+
+      - name: Build Geant4 electromagnetic Option 4
+        if: ${{ inputs.phase == 'preflight' }}
+        run: |
+          set -euo pipefail
+          mkdir -p results/stageC/preflight/build
+          cmake -S . -B build-stageC-opt4 -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DGYROID_EM_OPTION=4 \
+            2>&1 | tee results/stageC/preflight/build/configure-opt4.log
+          cmake --build build-stageC-opt4 --parallel 2 \
+            2>&1 | tee results/stageC/preflight/build/build-opt4.log
+
+      - name: Create preflight manifest
+        if: ${{ inputs.phase == 'preflight' }}
+        run: |
+          set -euo pipefail
+          cp build-stageC-opt4/gyroid_g4 results/stageC/preflight/gyroid_g4
+          chmod +x results/stageC/preflight/gyroid_g4
+          python reports/stagec_campaign.py make-preflight \
+            --repo-root "$PWD" \
+            --training-root results/stageC/training \
+            --mesh-audit results/stageC/preflight/mesh_audit.json \
+            --binary results/stageC/preflight/gyroid_g4 \
+            --archive-sha256 "$(cat results/stageC/provenance/stageb_training_archive.sha256)" \
+            --artifact-id 15634677038 \
+            --run-id 46912760636 \
+            --source-commit "$GITHUB_SHA" \
+            --preflight-run-id "$GITHUB_RUN_ID" \
+            --output results/stageC/preflight/preflight_manifest.json
+
+      - name: Verify preflight manifest before fresh simulation
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        run: |
+          set -euo pipefail
+          python reports/stagec_campaign.py verify-preflight \
+            --repo-root "$PWD" \
+            --training-root results/stageC/training \
+            --preflight-manifest results/stageC/imported_preflight/preflight_manifest.json \
+            --mesh-audit results/stageC/preflight/mesh_audit.json \
+            --binary results/stageC/imported_preflight/gyroid_g4 \
+            --archive-sha256 "$(cat results/stageC/provenance/stageb_training_archive.sha256)" \
+            --source-commit "$GITHUB_SHA" \
+            --preflight-run-id "${{ inputs.preflight_run_id }}"
+
+      - name: Install the preflight-locked Geant4 executable
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        run: |
+          set -euo pipefail
+          mkdir -p build-stageC-opt4
+          cp results/stageC/imported_preflight/gyroid_g4 build-stageC-opt4/gyroid_g4
+          chmod +x build-stageC-opt4/gyroid_g4
+
+      - name: Preserve preflight evidence
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        run: |
+          set -euo pipefail
+          mkdir -p results/stageC/fresh_validation/provenance
+          cp results/stageC/imported_preflight/preflight_manifest.json \
+            results/stageC/fresh_validation/provenance/
+          cp results/stageC/imported_preflight/mesh_audit.json \
+            results/stageC/fresh_validation/provenance/
+          cp results/stageC/provenance/stageb_training_archive.sha256 \
+            results/stageC/fresh_validation/provenance/
+
+      - name: Run fresh validation seed groups
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
+          RUN_ROOT="$ROOT/results/stageC/fresh_validation"
+          BIN="$ROOT/build-stageC-opt4/gyroid_g4"
+          EVENTS=20000
+          MOMENTUM=3.2
+
+          for seed in 202612319 202612320 202612321 202612322 202612323 202612324 202612325 202612326 202612327 202612328; do
+            EMPTY_DIR="$RUN_ROOT/empty/seed-$seed"
+            mkdir -p "$EMPTY_DIR"
+            echo "Stage-C fresh-validation empty control: seed=$seed"
+            (cd "$EMPTY_DIR" && "$BIN" "$EVENTS" empty "$seed" "$MOMENTUM" pla elsa_gaussian 4.0 2.0 0.5 0.2 2>&1 | tee run.log)
+
+            for geometry in network4 network8 sheet4 sheet8; do
+              case "$geometry" in
+                network4) STL="geometry/network_4mm_submission_centered.stl" ;;
+                network8) STL="geometry/network_8mm_submission_centered.stl" ;;
+                sheet4) STL="geometry/sheet_4mm_submission_centered.stl" ;;
+                sheet8) STL="geometry/sheet_8mm_submission_centered.stl" ;;
+              esac
+              OUT="$RUN_ROOT/targets/$geometry/seed-$seed"
+              mkdir -p "$OUT"
+              echo "Stage-C fresh-validation target: geometry=$geometry seed=$seed"
+              (cd "$OUT" && "$BIN" "$EVENTS" "$geometry" "$seed" "$MOMENTUM" "$ROOT/$STL" pla elsa_gaussian 4.0 2.0 0.5 0.2 2>&1 | tee run.log)
+            done
+          done
+
+      - name: Audit all 50 fresh runs before classifier evaluation
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        run: |
+          set -euo pipefail
+          python reports/stagec_campaign.py verify-partition \
+            --root results/stageC/fresh_validation \
+            --seeds 202612319 202612320 202612321 202612322 202612323 202612324 202612325 202612326 202612327 202612328 \
+            --output results/stageC/fresh_validation/pre_evaluation_audit.json
+      - name: Evaluate fresh validation once using frozen training bank
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        run: |
+          set -euo pipefail
+          python reports/stagec_evaluate_amplitude_aware.py \
+            --training-dir results/stageC/training \
+            --validation-dir results/stageC/fresh_validation \
+            --training-seeds 202612301 202612302 202612303 202612304 202612305 \
+            --validation-seeds 202612319 202612320 202612321 202612322 202612323 202612324 202612325 202612326 202612327 202612328 \
+            --output results/stageC/fresh_validation/validation_analysis.json
+
+      - name: Create per-file integrity manifest
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        run: |
+          set -euo pipefail
+          python reports/stagec_campaign.py make-campaign-manifest \
+            --repo-root "$PWD" \
+            --training-root results/stageC/training \
+            --validation-root results/stageC/fresh_validation \
+            --preflight-manifest results/stageC/imported_preflight/preflight_manifest.json \
+            --analysis results/stageC/fresh_validation/validation_analysis.json \
+            --run-id "$GITHUB_RUN_ID" \
+            --source-commit "$GITHUB_SHA" \
+            --output results/stageC/fresh_validation/campaign_manifest.json
+
+      - name: Upload Stage-C preflight artifact
+        if: ${{ always() && inputs.phase == 'preflight' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stagec-preflight
+          path: GYROID_GEANT4_BENCHMARK_v2/results/stageC/preflight
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Upload Stage-C fresh-validation evidence
+        if: ${{ always() && inputs.phase == 'fresh_validation' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stagec-fresh-validation
+          path: GYROID_GEANT4_BENCHMARK_v2/results/stageC/fresh_validation
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Enforce predeclared fresh-validation acceptance gates
+        if: ${{ inputs.phase == 'fresh_validation' && always() }}
+        run: |
+          set -euo pipefail
+          ANALYSIS="results/stageC/fresh_validation/validation_analysis.json"
+          test -s "$ANALYSIS" || {
+            echo "Validation analysis missing; the campaign is incomplete and cannot pass."
+            exit 2
+          }
+          python - "$ANALYSIS" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          result = json.loads(Path(sys.argv[1]).read_text())
+          primary = result.get("primary_target_minus_empty", {})
+          gates = primary.get("acceptance_gates", {})
+          required = {
+              "overall_accuracy",
+              "balanced_accuracy",
+              "every_class_recall",
+              "seed_group_bootstrap_lower_95",
+              "within_seed_label_permutation",
+          }
+          if set(gates) != required:
+              raise SystemExit(f"Missing or unexpected acceptance gates: {sorted(gates)}")
+          failed = [name for name, gate in gates.items() if gate.get("pass") is not True]
+          if failed or primary.get("gate_pass") is not True:
+              print("Stage-C fresh-validation gate FAILED:", ", ".join(failed) or "unknown gate")
+              raise SystemExit(2)
+          print("All predeclared Stage-C fresh-validation gates passed. No final test is automatically dispatched.")
+          PY

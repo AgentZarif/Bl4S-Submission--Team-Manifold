@@ -1,0 +1,124 @@
+name: Stage-C classifier and workflow checks
+
+on:
+  pull_request:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/**"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/**"
+      - ".github/workflows/stagec-amplitude-aware-validation.yml"
+      - ".github/workflows/stagec-candidate-ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/**"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/**"
+      - ".github/workflows/stagec-amplitude-aware-validation.yml"
+      - ".github/workflows/stagec-candidate-ci.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  classifier-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install analysis dependencies
+        run: python -m pip install --upgrade numpy pandas pyyaml
+      - name: Run Stage-B and Stage-C unit tests
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_stageB_fixed_window.py' -v
+          python -m unittest discover -s tests -p 'test_amplitude_aware_training_cv.py' -v
+          python -m unittest discover -s tests -p 'test_stagec_evaluate_amplitude_aware.py' -v
+          python -m unittest discover -s tests -p 'test_stagec_campaign.py' -v
+      - name: Replay training-only classifier cross-validation from pinned Stage-B artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
+          ZIP="$RUNNER_TEMP/stageb-fit-validation.zip"
+          TRAINING="$RUNNER_TEMP/stageb-training-only"
+          OUTPUT="$ROOT/results/stageC/ci_training_replay/analysis.json"
+          mkdir -p "$TRAINING" "$(dirname "$OUTPUT")"
+          curl --fail --location --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/15634677038/zip" \
+            --output "$ZIP"
+          ACTUAL_SHA="$(sha256sum "$ZIP" | awk '{print $1}')"
+          EXPECTED_SHA="48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c"
+          [[ "$ACTUAL_SHA" == "$EXPECTED_SHA" ]] || { echo "Training artifact SHA mismatch: $ACTUAL_SHA"; exit 3; }
+          python - "$ZIP" "$TRAINING" <<'PY'
+          import sys, zipfile
+          from pathlib import Path
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              members = [item for item in archive.infolist() if item.filename.startswith('training/') and not item.is_dir()]
+              if len(members) != 75:
+                  raise SystemExit(f'Expected 75 training data products, found {len(members)}')
+              for item in members:
+                  name = Path(item.filename)
+                  if name.is_absolute() or '..' in name.parts:
+                      raise SystemExit(f'Unsafe archive member: {item.filename}')
+                  archive.extract(item, sys.argv[2])
+          PY
+          python "$ROOT/reports/stagec_campaign.py" verify-partition \
+            --root "$TRAINING/training" \
+            --seeds 202612301 202612302 202612303 202612304 202612305 \
+            --output "$ROOT/results/stageC/ci_training_replay/source_audit.json"
+          python "$ROOT/reports/amplitude_aware_training_cv.py" \
+            --training-root "$TRAINING/training" \
+            --seeds 202612301 202612302 202612303 202612304 202612305 \
+            --output "$OUTPUT" \
+            --source-run-id 46912760636 \
+            --source-artifact-id 15634677038 \
+            --source-artifact-sha256 "$EXPECTED_SHA"
+          python - "$OUTPUT" <<'PY'
+          import json, sys
+          from pathlib import Path
+          result = json.loads(Path(sys.argv[1]).read_text())
+          primary = result['results']['target_minus_empty']
+          sensitivity = result['results']['target_only']
+          checks = {
+              'frozen_Pearson_target_minus_empty': primary['frozen_mean_pearson']['correct'] == 16 and primary['frozen_mean_pearson']['total'] == 20,
+              'distance_target_minus_empty': primary['amplitude_aware_standardized_distance']['correct'] == 20 and primary['amplitude_aware_standardized_distance']['total'] == 20,
+              'distance_target_only': sensitivity['amplitude_aware_standardized_distance']['correct'] == 20 and sensitivity['amplitude_aware_standardized_distance']['total'] == 20,
+              'exact_training_seed_partition': result['training_seeds'] == [202612301, 202612302, 202612303, 202612304, 202612305],
+          }
+          print(json.dumps(checks, indent=2))
+          failed = [name for name, passed in checks.items() if not passed]
+          if failed:
+              raise SystemExit('Training-only replay mismatch: ' + ', '.join(failed))
+          PY
+      - name: Upload training-only replay output
+        uses: actions/upload-artifact@v4
+        with:
+          name: stagec-training-only-replay
+          path: GYROID_GEANT4_BENCHMARK_v2/results/stageC/ci_training_replay/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Parse Stage-C workflow and check guarded trigger
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          path = Path(".github/workflows/stagec-amplitude-aware-validation.yml")
+          workflow = yaml.safe_load(path.read_text())
+          if not isinstance(workflow, dict):
+              raise SystemExit("Workflow YAML did not parse to a mapping")
+          triggers = workflow.get("on", workflow.get(True))
+          if not isinstance(triggers, dict) or set(triggers) != {"workflow_dispatch"}:
+              raise SystemExit(f"Unexpected Stage-C triggers: {triggers!r}")
+          inputs = triggers["workflow_dispatch"]["inputs"]
+          if "confirm_fresh_validation" not in inputs or inputs["confirm_fresh_validation"].get("default") is not False:
+              raise SystemExit("Fresh-validation confirmation must default to false")
+          print("Stage-C workflow YAML parsed; only manual dispatch is enabled.")
+          PY
