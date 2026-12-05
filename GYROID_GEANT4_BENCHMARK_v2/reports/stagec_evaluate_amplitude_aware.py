@@ -264,7 +264,9 @@ def main() -> None:
         },
         "primary_target_minus_empty": primary,
         "sensitivity_target_only": sensitivity,
-        "final_test_authorized": bool(primary["gate_pass"]),
+        "fresh_validation_gate_pass": bool(primary["gate_pass"]),
+        "eligible_for_final_test_review": bool(primary["gate_pass"]),
+        "final_test_automatically_dispatched": False,
         "interpretation_limit": (
             "A passing gate supports only simulation-level discrimination of this predefined four-member library "
             "under the frozen scenario; it does not establish physical-coupon or ELSA feasibility."
