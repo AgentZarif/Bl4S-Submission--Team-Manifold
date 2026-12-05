@@ -178,6 +178,8 @@ jobs:
           mkdir -p results/stageC/fresh_validation/provenance
           cp results/stageC/imported_preflight/preflight_manifest.json \
             results/stageC/fresh_validation/provenance/
+          cp results/stageC/imported_preflight/mesh_audit.json \
+            results/stageC/fresh_validation/provenance/
           cp results/stageC/provenance/stageb_training_archive.sha256 \
             results/stageC/fresh_validation/provenance/
 
