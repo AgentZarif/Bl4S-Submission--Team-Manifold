@@ -42,9 +42,17 @@ Use the same provisional Stage-B simulation scenario unless a documented facilit
 
 These are simulation settings, not confirmed ELSA operating parameters. A change to beam, tracker, material, geometry, or analysis window requires a versioned protocol review before the fresh validation data are examined.
 
+## 3.1 Training-bank retention and identity
+
+The original Stage-B fit/validation Actions artifact (run 46912760636, artifact 15634677038) has a 30-day retention setting and is scheduled to expire on 1 January 2027. It contains both training and previously spent validation partitions; Stage-C must never extract the validation partition.
+
+The scheduled workflow `.github/workflows/stagec-training-bank-mirror.yml` refreshes a separate `stagec-pinned-training-bank` artifact weekly with 90-day retention. While the original archive remains available, the mirror is rebuilt from that archive after verifying its full ZIP SHA-256. After the original expires, the refresh workflow rolls forward from the newest non-expired mirror. The Stage-C validation and CI workflows prefer the newest non-expired mirror and fall back to the original only before the first mirror exists.
+
+Each source or mirror archive is safely filtered to the 75 files under `training/`. The data must pass the structural audit and the canonical SHA-256 digest of all 75 individual files must equal `1b19ac1c9f0ac1b6495d159c07d84c29c94d98902434b3bf65767fb5e48497f4`. Mirrors also carry the full audit JSON, which must match the extracted data. No archived validation or final-test data is extracted or used.
+
 ## 4. Pre-run source and data-integrity lock
 
-Before dispatch, freeze and record SHA-256 hashes for: the standalone amplitude-aware evaluator; the seven-feature map builder and dependencies; the four submitted STL geometries; the simulation executable/source and physics-list configuration; the workflow definition and run configuration; the training-bank artifact ZIP; this protocol; and the acceptance-gate implementation.
+Before dispatch, freeze and record SHA-256 hashes for: the standalone amplitude-aware evaluator; the seven-feature map builder and dependencies; the four submitted STL geometries; the simulation executable/source and physics-list configuration; the workflow definition and run configuration; the original Stage-B training archive provenance and the exact per-file training-bank digest; this protocol; and the acceptance-gate implementation.
 
 The validation workflow must refuse to proceed if required source or geometry hashes differ from the frozen manifest. After simulation, create a manifest with an individual SHA-256 digest for every hit CSV, run log, and run-metadata file, plus the aggregate artifact digest. Verify all 50 expected runs and all metadata before classifier evaluation. A failed or incomplete simulation campaign is not an interpretable validation result.
 
