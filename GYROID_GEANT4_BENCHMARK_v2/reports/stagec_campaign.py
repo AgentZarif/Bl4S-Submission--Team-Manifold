@@ -6,12 +6,19 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any
 
 TRAINING_SEEDS = (202612301, 202612302, 202612303, 202612304, 202612305)
 VALIDATION_SEEDS = tuple(range(202612319, 202612329))
 GEOMETRIES = ("network4", "network8", "sheet4", "sheet8")
+EXPECTED_STL_BASENAMES = {
+    "network4": "network_4mm_submission_centered.stl",
+    "network8": "network_8mm_submission_centered.stl",
+    "sheet4": "sheet_4mm_submission_centered.stl",
+    "sheet8": "sheet_8mm_submission_centered.stl",
+}
 EXPECTED_ARTIFACT_ID = 15634677038
 EXPECTED_RUN_ID = 46912760636
 EXPECTED_ARCHIVE_SHA256 = "48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c"
