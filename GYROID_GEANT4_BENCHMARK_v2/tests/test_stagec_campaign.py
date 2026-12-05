@@ -181,5 +181,33 @@ class StageCCampaignIntegrityTests(unittest.TestCase):
                     campaign.conda_package_fingerprint()
 
 
+    def test_training_bank_file_digest_is_order_independent(self):
+        first = {'b/run.log': 'b' * 64, 'a/hits.csv': 'a' * 64}
+        second = {'a/hits.csv': 'a' * 64, 'b/run.log': 'b' * 64}
+        self.assertEqual(
+            campaign.training_bank_file_hash_digest(first),
+            campaign.training_bank_file_hash_digest(second),
+        )
+
+    def test_verify_pinned_training_bank_accepts_exact_hash_map(self):
+        audit = {'per_file_sha256': {'a/file': 'a' * 64}, 'verified_data_products': 1}
+        digest = campaign.training_bank_file_hash_digest(audit['per_file_sha256'])
+        with (
+            patch.object(campaign, 'verify_partition', return_value=audit),
+            patch.object(campaign, 'EXPECTED_TRAINING_BANK_FILES_SHA256', digest),
+        ):
+            result = campaign.verify_pinned_training_bank(Path('/unused'))
+        self.assertEqual(result, audit)
+
+    def test_verify_pinned_training_bank_rejects_changed_file_bytes(self):
+        audit = {'per_file_sha256': {'a/file': 'b' * 64}, 'verified_data_products': 1}
+        with (
+            patch.object(campaign, 'verify_partition', return_value=audit),
+            patch.object(campaign, 'EXPECTED_TRAINING_BANK_FILES_SHA256', '0' * 64),
+        ):
+            with self.assertRaisesRegex(ValueError, 'differs from the original Stage-B source'):
+                campaign.verify_pinned_training_bank(Path('/unused'))
+
+
 if __name__ == '__main__':
     unittest.main()

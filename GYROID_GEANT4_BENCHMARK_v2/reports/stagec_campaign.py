@@ -27,6 +27,7 @@ EXPECTED_STL_BASENAMES = {
 EXPECTED_ARTIFACT_ID = 15634677038
 EXPECTED_RUN_ID = 46912760636
 EXPECTED_ARCHIVE_SHA256 = "48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c"
+EXPECTED_TRAINING_BANK_FILES_SHA256 = "1b19ac1c9f0ac1b6495d159c07d84c29c94d98902434b3bf65767fb5e48497f4"
 
 EXPECTED_METADATA = {
     "geant4_version_number": 1143,
@@ -192,6 +193,24 @@ def verify_partition(root: Path, seeds: tuple[int, ...]) -> dict[str, Any]:
     }
 
 
+def training_bank_file_hash_digest(file_hashes: dict[str, str]) -> str:
+    """Hash the canonical sorted mapping of the 75 source training products."""
+    canonical = json.dumps(file_hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def verify_pinned_training_bank(root: Path) -> dict[str, Any]:
+    """Verify structure/configuration and exact bytes of the original training partition."""
+    audit = verify_partition(root, TRAINING_SEEDS)
+    actual = training_bank_file_hash_digest(audit["per_file_sha256"])
+    if actual != EXPECTED_TRAINING_BANK_FILES_SHA256:
+        raise ValueError(
+            "Training-bank file digest differs from the original Stage-B source: "
+            f"{actual} != {EXPECTED_TRAINING_BANK_FILES_SHA256}"
+        )
+    return audit
+
+
 def verify_partition_cli(args: argparse.Namespace) -> None:
     audit = verify_partition(args.root, tuple(args.seeds))
     write_json(args.output, audit)
@@ -217,9 +236,11 @@ def source_files(repo_root: Path) -> list[Path]:
             repo_root / "reports" / "amplitude_aware_training_cv.py",
             repo_root / "reports" / "stagec_evaluate_amplitude_aware.py",
             repo_root / "reports" / "stagec_campaign.py",
+            repo_root / "reports" / "stagec_training_bank.py",
             repo_root / "reports" / "STAGEC_FRESH_VALIDATION_PROTOCOL_2026-12-05.md",
             repo_root.parent / ".github" / "workflows" / "stagec-amplitude-aware-validation.yml",
             repo_root.parent / ".github" / "workflows" / "stagec-candidate-ci.yml",
+            repo_root.parent / ".github" / "workflows" / "stagec-training-bank-mirror.yml",
         ]
     )
     files = sorted(set(paths), key=lambda item: str(item))
@@ -318,7 +339,7 @@ def make_preflight(args: argparse.Namespace) -> None:
         raise ValueError("Unexpected Stage-B training artifact or workflow run ID")
     if args.archive_sha256 != EXPECTED_ARCHIVE_SHA256:
         raise ValueError("Stage-B training archive SHA-256 does not match the pinned digest")
-    audit = verify_partition(args.training_root, TRAINING_SEEDS)
+    audit = verify_pinned_training_bank(args.training_root)
     manifest = {
         "schema": "stageC-preflight-manifest-1.0",
         "phase": "preflight",
@@ -377,7 +398,7 @@ def verify_preflight(args: argparse.Namespace) -> None:
     current_sources = source_hashes(args.repo_root)
     if manifest.get("source_sha256") != current_sources:
         raise ValueError("One or more source, geometry, evaluator, test, or workflow files changed after preflight")
-    current_training = verify_partition(args.training_root, TRAINING_SEEDS)
+    current_training = verify_pinned_training_bank(args.training_root)
     if manifest.get("training_bank_audit") != current_training:
         raise ValueError("Training bank contents or metadata differ from preflight")
     protocol_path = args.repo_root / "reports" / "STAGEC_FRESH_VALIDATION_PROTOCOL_2026-12-05.md"
@@ -388,7 +409,7 @@ def verify_preflight(args: argparse.Namespace) -> None:
 
 def make_campaign_manifest(args: argparse.Namespace) -> None:
     preflight = load_json(args.preflight_manifest)
-    training_audit = verify_partition(args.training_root, TRAINING_SEEDS)
+    training_audit = verify_pinned_training_bank(args.training_root)
     validation_audit = verify_partition(args.validation_root, VALIDATION_SEEDS)
     if training_audit != preflight.get("training_bank_audit"):
         raise ValueError("Training bank changed after the preflight lock")

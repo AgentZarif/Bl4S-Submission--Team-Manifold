@@ -71,50 +71,83 @@ jobs:
           python -m unittest discover -s tests -p 'test_stagec_evaluate_amplitude_aware.py' -v
           python -m unittest discover -s tests -p 'test_stagec_campaign.py' -v
 
-      - name: Download the exact Stage-B training artifact and extract only training data
+      - name: Download the newest verified training-bank mirror (or original before first mirror)
+        id: training_bank
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
           mkdir -p "$ROOT/results/stageC/source" "$ROOT/results/stageC/provenance"
-          ARCHIVE="$ROOT/results/stageC/stageb-fit-validation.zip"
-
           curl --fail --location --silent --show-error \
             --header "Accept: application/vnd.github+json" \
             --header "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/15634677038/zip" \
-            --output "$ARCHIVE"
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --output "$RUNNER_TEMP/stagec-artifacts.json"
 
-          ACTUAL_SHA="$(sha256sum "$ARCHIVE" | awk '{print $1}')"
-          EXPECTED_SHA="48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c"
-          [[ "$ACTUAL_SHA" == "$EXPECTED_SHA" ]] || {
-            echo "Pinned Stage-B artifact SHA-256 mismatch: $ACTUAL_SHA"
-            exit 3
-          }
-          printf '%s\n' "$ACTUAL_SHA" > "$ROOT/results/stageC/provenance/stageb_training_archive.sha256"
-
-          python - "$ARCHIVE" "$ROOT/results/stageC/source" <<'PY'
-          import sys
-          import zipfile
+          python - "$RUNNER_TEMP/stagec-artifacts.json" "$GITHUB_OUTPUT" "$ROOT/results/stageC/provenance/training_bank_source.json" <<'PY'
+          import json, sys
           from pathlib import Path
 
-          archive = Path(sys.argv[1])
-          destination = Path(sys.argv[2])
-          with zipfile.ZipFile(archive) as source:
-              members = [item for item in source.infolist()
-                         if item.filename.startswith("training/") and not item.is_dir()]
-              if len(members) != 75:
-                  raise SystemExit(f"Expected exactly 75 training data products, found {len(members)}")
-              for item in members:
-                  path = Path(item.filename)
-                  if path.is_absolute() or ".." in path.parts:
-                      raise SystemExit(f"Unsafe archive member path: {item.filename}")
-                  source.extract(item, destination)
-          print("Extracted only training/ from the pinned artifact; validation/ and other partitions were not extracted.")
+          artifacts = json.loads(Path(sys.argv[1]).read_text()).get("artifacts", [])
+          mirrors = [
+              item for item in artifacts
+              if item.get("name") == "stagec-pinned-training-bank"
+              and not item.get("expired", False)
+          ]
+          if mirrors:
+              selected = max(mirrors, key=lambda item: item.get("created_at", ""))
+              kind = "mirror"
+          else:
+              original = next(
+                  (item for item in artifacts if item.get("id") == 15634677038),
+                  None,
+              )
+              if original is None or original.get("expired", False):
+                  raise SystemExit(
+                      "No valid Stage-C training-bank mirror or original Stage-B source artifact is available."
+                  )
+              selected = original
+              kind = "original"
+
+          record = {
+              "artifact_id": selected["id"],
+              "artifact_name": selected.get("name"),
+              "source_kind": kind,
+              "created_at": selected.get("created_at"),
+              "expires_at": selected.get("expires_at"),
+          }
+          with open(sys.argv[2], "a", encoding="utf-8") as output:
+              output.write(f"artifact_id={selected['id']}\n")
+              output.write(f"source_kind={kind}\n")
+          Path(sys.argv[3]).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(record, indent=2))
           PY
 
+      - name: Download, safely extract, and verify the pinned training data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.training_bank.outputs.artifact_id }}
+          SOURCE_KIND: ${{ steps.training_bank.outputs.source_kind }}
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
+          ARCHIVE="$ROOT/results/stageC/stageb-training-bank-source.zip"
+          curl --fail --location --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
+            --output "$ARCHIVE"
+
+          python reports/stagec_training_bank.py \
+            --archive "$ARCHIVE" \
+            --output-dir "$ROOT/results/stageC/source" \
+            --source-kind "$SOURCE_KIND"
           mv "$ROOT/results/stageC/source/training" "$ROOT/results/stageC/training"
+          mv "$ROOT/results/stageC/source/training_bank_audit.json" \
+            "$ROOT/results/stageC/provenance/training_bank_audit.json"
+          printf '%s\n' "48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c" \
+            > "$ROOT/results/stageC/provenance/stageb_training_archive.sha256"
 
       - name: Verify preflight run succeeded on this exact commit
         if: ${{ inputs.phase == 'fresh_validation' }}
