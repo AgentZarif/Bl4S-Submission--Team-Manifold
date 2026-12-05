@@ -164,6 +164,7 @@ jobs:
             --output results/stageC/preflight/mesh_audit.json
 
       - name: Build Geant4 electromagnetic Option 4
+        if: ${{ inputs.phase == 'preflight' }}
         run: |
           set -euo pipefail
           mkdir -p results/stageC/preflight/build
@@ -177,10 +178,13 @@ jobs:
         if: ${{ inputs.phase == 'preflight' }}
         run: |
           set -euo pipefail
+          cp build-stageC-opt4/gyroid_g4 results/stageC/preflight/gyroid_g4
+          chmod +x results/stageC/preflight/gyroid_g4
           python reports/stagec_campaign.py make-preflight \
             --repo-root "$PWD" \
             --training-root results/stageC/training \
             --mesh-audit results/stageC/preflight/mesh_audit.json \
+            --binary results/stageC/preflight/gyroid_g4 \
             --archive-sha256 "$(cat results/stageC/provenance/stageb_training_archive.sha256)" \
             --artifact-id 15634677038 \
             --run-id 46912760636 \
@@ -197,9 +201,18 @@ jobs:
             --training-root results/stageC/training \
             --preflight-manifest results/stageC/imported_preflight/preflight_manifest.json \
             --mesh-audit results/stageC/preflight/mesh_audit.json \
+            --binary results/stageC/imported_preflight/gyroid_g4 \
             --archive-sha256 "$(cat results/stageC/provenance/stageb_training_archive.sha256)" \
             --source-commit "$GITHUB_SHA" \
             --preflight-run-id "${{ inputs.preflight_run_id }}"
+
+      - name: Install the preflight-locked Geant4 executable
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        run: |
+          set -euo pipefail
+          mkdir -p build-stageC-opt4
+          cp results/stageC/imported_preflight/gyroid_g4 build-stageC-opt4/gyroid_g4
+          chmod +x build-stageC-opt4/gyroid_g4
 
       - name: Preserve preflight evidence
         if: ${{ inputs.phase == 'fresh_validation' }}
