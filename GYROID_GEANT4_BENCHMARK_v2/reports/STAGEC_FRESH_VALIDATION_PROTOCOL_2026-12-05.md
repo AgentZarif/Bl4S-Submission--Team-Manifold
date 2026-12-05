@@ -12,6 +12,10 @@ The prior Stage-B validation seeds 202612306–202612308 are spent: their class 
 
 This is a new validation stage. It does not retroactively make the original Stage-B gate pass, and it does not establish performance on physical printed coupons or at ELSA.
 
+## 1.1 Simulation-source compatibility audit
+
+The Stage-B fit/validation campaign records simulation source commit `1fd9bc3f7bbd8f2122d065580e2cbee0a3caec68`. A GitHub commit comparison against the repository baseline used for this Stage-C branch (`9c955efd068521b51b127fb658cb72b4e0d45b75`) showed no changes to the Geant4 C++ source directory, STL geometry files, `CMakeLists.txt`, or `environment.yml`; changes in that interval were documentation, the Stage-B evaluator/report, and its tests. The classifier-development and Stage-C files do not alter the transport code or geometry. The workflow nevertheless hashes all simulation sources, geometry, environment specification, evaluator, tests, protocol, and Stage-C workflow during preflight and requires the same hashes before fresh validation.
+
 ## 2. Locked training bank and candidate classifier
 
 Use only the original five training seed groups: 202612301, 202612302, 202612303, 202612304, and 202612305.
