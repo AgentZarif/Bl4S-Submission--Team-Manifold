@@ -111,12 +111,19 @@ class StageCCampaignIntegrityTests(unittest.TestCase):
                 side_effect=[SimpleNamespace(stdout=value, stderr='') for value in command_outputs],
             ) as run,
         ):
-            versions = campaign.runtime_versions()
+            with patch.object(campaign, 'conda_package_fingerprint', return_value=[
+                {'name': 'geant4', 'version': '11.4.3', 'build': 'noqt_abc_0'}
+            ]):
+                versions = campaign.runtime_versions()
 
         self.assertEqual(versions['geant4'], '11.4.3')
         self.assertEqual(versions['cmake'], 'cmake version 3.31.5')
         self.assertEqual(versions['ninja'], '1.12.1')
         self.assertEqual(versions['cxx_compiler'], 'c++ (GCC) 13.3.0')
+        self.assertEqual(
+            versions['conda_packages'],
+            [{'name': 'geant4', 'version': '11.4.3', 'build': 'noqt_abc_0'}],
+        )
         self.assertEqual(run.call_count, 4)
 
     def test_runtime_versions_rejects_missing_geant4_toolchain_command(self):
@@ -143,6 +150,35 @@ class StageCCampaignIntegrityTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(RuntimeError, 'requires Geant4 11.4.3'):
                 campaign.runtime_versions()
+
+
+    def test_conda_package_fingerprint_captures_complete_sorted_build_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            prefix = Path(directory)
+            metadata_dir = prefix / 'conda-meta'
+            metadata_dir.mkdir()
+            (metadata_dir / 'zlib-record.json').write_text(json.dumps({
+                'name': 'zlib', 'version': '1.3.1', 'build': 'h4ab18f5_1',
+                'build_number': 1, 'subdir': 'linux-64', 'channel': 'conda-forge',
+                'url': 'https://example.invalid/zlib.conda', 'sha256': 'zlib-digest',
+            }))
+            (metadata_dir / 'geant4-record.json').write_text(json.dumps({
+                'name': 'geant4', 'version': '11.4.3', 'build': 'noqt_abc_0',
+                'build_number': 0, 'subdir': 'linux-64', 'channel': 'conda-forge',
+                'url': 'https://example.invalid/geant4.conda', 'sha256': 'geant4-digest',
+            }))
+            with patch.object(campaign.sys, 'prefix', str(prefix)):
+                records = campaign.conda_package_fingerprint()
+
+        self.assertEqual([item['name'] for item in records], ['geant4', 'zlib'])
+        self.assertEqual(records[0]['sha256'], 'geant4-digest')
+        self.assertEqual(records[0]['build'], 'noqt_abc_0')
+
+    def test_conda_package_fingerprint_fails_outside_prepared_environment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(campaign.sys, 'prefix', directory):
+                with self.assertRaisesRegex(RuntimeError, 'must run in the prepared conda environment'):
+                    campaign.conda_package_fingerprint()
 
 
 if __name__ == '__main__':
