@@ -50,7 +50,7 @@ The validation workflow must refuse to proceed if required source or geometry ha
 
 The classifier may read only detector-observable columns event, plane, x_mm, and y_mm. Geant4 target-path fields, truth kinematics, target identity, seed labels, run names, and any other truth or bookkeeping field are forbidden as classifier inputs.
 
-The preflight manifest records the installed Geant4 version, CMake version, Ninja version, C++ compiler version, and Python analysis-package versions. Fresh validation compares these toolchain/runtime fingerprints with preflight and stops on any mismatch; Geant4 must be exactly 11.4.3.
+The preflight manifest records the installed Geant4 version, CMake version, Ninja version, C++ compiler version, Python analysis-package versions, and a sorted identity manifest for every installed conda package (name, version, build, channel, and available package checksums/URLs). Fresh validation compares these complete environment fingerprints with preflight and stops on any mismatch; Geant4 must be exactly 11.4.3.
 
 ## 5. Predeclared acceptance gates
 
