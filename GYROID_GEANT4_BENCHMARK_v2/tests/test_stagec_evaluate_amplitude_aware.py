@@ -43,6 +43,30 @@ class StageCFreshValidationTests(unittest.TestCase):
         self.assertFalse(result['acceptance_gates']['every_class_recall']['pass'])
         self.assertFalse(result['gate_pass'])
 
+    def test_console_summary_uses_current_gate_schema_without_authorizing_final_test(self):
+        output = {
+            "primary_target_minus_empty": {
+                "correct": 32, "total": 40, "accuracy": 0.8,
+                "balanced_accuracy": 0.8,
+                "per_class_recall": {"network4": 0.8, "network8": 0.8, "sheet4": 0.8, "sheet8": 0.8},
+                "gate_pass": True,
+                "acceptance_gates": {"overall_accuracy": {"pass": True}},
+            },
+            "sensitivity_target_only": {
+                "correct": 31, "total": 40, "accuracy": 0.775,
+                "per_class_recall": {"network4": 0.8, "network8": 0.7, "sheet4": 0.7, "sheet8": 0.9},
+            },
+            "fresh_validation_gate_pass": True,
+            "eligible_for_final_test_review": True,
+            "final_test_automatically_dispatched": False,
+        }
+        summary = stagec.build_console_summary(output)
+        self.assertTrue(summary["fresh_validation_gate_pass"])
+        self.assertTrue(summary["eligible_for_final_test_review"])
+        self.assertFalse(summary["final_test_automatically_dispatched"])
+        self.assertEqual(summary["primary"]["correct"], 32)
+
+
     def test_seed_group_is_the_bootstrap_unit(self):
         result = stagec.summarize(self.make_rows())
         self.assertEqual(result['bootstrap']['resampling_unit'], 'complete seed group')
