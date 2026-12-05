@@ -50,6 +50,8 @@ The validation workflow must refuse to proceed if required source or geometry ha
 
 The classifier may read only detector-observable columns event, plane, x_mm, and y_mm. Geant4 target-path fields, truth kinematics, target identity, seed labels, run names, and any other truth or bookkeeping field are forbidden as classifier inputs.
 
+The preflight manifest records the installed Geant4 version, CMake version, Ninja version, C++ compiler version, and Python analysis-package versions. Fresh validation compares these toolchain/runtime fingerprints with preflight and stops on any mismatch; Geant4 must be exactly 11.4.3.
+
 ## 5. Predeclared acceptance gates
 
 There are 40 primary predictions: four classes for each of ten fresh seed groups. Evaluate the following on the target-minus-empty predictions:
