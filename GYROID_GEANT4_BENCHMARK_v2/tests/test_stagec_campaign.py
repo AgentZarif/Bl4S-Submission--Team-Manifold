@@ -3,6 +3,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 REPORTS_DIR = Path(__file__).resolve().parents[1] / 'reports'
 spec = importlib.util.spec_from_file_location('stagec_campaign', REPORTS_DIR / 'stagec_campaign.py')
@@ -89,6 +91,58 @@ class StageCCampaignIntegrityTests(unittest.TestCase):
             log_path.write_text('incomplete simulation output', encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'completion marker'):
                 campaign.verify_partition(root, (seed,))
+
+
+    def test_runtime_versions_locks_geant4_and_native_build_toolchain(self):
+        package_versions = {'numpy': '2.2.4', 'pandas': '2.2.3', 'vtk': '9.4.2'}
+        command_outputs = [
+            '11.4.3\\n',
+            'cmake version 3.31.5\\n',
+            '1.12.1\\n',
+            'c++ (GCC) 13.3.0\\n',
+        ]
+        with (
+            patch.object(campaign.platform, 'python_version', return_value='3.12.8'),
+            patch.object(campaign.importlib.metadata, 'version', side_effect=package_versions.__getitem__),
+            patch.object(campaign.shutil, 'which', side_effect=lambda name: f'/mock/bin/{name}'),
+            patch.object(
+                campaign.subprocess,
+                'run',
+                side_effect=[SimpleNamespace(stdout=value, stderr='') for value in command_outputs],
+            ) as run,
+        ):
+            versions = campaign.runtime_versions()
+
+        self.assertEqual(versions['geant4'], '11.4.3')
+        self.assertEqual(versions['cmake'], 'cmake version 3.31.5')
+        self.assertEqual(versions['ninja'], '1.12.1')
+        self.assertEqual(versions['cxx_compiler'], 'c++ (GCC) 13.3.0')
+        self.assertEqual(run.call_count, 4)
+
+    def test_runtime_versions_rejects_missing_geant4_toolchain_command(self):
+        package_versions = {'numpy': '2.2.4', 'pandas': '2.2.3', 'vtk': '9.4.2'}
+        with (
+            patch.object(campaign.platform, 'python_version', return_value='3.12.8'),
+            patch.object(campaign.importlib.metadata, 'version', side_effect=package_versions.__getitem__),
+            patch.object(campaign.shutil, 'which', return_value=None),
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'command is missing: geant4-config'):
+                campaign.runtime_versions()
+
+    def test_runtime_versions_rejects_wrong_geant4_version(self):
+        package_versions = {'numpy': '2.2.4', 'pandas': '2.2.3', 'vtk': '9.4.2'}
+        with (
+            patch.object(campaign.platform, 'python_version', return_value='3.12.8'),
+            patch.object(campaign.importlib.metadata, 'version', side_effect=package_versions.__getitem__),
+            patch.object(campaign.shutil, 'which', side_effect=lambda name: f'/mock/bin/{name}'),
+            patch.object(
+                campaign.subprocess,
+                'run',
+                return_value=SimpleNamespace(stdout='11.4.2\\n', stderr=''),
+            ),
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'requires Geant4 11.4.3'):
+                campaign.runtime_versions()
 
 
 if __name__ == '__main__':
