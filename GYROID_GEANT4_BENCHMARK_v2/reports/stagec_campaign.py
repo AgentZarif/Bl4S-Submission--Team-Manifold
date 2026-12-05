@@ -9,6 +9,8 @@ import importlib.metadata
 import json
 import math
 import platform
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -237,7 +239,25 @@ def source_hashes(repo_root: Path) -> dict[str, str]:
     return dict(sorted(result.items()))
 
 
+def _command_version(program: str) -> str:
+    executable = shutil.which(program)
+    if executable is None:
+        raise RuntimeError(f"Required Stage-C build/runtime command is missing: {program}")
+    completed = subprocess.run(
+        [executable, "--version"],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    output = (completed.stdout or completed.stderr).strip()
+    if not output:
+        raise RuntimeError(f"Could not read a version string from {program} --version")
+    return output.splitlines()[0].strip()
+
+
 def runtime_versions() -> dict[str, str]:
+    """Capture analysis packages and the native toolchain used by Geant4."""
     packages = ("numpy", "pandas", "vtk")
     versions = {"python": platform.python_version()}
     for package in packages:
@@ -245,6 +265,15 @@ def runtime_versions() -> dict[str, str]:
             versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError as exc:
             raise RuntimeError(f"Required Stage-C runtime package is missing: {package}") from exc
+
+    versions["geant4"] = _command_version("geant4-config")
+    if versions["geant4"] != "11.4.3":
+        raise RuntimeError(
+            f"Stage-C requires Geant4 11.4.3; found {versions['geant4']!r}"
+        )
+    versions["cmake"] = _command_version("cmake")
+    versions["ninja"] = _command_version("ninja")
+    versions["cxx_compiler"] = _command_version("c++")
     return versions
 
 
@@ -317,7 +346,7 @@ def verify_preflight(args: argparse.Namespace) -> None:
     if manifest.get("geant4_binary_sha256") != sha256_file(args.binary):
         raise ValueError("Geant4 executable differs from the preflight-reviewed binary")
     if manifest.get("runtime_versions") != runtime_versions():
-        raise ValueError("Python/numpy/pandas/vtk runtime versions differ from preflight")
+        raise ValueError("Python analysis packages or Geant4/C++ build-tool versions differ from preflight")
     current_sources = source_hashes(args.repo_root)
     if manifest.get("source_sha256") != current_sources:
         raise ValueError("One or more source, geometry, evaluator, test, or workflow files changed after preflight")
