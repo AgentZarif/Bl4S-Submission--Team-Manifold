@@ -71,8 +71,8 @@ jobs:
               kind = "original"
 
           with open(sys.argv[2], "a", encoding="utf-8") as output:
-              output.write(f"artifact_id={selected['id']}\\n")
-              output.write(f"source_kind={kind}\\n")
+              output.write(f"artifact_id={selected['id']}\n")
+              output.write(f"source_kind={kind}\n")
           print(json.dumps({
               "artifact_id": selected["id"],
               "source_kind": kind,
