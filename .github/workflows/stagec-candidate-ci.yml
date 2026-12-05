@@ -69,6 +69,10 @@ jobs:
                       raise SystemExit(f'Unsafe archive member: {item.filename}')
                   archive.extract(item, sys.argv[2])
           PY
+          python "$ROOT/reports/stagec_campaign.py" verify-partition \
+            --root "$TRAINING/training" \
+            --seeds 202612301 202612302 202612303 202612304 202612305 \
+            --output "$ROOT/results/stageC/ci_training_replay/source_audit.json"
           python "$ROOT/reports/amplitude_aware_training_cv.py" \
             --training-root "$TRAINING/training" \
             --seeds 202612301 202612302 202612303 202612304 202612305 \
@@ -97,7 +101,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: stagec-training-only-replay
-          path: GYROID_GEANT4_BENCHMARK_v2/results/stageC/ci_training_replay/analysis.json
+          path: GYROID_GEANT4_BENCHMARK_v2/results/stageC/ci_training_replay/
           if-no-files-found: error
           retention-days: 90
       - name: Parse Stage-C workflow and check guarded trigger
