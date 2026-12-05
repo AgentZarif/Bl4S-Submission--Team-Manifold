@@ -177,6 +177,7 @@ def make_preflight(args: argparse.Namespace) -> None:
         "schema": "stageC-preflight-manifest-1.0",
         "phase": "preflight",
         "source_commit_sha": args.source_commit,
+        "preflight_actions_run_id": args.preflight_run_id,
         "training_artifact": {
             "run_id": EXPECTED_RUN_ID,
             "artifact_id": EXPECTED_ARTIFACT_ID,
@@ -208,6 +209,8 @@ def verify_preflight(args: argparse.Namespace) -> None:
         raise ValueError("Unrecognized Stage-C preflight manifest")
     if manifest.get("source_commit_sha") != args.source_commit:
         raise ValueError("Source commit differs from the reviewed preflight commit")
+    if manifest.get("preflight_actions_run_id") != args.preflight_run_id:
+        raise ValueError("Preflight artifact run ID does not match the supplied run ID")
     artifact = manifest.get("training_artifact", {})
     if artifact.get("run_id") != EXPECTED_RUN_ID or artifact.get("artifact_id") != EXPECTED_ARTIFACT_ID:
         raise ValueError("Preflight manifest references the wrong training artifact")
@@ -241,6 +244,7 @@ def make_campaign_manifest(args: argparse.Namespace) -> None:
         "actions_run_id": args.run_id,
         "preflight_manifest_sha256": sha256_file(args.preflight_manifest),
         "preflight_source_commit_sha": preflight.get("source_commit_sha"),
+        "preflight_actions_run_id": preflight.get("preflight_actions_run_id"),
         "training_artifact": preflight.get("training_artifact"),
         "training_bank_audit": training_audit,
         "fresh_validation_audit": validation_audit,
@@ -266,6 +270,7 @@ def main() -> None:
     preflight.add_argument("--artifact-id", type=int, required=True)
     preflight.add_argument("--run-id", type=int, required=True)
     preflight.add_argument("--source-commit", required=True)
+    preflight.add_argument("--preflight-run-id", type=int, required=True)
     preflight.add_argument("--output", type=Path, required=True)
     preflight.set_defaults(func=make_preflight)
 
@@ -275,6 +280,7 @@ def main() -> None:
     verify.add_argument("--preflight-manifest", type=Path, required=True)
     verify.add_argument("--archive-sha256", required=True)
     verify.add_argument("--source-commit", required=True)
+    verify.add_argument("--preflight-run-id", type=int, required=True)
     verify.set_defaults(func=verify_preflight)
 
     campaign = subparsers.add_parser("make-campaign-manifest")
