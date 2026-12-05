@@ -116,6 +116,36 @@ jobs:
 
           mv "$ROOT/results/stageC/source/training" "$ROOT/results/stageC/training"
 
+      - name: Verify preflight run succeeded on this exact commit
+        if: ${{ inputs.phase == 'fresh_validation' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFLIGHT_RUN_ID: ${{ inputs.preflight_run_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$PREFLIGHT_RUN_ID" \
+            --output "$RUNNER_TEMP/stagec-preflight-run.json"
+          python - "$RUNNER_TEMP/stagec-preflight-run.json" "$GITHUB_SHA" <<'PY'
+          import json, sys
+          from pathlib import Path
+          run = json.loads(Path(sys.argv[1]).read_text())
+          expected_sha = sys.argv[2]
+          checks = {
+              "status": run.get("status") == "completed",
+              "conclusion": run.get("conclusion") == "success",
+              "head_commit": run.get("head_sha") == expected_sha,
+              "manual_dispatch": run.get("event") == "workflow_dispatch",
+              "workflow_path": run.get("path", "").endswith("stagec-amplitude-aware-validation.yml"),
+          }
+          print(json.dumps({"preflight_run_id": run.get("id"), "checks": checks}, indent=2))
+          failed = [key for key, value in checks.items() if not value]
+          if failed:
+              raise SystemExit("Preflight run is not eligible: " + ", ".join(failed))
+          PY
+
       - name: Download reviewed Stage-C preflight artifact
         if: ${{ inputs.phase == 'fresh_validation' }}
         uses: actions/download-artifact@v4
