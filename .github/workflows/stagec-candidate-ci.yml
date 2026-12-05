@@ -38,9 +38,52 @@ jobs:
           python -m unittest discover -s tests -p 'test_amplitude_aware_training_cv.py' -v
           python -m unittest discover -s tests -p 'test_stagec_evaluate_amplitude_aware.py' -v
           python -m unittest discover -s tests -p 'test_stagec_campaign.py' -v
-      - name: Replay training-only classifier cross-validation from pinned Stage-B artifact
+      - name: Select newest verified Stage-C mirror (or original source before first mirror)
+        id: training_bank
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --output "$RUNNER_TEMP/stagec-artifacts.json"
+          python - "$RUNNER_TEMP/stagec-artifacts.json" "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          artifacts = json.loads(Path(sys.argv[1]).read_text()).get("artifacts", [])
+          mirrors = [
+              item for item in artifacts
+              if item.get("name") == "stagec-pinned-training-bank"
+              and not item.get("expired", False)
+          ]
+          if mirrors:
+              selected = max(mirrors, key=lambda item: item.get("created_at", ""))
+              kind = "mirror"
+          else:
+              original = next((item for item in artifacts if item.get("id") == 15634677038), None)
+              if original is None or original.get("expired", False):
+                  raise SystemExit("No valid Stage-C mirror or original Stage-B artifact exists.")
+              selected = original
+              kind = "original"
+
+          with open(sys.argv[2], "a", encoding="utf-8") as output:
+              output.write(f"artifact_id={selected['id']}\\n")
+              output.write(f"source_kind={kind}\\n")
+          print(json.dumps({
+              "artifact_id": selected["id"],
+              "source_kind": kind,
+              "expires_at": selected.get("expires_at"),
+          }, indent=2))
+          PY
+
+      - name: Replay training-only classifier cross-validation from pinned training bank
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.training_bank.outputs.artifact_id }}
+          SOURCE_KIND: ${{ steps.training_bank.outputs.source_kind }}
         run: |
           set -euo pipefail
           ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
@@ -51,35 +94,21 @@ jobs:
           curl --fail --location --silent --show-error \
             --header "Accept: application/vnd.github+json" \
             --header "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/15634677038/zip" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
             --output "$ZIP"
-          ACTUAL_SHA="$(sha256sum "$ZIP" | awk '{print $1}')"
-          EXPECTED_SHA="48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c"
-          [[ "$ACTUAL_SHA" == "$EXPECTED_SHA" ]] || { echo "Training artifact SHA mismatch: $ACTUAL_SHA"; exit 3; }
-          python - "$ZIP" "$TRAINING" <<'PY'
-          import sys, zipfile
-          from pathlib import Path
-          with zipfile.ZipFile(sys.argv[1]) as archive:
-              members = [item for item in archive.infolist() if item.filename.startswith('training/') and not item.is_dir()]
-              if len(members) != 75:
-                  raise SystemExit(f'Expected 75 training data products, found {len(members)}')
-              for item in members:
-                  name = Path(item.filename)
-                  if name.is_absolute() or '..' in name.parts:
-                      raise SystemExit(f'Unsafe archive member: {item.filename}')
-                  archive.extract(item, sys.argv[2])
-          PY
-          python "$ROOT/reports/stagec_campaign.py" verify-partition \
-            --root "$TRAINING/training" \
-            --seeds 202612301 202612302 202612303 202612304 202612305 \
-            --output "$ROOT/results/stageC/ci_training_replay/source_audit.json"
+          python "$ROOT/reports/stagec_training_bank.py" \
+            --archive "$ZIP" \
+            --output-dir "$TRAINING" \
+            --source-kind "$SOURCE_KIND"
+          cp "$TRAINING/training_bank_audit.json" \
+            "$ROOT/results/stageC/ci_training_replay/source_audit.json"
           python "$ROOT/reports/amplitude_aware_training_cv.py" \
             --training-root "$TRAINING/training" \
             --seeds 202612301 202612302 202612303 202612304 202612305 \
             --output "$OUTPUT" \
             --source-run-id 46912760636 \
             --source-artifact-id 15634677038 \
-            --source-artifact-sha256 "$EXPECTED_SHA"
+            --source-artifact-sha256 "48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c"
           python - "$OUTPUT" <<'PY'
           import json, sys
           from pathlib import Path
@@ -97,6 +126,7 @@ jobs:
           if failed:
               raise SystemExit('Training-only replay mismatch: ' + ', '.join(failed))
           PY
+
       - name: Upload training-only replay output
         uses: actions/upload-artifact@v4
         with:
