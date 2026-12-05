@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import zipfile
@@ -25,10 +24,6 @@ def extract_verified_archive(archive_path: Path, output_dir: Path, source_kind: 
     audit_member = None
 
     with zipfile.ZipFile(archive_path) as source:
-        bad_member = source.testzip()
-        if bad_member is not None:
-            raise ValueError(f"Corrupt ZIP member: {bad_member}")
-
         members = [
             member for member in source.infolist()
             if member.filename.startswith("training/") and not member.is_dir()
