@@ -31,10 +31,10 @@ class StageCCampaignIntegrityTests(unittest.TestCase):
             })
             (run_dir / 'run_metadata.json').write_text(json.dumps(metadata), encoding='utf-8')
             completion = f'Wrote {hit_name} for 20000 requested primary events'
-            (run_dir / 'run.log').write_text('synthetic completed run log\\n' + completion + '\\n', encoding='utf-8')
+            (run_dir / 'run.log').write_text('synthetic completed run log\n' + completion + '\n', encoding='utf-8')
             rows = ['event,plane,x_mm,y_mm,target_path_mm']
             rows.extend(f'1,{plane},0.0,0.0,999' for plane in range(6))
-            (run_dir / hit_name).write_text('\\n'.join(rows) + '\\n', encoding='utf-8')
+            (run_dir / hit_name).write_text('\n'.join(rows) + '\n', encoding='utf-8')
         return seed
 
     def test_partition_audit_checks_five_runs_and_hashes_every_product(self):
@@ -77,7 +77,7 @@ class StageCCampaignIntegrityTests(unittest.TestCase):
             seed = self.make_partition(root)
             hit_path = root / 'targets' / 'sheet4' / f'seed-{seed}' / 'hits_target.csv'
             with hit_path.open('a', encoding='utf-8') as stream:
-                stream.write('1,0,0.0,0.0,0\\n')
+                stream.write('1,0,0.0,0.0,0\n')
             with self.assertRaisesRegex(ValueError, 'duplicate event/plane'):
                 campaign.verify_partition(root, (seed,))
 
