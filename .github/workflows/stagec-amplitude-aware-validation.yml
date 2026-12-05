@@ -138,7 +138,7 @@ jobs:
               "conclusion": run.get("conclusion") == "success",
               "head_commit": run.get("head_sha") == expected_sha,
               "manual_dispatch": run.get("event") == "workflow_dispatch",
-              "workflow_path": run.get("path", "").endswith("stagec-amplitude-aware-validation.yml"),
+              "workflow_path": run.get("path", "").split("@", 1)[0].endswith("stagec-amplitude-aware-validation.yml"),
           }
           print(json.dumps({"preflight_run_id": run.get("id"), "checks": checks}, indent=2))
           failed = [key for key, value in checks.items() if not value]
