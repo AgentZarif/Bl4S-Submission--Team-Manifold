@@ -7,6 +7,7 @@ on:
       - "GYROID_GEANT4_BENCHMARK_v2/tests/**"
       - ".github/workflows/stagec-amplitude-aware-validation.yml"
       - ".github/workflows/stagec-candidate-ci.yml"
+      - ".github/workflows/stagec-training-bank-mirror.yml"
   push:
     branches:
       - main
@@ -150,5 +151,19 @@ jobs:
           inputs = triggers["workflow_dispatch"]["inputs"]
           if "confirm_fresh_validation" not in inputs or inputs["confirm_fresh_validation"].get("default") is not False:
               raise SystemExit("Fresh-validation confirmation must default to false")
-          print("Stage-C workflow YAML parsed; only manual dispatch is enabled.")
+
+          mirror_path = Path(".github/workflows/stagec-training-bank-mirror.yml")
+          mirror = yaml.safe_load(mirror_path.read_text())
+          if not isinstance(mirror, dict):
+              raise SystemExit("Training-bank mirror workflow did not parse to a mapping")
+          mirror_triggers = mirror.get("on", mirror.get(True))
+          if not isinstance(mirror_triggers, dict) or "workflow_dispatch" not in mirror_triggers or "schedule" not in mirror_triggers:
+              raise SystemExit("Training-bank mirror must support both manual and scheduled refresh")
+          scheduled = mirror_triggers["schedule"]
+          if not any(item.get("cron") == "17 4 * * 1" for item in scheduled):
+              raise SystemExit("Training-bank mirror must refresh weekly")
+          upload = mirror["jobs"]["preserve-training-bank"]["steps"][-1]["with"]
+          if upload.get("name") != "stagec-pinned-training-bank" or upload.get("retention-days") != 90 or upload.get("overwrite") is not True:
+              raise SystemExit("Training-bank mirror retention/overwrite settings are invalid")
+          print("Stage-C dispatch guard and weekly 90-day training-bank mirror workflow parsed successfully.")
           PY
