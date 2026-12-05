@@ -212,6 +212,31 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def build_console_summary(output: dict[str, Any]) -> dict[str, Any]:
+    primary = output["primary_target_minus_empty"]
+    sensitivity = output["sensitivity_target_only"]
+    return {
+        "primary": {
+            "correct": primary["correct"],
+            "total": primary["total"],
+            "accuracy": primary["accuracy"],
+            "balanced_accuracy": primary["balanced_accuracy"],
+            "per_class_recall": primary["per_class_recall"],
+            "gate_pass": primary["gate_pass"],
+            "gates": primary["acceptance_gates"],
+        },
+        "target_only_sensitivity": {
+            "correct": sensitivity["correct"],
+            "total": sensitivity["total"],
+            "accuracy": sensitivity["accuracy"],
+            "per_class_recall": sensitivity["per_class_recall"],
+        },
+        "fresh_validation_gate_pass": output["fresh_validation_gate_pass"],
+        "eligible_for_final_test_review": output["eligible_for_final_test_review"],
+        "final_test_automatically_dispatched": output["final_test_automatically_dispatched"],
+    }
+
+
 def load_partition(root: Path, seeds: tuple[int, ...]) -> tuple[dict[int, Any], dict[str, Any]]:
     data: dict[int, Any] = {}
     audit: dict[str, Any] = {}
@@ -274,26 +299,7 @@ def main() -> None:
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({
-        "primary": {
-            "correct": primary["correct"],
-            "total": primary["total"],
-            "accuracy": primary["accuracy"],
-            "balanced_accuracy": primary["balanced_accuracy"],
-            "per_class_recall": primary["per_class_recall"],
-            "gate_pass": primary["gate_pass"],
-            "gates": primary["acceptance_gates"],
-        },
-        "target_only_sensitivity": {
-            "correct": sensitivity["correct"],
-            "total": sensitivity["total"],
-            "accuracy": sensitivity["accuracy"],
-            "per_class_recall": sensitivity["per_class_recall"],
-        },
-        "fresh_validation_gate_pass": output["fresh_validation_gate_pass"],
-        "eligible_for_final_test_review": output["eligible_for_final_test_review"],
-        "final_test_automatically_dispatched": output["final_test_automatically_dispatched"],
-    }, indent=2))
+    print(json.dumps(build_console_summary(output), indent=2))
 
 
 if __name__ == "__main__":
