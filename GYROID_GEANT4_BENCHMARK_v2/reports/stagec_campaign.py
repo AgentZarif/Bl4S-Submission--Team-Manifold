@@ -52,6 +52,47 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def audit_hit_csv(path: Path) -> dict[str, Any]:
+    """Validate detector-hit row structure without reading any truth columns."""
+    seen: set[tuple[int, int]] = set()
+    plane_counts = [0] * 6
+    event_ids: set[int] = set()
+    rows = 0
+    with path.open(newline="", encoding="utf-8") as stream:
+        reader = csv.DictReader(stream)
+        required = {"event", "plane", "x_mm", "y_mm"}
+        if not required.issubset(set(reader.fieldnames or [])):
+            raise ValueError(f"{path}: missing required tracker columns {sorted(required)}")
+        for row in reader:
+            try:
+                event = int(row["event"])
+                plane = int(row["plane"])
+                x_mm = float(row["x_mm"])
+                y_mm = float(row["y_mm"])
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{path}: malformed tracker hit row {rows + 2}") from exc
+            if not 0 <= event < EXPECTED_METADATA["generated_events_requested"]:
+                raise ValueError(f"{path}: event index {event} is outside the requested event range")
+            if not 0 <= plane < 6:
+                raise ValueError(f"{path}: invalid tracker plane index {plane}")
+            if not (math.isfinite(x_mm) and math.isfinite(y_mm)):
+                raise ValueError(f"{path}: non-finite tracker coordinate at event/plane {event}/{plane}")
+            key = (event, plane)
+            if key in seen:
+                raise ValueError(f"{path}: duplicate event/plane {event}/{plane}")
+            seen.add(key)
+            event_ids.add(event)
+            plane_counts[plane] += 1
+            rows += 1
+    if rows == 0 or not event_ids or any(count == 0 for count in plane_counts):
+        raise ValueError(f"{path}: no usable hits on one or more tracker planes")
+    return {
+        "rows": rows,
+        "unique_events_with_hits": len(event_ids),
+        "plane_hit_counts": plane_counts,
+    }
+
+
 def data_file_hashes(root: Path, seeds: tuple[int, ...]) -> dict[str, str]:
     hashes: dict[str, str] = {}
     for seed in seeds:
