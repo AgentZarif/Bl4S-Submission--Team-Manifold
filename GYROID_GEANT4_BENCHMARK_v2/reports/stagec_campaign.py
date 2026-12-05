@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import importlib.metadata
 import json
 import math
+import platform
 from pathlib import Path
 from typing import Any
 
@@ -235,6 +237,17 @@ def source_hashes(repo_root: Path) -> dict[str, str]:
     return dict(sorted(result.items()))
 
 
+def runtime_versions() -> dict[str, str]:
+    packages = ("numpy", "pandas", "vtk")
+    versions = {"python": platform.python_version()}
+    for package in packages:
+        try:
+            versions[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError as exc:
+            raise RuntimeError(f"Required Stage-C runtime package is missing: {package}") from exc
+    return versions
+
+
 def load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -264,6 +277,8 @@ def make_preflight(args: argparse.Namespace) -> None:
         "training_bank_audit": audit,
         "source_sha256": source_hashes(args.repo_root),
         "mesh_audit_sha256": sha256_file(args.mesh_audit),
+        "geant4_binary_sha256": sha256_file(args.binary),
+        "runtime_versions": runtime_versions(),
         "analysis_protocol_sha256": sha256_file(
             args.repo_root / "reports" / "STAGEC_FRESH_VALIDATION_PROTOCOL_2026-12-05.md"
         ),
@@ -299,6 +314,10 @@ def verify_preflight(args: argparse.Namespace) -> None:
         raise ValueError("Preflight fresh-validation seed list has changed")
     if manifest.get("mesh_audit_sha256") != sha256_file(args.mesh_audit):
         raise ValueError("Fresh-run STL mesh audit differs from the reviewed preflight audit")
+    if manifest.get("geant4_binary_sha256") != sha256_file(args.binary):
+        raise ValueError("Geant4 executable differs from the preflight-reviewed binary")
+    if manifest.get("runtime_versions") != runtime_versions():
+        raise ValueError("Python/numpy/pandas/vtk runtime versions differ from preflight")
     current_sources = source_hashes(args.repo_root)
     if manifest.get("source_sha256") != current_sources:
         raise ValueError("One or more source, geometry, evaluator, test, or workflow files changed after preflight")
@@ -336,6 +355,8 @@ def make_campaign_manifest(args: argparse.Namespace) -> None:
         "preflight_source_commit_sha": preflight.get("source_commit_sha"),
         "preflight_actions_run_id": preflight.get("preflight_actions_run_id"),
         "training_artifact": preflight.get("training_artifact"),
+        "geant4_binary_sha256": preflight.get("geant4_binary_sha256"),
+        "runtime_versions": preflight.get("runtime_versions"),
         "training_bank_audit": training_audit,
         "fresh_validation_audit": validation_audit,
         "validation_analysis_sha256": analysis_sha,
@@ -363,6 +384,7 @@ def main() -> None:
     preflight.add_argument("--repo-root", type=Path, required=True)
     preflight.add_argument("--training-root", type=Path, required=True)
     preflight.add_argument("--mesh-audit", type=Path, required=True)
+    preflight.add_argument("--binary", type=Path, required=True)
     preflight.add_argument("--archive-sha256", required=True)
     preflight.add_argument("--artifact-id", type=int, required=True)
     preflight.add_argument("--run-id", type=int, required=True)
@@ -376,6 +398,7 @@ def main() -> None:
     verify.add_argument("--training-root", type=Path, required=True)
     verify.add_argument("--preflight-manifest", type=Path, required=True)
     verify.add_argument("--mesh-audit", type=Path, required=True)
+    verify.add_argument("--binary", type=Path, required=True)
     verify.add_argument("--archive-sha256", required=True)
     verify.add_argument("--source-commit", required=True)
     verify.add_argument("--preflight-run-id", type=int, required=True)
