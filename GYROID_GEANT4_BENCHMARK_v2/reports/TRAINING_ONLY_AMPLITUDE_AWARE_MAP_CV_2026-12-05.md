@@ -121,4 +121,4 @@ Keep the existing Stage-B final-test phase locked. Treat standardized pixelwise 
 
 - `reports/amplitude_aware_training_cv.py` — standalone training-only LO(S)O evaluator; reads only the training directory.
 - `tests/test_amplitude_aware_training_cv.py` — tests for distance selection, training-only scaling, truth-column exclusion, and duplicate hit rejection.
-- `reports/TRAINING_ONLY_AMPLITUDE_AWARE_MAP_CV_2026-12-05.json` — machine-readable fold predictions, feature scales, and input audit.
+- `reports/TRAINING_ONLY_AMPLITUDE_AWARE_MAP_CV_2026-12-05.json` — machine-readable fold predictions and input audit; the script regenerates fold-specific scales.
