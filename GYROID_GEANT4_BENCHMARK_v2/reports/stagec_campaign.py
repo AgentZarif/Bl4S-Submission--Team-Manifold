@@ -221,6 +221,8 @@ def verify_preflight(args: argparse.Namespace) -> None:
         raise ValueError("Preflight training seed list has changed")
     if manifest.get("proposed_fresh_validation_seeds") != list(VALIDATION_SEEDS):
         raise ValueError("Preflight fresh-validation seed list has changed")
+    if manifest.get("mesh_audit_sha256") != sha256_file(args.mesh_audit):
+        raise ValueError("Fresh-run STL mesh audit differs from the reviewed preflight audit")
     current_sources = source_hashes(args.repo_root)
     if manifest.get("source_sha256") != current_sources:
         raise ValueError("One or more source, geometry, evaluator, test, or workflow files changed after preflight")
@@ -279,6 +281,7 @@ def main() -> None:
     verify.add_argument("--repo-root", type=Path, required=True)
     verify.add_argument("--training-root", type=Path, required=True)
     verify.add_argument("--preflight-manifest", type=Path, required=True)
+    verify.add_argument("--mesh-audit", type=Path, required=True)
     verify.add_argument("--archive-sha256", required=True)
     verify.add_argument("--source-commit", required=True)
     verify.add_argument("--preflight-run-id", type=int, required=True)
