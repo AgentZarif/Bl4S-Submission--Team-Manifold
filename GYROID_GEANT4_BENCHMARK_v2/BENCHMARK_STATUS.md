@@ -147,3 +147,17 @@ ELSA facility-specific constraints are documented in `GYROID_GEANT4_BENCHMARK_v2
 The Stage-B five-training/three-validation-seed simulation campaign completed 40 runs (800,000 requested primaries). The archived hit data and analysis JSON were recovered from [Actions run 46912760636](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46912760636). The workflow failure occurred only during console-summary printing, after the JSON analysis was written. The result is 10/12 position-resolved assignments (83.3%), but sheet-4 mm recall is 1/3 (33.3%), below the frozen 70% per-class threshold. The position-independent target-minus-empty baseline achieved 6/12. The validation gate therefore failed and the untouched ten-seed final-test phase has not been run.
 
 The summary-path bug is fixed and covered by a regression test. Full results, predeclared gate assessment, artifact provenance and CAD-derived (not measured) mass estimates are in [STAGEB_FIT_VALIDATION_RESULTS_2026-12-03.md](./reports/STAGEB_FIT_VALIDATION_RESULTS_2026-12-03.md). Actual coupon masses/dimensions, ELSA operator confirmations and PLA material-safety approval remain outstanding.
+
+
+## Stage-C amplitude-aware classifier candidate (5 December 2026)
+
+A development-only alternative to the frozen Pearson template score was tested using the original five Stage-B training seed groups and leave-one-seed-group-out cross-validation. The standardized pixelwise-distance classifier classified 20/20 training-bank maps for both target-minus-empty and target-only representations; the frozen Pearson comparator classified 16/20. This is exploratory model-development evidence only: the prior Stage-B validation failure informed the method search, so the five groups do not constitute an untouched validation. The Stage-B acceptance gate remains failed (sheet-4 recall 1/3), and the ten original final-test seeds 202612309–202612318 remain sealed.
+
+The isolated Stage-C workflow is now on the default branch and is manually dispatched in two phases:
+
+1. `preflight`: audit the pinned training bank, audit the supplied STLs, compile Geant4 EM Option 4, hash the executable, source, environment, geometry, workflow, protocol, and record runtime versions.
+2. `fresh_validation`: require a successful preflight run on the exact same commit, verify the saved executable and runtime hashes, then simulate ten new seed groups (202612319–202612328; 50 runs; 1,000,000 requested primaries). All run metadata, completion logs, tracker-hit rows, STL identities, and per-file hashes are audited before classification.
+
+The fresh-validation phase requires `confirm_fresh_validation=true`. It does not automatically dispatch any final test. No Stage-C preflight or fresh-validation campaign has yet been run. A passing Stage-C result would support only simulation-level discrimination of this fixed four-member geometry library under the provisional ELSA-like scenario; physical-coupon and facility feasibility remain separate outstanding requirements.
+
+Development report: [TRAINING_ONLY_AMPLITUDE_AWARE_MAP_CV_2026-12-05.md](./reports/TRAINING_ONLY_AMPLITUDE_AWARE_MAP_CV_2026-12-05.md). Protocol: [STAGEC_FRESH_VALIDATION_PROTOCOL_2026-12-05.md](./reports/STAGEC_FRESH_VALIDATION_PROTOCOL_2026-12-05.md). The Stage-C workflow is `.github/workflows/stagec-amplitude-aware-validation.yml`.
