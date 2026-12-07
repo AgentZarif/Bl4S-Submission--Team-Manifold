@@ -220,3 +220,15 @@ The pattern is stable in direction across the three detector seed groups. These 
 Reproducible post-processing code is in postprocessing/compare_detector_scattering_path_maps.py; method, numerical tables, seed-by-seed correlations and limitations are in [DETECTOR_SCATTERING_VS_CAD_PATH_MAPS_2026-12-07.md](./reports/DETECTOR_SCATTERING_VS_CAD_PATH_MAPS_2026-12-07.md).
 
 **Scientific interpretation:** local CAD path variations appear to be reflected in the simulated local detector scattering widths for the network geometries, and less strongly for sheet-8, while sheet-4 shows little cellwise map correspondence. This is a promising explanatory result for the fixed four-geometry study, but it does not resolve the Stage-B failure. The Stage-B independent four-class gate remains failed (10/12 overall; sheet-4 recall 1/3), sealed final-test seeds remain untouched, and Stage-C independent validation has not been launched.
+
+
+### Reproducible detector/CAD map comparison run (7 December 2026)
+
+The new post-processing script was executed successfully end-to-end in [Actions run 47857013203](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47857013203). It retrieved and verified the archived 3.2 GeV/c ELSA-like Geant4 pilot and both 10,000-ray geometry-only artifacts (20,000 CAD rays total), reconstructed scattering maps from only event/plane/x_mm/y_mm, and uploaded the JSON correlation report as artifact ID 16076472123 (90-day retention).
+
+The workflow-generated pooled correlations reproduce the values recorded above:
+- Network-4 and network-8 central-68 scattering widths: Pearson r = 0.846–0.875 across x/y.
+- Sheet-4: Pearson r = 0.020–0.127 across x/y.
+- Sheet-8: Pearson r = 0.402–0.430 across x/y.
+
+This analysis is post-hoc explanation only; it does not change classifier features, training, thresholds, or validation status.
