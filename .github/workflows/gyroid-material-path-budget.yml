@@ -49,8 +49,8 @@ jobs:
           print(f"Validated rays={rays}, seed={seed}")
           PY
         env:
-          RAYS: ${{ inputs.rays }}
-          SEED: ${{ inputs.seed }}
+          RAYS: ${{ inputs.rays || '10000' }}
+          SEED: ${{ inputs.seed || '202612801' }}
 
       - name: Run geometry-analysis regression tests
         run: python -m unittest discover -s tests -p "test_geometry_material_budget.py" -v
@@ -75,8 +75,8 @@ jobs:
             --output results/geometry_material_budget/material_budget.json \
             --ray-data-npz results/geometry_material_budget/ray_data.npz
         env:
-          RAYS: ${{ inputs.rays }}
-          SEED: ${{ inputs.seed }}
+          RAYS: ${{ inputs.rays || '10000' }}
+          SEED: ${{ inputs.seed || '202612801' }}
 
       - name: Upload geometry budget report and per-ray data
         if: always()
