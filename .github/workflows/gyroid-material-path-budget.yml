@@ -62,29 +62,48 @@ jobs:
             --geometry-dir geometry \
             --output results/geometry_material_budget/mesh_audit.json
 
-      - name: Ray-trace common beam through all four geometries
+      - name: Ray-trace common beam through four geometries at alignment offsets
         run: |
-          python analysis/geometry_material_budget.py \
-            --geometry-dir geometry \
-            --mesh-audit results/geometry_material_budget/mesh_audit.json \
-            --rays "$RAYS" \
-            --seed "$SEED" \
-            --profile elsa_gaussian \
-            --bins 16 \
-            --min-cell-rays 20 \
-            --output results/geometry_material_budget/material_budget.json \
-            --ray-data-npz results/geometry_material_budget/ray_data.npz
+          set -euo pipefail
+          declare -A OFFSET_X=(
+            [x_minus_0p5]=-0.5
+            [x_plus_0p5]=0.5
+            [y_minus_0p5]=0.0
+            [y_plus_0p5]=0.0
+          )
+          declare -A OFFSET_Y=(
+            [x_minus_0p5]=0.0
+            [x_plus_0p5]=0.0
+            [y_minus_0p5]=-0.5
+            [y_plus_0p5]=0.5
+          )
+          for scenario in x_minus_0p5 x_plus_0p5 y_minus_0p5 y_plus_0p5; do
+            OUT="results/geometry_material_budget/alignment_${scenario}"
+            mkdir -p "$OUT"
+            python analysis/geometry_material_budget.py \
+              --geometry-dir geometry \
+              --mesh-audit results/geometry_material_budget/mesh_audit.json \
+              --rays "$RAYS" \
+              --seed "$SEED" \
+              --profile elsa_gaussian \
+              --target-offset-x-mm "${OFFSET_X[$scenario]}" \
+              --target-offset-y-mm "${OFFSET_Y[$scenario]}" \
+              --bins 16 \
+              --min-cell-rays 20 \
+              --output "$OUT/material_budget.json" \
+              --ray-data-npz "$OUT/ray_data.npz"
+          done
         env:
           RAYS: ${{ inputs.rays || '10000' }}
           SEED: ${{ inputs.seed || '202612802' }}
 
-      - name: Upload geometry budget report and per-ray data
+      - name: Upload alignment-offset geometry budget data
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gyroid-geometry-material-path-budget
+          name: gyroid-geometry-alignment-offset-budget
           path: |
-            GYROID_GEANT4_BENCHMARK_v2/results/geometry_material_budget/*.json
-            GYROID_GEANT4_BENCHMARK_v2/results/geometry_material_budget/*.npz
+            GYROID_GEANT4_BENCHMARK_v2/results/geometry_material_budget/**/*.json
+            GYROID_GEANT4_BENCHMARK_v2/results/geometry_material_budget/**/*.npz
           if-no-files-found: error
           retention-days: 30
