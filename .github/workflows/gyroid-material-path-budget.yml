@@ -1,0 +1,83 @@
+name: Gyroid geometry material path budget
+
+on:
+  workflow_dispatch:
+    inputs:
+      rays:
+        description: "Number of common incident rays per geometry"
+        required: true
+        default: "10000"
+        type: string
+      seed:
+        description: "Deterministic beam seed"
+        required: true
+        default: "202612801"
+        type: string
+
+jobs:
+  geometry-path-budget:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash -el {0}
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: GYROID_GEANT4_BENCHMARK_v2/environment.yml
+          cache-environment: true
+
+      - name: Validate input size and test analysis functions
+        run: |
+          python - <<'PY'
+          import os
+          rays = int(os.environ["RAYS"])
+          seed = int(os.environ["SEED"])
+          if not 1000 <= rays <= 100000:
+              raise SystemExit("rays must be between 1000 and 100000")
+          if seed <= 0:
+              raise SystemExit("seed must be positive")
+          print(f"Validated rays={rays}, seed={seed}")
+          PY
+        env:
+          RAYS: ${{ inputs.rays }}
+          SEED: ${{ inputs.seed }}
+
+      - name: Run Python regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Audit source meshes
+        run: |
+          mkdir -p results/geometry_material_budget
+          python analysis/audit_stls.py \
+            --geometry-dir geometry \
+            --output results/geometry_material_budget/mesh_audit.json
+
+      - name: Ray-trace common beam through all four geometries
+        run: |
+          python analysis/geometry_material_budget.py \
+            --geometry-dir geometry \
+            --mesh-audit results/geometry_material_budget/mesh_audit.json \
+            --rays "$RAYS" \
+            --seed "$SEED" \
+            --profile elsa_gaussian \
+            --bins 16 \
+            --min-cell-rays 20 \
+            --output results/geometry_material_budget/material_budget.json \
+            --ray-data-npz results/geometry_material_budget/ray_data.npz
+        env:
+          RAYS: ${{ inputs.rays }}
+          SEED: ${{ inputs.seed }}
+
+      - name: Upload geometry budget report and per-ray data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroid-geometry-material-path-budget
+          path: |
+            GYROID_GEANT4_BENCHMARK_v2/results/geometry_material_budget/*.json
+            GYROID_GEANT4_BENCHMARK_v2/results/geometry_material_budget/*.npz
+          if-no-files-found: error
+          retention-days: 30
