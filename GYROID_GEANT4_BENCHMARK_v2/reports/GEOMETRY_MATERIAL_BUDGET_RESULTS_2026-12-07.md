@@ -38,12 +38,12 @@ Each ray was intersected with the shifted STL using VTK OBBTree. Coincident surf
 
 All generated rays:
 
-| Geometry | Mean path (mm) | Median (mm) | Mean path / provisional X0 | Zero-path fraction | Mean conditional on nonzero path (mm) |
+| Geometry | Mean path (mm) | Median (mm) | q95 path (mm) | Mean path / provisional X0 | Zero-path fraction | Mean conditional on nonzero path (mm) |
 |---|---:|---:|---:|---:|---:|
-| Network, 4 mm | 7.67071 | 7.99707 | 0.024319 | 11.95% | 8.71177 |
-| Network, 8 mm | 7.71068 | 8.00000 | 0.024446 | 13.85% | 8.95030 |
-| Sheet, 4 mm | 7.67932 | 8.39868 | 0.024346 | 5.12% | 8.09371 |
-| Sheet, 8 mm | 7.65623 | 8.11753 | 0.024273 | 5.55% | 8.10612 |
+| Network, 4 mm | 7.67071 | 7.99707 | 16.00000 | 0.024319 | 11.95% | 8.71177 |
+| Network, 8 mm | 7.71068 | 8.00000 | 16.00000 | 0.024446 | 13.85% | 8.95030 |
+| Sheet, 4 mm | 7.67932 | 8.39868 | 10.49216 | 0.024346 | 5.12% | 8.09371 |
+| Sheet, 8 mm | 7.65623 | 8.11753 | 10.22673 | 0.024273 | 5.55% | 8.10612 |
 
 Nominal unscattered tracker-accepted rays:
 
@@ -58,7 +58,7 @@ The radiation-length ratio uses the project's provisional Geant4 PLA repeat-unit
 
 ## Paired mean-path differences
 
-The intervals below use the standard error of the paired per-ray difference and a normal 1.96×SE interval. Pairings use identical rays through both geometries. They quantify Monte Carlo sampling uncertainty for this one ray ensemble; they do not include geometry manufacturing uncertainty, beam-model uncertainty, material-density uncertainty, or detector/systematic uncertainty.
+The intervals below use the standard error of the paired per-ray difference and a normal 1.96×SE interval. Pairings use identical rays through both geometries. The zero-path percentage-point intervals likewise use the standard error of the per-ray paired difference in the zero/nonzero indicator. They quantify Monte Carlo sampling uncertainty for this one ray ensemble; they do not include geometry manufacturing uncertainty, beam-model uncertainty, material-density uncertainty, or detector/systematic uncertainty.
 
 | Difference | Mean paired difference (mm) | Approx. 95% interval (mm) |
 |---|---:|---:|
