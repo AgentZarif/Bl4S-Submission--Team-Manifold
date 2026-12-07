@@ -18,12 +18,6 @@ from typing import Iterable
 import numpy as np
 
 GEOMETRIES = ("network4", "network8", "sheet4", "sheet8")
-SEED_DIR = {
-    "network4": ("network4", "hits_target.csv"),
-    "network8": ("network8", "hits_target.csv"),
-    "sheet4": ("sheet4", "hits_target.csv"),
-    "sheet8": ("sheet8", "hits_target.csv"),
-}
 PLANE_Z_MM = np.array([-75.0, -50.0, -25.0, 25.0, 50.0, 75.0])
 X_HALF_MM, Y_HALF_MM = 8.0, 4.0
 NX, NY = 16, 8
@@ -260,7 +254,7 @@ def compare_maps(
                     & (target_counts >= min_cell_tracks)
                     & (empty_counts >= min_cell_tracks)
                 )
-                mask = valid & np.isfinite(geometry_path) & (geometry_counts >=  min_cell_tracks)
+                mask = valid & np.isfinite(geometry_path)
                 seed_results.append({
                     "seed": int(seed),
                     **_correlations(difference[mask], geometry_path[mask]),
@@ -281,7 +275,7 @@ def compare_maps(
                 np.isfinite(pooled_detector)
                 & np.isfinite(geometry_path)
                 & (n_seed_valid >= min_seeds_per_cell)
-                & (geometry_counts >= min_cell_tracks)
+                & (geometry_counts >= 1)
             )
             results[geometry][metric] = {
                 "per_seed_target_minus_empty_correlations": seed_results,
