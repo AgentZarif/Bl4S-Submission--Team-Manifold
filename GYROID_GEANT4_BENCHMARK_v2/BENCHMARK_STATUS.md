@@ -195,3 +195,28 @@ The network/sheet zero-path separation persisted:
 The pooled beam-weighted means are 7.63367, 7.72225, 7.69434 and 7.67470 mm. The largest paired mean difference is network-8 minus network-4 at +0.08859 mm (approximate 95% Monte Carlo interval [+0.00940,+0.16778] mm), small compared with the roughly 7.7 mm mean chord. The mean architecture and pitch main effects remain small; an architecture-by-pitch interaction is visible in the pooled CAD path calculation.
 
 The two-seed result supports the claim that the *CAD intersection distributions* differ substantially between network and sheet families, while global mean path lengths remain close. It is not detector-level evidence and does not establish a four-class scattering classifier. A controlled alignment-offset geometry-only study is the next robustness step. Full analysis and caveats are in [GEOMETRY_MATERIAL_BUDGET_TWO_SEED_UPDATE_2026-12-07.md](./reports/GEOMETRY_MATERIAL_BUDGET_TWO_SEED_UPDATE_2026-12-07.md).
+
+
+## Target alignment offset sensitivity (7 December 2026)
+
+The geometry-only ray script now supports x/y target translations relative to a fixed beam and tracker. Four ±0.5 mm scenarios were run with the same 10,000-ray ELSA-like Gaussian sample (seed 202612802) in successful Actions run [47853333378](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47853333378). The run passed the seven geometry-analysis regression tests, all four source STL mesh audits, all four translated four-STL ray-trace sets, and artifact upload.
+
+The all-ray network-minus-sheet family zero-path contrast remained 7.45–7.89 percentage points across the four offsets. For the nominal unscattered six-plane-accepted subset it remained 7.60–8.05 percentage points. Individual path means shifted by at most about 0.063 mm relative to the centred target. Thus the CAD network/sheet path-distribution contrast persists under these modest translations in the simplified geometry-only model.
+
+Detailed values and intervals are in [GEOMETRY_ALIGNMENT_OFFSET_SENSITIVITY_2026-12-07.md](./reports/GEOMETRY_ALIGNMENT_OFFSET_SENSITIVITY_2026-12-07.md). Artifact ID 16075531315 contains JSON maps and per-ray NPZ data for all four offsets.
+
+## Detector-only Geant4 scattering maps compared with independent CAD path maps (7 December 2026)
+
+An exploratory post-hoc comparison was performed using the 3.2 GeV/c ELSA-like Gaussian Geant4 pilot [run 46903378452](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46903378452), with three detector seed groups (202612211–202612213). It compares hit-only central-68 scattering-width maps in a 16×8 mm window against separately ray-traced CAD mean-path maps made from the two geometry-only seeds (202612801 and 202612802).
+
+The hit reconstruction reads only event, plane, x_mm and y_mm. The Geant4 CSV columns target_path_mm and truth_* are excluded. On the pooled seed-average target-minus-empty maps, cellwise Pearson correlations between detector width and independent CAD mean path were:
+- Network-4: 0.851 (Δθx width), 0.875 (Δθy width).
+- Network-8: 0.854 (Δθx width), 0.846 (Δθy width).
+- Sheet-4: 0.127 and 0.020 (little cellwise correspondence).
+- Sheet-8: 0.402 and 0.430 (moderate correspondence).
+
+The pattern is stable in direction across the three detector seed groups. These are descriptive spatial correlations across 127–128 cells, not independent-cell significance tests, not causal estimates, and not classification accuracy. The data are Geant4 simulation, not physical ELSA measurements. The analysis is not used to train or tune the classifier.
+
+Reproducible post-processing code is in postprocessing/compare_detector_scattering_path_maps.py; method, numerical tables, seed-by-seed correlations and limitations are in [DETECTOR_SCATTERING_VS_CAD_PATH_MAPS_2026-12-07.md](./reports/DETECTOR_SCATTERING_VS_CAD_PATH_MAPS_2026-12-07.md).
+
+**Scientific interpretation:** local CAD path variations appear to be reflected in the simulated local detector scattering widths for the network geometries, and less strongly for sheet-8, while sheet-4 shows little cellwise map correspondence. This is a promising explanatory result for the fixed four-geometry study, but it does not resolve the Stage-B failure. The Stage-B independent four-class gate remains failed (10/12 overall; sheet-4 recall 1/3), sealed final-test seeds remain untouched, and Stage-C independent validation has not been launched.
