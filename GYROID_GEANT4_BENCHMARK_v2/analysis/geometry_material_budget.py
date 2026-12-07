@@ -119,7 +119,8 @@ def generate_beam(
     }
 
 
-def build_locator(stl_path: Path):
+def build_locator(stl_path: Path, target_offset_x_mm: float = 0.0,
+                  target_offset_y_mm: float = 0.0):
     """Load and shift the [0,16] mm STL into the Geant4 target frame [-8,8]."""
     try:
         import vtk
@@ -134,7 +135,7 @@ def build_locator(stl_path: Path):
         raise ValueError(f"No STL facets read from {stl_path}")
 
     transform = vtk.vtkTransform()
-    transform.Translate(0.0, 0.0, -8.0)
+    transform.Translate(float(target_offset_x_mm), float(target_offset_y_mm), -8.0)
     transform_filter = vtk.vtkTransformPolyDataFilter()
     transform_filter.SetTransform(transform)
     transform_filter.SetInputData(source)
@@ -333,7 +334,7 @@ def spatial_map(
 
     edges = np.linspace(-TARGET_HALF_WIDTH_MM, TARGET_HALF_WIDTH_MM, bins + 1)
     return {
-        "coordinate": "incident x,y at target entrance z=-8 mm",
+        "coordinate": "target-relative incident x,y at target entrance z=-8 mm",
         "row_order": "increasing y",
         "column_order": "increasing x",
         "bins_per_axis": bins,
@@ -385,6 +386,8 @@ def analyze(
     min_cell_rays: int = 20,
     mesh_audit: Path | None = None,
     ray_data_npz: Path | None = None,
+    target_offset_x_mm: float = 0.0,
+    target_offset_y_mm: float = 0.0,
 ) -> dict:
     beam = generate_beam(
         n_rays, seed, profile, sigma_x_mm, sigma_y_mm,
@@ -394,6 +397,10 @@ def analyze(
     accepted = beam["nominal_tracker_acceptance"]
     config["nominal_tracker_accepted_rays"] = int(np.sum(accepted))
     config["nominal_tracker_acceptance_fraction"] = float(np.mean(accepted))
+    config["target_alignment_offset_x_mm"] = float(target_offset_x_mm)
+    config["target_alignment_offset_y_mm"] = float(target_offset_y_mm)
+    x_target_relative = beam["x_entry_mm"] - target_offset_x_mm
+    y_target_relative = beam["y_entry_mm"] - target_offset_y_mm
     locators: dict[str, Any] = {}
     mesh_meta: dict[str, dict] = {}
     paths_by_geometry: dict[str, np.ndarray] = {}
@@ -403,7 +410,9 @@ def analyze(
         stl = geometry_dir / filename
         if not stl.is_file():
             raise FileNotFoundError(stl)
-        locator, triangle_count, keepalive = build_locator(stl)
+        locator, triangle_count, keepalive = build_locator(
+            stl, target_offset_x_mm, target_offset_y_mm
+        )
         locators[geometry] = (locator, keepalive)
         mesh_meta[geometry] = {
             "stl_file": filename,
@@ -443,11 +452,11 @@ def analyze(
             if np.any(accepted) else None,
             "nominal_tracker_acceptance_fraction": float(np.mean(accepted)),
             "spatial_map_all_generated": spatial_map(
-                beam["x_entry_mm"], beam["y_entry_mm"], paths,
+                x_target_relative, y_target_relative, paths,
                 np.ones(n_rays, dtype=bool), bins, min_cell_rays,
             ),
             "spatial_map_nominal_tracker_accepted": spatial_map(
-                beam["x_entry_mm"], beam["y_entry_mm"], paths,
+                x_target_relative, y_target_relative, paths,
                 accepted, bins, min_cell_rays,
             ),
         }
@@ -487,6 +496,8 @@ def analyze(
             ray_data_npz,
             x_entry_mm=beam["x_entry_mm"],
             y_entry_mm=beam["y_entry_mm"],
+            x_target_relative_mm=x_target_relative,
+            y_target_relative_mm=y_target_relative,
             tx=beam["tx"],
             ty=beam["ty"],
             nominal_tracker_acceptance=accepted,
@@ -511,7 +522,7 @@ def analyze(
         "paired_geometry_comparisons": pairwise,
         "two_factor_architecture_pitch_contrasts": effects,
         "method_limits": [
-            "All four STLs are sampled with exactly the same incident ray positions and slopes.",
+            "All four STLs are sampled with exactly the same incident ray positions and slopes; a target offset translates all four meshes relative to the fixed beam and tracker.",
             "The ray is straight through the target; multiple scattering and energy loss inside the target are not simulated.",
             "The nominal tracker acceptance uses straight-line intersections with all six active planes; scattering-dependent downstream losses are not represented.",
             "This is an explanatory geometry audit. target_path_mm and these maps must not be used as classifier inputs or presented as directly measurable experimental observables.",
@@ -547,6 +558,10 @@ def main() -> None:
     parser.add_argument("--radiation-length-mm", type=float, default=315.423)
     parser.add_argument("--bins", type=int, default=16)
     parser.add_argument("--min-cell-rays", type=int, default=20)
+    parser.add_argument("--target-offset-x-mm", type=float, default=0.0,
+                        help="Translate all target meshes relative to the beam in x (mm)")
+    parser.add_argument("--target-offset-y-mm", type=float, default=0.0,
+                        help="Translate all target meshes relative to the beam in y (mm)")
     parser.add_argument("--ray-data-npz", type=Path, default=None,
                         help="Optional path for compressed per-ray positions, slopes, acceptance and four path arrays")
     args = parser.parse_args()
@@ -557,6 +572,7 @@ def main() -> None:
         args.divergence_x_mrad, args.divergence_y_mrad,
         args.tracker_half_y_mm, args.radiation_length_mm,
         args.bins, args.min_cell_rays, args.mesh_audit, args.ray_data_npz,
+        args.target_offset_x_mm, args.target_offset_y_mm,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
