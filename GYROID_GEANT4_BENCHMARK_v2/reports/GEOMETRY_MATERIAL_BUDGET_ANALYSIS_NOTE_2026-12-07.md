@@ -32,10 +32,12 @@ The script analysis/geometry_material_budget.py:
 1. Reproduces the current primary-generator phase space. Its default is the provisional ELSA Gaussian setting: source plane z = −100 mm; σx = 4 mm; σy = 2 mm; divergence RMS 0.5 and 0.2 mrad.
 2. Propagates each incident ray to the target entrance plane z = −8 mm.
 3. Applies a nominal unscattered six-plane tracker acceptance using x = ±10 mm and y = ±5 mm for the ELSA profile. This is a straight-line geometric acceptance cut, not a full detector-efficiency or post-scattering acceptance calculation.
-4. Loads each binary STL, translates it from CAD z = [0,16] mm to the Geant4 target frame z = [−8,8] mm, and intersects every common ray with the mesh using VTK's OBBTree.
+4. Loads each binary STL, translates it from CAD z = [0,16] mm to the Geant4 target frame z = [−8,8] mm, optionally shifts all four targets by a common x/y alignment offset, and intersects every common ray with the mesh using VTK's OBBTree.
 5. Sorts and merges coincident surface intersections and sums the lengths of inside intervals. Zero-material trajectories are retained. An odd number of unique crossings causes an explicit failure rather than silently dropping the ray.
-6. Reports all-generated and nominal-tracker-accepted path distributions, entrance-position maps, pairwise paired differences, and two-factor architecture/pitch contrasts.
+6. Reports all-generated and nominal-tracker-accepted path distributions, target-relative entrance-position maps, pairwise paired differences, and two-factor architecture/pitch contrasts.
 7. Records each STL SHA-256 and, when supplied, joins the existing mesh-audit volume and hash metadata.
+
+Target alignment offsets are positive translations of the sample meshes relative to the fixed beam and tracker. For offset studies, the same random beam rays are reused across the centred and translated cases; map coordinates are transformed into the target-relative frame. This is an alignment sensitivity of CAD ray paths only, not a detector-registration simulation.
 
 The two-factor contrasts are:
 - architecture: mean sheet path minus mean network path, averaged over the two pitches;
@@ -57,11 +59,13 @@ python analysis/geometry_material_budget.py \
   --rays 10000 \
   --seed 202612801 \
   --profile elsa_gaussian \
+  --target-offset-x-mm 0.0 \
+  --target-offset-y-mm 0.0 \
   --output results/geometry_material_budget/material_budget.json \
   --ray-data-npz results/geometry_material_budget/ray_data.npz
 ~~~
 
-The required Python dependencies (NumPy and VTK) are included in environment.yml. A manual GitHub Actions workflow is provided at .github/workflows/gyroid-material-path-budget.yml; it runs this geometry-only analysis and the Python regression tests without building Geant4 or launching a beam-transport campaign.
+The required Python dependencies (NumPy and VTK) are included in environment.yml. The GitHub Actions workflow at .github/workflows/gyroid-material-path-budget.yml runs the geometry-only regression tests and four common-ray scans at target offsets (−0.5,0), (+0.5,0), (0,−0.5), and (0,+0.5) mm, using one identical beam seed for all scenarios. It does not build Geant4 or launch a beam-transport campaign.
 
 ## Interpretation boundaries
 
