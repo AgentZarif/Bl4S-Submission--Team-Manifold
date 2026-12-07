@@ -181,3 +181,17 @@ The geometric zero-path fraction is more distinct: 11.95% and 13.85% for network
 Detailed methods, caveats, numerical tables and the next steps are in [GEOMETRY_MATERIAL_BUDGET_ANALYSIS_NOTE_2026-12-07.md](./reports/GEOMETRY_MATERIAL_BUDGET_ANALYSIS_NOTE_2026-12-07.md) and [GEOMETRY_MATERIAL_BUDGET_RESULTS_2026-12-07.md](./reports/GEOMETRY_MATERIAL_BUDGET_RESULTS_2026-12-07.md).
 
 **Decision:** no STL modification on this evidence alone. Continue detector-only analysis and Geant4 transport; repeat the geometry-only calculation with a second independent beam seed and controlled offsets before treating the exact percentages as robust. The Stage-B final-test seeds remain sealed and Stage-C independent validation remains unlaunched.
+
+
+### Second independent geometry-only ray sample (7 December 2026)
+
+A second 10,000-ray calculation using seed \`202612802\` completed successfully in [Actions run 47851852757](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47851852757). It independently repeated the Python tests, STL mesh audit, and all four common-ray STL intersections. Pooling the two seeds gives 20,000 rays (19,469 nominal unscattered tracker-accepted).
+
+The network/sheet zero-path separation persisted:
+- network-4 / network-8 zero-path fractions: 11.81% / 13.64%;
+- sheet-4 / sheet-8 zero-path fractions: 4.96% / 5.28%.
+- For the nominal accepted subset, those become 10.63% / 12.56% for network and 3.65% / 3.98% for sheet.
+
+The pooled beam-weighted means are 7.63367, 7.72225, 7.69434 and 7.67470 mm. The largest paired mean difference is network-8 minus network-4 at +0.08859 mm (approximate 95% Monte Carlo interval [+0.00940,+0.16778] mm), small compared with the roughly 7.7 mm mean chord. The mean architecture and pitch main effects remain small; an architecture-by-pitch interaction is visible in the pooled CAD path calculation.
+
+The two-seed result supports the claim that the *CAD intersection distributions* differ substantially between network and sheet families, while global mean path lengths remain close. It is not detector-level evidence and does not establish a four-class scattering classifier. A controlled alignment-offset geometry-only study is the next robustness step. Full analysis and caveats are in [GEOMETRY_MATERIAL_BUDGET_TWO_SEED_UPDATE_2026-12-07.md](./reports/GEOMETRY_MATERIAL_BUDGET_TWO_SEED_UPDATE_2026-12-07.md).
