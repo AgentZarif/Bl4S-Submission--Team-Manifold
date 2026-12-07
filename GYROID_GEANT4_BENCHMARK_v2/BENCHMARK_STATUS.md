@@ -1,6 +1,6 @@
 # Benchmark v2 status
 
-**Status: Geant4 transport/path audit and Stage-B fit/validation simulations completed; the four-class recall gate failed (sheet-4 mm recall 1/3), the final test remains on hold, and physical-beam feasibility is unvalidated.**
+**Status: Geant4 transport/path audit, Stage-B fit/validation, and first common-ray CAD material-path analysis completed. The Stage-B four-class recall gate failed (sheet-4 mm recall 1/3); the sealed final test remains on hold, and physical-beam feasibility is unvalidated.**
 
 ## Successful v2 transport run
 
@@ -161,3 +161,23 @@ The isolated Stage-C workflow is now on the default branch and is manually dispa
 The fresh-validation phase requires `confirm_fresh_validation=true`. It does not automatically dispatch any final test. No Stage-C preflight or fresh-validation campaign has yet been run. The original Stage-B Actions artifact ID 15634677038 expires on 1 January 2027 (30-day retention). A weekly mirror workflow now preserves only the 75 training-bank products in a 90-day artifact and verifies every file against the immutable content digest `1b19ac1c9f0ac1b6495d159c07d84c29c94d98902434b3bf65767fb5e48497f4`. Stage-C and CI dynamically select the newest valid mirror, with the original source as a temporary fallback before the first mirror exists. A passing Stage-C result would support only simulation-level discrimination of this fixed four-member geometry library under the provisional ELSA-like scenario; physical-coupon and facility feasibility remain separate outstanding requirements.
 
 Development report: [TRAINING_ONLY_AMPLITUDE_AWARE_MAP_CV_2026-12-05.md](./reports/TRAINING_ONLY_AMPLITUDE_AWARE_MAP_CV_2026-12-05.md). Protocol: [STAGEC_FRESH_VALIDATION_PROTOCOL_2026-12-05.md](./reports/STAGEC_FRESH_VALIDATION_PROTOCOL_2026-12-05.md). The Stage-C workflow is `.github/workflows/stagec-amplitude-aware-validation.yml`.
+
+
+## Geometry-only common-ray material path budget (7 December 2026)
+
+A new geometry-only analysis was added at \`analysis/geometry_material_budget.py\`. It samples a 10,000-ray ELSA-like Gaussian beam ensemble (4 mm × 2 mm source widths; 0.5/0.2 mrad RMS divergences) and traces the exact same incident rays through all four supplied STL geometries. It reports all-ray and nominal unscattered six-plane-accepted path distributions, zero-path fractions, 16×16 entrance-position maps, paired common-ray contrasts, and architecture/pitch/interactions. The path-length information remains explanatory CAD truth and is not used by the detector-only classifier.
+
+The dedicated geometry-only GitHub Actions run [47850550912](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47850550912) completed successfully:
+- Six regression tests passed.
+- All four source STL mesh audits passed.
+- All 40,000 STL ray intersections completed with finite, non-negative path values and no odd unique-intersection counts.
+- The 10,000-ray beam sample had 9,751 nominal unscattered six-plane-accepted trajectories (97.51%).
+- Workflow artifact \`gyroid-geometry-material-path-budget\` contains the full JSON maps, mesh audit and per-ray NPZ arrays. Artifact ID: \`16072728179\`.
+
+The all-ray beam-weighted mean path lengths were 7.67071, 7.71068, 7.67932 and 7.65623 mm for network-4, network-8, sheet-4 and sheet-8 respectively. Their max-to-min spread is 0.05445 mm (about 0.71% of the four-class mean), and the six paired mean differences all have approximate 95% Monte Carlo intervals containing zero. The global mean path budget is therefore not separated in this initial beam sample.
+
+The geometric zero-path fraction is more distinct: 11.95% and 13.85% for network-4/network-8 versus 5.12% and 5.55% for sheet-4/sheet-8. The architecture contrast remains after nominal straight-line tracker acceptance. This shows meaningful differences in how solid and void regions intersect the same beam ensemble, despite similar global mean path lengths. It does **not** demonstrate that detector-only scattering features can classify the classes.
+
+Detailed methods, caveats, numerical tables and the next steps are in [GEOMETRY_MATERIAL_BUDGET_ANALYSIS_NOTE_2026-12-07.md](./reports/GEOMETRY_MATERIAL_BUDGET_ANALYSIS_NOTE_2026-12-07.md) and [GEOMETRY_MATERIAL_BUDGET_RESULTS_2026-12-07.md](./reports/GEOMETRY_MATERIAL_BUDGET_RESULTS_2026-12-07.md).
+
+**Decision:** no STL modification on this evidence alone. Continue detector-only analysis and Geant4 transport; repeat the geometry-only calculation with a second independent beam seed and controlled offsets before treating the exact percentages as robust. The Stage-B final-test seeds remain sealed and Stage-C independent validation remains unlaunched.
