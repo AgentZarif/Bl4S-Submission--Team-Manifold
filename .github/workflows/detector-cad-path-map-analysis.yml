@@ -1,0 +1,93 @@
+name: Detector scattering versus CAD path map analysis
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/postprocessing/compare_detector_scattering_path_maps.py"
+      - ".github/workflows/detector-cad-path-map-analysis.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  postprocess:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install analysis dependency
+        run: python -m pip install --upgrade pip numpy
+
+      - name: Download 3.2 GeV ELSA-like Geant4 pilot artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: elsa-gaussian-gyroid-pilot
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: \${{ github.repository }}
+          run-id: 46903378452
+          path: data/elsa-pilot
+
+      - name: Download centred CAD ray sample 801
+        uses: actions/download-artifact@v4
+        with:
+          name: gyroid-geometry-material-path-budget
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: \${{ github.repository }}
+          run-id: 47850550912
+          path: data/geometry-801
+
+      - name: Download centred CAD ray sample 802
+        uses: actions/download-artifact@v4
+        with:
+          name: gyroid-geometry-material-path-budget
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: \${{ github.repository }}
+          run-id: 47851852757
+          path: data/geometry-802
+
+      - name: Verify source artifacts
+        run: |
+          test -s data/elsa-pilot/elsa/3p2/empty/seed-202612211/hits_empty.csv
+          test -s data/elsa-pilot/elsa/3p2/targets/network4/seed-202612211/hits_target.csv
+          test -s data/geometry-801/ray_data.npz
+          test -s data/geometry-802/ray_data.npz
+          python - <<'PY'
+          import numpy as np
+          for path in (
+              "data/geometry-801/ray_data.npz",
+              "data/geometry-802/ray_data.npz",
+          ):
+              with np.load(path) as data:
+                  assert len(data["x_entry_mm"]) == 10000, path
+                  assert all(f"path_{g}_mm" in data.files for g in (
+                      "network4", "network8", "sheet4", "sheet8"
+                  )), path
+                  print(path, "rays=", len(data["x_entry_mm"]))
+          PY
+
+      - name: Run hit-only detector versus independent CAD map comparison
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/postprocessing/compare_detector_scattering_path_maps.py \
+            --hits-root data/elsa-pilot/elsa/3p2 \
+            --geometry-npz data/geometry-801/ray_data.npz \
+            --geometry-npz data/geometry-802/ray_data.npz \
+            --seeds 202612211 202612212 202612213 \
+            --min-cell-tracks 5 \
+            --min-cell-rays 20 \
+            --min-seeds-per-cell 2 \
+            --output results/detector_cad_path_map_correlations.json
+
+      - name: Upload reproducible correlation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: detector-cad-path-map-correlation-report
+          path: results/detector_cad_path_map_correlations.json
+          if-no-files-found: error
+          retention-days: 90
