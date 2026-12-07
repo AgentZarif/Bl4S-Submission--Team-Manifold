@@ -384,6 +384,7 @@ def analyze(
     bins: int = 16,
     min_cell_rays: int = 20,
     mesh_audit: Path | None = None,
+    ray_data_npz: Path | None = None,
 ) -> dict:
     beam = generate_beam(
         n_rays, seed, profile, sigma_x_mm, sigma_y_mm,
@@ -391,6 +392,8 @@ def analyze(
     )
     config = beam["configuration"]
     accepted = beam["nominal_tracker_acceptance"]
+    config["nominal_tracker_accepted_rays"] = int(np.sum(accepted))
+    config["nominal_tracker_acceptance_fraction"] = float(np.mean(accepted))
     locators: dict[str, Any] = {}
     mesh_meta: dict[str, dict] = {}
     paths_by_geometry: dict[str, np.ndarray] = {}
@@ -478,8 +481,21 @@ def analyze(
                     "relative_volume_difference_vs_other_three_mean"
                 ] = float((vol[name] - np.mean(other)) / np.mean(other))
 
+    if ray_data_npz is not None:
+        ray_data_npz.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(
+            ray_data_npz,
+            x_entry_mm=beam["x_entry_mm"],
+            y_entry_mm=beam["y_entry_mm"],
+            tx=beam["tx"],
+            ty=beam["ty"],
+            nominal_tracker_acceptance=accepted,
+            **{f"path_{name}_mm": values for name, values in paths_by_geometry.items()},
+        )
+
     return {
         "schema_version": 1,
+        "ray_data_npz": str(ray_data_npz) if ray_data_npz is not None else None,
         "analysis": "common-random-number straight-ray CAD material-path comparison",
         "beam_configuration": config,
         "material_model": {
@@ -531,7 +547,8 @@ def main() -> None:
     parser.add_argument("--radiation-length-mm", type=float, default=315.423)
     parser.add_argument("--bins", type=int, default=16)
     parser.add_argument("--min-cell-rays", type=int, default=20)
-    parser.add_argument("--save-rays-npz", action="store_true")
+    parser.add_argument("--ray-data-npz", type=Path, default=None,
+                        help="Optional path for compressed per-ray positions, slopes, acceptance and four path arrays")
     args = parser.parse_args()
 
     report = analyze(
@@ -539,33 +556,16 @@ def main() -> None:
         args.sigma_x_mm, args.sigma_y_mm,
         args.divergence_x_mrad, args.divergence_y_mrad,
         args.tracker_half_y_mm, args.radiation_length_mm,
-        args.bins, args.min_cell_rays, args.mesh_audit,
+        args.bins, args.min_cell_rays, args.mesh_audit, args.ray_data_npz,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-
-    if args.save_rays_npz:
-        # Saved separately from the JSON summary to keep the report readable.
-        beam = generate_beam(
-            args.rays, args.seed, args.profile, args.sigma_x_mm, args.sigma_y_mm,
-            args.divergence_x_mrad, args.divergence_y_mrad, args.tracker_half_y_mm,
-        )
-        arrays = {
-            "x_entry_mm": beam["x_entry_mm"],
-            "y_entry_mm": beam["y_entry_mm"],
-            "tx": beam["tx"],
-            "ty": beam["ty"],
-            "nominal_tracker_acceptance": beam["nominal_tracker_acceptance"],
-        }
-        # Reconstruct paths from the report is intentionally not attempted: the
-        # NPZ path payload is filled during analysis in a later optional extension.
-        np.savez_compressed(args.output.with_suffix(".beam.npz"), **arrays)
 
     print(json.dumps({
         "output": str(args.output),
         "geometries": sorted(report["geometry_results"]),
         "generated_rays": args.rays,
-        "nominal_tracker_acceptance_fraction": report["beam_configuration"]["acceptance_definition"],
+        "nominal_tracker_acceptance_fraction": report["beam_configuration"]["nominal_tracker_acceptance_fraction"],
         "quality_checks": report["quality_checks"],
     }, indent=2))
 
