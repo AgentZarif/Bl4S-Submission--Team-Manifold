@@ -11,7 +11,7 @@ on:
       seed:
         description: "Deterministic beam seed"
         required: true
-        default: "202612801"
+        default: "202612802"
         type: string
 
   push:
@@ -50,7 +50,7 @@ jobs:
           PY
         env:
           RAYS: ${{ inputs.rays || '10000' }}
-          SEED: ${{ inputs.seed || '202612801' }}
+          SEED: ${{ inputs.seed || '202612802' }}
 
       - name: Run geometry-analysis regression tests
         run: python -m unittest discover -s tests -p "test_geometry_material_budget.py" -v
@@ -76,7 +76,7 @@ jobs:
             --ray-data-npz results/geometry_material_budget/ray_data.npz
         env:
           RAYS: ${{ inputs.rays || '10000' }}
-          SEED: ${{ inputs.seed || '202612801' }}
+          SEED: ${{ inputs.seed || '202612802' }}
 
       - name: Upload geometry budget report and per-ray data
         if: always()
