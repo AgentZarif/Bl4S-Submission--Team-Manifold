@@ -2,7 +2,7 @@
 
 **Date:** 7 December 2026  
 **Project:** GeV-electron multiple-scattering classification of four gyroid CAD targets  
-**Status:** Completed. The first 10,000-ray common-ensemble calculation passed all regression tests, the four-mesh audit, and all four STL ray-traces. Numerical findings are recorded in [GEOMETRY_MATERIAL_BUDGET_RESULTS_2026-12-07.md](./GEOMETRY_MATERIAL_BUDGET_RESULTS_2026-12-07.md); full JSON maps and per-ray arrays are in Actions run [47850550912](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47850550912).
+**Status:** Completed. The first 10,000-ray common-ensemble calculation passed all regression tests, the four-mesh audit, and all four STL ray-traces. Numerical findings for the first seed are recorded in [GEOMETRY_MATERIAL_BUDGET_RESULTS_2026-12-07.md](./GEOMETRY_MATERIAL_BUDGET_RESULTS_2026-12-07.md). A second independent 10,000-ray seed and pooled 20,000-ray comparison are recorded in [GEOMETRY_MATERIAL_BUDGET_TWO_SEED_UPDATE_2026-12-07.md](./GEOMETRY_MATERIAL_BUDGET_TWO_SEED_UPDATE_2026-12-07.md). Full JSON maps and per-ray arrays are retained in Actions artifacts [47850550912](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47850550912) and [47851852757](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47851852757).
 
 ## Purpose
 
