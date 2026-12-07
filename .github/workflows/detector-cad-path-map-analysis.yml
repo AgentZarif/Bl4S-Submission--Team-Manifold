@@ -29,8 +29,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: elsa-gaussian-gyroid-pilot
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           run-id: 46903378452
           path: data/elsa-pilot
 
@@ -38,8 +38,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: gyroid-geometry-material-path-budget
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           run-id: 47850550912
           path: data/geometry-801
 
@@ -47,8 +47,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: gyroid-geometry-material-path-budget
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           run-id: 47851852757
           path: data/geometry-802
 
