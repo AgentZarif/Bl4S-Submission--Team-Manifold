@@ -2,7 +2,7 @@
 
 **Date:** 7 December 2026  
 **Project:** GeV-electron multiple-scattering classification of four gyroid CAD targets  
-**Status:** Analysis implementation added; full four-STL ray-trace output not yet generated.
+**Status:** Completed. The first 10,000-ray common-ensemble calculation passed all regression tests, the four-mesh audit, and all four STL ray-traces. Numerical findings are recorded in [GEOMETRY_MATERIAL_BUDGET_RESULTS_2026-12-07.md](./GEOMETRY_MATERIAL_BUDGET_RESULTS_2026-12-07.md); full JSON maps and per-ray arrays are in Actions run [47850550912](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47850550912).
 
 ## Purpose
 
@@ -50,10 +50,10 @@ From GYROID_GEANT4_BENCHMARK_v2/:
 
 ~~~bash
 python -m unittest discover -s tests -v
-python analysis/audit_stls.py --geometry-dir geometry --output reports/mesh_audit_v2.json
+python analysis/audit_stls.py --geometry-dir geometry --output results/geometry_material_budget/mesh_audit.json
 python analysis/geometry_material_budget.py \
   --geometry-dir geometry \
-  --mesh-audit reports/mesh_audit_v2.json \
+  --mesh-audit results/geometry_material_budget/mesh_audit.json \
   --rays 10000 \
   --seed 202612801 \
   --profile elsa_gaussian \
