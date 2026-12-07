@@ -121,7 +121,7 @@ def generate_beam(
 
 def build_locator(stl_path: Path, target_offset_x_mm: float = 0.0,
                   target_offset_y_mm: float = 0.0):
-    """Load and shift the [0,16] mm STL into the Geant4 target frame [-8,8]."""
+    """Load the [0,16] mm STL, centre z, and translate the target in x/y."""
     try:
         import vtk
     except ImportError as exc:
@@ -389,6 +389,8 @@ def analyze(
     target_offset_x_mm: float = 0.0,
     target_offset_y_mm: float = 0.0,
 ) -> dict:
+    if not np.isfinite(target_offset_x_mm) or not np.isfinite(target_offset_y_mm):
+        raise ValueError("Target alignment offsets must be finite")
     beam = generate_beam(
         n_rays, seed, profile, sigma_x_mm, sigma_y_mm,
         divergence_x_mrad, divergence_y_mrad, tracker_half_y_mm,
