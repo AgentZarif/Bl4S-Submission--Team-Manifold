@@ -7,11 +7,13 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
 from geometry_material_budget import (
+    build_locator,
     factorial_effects,
     generate_beam,
     paired_comparison,
     spatial_map,
     summarize_paths,
+    straight_ray_path,
 )
 
 
@@ -70,6 +72,36 @@ class TestGeometryMaterialBudget(unittest.TestCase):
         self.assertAlmostEqual(
             result["architecture_pitch_interaction"]["mean_mm"], 1.0
         )
+
+
+    def test_target_alignment_offset_translates_mesh_relative_to_fixed_ray(self):
+        import vtk
+
+        with tempfile.TemporaryDirectory() as directory:
+            stl_path = Path(directory) / "test_box.stl"
+            cube = vtk.vtkCubeSource()
+            cube.SetBounds(-1.0, 1.0, -1.0, 1.0, 0.0, 16.0)
+            cube.Update()
+            writer = vtk.vtkSTLWriter()
+            writer.SetFileName(str(stl_path))
+            writer.SetFileTypeToBinary()
+            writer.SetInputConnection(cube.GetOutputPort())
+            self.assertEqual(writer.Write(), 1)
+
+            centred, _, centred_mesh = build_locator(stl_path, 0.0, 0.0)
+            shifted, _, shifted_mesh = build_locator(stl_path, 0.5, 0.0)
+            self.assertEqual(centred_mesh.GetNumberOfCells(), shifted_mesh.GetNumberOfCells())
+
+            unshifted_path, unshifted_crossings = straight_ray_path(
+                centred, 1.2, 0.0, 0.0, 0.0
+            )
+            shifted_path, shifted_crossings = straight_ray_path(
+                shifted, 1.2, 0.0, 0.0, 0.0
+            )
+            self.assertEqual(unshifted_crossings, 0)
+            self.assertAlmostEqual(unshifted_path, 0.0)
+            self.assertEqual(shifted_crossings, 2)
+            self.assertAlmostEqual(shifted_path, 16.0, places=5)
 
     def test_spatial_map_counts_only_selected_in_footprint_rays(self):
         result = spatial_map(
