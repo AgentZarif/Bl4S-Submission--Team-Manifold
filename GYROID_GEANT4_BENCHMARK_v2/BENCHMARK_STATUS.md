@@ -232,3 +232,36 @@ The workflow-generated pooled correlations reproduce the values recorded above:
 - Sheet-8: Pearson r = 0.402–0.430 across x/y.
 
 This analysis is post-hoc explanation only; it does not change classifier features, training, thresholds, or validation status.
+
+
+## Detector/CAD map correlation v2 and registered-window correction (8 December 2026)
+
+The hit-only detector-to-CAD comparison was refined and rerun successfully in [Actions run 47980094316](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980094316), with output artifact ID 16131034474.
+
+The v2 analysis makes two important corrections:
+- CAD rays outside the 16 × 8 mm comparison window are excluded rather than clipped into border cells.
+- Target offsets are applied to reconstructed track coordinates before the detector analysis-window cut, ensuring the translated and centred cases use the same target-relative window.
+
+The corrected 20,000-ray CAD maps contain 124 valid spatial cells for the pooled comparison. Pearson correlations between the detector target-minus-empty maps and independent CAD mean-path maps are:
+- Network-4: 0.895 / 0.910 for the x/y central-68 widths; 0.943 for median radial deflection.
+- Network-8: 0.928 / 0.924 for the x/y central-68 widths; 0.945 for median radial deflection.
+- Sheet-4: −0.053 / 0.081 for the x/y central-68 widths; −0.050 for median radial deflection.
+- Sheet-8: 0.579 / 0.611 for the x/y central-68 widths; 0.708 for median radial deflection.
+
+The zero-path-fraction maps show complementary negative correlations for network-4 (−0.853, −0.873, −0.904) and network-8 (−0.797, −0.794, −0.801) across the same three detector metrics. Sheet-4 remains weak and sheet-8 intermediate. These values supersede the initial 7 December table, which used a less strict spatial mask.
+
+Full corrected tables and per-seed values are in [DETECTOR_SCATTERING_VS_CAD_PATH_MAPS_2026-12-07.md](./reports/DETECTOR_SCATTERING_VS_CAD_PATH_MAPS_2026-12-07.md). These are descriptive correlations across spatially dependent cells in Geant4 simulation; there are no cell-wise p-values, causal claims, or classifier-performance claims.
+
+## ELSA-like beam / target-offset robustness study (8 December 2026)
+
+A frozen protocol and workflow have been added:
+- Protocol: [DETECTOR_ROBUSTNESS_PROTOCOL_2026-12-08.md](./reports/DETECTOR_ROBUSTNESS_PROTOCOL_2026-12-08.md)
+- Workflow: .github/workflows/elsa-gyroid-robustness.yml
+
+The study contains three Gaussian beam settings (nominal, narrower, wider) and four ±0.5 mm target translations around the nominal beam, with three independent Geant4 seed groups and 5,000 primaries per geometry/seed. Empty references are matched to each beam setting. A separate 20,000-ray CAD map is generated for each condition, and post-processing compares hit-only detector maps to CAD mean-path and zero-path maps without using truth/path columns as inputs.
+
+In the active run [47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450), the Python regression tests, original mesh audit, Geant4 EM Option 4 build, STL translation generation, and matched empty references have passed. The target simulation / map analysis is still running. No results from this robustness campaign are included yet.
+
+A separate run [47980277622](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980277622) failed at the optional translated-mesh audit because that audit enforces the centred nominal bounds and is not appropriate for deliberately shifted meshes; the original source-mesh audit had passed. The workflow has been corrected to rely on its rigid-translation hash/facet manifest plus Geant4's tessellated-solid structure checks for each translated target. This failure did not reach Geant4 target transport.
+
+The Stage-B validation gate remains failed (10/12 overall, sheet-4 recall 1/3); the sealed final-test seeds remain untouched and no Stage-C independent validation has been launched.
