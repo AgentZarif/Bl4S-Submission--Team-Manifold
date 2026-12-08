@@ -288,3 +288,26 @@ A physics note was added at [MCS_PATH_DESCRIPTOR_PHYSICS_NOTE_2026-12-08.md](./r
 The frozen beam-profile / target-offset detector robustness campaign is still running in [Actions 47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450). Its source tests, original mesh audit, EM Option 4 build, translated-STL manifests and matched empty references have passed; target transport and post-processing have not yet completed. No numerical result from that campaign is reported here.
 
 Stage-B independent four-class validation remains failed (10/12 overall; sheet-4 recall 1/3); sealed final-test seeds remain untouched and Stage-C fresh validation remains unlaunched.
+
+
+## Global hit-only angular summary of 3.2 GeV pilot (8 December 2026)
+
+A separate hit-only analysis of the archived 3.2 GeV/c ELSA-like Gaussian Geant4 pilot was added at `postprocessing/summarize_global_hit_scattering.py`. It reconstructs angles from event, plane, x_mm and y_mm only; target_path_mm and all truth columns are excluded. The analysis covers the three matched target/empty seed groups 202612211–202612213 over the ±8 mm target footprint.
+
+The reproducible post-processing workflow [47982123121](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47982123121) completed successfully. It verified the archived pilot and two CAD ray artifacts, passed the new hit-only tests, reran the descriptor map comparison, and uploaded `global-hit-only-angular-summary` (artifact ID 16132228948) and the detector/CAD map report (artifact ID 16133342694).
+
+Across the three detector seed groups, the mean target-minus-empty central-68 width increments were:
+- network-4: 0.4235 mrad (x), 0.4289 mrad (y);
+- network-8: 0.4238 mrad (x), 0.4208 mrad (y);
+- sheet-4: 0.4527 mrad (x), 0.4486 mrad (y);
+- sheet-8: 0.4493 mrad (x), 0.4547 mrad (y).
+
+The radial q95 changes were 1.470, 1.435, 1.398 and 1.383 mrad respectively. The increase in fraction above 2 mrad ranged from 3.77 to 4.35 percentage points. These whole-window summaries are similar across the four classes. The radial-RMS difference was much less stable across seed groups (sample SD about 0.23–0.50 mrad), illustrating its sensitivity to rare large-angle tails.
+
+This supports the working hypothesis that spatially resolved scattering patterns matter more than a single whole-detector width or RMS. It does not establish classification performance. The Stage-B independent four-class validation remains failed (10/12 overall; sheet-4 recall 1/3).
+
+Full numerical tables, counts, methods and limitations are in [GLOBAL_HIT_ONLY_ANGULAR_SUMMARY_2026-12-08.md](./reports/GLOBAL_HIT_ONLY_ANGULAR_SUMMARY_2026-12-08.md). The machine-readable report includes SHA-256 hashes for the input CSV files and the explicit hit-only input-column audit.
+
+## Validation workflow correction (8 December 2026)
+
+The first smoke run after adding the target-offset test failed because its synthetic fixture had already applied the target y offset while the assertion expected it to be applied a second time. The test expectation was corrected in commit `900ec6e0dcf245ae602f2363b29b21bd3ed16a29`. The subsequent Geant4 smoke workflow [47982281044](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47982281044) passed the full Python regression suite and continued into the Option-4 Geant4 simulation stage. This was a test-fixture correction, not a physics or transport-code failure.
