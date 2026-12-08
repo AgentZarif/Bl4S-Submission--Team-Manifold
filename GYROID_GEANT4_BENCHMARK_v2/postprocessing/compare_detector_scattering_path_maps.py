@@ -17,6 +17,8 @@ from typing import Iterable
 
 import numpy as np
 
+from summarize_global_hit_scattering import inspect_run_metadata
+
 GEOMETRIES = ("network4", "network8", "sheet4", "sheet8")
 PLANE_Z_MM = np.array([-75.0, -50.0, -25.0, 25.0, 50.0, 75.0])
 X_HALF_MM, Y_HALF_MM = 8.0, 4.0
@@ -273,6 +275,8 @@ def compare_maps(
     target_offset_x_mm: float = 0.0,
     target_offset_y_mm: float = 0.0,
 ) -> dict:
+    metadata_audit = inspect_run_metadata(hits_root, tuple(seeds))
+    configuration = metadata_audit["configuration"]
     metrics = ("central68_x", "central68_y", "median_radial")
     cad_metrics = (
         "mean_path_mm", "zero_path_fraction", "mean_nonzero_path_mm",
@@ -359,9 +363,12 @@ def compare_maps(
     return {
         "schema_version": "detector-cad-path-map-correlation-2.1",
         "purpose": (
-            "Exploratory correlation of hit-only simulated scattering maps with "
-            "independent CAD path-distribution descriptor maps; not a classifier."
+            f"Exploratory detector/CAD map comparison for {float(configuration['momentum_GeV_c']):g} "
+            f"GeV/c {configuration['beam_profile']} Geant4 EM Option {configuration['em_option']}; "
+            "not a classifier."
         ),
+        "simulation_configuration": configuration,
+        "run_metadata_audit": metadata_audit,
         "hit_reconstruction": {
             "source_columns_used": ["event", "plane", "x_mm", "y_mm"],
             "explicitly_excluded": ["target_path_mm", "truth_tx_mrad", "truth_ty_mrad", "truth_kinetic_GeV"],
