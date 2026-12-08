@@ -40,7 +40,7 @@ The workflow first produces an empty reference sample for each beam profile and 
 
 The alternative beam settings lie within the provisional ELSA guide ranges previously recorded in the project feasibility audit. They are sensitivity scenarios, not facility-confirmed operating points. All beam-profile variations are centred; target-offset cases retain the nominal beam.
 
-The four translated STL sets are generated as new files. Source STL bytes remain unchanged. The translated copies are independently mesh-audited before Geant4 transport, and Geant4 performs its own tessellated-solid structure checks during import.
+The four translated STL sets are generated as new files. Source STL bytes remain unchanged. The translation manifest records source/output SHA-256 hashes, facet counts, translated bounds and offsets. The standard source-mesh audit is not reused on translated files because its fixed nominal bounds are intentionally violated by a target translation. Geant4 performs its own tessellated-solid structure checks on each translated mesh during import.
 
 ## Analysis design
 
