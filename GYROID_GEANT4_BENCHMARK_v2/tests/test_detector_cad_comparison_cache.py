@@ -57,7 +57,20 @@ class TestDetectorCadComparisonCache(unittest.TestCase):
             }
             return tracks, audit
 
+        metadata = {
+            "configuration": {
+                "momentum_GeV_c": 3.2,
+                "beam_profile": "elsa_gaussian",
+                "em_option": 4,
+            },
+            "all_runs_match_configuration": True,
+            "metadata_file_count": 15,
+            "metadata_files": [],
+        }
         with patch(
+            "compare_detector_scattering_path_maps.inspect_run_metadata",
+            return_value=metadata,
+        ) as metadata_reader, patch(
             "compare_detector_scattering_path_maps.read_hit_only_tracks",
             side_effect=fake_reader,
         ) as reader:
@@ -71,6 +84,9 @@ class TestDetectorCadComparisonCache(unittest.TestCase):
 
         expected_loads = len(GEOMETRIES) * len(seeds) * 2
         self.assertEqual(reader.call_count, expected_loads)
+        metadata_reader.assert_called_once()
+        self.assertEqual(report["simulation_configuration"]["momentum_GeV_c"], 3.2)
+        self.assertTrue(report["run_metadata_audit"]["all_runs_match_configuration"])
         self.assertEqual(set(report["results"]), set(GEOMETRIES))
         for geometry in GEOMETRIES:
             self.assertEqual(set(report["results"][geometry]), set(descriptors))
