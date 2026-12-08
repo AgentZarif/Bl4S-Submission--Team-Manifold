@@ -62,12 +62,15 @@ class TestDetectorCadPostprocessing(unittest.TestCase):
                     "truth_tx_mrad", "truth_ty_mrad", "truth_kinetic_GeV",
                 ])
                 for plane, z in enumerate([-75, -50, -25, 25, 50, 75]):
-                    dx = 0.002 * z if plane >= 3 else 0.0
-                    writer.writerow([0, plane, dx, 0.0, "NOT_READ", "NOT_READ", "NOT_READ", "NOT_READ"])
+                    x_position = 8.2 + (0.002 * z if plane >= 3 else 0.0)
+                    writer.writerow([0, plane, x_position, -0.25, "NOT_READ", "NOT_READ", "NOT_READ", "NOT_READ"])
 
             tracks, audit = read_hit_only_tracks(path, target_offset_x_mm=0.5, target_offset_y_mm=-0.25)
             self.assertEqual(tracks.shape, (1, 4))
-            self.assertAlmostEqual(tracks[0, 0], -0.5, places=8)
+            # The raw x intercept (8.2 mm) is outside the +8 mm window.
+            # Registering the +0.5 mm target offset first moves it to 7.7 mm,
+            # so this track must survive the target-relative window cut.
+            self.assertAlmostEqual(tracks[0, 0], 7.7, places=8)
             self.assertAlmostEqual(tracks[0, 1], 0.25, places=8)
             self.assertAlmostEqual(tracks[0, 2], 2.0, places=8)
             self.assertEqual(audit["reconstruction_columns_used"], [
