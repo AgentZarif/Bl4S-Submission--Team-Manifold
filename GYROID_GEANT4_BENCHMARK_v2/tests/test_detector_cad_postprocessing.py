@@ -46,6 +46,11 @@ class TestDetectorCadPostprocessing(unittest.TestCase):
                 self.assertAlmostEqual(maps[geometry]["mean_path_mm"][cell], 2.0)
                 self.assertAlmostEqual(maps[geometry]["zero_path_fraction"][cell], 0.5)
                 self.assertEqual(maps[geometry]["ray_counts"][cell], 100)
+                self.assertAlmostEqual(maps[geometry]["mean_nonzero_path_mm"][cell], 4.0)
+                self.assertAlmostEqual(maps[geometry]["median_nonzero_path_mm"][cell], 4.0)
+                self.assertAlmostEqual(maps[geometry]["q90_path_mm"][cell], 4.0)
+                self.assertAlmostEqual(maps[geometry]["q95_path_mm"][cell], 4.0)
+                self.assertAlmostEqual(maps[geometry]["path_std_mm"][cell], np.std(np.r_[np.zeros(50), np.full(50, 4.0)], ddof=1))
 
     def test_hit_reader_ignores_truth_and_target_path_columns(self):
         with tempfile.TemporaryDirectory() as directory:
