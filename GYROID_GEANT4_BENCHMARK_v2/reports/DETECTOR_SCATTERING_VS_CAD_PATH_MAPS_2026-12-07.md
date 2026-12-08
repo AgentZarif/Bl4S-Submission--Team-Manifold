@@ -65,14 +65,14 @@ Pearson and Spearman correlations are calculated across valid spatial cells. Spa
 
 ### Pooled seed-average target-minus-empty map correlations
 
-The table gives Pearson \(r\) / Spearman \(\rho\) between the detector-only cell metric and the independent CAD mean-path map. Values use 127–128 valid cells, depending on geometry and metric.
+The table gives Pearson \(r\) / Spearman \(\rho\) between the detector-only cell metric and the independent CAD mean-path map. Corrected v2 values use 124 valid cells for most metrics (123 for one sheet-8 seed map); all pooled cells are restricted to the 16 × 8 mm target-relative comparison window.
 
 | Geometry | Central 68% width \(\Delta\theta_x\) | Central 68% width \(\Delta\theta_y\) | Median radial deflection |
 |---|---:|---:|---:|
-| Network, 4 mm | 0.851 / 0.716 | 0.875 / 0.759 | 0.835 / 0.682 |
-| Network, 8 mm | 0.854 / 0.822 | 0.846 / 0.798 | 0.808 / 0.789 |
-| Sheet, 4 mm | 0.127 / 0.040 | 0.020 / 0.077 | −0.314 / −0.112 |
-| Sheet, 8 mm | 0.402 / 0.556 | 0.430 / 0.503 | 0.367 / 0.527 |
+| Network, 4 mm | 0.895 / 0.765 | 0.910 / 0.784 | 0.943 / 0.779 |
+| Network, 8 mm | 0.928 / 0.904 | 0.924 / 0.887 | 0.945 / 0.922 |
+| Sheet, 4 mm | −0.053 / −0.041 | 0.081 / 0.069 | −0.050 / −0.020 |
+| Sheet, 8 mm | 0.579 / 0.632 | 0.611 / 0.610 | 0.708 / 0.685 |
 
 ### Seed-by-seed stability
 
@@ -80,12 +80,25 @@ For the primary central-68 width observables, the Pearson correlations were:
 
 | Geometry | \(\Delta\theta_x\), three seeds | \(\Delta\theta_y\), three seeds |
 |---|---:|---:|
-| Network, 4 mm | 0.764, 0.736, 0.714 | 0.774, 0.808, 0.761 |
-| Network, 8 mm | 0.806, 0.771, 0.797 | 0.800, 0.759, 0.734 |
-| Sheet, 4 mm | −0.048, 0.133, 0.137 | 0.037, 0.127, −0.081 |
-| Sheet, 8 mm | 0.278, 0.232, 0.358 | 0.351, 0.377, 0.108 |
+| Network, 4 mm | 0.782, 0.766, 0.773 | 0.805, 0.852, 0.807 |
+| Network, 8 mm | 0.853, 0.839, 0.899 | 0.827, 0.856, 0.845 |
+| Sheet, 4 mm | −0.112, 0.008, 0.009 | 0.098, −0.059, 0.116 |
+| Sheet, 8 mm | 0.459, 0.331, 0.447 | 0.466, 0.437, 0.366 |
 
 The qualitative ordering is consistent across the three detector seed groups: strong positive cellwise correspondence for both network geometries, a weaker but positive correspondence for sheet-8 mm, and little correspondence for sheet-4 mm.
+
+## Independent zero-path-fraction map comparison
+
+The corrected v2 workflow also compares the detector maps with the independent CAD **zero-path fraction** map. The pooled Pearson correlations for central-68 widths \(\Delta\theta_x / \Delta\theta_y\) and median radial deflection are:
+
+| Geometry | Central 68% width \(\Delta\theta_x\) | Central 68% width \(\Delta\theta_y\) | Median radial deflection |
+|---|---:|---:|---:|
+| Network, 4 mm | −0.853 | −0.873 | −0.904 |
+| Network, 8 mm | −0.797 | −0.794 | −0.801 |
+| Sheet, 4 mm | 0.213 | −0.070 | 0.108 |
+| Sheet, 8 mm | −0.436 | −0.356 | −0.452 |
+
+For the network classes, the strongly negative correlations are consistent with cells that contain more CAD void paths having lower detector scattering widths. Sheet-4 again shows little cellwise correspondence; sheet-8 shows a moderate relationship. This is an independent CAD map feature, not an observable per-track classifier input.
 
 ## Interpretation
 
