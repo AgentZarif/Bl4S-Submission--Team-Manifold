@@ -361,3 +361,31 @@ These runs were started by the pre-existing push filters while the metadata-repo
 A completion-triggered post-processing workflow has been added at .github/workflows/postprocess-elsa-gyroid-robustness.yml. It is designed to reuse the artifact from the existing Geant4 robustness run, regenerate CAD-only path maps (no new Geant4 transport), and evaluate the locked 16×6 mm window in target-relative coordinates for all seven conditions. It reports hit-only map correlations and three-seed template CV diagnostics, explicitly labelled exploratory. It uploads compact JSON/CSV summaries only, not a second copy of the raw Geant4 data.
 
 The workflow has not yet been run successfully because the source Geant4 robustness campaign [47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450) remains in progress. The first post-processing workflow attempt failed due to incorrectly escaped GitHub expression braces; the expressions have been corrected. It is now configured to trigger on successful completion of the source robustness workflow or by manual dispatch with a source run ID.
+
+
+## Metadata-verified cross-energy detector/CAD map comparison (8 December 2026)
+
+A corrected, cached post-processing pipeline completed successfully in [Actions run 47986072841](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47986072841). It compared the archived 2.9 and 3.2 GeV/c ELSA-like Gaussian pilot datasets with the same two independent centred CAD ray samples. The 2.9 GeV and 3.2 GeV configurations were independently verified from all 15 run_metadata.json files in each dataset; no hard-coded energy labels remain in either the global summary or detector/CAD comparison scripts.
+
+Key cross-energy result: the spatial geometry/response relationship is stable:
+- Network-4 mean-path Pearson r: 0.918/0.902/0.956 (2.9 GeV) and 0.895/0.910/0.943 (3.2 GeV) for Δθx width / Δθy width / median radial deflection.
+- Network-8: 0.947/0.936/0.952 (2.9 GeV) and 0.928/0.924/0.945 (3.2 GeV).
+- Sheet-4 remains weak at both energies: −0.181/0.119/−0.053 (2.9 GeV) and −0.053/0.081/−0.050 (3.2 GeV).
+- Sheet-8 remains intermediate: 0.690/0.602/0.757 (2.9 GeV) and 0.579/0.611/0.708 (3.2 GeV).
+
+Network zero-path maps show strong negative correlations with detector widths at both energies; sheet-4 remains weak. The per-energy global angle summaries also now use verified metadata:
+- 2.9 GeV central-68 target-minus-empty width changes are about 0.475–0.509 mrad across classes.
+- 3.2 GeV changes are about 0.421–0.455 mrad across classes.
+The whole-window widths remain similar across the four classes at each energy.
+
+The machine-readable reports and all input metadata/CSV hashes are in:
+- detector/CAD artifact ID 16135200640;
+- global angle artifact ID 16134651673.
+
+Full numerical tables and caveats are in [CROSS_ENERGY_DETECTOR_CAD_MAP_COMPARISON_2026-12-08.md](./reports/CROSS_ENERGY_DETECTOR_CAD_MAP_COMPARISON_2026-12-08.md). The 2.9 GeV global-summary report now correctly identifies 2.9 GeV/c, ELSA Gaussian, EM Option 4; this supersedes the earlier mislabeled exploratory summary. This remains cross-energy Geant4 simulation evidence, not physical beam data or independent classifier validation.
+
+## Current outstanding transport campaigns (8 December 2026)
+
+The main seven-condition robustness campaign [47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450) remains in its target-simulation step; no failure has been reported, but no result artifact is available yet. Three pilot reruns inadvertently started while the old push trigger was active (runs [47983281907](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983281907), [47983325692](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983325692), and [47983395161](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983395161)) remain in their Gaussian-beam target-simulation stages. The standard Geant4 smoke run [47983354360](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983354360) has completed successfully.
+
+The ELSA pilot and Geant4 smoke workflows are now manual-dispatch only, so ordinary source changes will not launch more transport campaigns. The connected GitHub Actions interface does not expose run cancellation; the already-started duplicate runs have not been cancelled. No Stage-C fresh validation has been launched and no sealed final-test seeds have been accessed.
