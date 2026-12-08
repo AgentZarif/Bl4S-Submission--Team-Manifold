@@ -92,6 +92,18 @@ def inspect_run_metadata(results_dir:Path,seeds):
     }
 
 
+def select_windows(window_hx=None,window_hy=None):
+    """Use the exploratory default sweep or one explicitly locked rectangle."""
+    if (window_hx is None)!=(window_hy is None):
+        raise ValueError("window_hx and window_hy must be supplied together")
+    if window_hx is None:
+        return WINDOWS
+    hx,hy=float(window_hx),float(window_hy)
+    if not np.isfinite(hx) or not np.isfinite(hy) or hx<=0 or hy<=0:
+        raise ValueError("Locked window half-widths must be finite and positive")
+    return ((hx,hy),)
+
+
 def describe_configuration(configuration):
     momentum=float(configuration["momentum_GeV_c"])
     profile=str(configuration["beam_profile"])
@@ -239,8 +251,11 @@ def main():
     p.add_argument("--bin-width-mm",type=float,default=1.)
     p.add_argument("--min-cell-tracks",type=int,default=5)
     p.add_argument("--seeds",type=int,nargs="+",default=list(SEEDS))
+    p.add_argument("--window-hx",type=float,default=None,help="Optional locked x half-width in mm; must be paired with --window-hy")
+    p.add_argument("--window-hy",type=float,default=None,help="Optional locked y half-width in mm; must be paired with --window-hx")
     a=p.parse_args()
     SEEDS=tuple(a.seeds)
+    WINDOWS=select_windows(a.window_hx,a.window_hy)
     metadata_audit=inspect_run_metadata(a.results_dir,SEEDS)
     configuration=metadata_audit["configuration"]
     targets,empty={},{}
@@ -262,6 +277,7 @@ def main():
         "input_hit_file_audit":input_hit_files,
         "seeds":list(SEEDS),"geometries":list(GEOMS),"bin_width_mm":a.bin_width_mm,
         "features":list(METRICS),"holdout_unit":"entire seed group across all four geometries",
+        "window_selection_mode":"single_locked_window" if a.window_hx is not None else "exploratory_six_window_sweep",
         "forbidden_inputs":["truth_*","target_path_mm","target identity","seed identity as feature"],
         "detector_geometry":{"tracker_active_area_mm":[tracker_x,tracker_y],
             "gyroid_sample_xy_mm":[16,16],
