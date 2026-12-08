@@ -1,4 +1,5 @@
 import csv
+import importlib.util
 import sys
 import tempfile
 import unittest
@@ -78,6 +79,7 @@ class TestDetectorCadPostprocessing(unittest.TestCase):
             ])
             self.assertFalse(audit["truth_or_target_path_columns_read"])
 
+    @unittest.skipUnless(importlib.util.find_spec("vtk"), "VTK required for STL translation test")
     def test_stl_translation_leaves_source_unchanged_and_shifts_bounds(self):
         import vtk
 
