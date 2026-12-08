@@ -176,7 +176,7 @@ jobs:
               path = root / scenario / "detector_cad_correlations.json"
               report = json.loads(path.read_text())
               for geometry, groups in report["results"].items():
-                  for cad_metric in ("mean_path_mm", "zero_path_fraction"):
+                  for cad_metric in groups:
                       for detector_metric in ("central68_x", "central68_y", "median_radial"):
                           corr = groups[cad_metric][detector_metric]["pooled_seed_average_target_minus_empty"]
                           rows.append({
