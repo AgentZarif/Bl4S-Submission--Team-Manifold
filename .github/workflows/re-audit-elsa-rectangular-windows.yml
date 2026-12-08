@@ -30,8 +30,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: elsa-gaussian-gyroid-pilot
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           run-id: 46903378452
           path: data/elsa-pilot
 
