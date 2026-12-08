@@ -54,8 +54,10 @@ jobs:
           run-id: 47851852757
           path: data/geometry-802
 
-      - name: Run hit-only global summary regression tests
-        run: python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_global_hit_scattering_summary.py" -v
+      - name: Run hit-only detector and global-summary regression tests
+        run: |
+          python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_global_hit_scattering_summary.py" -v
+          python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_detector_cad_comparison_cache.py" -v
 
       - name: Verify source artifacts
         run: |
