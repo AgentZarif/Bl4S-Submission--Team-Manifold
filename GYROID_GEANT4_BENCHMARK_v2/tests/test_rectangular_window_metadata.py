@@ -13,6 +13,7 @@ from evaluate_stageA_rectangular_windows import (
     WINDOWS,
     describe_configuration,
     inspect_run_metadata,
+    select_windows,
 )
 
 
@@ -76,6 +77,19 @@ class TestRectangularWindowMetadata(unittest.TestCase):
         self.assertEqual(len(WINDOWS), 6)
         self.assertIn((8.0, 3.0), WINDOWS)
         self.assertIn((8.0, 2.0), WINDOWS)
+
+
+    def test_locked_window_returns_only_requested_crop(self):
+        self.assertEqual(select_windows(8.0, 3.0), ((8.0, 3.0),))
+
+    def test_locked_window_requires_both_dimensions(self):
+        with self.assertRaises(ValueError):
+            select_windows(8.0, None)
+        with self.assertRaises(ValueError):
+            select_windows(None, 3.0)
+
+    def test_default_window_sweep_remains_six_windows(self):
+        self.assertEqual(len(select_windows()), 6)
 
     def test_consistent_metadata_is_accepted_and_hashed(self):
         with tempfile.TemporaryDirectory() as directory:
