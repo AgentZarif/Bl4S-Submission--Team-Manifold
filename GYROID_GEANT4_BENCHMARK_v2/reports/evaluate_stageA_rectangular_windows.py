@@ -124,7 +124,7 @@ def slope(z,y):
     return float(np.dot(z0,y-y.mean())/np.dot(z0,z0))
 
 
-def read_reconstruct(path:Path):
+def read_reconstruct(path:Path,offset_x_mm:float=0.,offset_y_mm:float=0.):
     events=defaultdict(dict)
     with path.open(newline="",encoding="utf-8") as f:
         rd=csv.DictReader(f)
@@ -147,6 +147,10 @@ def read_reconstruct(path:Path):
         dty=slope(Z[3:],y[3:])-ty
         out.append((x0,y0,dtx*1000.,dty*1000.))
     a=np.asarray(out,dtype=float).reshape((-1,4))
+    # Translate target and its empty reference into the same target-relative frame
+    # before applying the largest analysis-window cut.
+    a[:,0]-=float(offset_x_mm)
+    a[:,1]-=float(offset_y_mm)
     # Largest candidate rectangle; smaller windows are filtered from this cache.
     return a[(np.abs(a[:,0])<=8.)&(np.abs(a[:,1])<=4.)]
 
@@ -253,6 +257,8 @@ def main():
     p.add_argument("--seeds",type=int,nargs="+",default=list(SEEDS))
     p.add_argument("--window-hx",type=float,default=None,help="Optional locked x half-width in mm; must be paired with --window-hy")
     p.add_argument("--window-hy",type=float,default=None,help="Optional locked y half-width in mm; must be paired with --window-hx")
+    p.add_argument("--target-offset-x-mm",type=float,default=0.,help="Known rigid target translation in x; tracks are registered into target coordinates before cropping")
+    p.add_argument("--target-offset-y-mm",type=float,default=0.,help="Known rigid target translation in y; tracks are registered into target coordinates before cropping")
     a=p.parse_args()
     SEEDS=tuple(a.seeds)
     WINDOWS=select_windows(a.window_hx,a.window_hy)
@@ -262,17 +268,19 @@ def main():
     input_hit_files=[]
     for s in SEEDS:
         empty_path=a.results_dir/"empty"/f"seed-{s}"/"hits_empty.csv"
-        empty[s]=read_reconstruct(empty_path)
+        empty[s]=read_reconstruct(empty_path,a.target_offset_x_mm,a.target_offset_y_mm)
         input_hit_files.append({"file":str(empty_path),"sha256":sha256_file(empty_path),"seed":int(s),"geometry":"empty"})
         for g in GEOMS:
             target_path=a.results_dir/"targets"/g/f"seed-{s}"/"hits_target.csv"
-            targets[(g,s)]=read_reconstruct(target_path)
+            targets[(g,s)]=read_reconstruct(target_path,a.target_offset_x_mm,a.target_offset_y_mm)
             input_hit_files.append({"file":str(target_path),"sha256":sha256_file(target_path),"seed":int(s),"geometry":g})
     tracker_x=float(configuration["tracker_active_size_x_mm"])
     tracker_y=float(configuration["tracker_active_size_y_mm"])
     report={"schema_version":"rectangular-window-diagnostic-2.0",
         "purpose":describe_configuration(configuration),
         "simulation_configuration":configuration,
+        "target_registration_offset_mm":{"x":float(a.target_offset_x_mm),"y":float(a.target_offset_y_mm)},
+        "analysis_coordinate_frame":"target_relative",
         "run_metadata_audit":metadata_audit,
         "input_hit_file_audit":input_hit_files,
         "seeds":list(SEEDS),"geometries":list(GEOMS),"bin_width_mm":a.bin_width_mm,
