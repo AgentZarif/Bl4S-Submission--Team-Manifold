@@ -39,7 +39,9 @@ def fit_slope(z: np.ndarray, values: np.ndarray) -> float:
     return float(np.dot(z0, values - np.mean(values)) / denominator)
 
 
-def read_hit_only_tracks(path: Path) -> tuple[np.ndarray, dict]:
+def read_hit_only_tracks(
+    path: Path, target_offset_x_mm: float = 0.0, target_offset_y_mm: float = 0.0
+) -> tuple[np.ndarray, dict]:
     """Reconstruct [x0,y0,dtheta_x,dtheta_y] from tracker hit columns only."""
     events: dict[int, dict[int, tuple[float, float]]] = defaultdict(dict)
     rows = 0
@@ -78,6 +80,10 @@ def read_hit_only_tracks(path: Path) -> tuple[np.ndarray, dict]:
         # Upstream line intercept at z=0, matching the existing Stage-A map code.
         x0 = float(np.mean(x[:3]) - tx_up * np.mean(z_up))
         y0 = float(np.mean(y[:3]) - ty_up * np.mean(z_up))
+        # Register before the analysis-window cut so translated targets use the
+        # same target-relative footprint as the centred CAD maps.
+        x0 -= target_offset_x_mm
+        y0 -= target_offset_y_mm
         if abs(x0) > X_HALF_MM or abs(y0) > Y_HALF_MM:
             continue
         tracks.append((x0, y0, (tx_down - tx_up) * 1000.0,
@@ -93,6 +99,7 @@ def read_hit_only_tracks(path: Path) -> tuple[np.ndarray, dict]:
         "tracks_in_16x8mm_analysis_window": int(len(array)),
         "duplicate_plane_rows_ignored": duplicates,
         "reconstruction_columns_used": ["event", "plane", "x_mm", "y_mm"],
+        "target_offset_registration_mm": {"x": float(target_offset_x_mm), "y": float(target_offset_y_mm)},
         "truth_or_target_path_columns_read": False,
     }
 
@@ -274,13 +281,12 @@ def compare_maps(
                 for seed in seeds:
                     target_path = hits_root / "targets" / geometry / f"seed-{seed}" / "hits_target.csv"
                     empty_path = hits_root / "empty" / f"seed-{seed}" / "hits_empty.csv"
-                    target, target_audit = read_hit_only_tracks(target_path)
-                    empty, empty_audit = read_hit_only_tracks(empty_path)
-                    # Re-register both target and empty maps in target coordinates.
-                    target[:, 0] -= target_offset_x_mm
-                    target[:, 1] -= target_offset_y_mm
-                    empty[:, 0] -= target_offset_x_mm
-                    empty[:, 1] -= target_offset_y_mm
+                    target, target_audit = read_hit_only_tracks(
+                        target_path, target_offset_x_mm, target_offset_y_mm
+                    )
+                    empty, empty_audit = read_hit_only_tracks(
+                        empty_path, target_offset_x_mm, target_offset_y_mm
+                    )
                     input_audit[f"{geometry}:{seed}:target"] = target_audit
                     input_audit[f"{geometry}:{seed}:empty"] = empty_audit
                     target_map, target_counts = detector_metric_map(target, metric, min_cell_tracks)
