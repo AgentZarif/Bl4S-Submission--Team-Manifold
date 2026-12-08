@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   postprocess:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     defaults:
@@ -28,7 +28,7 @@ jobs:
         shell: bash -el {0}
         working-directory: GYROID_GEANT4_BENCHMARK_v2
     env:
-      SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.source_run_id }
+      SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.source_run_id }}
 
     steps:
       - uses: actions/checkout@v4
@@ -44,9 +44,9 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: elsa-gyroid-detector-robustness
-          github-token: ${{ secrets.GITHUB_TOKEN }
-          repository: ${{ github.repository }
-          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id }
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id }}
           path: GYROID_GEANT4_BENCHMARK_v2/data/robustness
 
       - name: Verify source hit datasets and scenario metadata
