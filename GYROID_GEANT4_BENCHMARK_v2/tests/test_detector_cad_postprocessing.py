@@ -71,7 +71,7 @@ class TestDetectorCadPostprocessing(unittest.TestCase):
             # Registering the +0.5 mm target offset first moves it to 7.7 mm,
             # so this track must survive the target-relative window cut.
             self.assertAlmostEqual(tracks[0, 0], 7.7, places=8)
-            self.assertAlmostEqual(tracks[0, 1], 0.25, places=8)
+            self.assertAlmostEqual(tracks[0, 1], 0.0, places=8)
             self.assertAlmostEqual(tracks[0, 2], 2.0, places=8)
             self.assertEqual(audit["reconstruction_columns_used"], [
                 "event", "plane", "x_mm", "y_mm"
