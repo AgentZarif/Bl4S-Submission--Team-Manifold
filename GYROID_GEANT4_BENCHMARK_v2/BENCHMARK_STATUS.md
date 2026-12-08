@@ -265,3 +265,26 @@ In the active run [47980121450](https://github.com/AgentZarif/Bl4S-Submission--T
 A separate run [47980277622](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980277622) failed at the optional translated-mesh audit because that audit enforces the centred nominal bounds and is not appropriate for deliberately shifted meshes; the original source-mesh audit had passed. The workflow has been corrected to rely on its rigid-translation hash/facet manifest plus Geant4's tessellated-solid structure checks for each translated target. This failure did not reach Geant4 target transport.
 
 The Stage-B validation gate remains failed (10/12 overall, sheet-4 recall 1/3); the sealed final-test seeds remain untouched and no Stage-C independent validation has been launched.
+
+
+## Exploratory path-distribution descriptor analysis (8 December 2026)
+
+The post-hoc detector/CAD map comparison was extended beyond mean path and zero-path fraction to include mean and median nonzero chord, q90, q95 and path-length standard deviation. The first descriptor-enhanced reproducibility run completed successfully: [Actions 47980897354](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980897354), artifact ID 16132961125 (JSON; three detector seed maps and two independent 10,000-ray CAD maps).
+
+The added descriptors did **not** rescue sheet-4's weak spatial correspondence:
+- For sheet-4, mean nonzero path / median nonzero path / q90 / q95 correlations range from approximately −0.054 to +0.194 across the three detector metrics.
+- For network-4 and network-8, the mean and chord-tail descriptors remain strongly positively associated with detector scattering widths (Pearson r about 0.87–0.95).
+- Sheet-8 remains intermediate, with mean and chord descriptors typically r about 0.50–0.71.
+- Within-cell path standard deviation is near zero correlation for both network geometries; it is moderately negative for sheet-8.
+
+The full numerical tables, per-seed values, interpretation boundaries and reproduction details are in [GEOMETRY_PATH_DISTRIBUTION_DESCRIPTOR_RESULTS_2026-12-08.md](./reports/GEOMETRY_PATH_DISTRIBUTION_DESCRIPTOR_RESULTS_2026-12-08.md).
+
+This is an **exploratory post-hoc** analysis introduced after the sheet-4 mean-path discrepancy was seen. The extra descriptors are not pre-registered, do not enter the classifier, and do not change the validation gate. The result says these simple local chord descriptors do not explain sheet-4 under the current Geant4 pilot; it does not establish the underlying cause.
+
+## Multiple-scattering model interpretation note (8 December 2026)
+
+A physics note was added at [MCS_PATH_DESCRIPTOR_PHYSICS_NOTE_2026-12-08.md](./reports/MCS_PATH_DESCRIPTOR_PHYSICS_NOTE_2026-12-08.md). At 3.2 GeV/c, the project's Geant4 11.4 EM Option 4 setup uses Wentzel VI multiple scattering (100 MeV–100 TeV) with a single-Coulomb-scattering treatment for large-angle events. Therefore the low-energy Urban-model electron-specific Highland modification is not used as a per-ray predictor in this analysis. CAD path descriptors remain geometric explanatory quantities; the actual transport evidence is the Geant4 detector-hit response. The note cites the official Geant4 11.4 Physics List Guide, Geant4 Physics Reference Manual, and PDG layer-combination caution.
+
+The frozen beam-profile / target-offset detector robustness campaign is still running in [Actions 47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450). Its source tests, original mesh audit, EM Option 4 build, translated-STL manifests and matched empty references have passed; target transport and post-processing have not yet completed. No numerical result from that campaign is reported here.
+
+Stage-B independent four-class validation remains failed (10/12 overall; sheet-4 recall 1/3); sealed final-test seeds remain untouched and Stage-C fresh validation remains unlaunched.
