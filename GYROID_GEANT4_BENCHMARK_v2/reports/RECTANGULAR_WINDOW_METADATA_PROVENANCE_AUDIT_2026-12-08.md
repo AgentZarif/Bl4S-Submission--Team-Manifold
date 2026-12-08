@@ -96,3 +96,33 @@ Artifact ID 16133247920 contains only the two corrected JSON reports, with metad
 ## Automation note
 
 The existing ELSA pilot workflow previously had a broad push trigger including the rectangular-window analysis script. Commits correcting that script unintentionally started three duplicate ELSA pilot Actions runs before the trigger was changed. The expensive ELSA pilot and Geant4 smoke workflows are now manual-dispatch only, to prevent further automatic beam-transport campaigns on ordinary source edits. These duplicate runs were not used for this metadata audit.
+
+
+## Cross-energy window comparison and occupancy
+
+One window is a useful candidate for a future, pre-specified replication: **16 × 6 mm** (x = ±8 mm, y = ±3 mm).
+
+| Energy | Target-minus-empty | Target-only | Sheet-4 recall (TmE / target-only) |
+|---|---:|---:|---:|
+| 2.9 GeV/c | 12/12 | 11/12 | 3/3 and 2/3 |
+| 3.2 GeV/c | 12/12 | 12/12 | 3/3 and 3/3 |
+
+At this crop, the Geant4 target maps contain approximately 8,222–8,338 reconstructed tracks per geometry and seed. Of the 96 spatial cells in the 1 mm grid, 86–91 have at least 25 target tracks for each geometry/seed. Therefore, grossly empty detector cells do not explain this particular exploratory result. This occupancy check does not establish uncertainty calibration, independence of cells, or generalisation to other beam conditions.
+
+The comparison across energies is not uniformly positive:
+- At 16 × 8 mm, 2.9 GeV/c achieves 10/12 for both representations, with sheet-4 recall 1/3; 3.2 GeV/c achieves 12/12 for both.
+- At 6 × 6 mm, 2.9 GeV/c reaches 12/12 for both representations, while 3.2 GeV/c reaches 10/12 target-minus-empty and 11/12 target-only.
+- At 10 × 8 mm, the 3.2 GeV/c sheet-4 recall is zero, with every sheet-4 fold predicted as sheet-8.
+
+This makes the 16 × 6 mm crop an interesting shared candidate, not a proven optimum. Six windows were inspected retrospectively, and choosing the best-performing one after seeing these results creates a window-selection effect. The 16 × 6 mm crop should be locked before any new confirmatory dataset is examined; it must not be advertised as a validated operating window yet.
+
+## Recommended next use
+
+For the next independent detector simulation or physical beam study, pre-specify:
+- the 16 × 6 mm analysis window;
+- the existing 1 mm binning and per-cell minimum-count rules;
+- the detector metrics and template procedure;
+- the independent seed groups / final test split;
+- treatment of empty-reference maps.
+
+Then test the locked procedure on new seed groups or measured data without changing the window or classifier after looking at the results. The current Stage-B failed validation and sealed final-test status are unchanged.
