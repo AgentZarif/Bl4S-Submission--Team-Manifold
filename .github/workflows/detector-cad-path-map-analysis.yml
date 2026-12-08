@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - "GYROID_GEANT4_BENCHMARK_v2/postprocessing/compare_detector_scattering_path_maps.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/postprocessing/summarize_global_hit_scattering.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_global_hit_scattering_summary.py"
       - ".github/workflows/detector-cad-path-map-analysis.yml"
 
 permissions:
@@ -52,6 +54,9 @@ jobs:
           run-id: 47851852757
           path: data/geometry-802
 
+      - name: Run hit-only global summary regression tests
+        run: python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_global_hit_scattering_summary.py" -v
+
       - name: Verify source artifacts
         run: |
           test -s data/elsa-pilot/elsa/3p2/empty/seed-202612211/hits_empty.csv
@@ -84,10 +89,26 @@ jobs:
             --min-seeds-per-cell 2 \
             --output results/detector_cad_path_map_correlations.json
 
+      - name: Run global hit-only angle-distribution summary
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/postprocessing/summarize_global_hit_scattering.py \
+            --hits-root data/elsa-pilot/elsa/3p2 \
+            --seeds 202612211 202612212 202612213 \
+            --footprint-half-width-mm 8.0 \
+            --output results/global_hit_only_angular_summary.json
+
       - name: Upload reproducible correlation report
         uses: actions/upload-artifact@v4
         with:
           name: detector-cad-path-map-correlation-report
           path: results/detector_cad_path_map_correlations.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload global hit-only angular summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: global-hit-only-angular-summary
+          path: results/global_hit_only_angular_summary.json
           if-no-files-found: error
           retention-days: 90
