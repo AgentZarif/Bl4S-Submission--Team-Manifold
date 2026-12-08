@@ -7,6 +7,8 @@ on:
       - "GYROID_GEANT4_BENCHMARK_v2/postprocessing/compare_detector_scattering_path_maps.py"
       - "GYROID_GEANT4_BENCHMARK_v2/postprocessing/summarize_global_hit_scattering.py"
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_global_hit_scattering_summary.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_detector_cad_comparison_cache.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_detector_cad_postprocessing.py"
       - ".github/workflows/detector-cad-path-map-analysis.yml"
 
 permissions:
@@ -58,6 +60,7 @@ jobs:
         run: |
           python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_global_hit_scattering_summary.py" -v
           python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_detector_cad_comparison_cache.py" -v
+          python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_detector_cad_postprocessing.py" -v
 
       - name: Verify source artifacts
         run: |
