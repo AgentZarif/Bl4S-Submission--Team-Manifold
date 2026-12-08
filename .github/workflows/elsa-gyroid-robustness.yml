@@ -119,10 +119,12 @@ jobs:
             for seed in "${SEEDS[@]}"; do
               OUT_ROOT="results/robustness/$scenario"
               mkdir -p "$OUT_ROOT/empty/seed-$seed"
-              cp "results/robustness/$beam/empty/seed-$seed/hits_empty.csv" \
-                 "$OUT_ROOT/empty/seed-$seed/hits_empty.csv"
-              cp "results/robustness/$beam/empty/seed-$seed/run_metadata.json" \
-                 "$OUT_ROOT/empty/seed-$seed/run_metadata.json"
+              if [[ "$scenario" != "$beam" ]]; then
+                cp "results/robustness/$beam/empty/seed-$seed/hits_empty.csv" \
+                   "$OUT_ROOT/empty/seed-$seed/hits_empty.csv"
+                cp "results/robustness/$beam/empty/seed-$seed/run_metadata.json" \
+                   "$OUT_ROOT/empty/seed-$seed/run_metadata.json"
+              fi
 
               for shape in "${GEOMETRIES[@]}"; do
                 mkdir -p "$OUT_ROOT/targets/$shape/seed-$seed"
@@ -151,7 +153,7 @@ jobs:
             python postprocessing/compare_detector_scattering_path_maps.py \
               --hits-root "$OUT_ROOT" \
               --geometry-npz "$OUT_ROOT/cad_ray_data.npz" \
-              --seeds "${SEEDS[*]}" \
+              --seeds "${SEEDS[@]}" \
               --min-cell-tracks 5 \
               --min-cell-rays 20 \
               --min-seeds-per-cell 2 \
