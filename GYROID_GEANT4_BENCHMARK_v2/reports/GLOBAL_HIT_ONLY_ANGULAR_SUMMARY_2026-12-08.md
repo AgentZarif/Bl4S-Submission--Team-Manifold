@@ -3,7 +3,7 @@
 **Date:** 8 December 2026  
 **Source pilot:** [GitHub Actions run 46903378452](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46903378452), artifact ID 15623881135  
 **New analysis:** \`postprocessing/summarize_global_hit_scattering.py\`  
-**Reproducibility workflow:** [Actions run 47982123121](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47982123121), currently in progress at time of writing  
+**Reproducibility workflow:** [Actions run 47982123121](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47982123121), successful. Artifact `global-hit-only-angular-summary`, ID `16132228948`; the same workflow also reproduced detector/CAD map descriptors in artifact `16133342694`.  
 **Status:** Exploratory re-analysis of archived Geant4 hits; not classification validation.
 
 ## Question
@@ -73,7 +73,7 @@ The mean absolute target central-68 half-widths across the three seed groups wer
 - sheet-4: 0.624 mrad in x, 0.621 mrad in y;
 - sheet-8: 0.620 mrad in x, 0.627 mrad in y.
 
-The corresponding empty-reference widths were about 0.171 mrad in both projections. The sheet classes have slightly larger central-width increases than the network classes in this pilot, whereas the network classes have somewhat larger radial q90/q95 and >2 mrad tail increases. These differences are modest and overlap the between-seed variation; they are not presented as a significance test.
+The corresponding empty-reference widths were about 0.171 mrad in both projections. The sheet classes have slightly larger central-width increases than the network classes in this pilot, whereas the network classes have somewhat larger radial q90/q95 and >2 mrad tail increases. The radial-RMS difference is much less stable across seed groups (sample SD 0.23–0.50 mrad), consistent with its sensitivity to rare large-angle tails. These differences are descriptive and are not presented as a significance test.
 
 ## Interpretation
 
@@ -94,7 +94,7 @@ The workflow:
 - reconstructs hit-only angular observables for all four target classes and three matched seed groups;
 - uploads a machine-readable JSON report as \`global-hit-only-angular-summary\`.
 
-At the time this report was written, Actions run [47982123121](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47982123121) had passed source-artifact verification and the new unit tests; the map comparison and global-summary steps were still running. The numbers above were independently calculated from the same archived CSV inputs and will be reconciled against the workflow artifact when it completes.
+Actions run [47982123121](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47982123121) completed successfully. It passed the new hit-only regression tests, verified the archived source artifacts, reproduced the detector/CAD map comparison and uploaded the global angular summary. Artifact `global-hit-only-angular-summary` (ID 16132228948) includes the per-seed metrics, file SHA-256 hashes and explicit hit-only column audit. The machine-readable summary agrees with the values in the tables above.
 
 ## Gate status
 
