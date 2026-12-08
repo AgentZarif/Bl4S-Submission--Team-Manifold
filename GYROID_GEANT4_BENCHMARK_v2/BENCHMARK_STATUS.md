@@ -354,3 +354,10 @@ At the time of this status update, the following previously launched simulations
 - main beam/target-offset robustness campaign [47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450).
 
 These runs were started by the pre-existing push filters while the metadata-report correction commits were being made. No failure had been reported at the last status check. The ELSA pilot and Geant4 smoke workflows have since been switched to manual-dispatch only, preventing further automatic transport campaigns from ordinary code edits. These already-started runs cannot be cancelled through the currently connected GitHub actions interface. The metadata re-audit itself used only the archived pilot artifact and did not depend on any rerun results.
+
+
+### Locked-window post-processing of the seven-condition Geant4 robustness campaign
+
+A completion-triggered post-processing workflow has been added at .github/workflows/postprocess-elsa-gyroid-robustness.yml. It is designed to reuse the artifact from the existing Geant4 robustness run, regenerate CAD-only path maps (no new Geant4 transport), and evaluate the locked 16×6 mm window in target-relative coordinates for all seven conditions. It reports hit-only map correlations and three-seed template CV diagnostics, explicitly labelled exploratory. It uploads compact JSON/CSV summaries only, not a second copy of the raw Geant4 data.
+
+The workflow has not yet been run successfully because the source Geant4 robustness campaign [47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450) remains in progress. The first post-processing workflow attempt failed due to incorrectly escaped GitHub expression braces; the expressions have been corrected. It is now configured to trigger on successful completion of the source robustness workflow or by manual dispatch with a source run ID.
