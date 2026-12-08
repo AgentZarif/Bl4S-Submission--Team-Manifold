@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Diagnose one previously observed odd CAD-ray intersection without Geant4 transport."""
+"""Diagnose and tolerance-scan the previously observed odd CAD-ray intersections."""
 from __future__ import annotations
 
 import argparse
@@ -10,81 +10,95 @@ from typing import Any
 import numpy as np
 import vtk
 
-from geometry_material_budget import (
-    GEOMETRIES,
-    SOURCE_Z_MM,
-    TARGET_ENTRY_Z_MM,
-    TARGET_EXIT_Z_MM,
-    build_locator,
-    generate_beam,
-)
+from geometry_material_budget import GEOMETRIES, TARGET_ENTRY_Z_MM, TARGET_EXIT_Z_MM, build_locator, generate_beam
+
+TOLERANCES_MM = (1e-5, 1e-6, 1e-7, 1e-8)
 
 
-def collect_intersections(locator: Any, mesh: Any, x_entry: float, y_entry: float,
-                          tx: float, ty: float) -> dict:
-    z0 = TARGET_ENTRY_Z_MM - 0.001
-    z1 = TARGET_EXIT_Z_MM + 0.001
+def raw_intersections(locator: Any, x_entry: float, y_entry: float,
+                      tx: float, ty: float) -> tuple[list[np.ndarray], list[int]]:
+    z0, z1 = TARGET_ENTRY_Z_MM - 0.001, TARGET_EXIT_Z_MM + 0.001
     p0 = (
         x_entry + tx * (z0 - TARGET_ENTRY_Z_MM),
-        y_entry + ty * (z0 - TARGET_ENTRY_Z_MM),
-        z0,
+        y_entry + ty * (z0 - TARGET_ENTRY_Z_MM), z0,
     )
     p1 = (
         x_entry + tx * (z1 - TARGET_ENTRY_Z_MM),
-        y_entry + ty * (z1 - TARGET_ENTRY_Z_MM),
-        z1,
+        y_entry + ty * (z1 - TARGET_ENTRY_Z_MM), z1,
     )
-    points = vtk.vtkPoints()
-    cell_ids = vtk.vtkIdList()
+    points, cell_ids = vtk.vtkPoints(), vtk.vtkIdList()
     locator.IntersectWithLine(p0, p1, points, cell_ids)
-
     raw = []
-    for index in range(points.GetNumberOfPoints()):
-        point = np.asarray(points.GetPoint(index), dtype=float)
-        cell_id = int(cell_ids.GetId(index)) if index < cell_ids.GetNumberOfIds() else None
-        raw.append((point, cell_id))
+    for i in range(points.GetNumberOfPoints()):
+        point = np.asarray(points.GetPoint(i), dtype=float)
+        cid = int(cell_ids.GetId(i)) if i < cell_ids.GetNumberOfIds() else -1
+        raw.append((point, cid))
     raw.sort(key=lambda item: item[0][2])
+    return [item[0] for item in raw], [item[1] for item in raw]
 
-    groups: list[dict] = []
-    for point, cell_id in raw:
-        if not groups or np.linalg.norm(point - np.asarray(groups[-1]["xyz_mm"])) > 1e-5:
-            groups.append({"xyz_mm": point.tolist(), "cell_ids": []})
-        if cell_id is not None:
-            groups[-1]["cell_ids"].append(cell_id)
 
+def unique_points(raw: list[np.ndarray], tolerance_mm: float) -> list[np.ndarray]:
+    unique: list[np.ndarray] = []
+    for point in raw:
+        if not unique or np.linalg.norm(point - unique[-1]) > tolerance_mm:
+            unique.append(point)
+    return unique
+
+
+def detailed_intersections(locator: Any, mesh: Any, x: float, y: float,
+                           tx: float, ty: float) -> dict:
+    raw, raw_cell_ids = raw_intersections(locator, x, y, tx, ty)
+    exact_unique = unique_points(raw, 1e-5)
     ray_direction = np.asarray([tx, ty, 1.0], dtype=float)
     ray_direction /= np.linalg.norm(ray_direction)
+
+    # Group each raw crossing under its 1e-5 mm representative, preserving
+    # all original coordinates and triangle IDs so near crossings stay visible.
+    groups: list[dict] = []
+    for point, cell_id in zip(raw, raw_cell_ids):
+        if not groups or np.linalg.norm(point - np.asarray(groups[-1]["representative_xyz_mm"])) > 1e-5:
+            groups.append({
+                "representative_xyz_mm": point.tolist(),
+                "raw_points": [],
+                "cell_ids": [],
+            })
+        groups[-1]["raw_points"].append(point.tolist())
+        groups[-1]["cell_ids"].append(cell_id)
+
     for group in groups:
         normals = []
-        for cell_id in sorted(set(group["cell_ids"])):
-            cell = mesh.GetCell(cell_id)
-            cell_points = cell.GetPoints()
-            if cell_points.GetNumberOfPoints() < 3:
+        for cid in sorted(set(group["cell_ids"])):
+            if cid < 0:
                 continue
-            a = np.asarray(cell_points.GetPoint(0), dtype=float)
-            b = np.asarray(cell_points.GetPoint(1), dtype=float)
-            c = np.asarray(cell_points.GetPoint(2), dtype=float)
-            normal = np.cross(b - a, c - a)
-            norm = float(np.linalg.norm(normal))
-            if norm > 0:
-                normal /= norm
+            cell = mesh.GetCell(cid)
+            pts = cell.GetPoints()
+            if pts.GetNumberOfPoints() < 3:
+                continue
+            a, b, c = (np.asarray(pts.GetPoint(i), dtype=float) for i in range(3))
+            n = np.cross(b - a, c - a)
+            n_norm = float(np.linalg.norm(n))
+            if n_norm > 0:
                 normals.append({
-                    "cell_id": cell_id,
-                    "normal_dot_ray_direction": float(np.dot(normal, ray_direction)),
+                    "cell_id": cid,
+                    "normal_dot_ray_direction": float(np.dot(n / n_norm, ray_direction)),
                 })
         group["cell_ids"] = sorted(set(group["cell_ids"]))
         group["face_normal_alignment"] = normals
 
     return {
-        "segment_start_mm": list(map(float, p0)),
-        "segment_end_mm": list(map(float, p1)),
         "raw_intersection_count": len(raw),
-        "unique_intersection_count_at_1e-5_mm": len(groups),
+        "unique_counts_by_tolerance": {
+            str(tol): len(unique_points(raw, tol)) for tol in TOLERANCES_MM
+        },
         "raw_intersections": [
-            {"xyz_mm": point.tolist(), "cell_id": cell_id}
-            for point, cell_id in raw
+            {"xyz_mm": p.tolist(), "cell_id": cid}
+            for p, cid in zip(raw, raw_cell_ids)
         ],
-        "unique_intersections": groups,
+        "groups_at_original_1e-5_mm_tolerance": groups,
+        "minimum_adjacent_raw_point_separation_mm": (
+            float(min(np.linalg.norm(raw[i] - raw[i - 1]) for i in range(1, len(raw))))
+            if len(raw) > 1 else None
+        ),
     }
 
 
@@ -111,10 +125,63 @@ def feature_edge_counts(polydata: Any) -> dict:
         "boundary_edge_segments": count(True, False),
         "nonmanifold_edge_segments": count(False, True),
         "interpretation_limit": (
-            "Exact-coordinate VTK feature-edge screen only; this is not a proof of "
-            "watertightness at all tolerances or a substitute for Geant4 solid checks."
+            "Exact-coordinate VTK feature-edge screen only; not proof of watertightness "
+            "at all tolerances and not a substitute for Geant4 solid checks."
         ),
     }
+
+
+def scan_all_geometries(geometry_dir: Path, beam: dict) -> dict:
+    results = {}
+    n_rays = len(beam["x_entry_mm"])
+    for name, filename in GEOMETRIES.items():
+        locator, triangle_count, _mesh = build_locator(geometry_dir / filename)
+        odd = {str(tol): [] for tol in TOLERANCES_MM}
+        collapsed_pairs = {str(tol): 0 for tol in TOLERANCES_MM}
+        path_values = {str(tol): [] for tol in TOLERANCES_MM}
+
+        for i in range(n_rays):
+            raw, _ = raw_intersections(
+                locator,
+                float(beam["x_entry_mm"][i]),
+                float(beam["y_entry_mm"][i]),
+                float(beam["tx"][i]),
+                float(beam["ty"][i]),
+            )
+            for tol in TOLERANCES_MM:
+                unique = unique_points(raw, tol)
+                key = str(tol)
+                collapsed_pairs[key] += len(raw) - len(unique)
+                if len(unique) % 2:
+                    if len(odd[key]) < 50:
+                        odd[key].append(i)
+                    continue
+                path = sum(
+                    float(np.linalg.norm(unique[j + 1] - unique[j]))
+                    for j in range(0, len(unique), 2)
+                )
+                path_values[key].append(path)
+
+        by_tolerance = {}
+        for tol in TOLERANCES_MM:
+            key = str(tol)
+            values = np.asarray(path_values[key], dtype=float)
+            by_tolerance[key] = {
+                "odd_intersection_count": len(odd[key]) if len(odd[key]) < 50 else "at_least_50",
+                "first_odd_ray_indices": odd[key],
+                "total_raw_crossings_collapsed_by_tolerance": collapsed_pairs[key],
+                "valid_path_count": int(len(values)),
+                "mean_path_mm_over_valid_rays": float(np.mean(values)) if len(values) else None,
+                "median_path_mm_over_valid_rays": float(np.median(values)) if len(values) else None,
+                "q95_path_mm_over_valid_rays": float(np.quantile(values, 0.95)) if len(values) else None,
+                "zero_path_fraction_over_valid_rays": float(np.mean(values <= 1e-9)) if len(values) else None,
+            }
+        results[name] = {
+            "triangle_count": int(triangle_count),
+            "rays_tested": n_rays,
+            "tolerance_results": by_tolerance,
+        }
+    return results
 
 
 def main() -> None:
@@ -129,7 +196,6 @@ def main() -> None:
     parser.add_argument("--divergence-x-mrad", type=float, default=0.25)
     parser.add_argument("--divergence-y-mrad", type=float, default=0.10)
     args = parser.parse_args()
-
     if not 0 <= args.ray_index < args.rays:
         raise ValueError("ray-index must lie inside the generated ray sample")
 
@@ -138,32 +204,17 @@ def main() -> None:
         args.sigma_x_mm, args.sigma_y_mm,
         args.divergence_x_mrad, args.divergence_y_mrad,
     )
-    geometry = "sheet4"
-    locator, triangle_count, mesh = build_locator(
-        args.geometry_dir / GEOMETRIES[geometry]
-    )
     i = args.ray_index
-    x = float(beam["x_entry_mm"][i])
-    y = float(beam["y_entry_mm"][i])
-    tx = float(beam["tx"][i])
-    ty = float(beam["ty"][i])
+    x, y = float(beam["x_entry_mm"][i]), float(beam["y_entry_mm"][i])
+    tx, ty = float(beam["tx"][i]), float(beam["ty"][i])
+    geometry = "sheet4"
+    locator, triangle_count, mesh = build_locator(args.geometry_dir / GEOMETRIES[geometry])
+    exact_ray = detailed_intersections(locator, mesh, x, y, tx, ty)
 
-    exact = collect_intersections(locator, mesh, x, y, tx, ty)
-    perturbations = []
-    for axis in ("x", "y"):
-        for delta in (-1e-4, -1e-5, -1e-6, 1e-6, 1e-5, 1e-4):
-            dx = delta if axis == "x" else 0.0
-            dy = delta if axis == "y" else 0.0
-            result = collect_intersections(locator, mesh, x + dx, y + dy, tx, ty)
-            perturbations.append({
-                "axis": axis,
-                "offset_mm": delta,
-                "raw_intersection_count": result["raw_intersection_count"],
-                "unique_intersection_count": result["unique_intersection_count_at_1e-5_mm"],
-            })
-
+    edge_screen = feature_edge_counts(mesh)
+    full_scan = scan_all_geometries(args.geometry_dir, beam)
     report = {
-        "purpose": "diagnostic only; no Geant4 transport and no path values are inferred",
+        "purpose": "diagnostic only; no Geant4 transport and no path values are inferred for the campaign",
         "beam": {
             "profile": "elsa_gaussian",
             "seed": args.seed,
@@ -180,16 +231,16 @@ def main() -> None:
             "tx_mrad": tx * 1000.0,
             "ty_mrad": ty * 1000.0,
         },
-        "geometry": geometry,
-        "triangle_count": int(triangle_count),
-        "exact_ray": exact,
-        "parallel_ray_perturbation_scan": perturbations,
-        "edge_connectivity_screen": feature_edge_counts(mesh),
+        "sheet4_exact_ray": exact_ray,
+        "sheet4_edge_connectivity_screen": edge_screen,
+        "all_geometry_tolerance_scan": full_scan,
+        "deduplication_tolerances_mm": list(TOLERANCES_MM),
         "vtk_version": vtk.vtkVersion.GetVTKVersion(),
         "interpretation_limit": (
-            "A single odd-intersection result is not classified as tangency or mesh "
-            "failure by this script. Inspect raw cells, normal alignment, perturbation "
-            "behavior and edge counts together before changing the path algorithm."
+            "A smaller tolerance is not accepted merely because it removes odd counts. "
+            "Compare all four meshes and path-distribution summaries, and inspect whether "
+            "the points being merged are duplicate reports of one crossing or distinct "
+            "closely spaced crossings. No production tolerance has been changed."
         ),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -197,10 +248,19 @@ def main() -> None:
     print(json.dumps({
         "output": str(args.output),
         "ray": report["ray"],
-        "raw_intersections": exact["raw_intersection_count"],
-        "unique_intersections": exact["unique_intersection_count_at_1e-5_mm"],
-        "edge_screen": report["edge_connectivity_screen"],
-        "perturbations": perturbations,
+        "sheet4_exact_ray": {
+            "raw": exact_ray["raw_intersection_count"],
+            "unique_by_tolerance": exact_ray["unique_counts_by_tolerance"],
+            "minimum_raw_separation_mm": exact_ray["minimum_adjacent_raw_point_separation_mm"],
+        },
+        "edge_screen": edge_screen,
+        "full_scan": {
+            name: {
+                tol: values["odd_intersection_count"]
+                for tol, values in result["tolerance_results"].items()
+            }
+            for name, result in full_scan.items()
+        },
     }, indent=2))
 
 
