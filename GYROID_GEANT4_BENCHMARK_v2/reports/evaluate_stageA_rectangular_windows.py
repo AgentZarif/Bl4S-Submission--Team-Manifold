@@ -244,16 +244,22 @@ def main():
     metadata_audit=inspect_run_metadata(a.results_dir,SEEDS)
     configuration=metadata_audit["configuration"]
     targets,empty={},{}
+    input_hit_files=[]
     for s in SEEDS:
-        empty[s]=read_reconstruct(a.results_dir/"empty"/f"seed-{s}"/"hits_empty.csv")
+        empty_path=a.results_dir/"empty"/f"seed-{s}"/"hits_empty.csv"
+        empty[s]=read_reconstruct(empty_path)
+        input_hit_files.append({"file":str(empty_path),"sha256":sha256_file(empty_path),"seed":int(s),"geometry":"empty"})
         for g in GEOMS:
-            targets[(g,s)]=read_reconstruct(a.results_dir/"targets"/g/f"seed-{s}"/"hits_target.csv")
+            target_path=a.results_dir/"targets"/g/f"seed-{s}"/"hits_target.csv"
+            targets[(g,s)]=read_reconstruct(target_path)
+            input_hit_files.append({"file":str(target_path),"sha256":sha256_file(target_path),"seed":int(s),"geometry":g})
     tracker_x=float(configuration["tracker_active_size_x_mm"])
     tracker_y=float(configuration["tracker_active_size_y_mm"])
     report={"schema_version":"rectangular-window-diagnostic-2.0",
         "purpose":describe_configuration(configuration),
         "simulation_configuration":configuration,
         "run_metadata_audit":metadata_audit,
+        "input_hit_file_audit":input_hit_files,
         "seeds":list(SEEDS),"geometries":list(GEOMS),"bin_width_mm":a.bin_width_mm,
         "features":list(METRICS),"holdout_unit":"entire seed group across all four geometries",
         "forbidden_inputs":["truth_*","target_path_mm","target identity","seed identity as feature"],
