@@ -59,6 +59,8 @@ jobs:
 
       - name: Verify source artifacts
         run: |
+          test -s data/elsa-pilot/elsa/2p9/empty/seed-202612201/hits_empty.csv
+          test -s data/elsa-pilot/elsa/2p9/targets/network4/seed-202612201/hits_target.csv
           test -s data/elsa-pilot/elsa/3p2/empty/seed-202612211/hits_empty.csv
           test -s data/elsa-pilot/elsa/3p2/targets/network4/seed-202612211/hits_target.csv
           test -s data/geometry-801/ray_data.npz
@@ -87,7 +89,19 @@ jobs:
             --min-cell-tracks 5 \
             --min-cell-rays 20 \
             --min-seeds-per-cell 2 \
-            --output results/detector_cad_path_map_correlations.json
+            --output results/detector_cad_path_map_correlations_3p2.json
+
+      - name: Run hit-only detector versus CAD map comparison at 2.9 GeV/c
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/postprocessing/compare_detector_scattering_path_maps.py \
+            --hits-root data/elsa-pilot/elsa/2p9 \
+            --geometry-npz data/geometry-801/ray_data.npz \
+            --geometry-npz data/geometry-802/ray_data.npz \
+            --seeds 202612201 202612202 202612203 \
+            --min-cell-tracks 5 \
+            --min-cell-rays 20 \
+            --min-seeds-per-cell 2 \
+            --output results/detector_cad_path_map_correlations_2p9.json
 
       - name: Run global hit-only angle-distribution summary
         run: |
@@ -95,13 +109,20 @@ jobs:
             --hits-root data/elsa-pilot/elsa/3p2 \
             --seeds 202612211 202612212 202612213 \
             --footprint-half-width-mm 8.0 \
-            --output results/global_hit_only_angular_summary.json
+            --output results/global_hit_only_angular_summary_3p2.json
+          python GYROID_GEANT4_BENCHMARK_v2/postprocessing/summarize_global_hit_scattering.py \
+            --hits-root data/elsa-pilot/elsa/2p9 \
+            --seeds 202612201 202612202 202612203 \
+            --footprint-half-width-mm 8.0 \
+            --output results/global_hit_only_angular_summary_2p9.json
 
       - name: Upload reproducible correlation report
         uses: actions/upload-artifact@v4
         with:
           name: detector-cad-path-map-correlation-report
-          path: results/detector_cad_path_map_correlations.json
+          path: |
+            results/detector_cad_path_map_correlations_2p9.json
+            results/detector_cad_path_map_correlations_3p2.json
           if-no-files-found: error
           retention-days: 90
 
@@ -109,6 +130,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: global-hit-only-angular-summary
-          path: results/global_hit_only_angular_summary.json
+          path: |
+            results/global_hit_only_angular_summary_2p9.json
+            results/global_hit_only_angular_summary_3p2.json
           if-no-files-found: error
           retention-days: 90
