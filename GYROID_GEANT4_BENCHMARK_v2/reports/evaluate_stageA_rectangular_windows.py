@@ -18,7 +18,7 @@ Z=np.array([-75.,-50.,-25.,25.,50.,75.])
 METRICS=("median_dx_mrad","median_dy_mrad","central68_halfwidth_x_mrad",
          "central68_halfwidth_y_mrad","mad_scale_x_mrad","mad_scale_y_mrad",
          "median_radial_mrad")
-WINDOWS=((8.,4.),(5.,4.),(4.,4.),(3.,3.),(8.,2.))
+WINDOWS=((8.,4.),(5.,4.),(4.,4.),(3.,3.),(8.,3.),(8.,2.))
 CONFIG_KEYS=(
     "geant4_version_number", "em_option", "generated_events_requested",
     "momentum_GeV_c", "material_mode", "material_model",
