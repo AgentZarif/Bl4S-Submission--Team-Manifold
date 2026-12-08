@@ -332,3 +332,25 @@ Full details and both corrected diagnostic tables are in [RECTANGULAR_WINDOW_MET
 The ELSA pilot and Geant4 smoke workflows had broad push filters which caused large simulation jobs to start when the rectangular-window report script and tests were edited. The ELSA pilot and Geant4 smoke workflows have now been changed to manual-dispatch only. This prevents future ordinary source edits from starting additional Geant4 transport campaigns.
 
 Three ELSA pilot reruns were inadvertently triggered by the earlier script-fix commits (runs 47983281907, 47983325692 and 47983395161). The metadata correction used the original archived pilot artifact and did not consume any results from these reruns. Stage-C fresh validation was not launched.
+
+
+### Exploratory rectangular-window comparison across 2.9 and 3.2 GeV/c
+
+The metadata-validated reports suggest the 16 × 6 mm target-relative crop (x = ±8 mm, y = ±3 mm) is a candidate for a future locked replication:
+- 2.9 GeV/c: target-minus-empty 12/12; target-only 11/12;
+- 3.2 GeV/c: target-minus-empty 12/12; target-only 12/12.
+
+The 16 × 6 mm crop retained roughly 8.2k–8.3k target tracks per geometry/seed, with 86–91 of its 96 spatial cells having at least 25 target tracks. By contrast, the 16 × 8 mm result at 2.9 GeV/c was only 10/12 with sheet-4 recall 1/3, and the 10 × 8 mm crop at 3.2 GeV/c had sheet-4 recall 0/3. Thus window/beam-energy dependence is visible; do not cherry-pick a single 12/12 result.
+
+The six crops were examined retrospectively, and only three independent seed groups exist at each energy. Treat the 16 × 6 mm crop as an exploratory candidate, lock it before any new confirmatory dataset is examined, and do not call this validated classifier performance. Full details are in [RECTANGULAR_WINDOW_METADATA_PROVENANCE_AUDIT_2026-12-08.md](./reports/RECTANGULAR_WINDOW_METADATA_PROVENANCE_AUDIT_2026-12-08.md).
+
+### Current Actions status after heavy-trigger safeguard
+
+At the time of this status update, the following previously launched simulations are still in progress:
+- ELSA pilot rerun [47983281907](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983281907);
+- ELSA pilot rerun [47983325692](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983325692);
+- ELSA pilot rerun [47983395161](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983395161);
+- Geant4 smoke run [47983354360](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983354360);
+- main beam/target-offset robustness campaign [47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450).
+
+These runs were started by the pre-existing push filters while the metadata-report correction commits were being made. No failure had been reported at the last status check. The ELSA pilot and Geant4 smoke workflows have since been switched to manual-dispatch only, preventing further automatic transport campaigns from ordinary code edits. These already-started runs cannot be cancelled through the currently connected GitHub actions interface. The metadata re-audit itself used only the archived pilot artifact and did not depend on any rerun results.
