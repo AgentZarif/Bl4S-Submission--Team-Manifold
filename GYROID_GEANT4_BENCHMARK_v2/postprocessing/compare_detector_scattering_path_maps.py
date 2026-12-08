@@ -341,10 +341,10 @@ def compare_maps(
                 }
 
     return {
-        "schema_version": "detector-cad-path-map-correlation-2.0",
+        "schema_version": "detector-cad-path-map-correlation-2.1",
         "purpose": (
             "Exploratory correlation of hit-only simulated scattering maps with "
-            "independent CAD mean-path and void-fraction maps; not a classifier."
+            "independent CAD path-distribution descriptor maps; not a classifier."
         ),
         "hit_reconstruction": {
             "source_columns_used": ["event", "plane", "x_mm", "y_mm"],
@@ -376,7 +376,7 @@ def main() -> None:
     parser.add_argument("--hits-root", type=Path, required=True,
                         help="Extracted 3.2 GeV pilot directory containing targets/ and empty/")
     parser.add_argument("--geometry-npz", type=Path, action="append", required=True,
-                        help="Centered geometry ray_data.npz; repeat to combine independent samples")
+                        help="Geometry ray_data.npz for the beam/offset scenario; repeat to combine samples with the same settings")
     parser.add_argument("--seeds", type=int, nargs="+",
                         default=[202612211, 202612212, 202612213])
     parser.add_argument("--min-cell-tracks", type=int, default=5)
