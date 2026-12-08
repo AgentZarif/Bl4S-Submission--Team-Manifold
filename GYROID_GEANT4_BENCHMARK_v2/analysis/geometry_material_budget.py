@@ -503,6 +503,8 @@ def analyze(
             tx=beam["tx"],
             ty=beam["ty"],
             nominal_tracker_acceptance=accepted,
+            target_offset_x_mm=np.asarray([target_offset_x_mm], dtype=float),
+            target_offset_y_mm=np.asarray([target_offset_y_mm], dtype=float),
             **{f"path_{name}_mm": values for name, values in paths_by_geometry.items()},
         )
 
