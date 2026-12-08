@@ -1,0 +1,216 @@
+name: ELSA gyroid detector robustness study
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/postprocessing/translate_gyroid_stls.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/postprocessing/compare_detector_scattering_path_maps.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/geometry_material_budget.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_detector_cad_postprocessing.py"
+      - ".github/workflows/elsa-gyroid-robustness.yml"
+
+jobs:
+  detector-robustness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash -el {0}
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: GYROID_GEANT4_BENCHMARK_v2/environment.yml
+          cache-environment: true
+
+      - name: Run geometry and post-processing regression tests
+        run: |
+          python -m unittest discover -s tests -p "test_geometry_material_budget.py" -v
+          python -m unittest discover -s tests -p "test_detector_cad_postprocessing.py" -v
+
+      - name: Audit original CAD meshes
+        run: |
+          mkdir -p results/robustness
+          python analysis/audit_stls.py \
+            --geometry-dir geometry \
+            --output results/robustness/original_mesh_audit.json
+
+      - name: Build Geant4 EM Option 4
+        run: |
+          set -o pipefail
+          mkdir -p results/robustness/build
+          cmake -S . -B build-robustness -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DGYROID_EM_OPTION=4 \
+            2>&1 | tee results/robustness/build/configure.log
+          cmake --build build-robustness --parallel 2 \
+            2>&1 | tee results/robustness/build/build.log
+
+      - name: Create translated target copies
+        run: |
+          python postprocessing/translate_gyroid_stls.py \
+            --input-dir geometry --output-dir results/robustness/stl/offset_xm05 \
+            --offset-x-mm -0.5 --offset-y-mm 0.0
+          python postprocessing/translate_gyroid_stls.py \
+            --input-dir geometry --output-dir results/robustness/stl/offset_xp05 \
+            --offset-x-mm 0.5 --offset-y-mm 0.0
+          python postprocessing/translate_gyroid_stls.py \
+            --input-dir geometry --output-dir results/robustness/stl/offset_ym05 \
+            --offset-x-mm 0.0 --offset-y-mm -0.5
+          python postprocessing/translate_gyroid_stls.py \
+            --input-dir geometry --output-dir results/robustness/stl/offset_yp05 \
+            --offset-x-mm 0.0 --offset-y-mm 0.5
+
+      - name: Run beam-matched empty reference samples
+        run: |
+          set -euo pipefail
+          BIN="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2/build-robustness/gyroid_g4"
+          SEEDS=(202612401 202612402 202612403)
+          for beam in nominal narrow wide; do
+            case "$beam" in
+              nominal) sx=4.0; sy=2.0; dx=0.5; dy=0.2 ;;
+              narrow)  sx=2.5; sy=1.5; dx=0.25; dy=0.10 ;;
+              wide)    sx=6.0; sy=4.0; dx=1.0; dy=0.60 ;;
+            esac
+            for seed in "${SEEDS[@]}"; do
+              OUT="results/robustness/$beam/empty/seed-$seed"
+              mkdir -p "$OUT"
+              (
+                cd "$OUT"
+                "$BIN" 5000 empty "$seed" 3.2 pla elsa_gaussian "$sx" "$sy" "$dx" "$dy"
+              )
+            done
+          done
+
+      - name: Run four gyroid targets for each beam and alignment condition
+        run: |
+          set -euo pipefail
+          BIN="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2/build-robustness/gyroid_g4"
+          SEEDS=(202612401 202612402 202612403)
+          GEOMETRIES=(network4 network8 sheet4 sheet8)
+          declare -A STL=(
+            [network4]=network_4mm_submission_centered.stl
+            [network8]=network_8mm_submission_centered.stl
+            [sheet4]=sheet_4mm_submission_centered.stl
+            [sheet8]=sheet_8mm_submission_centered.stl
+          )
+
+          for scenario in nominal offset_xm05 offset_xp05 offset_ym05 offset_yp05 narrow wide; do
+            case "$scenario" in
+              nominal)
+                beam=nominal; sx=4.0; sy=2.0; dx=0.5; dy=0.2; ox=0.0; oy=0.0; stl_dir=geometry ;;
+              offset_xm05)
+                beam=nominal; sx=4.0; sy=2.0; dx=0.5; dy=0.2; ox=-0.5; oy=0.0; stl_dir=results/robustness/stl/offset_xm05 ;;
+              offset_xp05)
+                beam=nominal; sx=4.0; sy=2.0; dx=0.5; dy=0.2; ox=0.5; oy=0.0; stl_dir=results/robustness/stl/offset_xp05 ;;
+              offset_ym05)
+                beam=nominal; sx=4.0; sy=2.0; dx=0.5; dy=0.2; ox=0.0; oy=-0.5; stl_dir=results/robustness/stl/offset_ym05 ;;
+              offset_yp05)
+                beam=nominal; sx=4.0; sy=2.0; dx=0.5; dy=0.2; ox=0.0; oy=0.5; stl_dir=results/robustness/stl/offset_yp05 ;;
+              narrow)
+                beam=narrow; sx=2.5; sy=1.5; dx=0.25; dy=0.10; ox=0.0; oy=0.0; stl_dir=geometry ;;
+              wide)
+                beam=wide; sx=6.0; sy=4.0; dx=1.0; dy=0.60; ox=0.0; oy=0.0; stl_dir=geometry ;;
+            esac
+
+            for seed in "${SEEDS[@]}"; do
+              OUT_ROOT="results/robustness/$scenario"
+              mkdir -p "$OUT_ROOT/empty/seed-$seed"
+              cp "results/robustness/$beam/empty/seed-$seed/hits_empty.csv" \
+                 "$OUT_ROOT/empty/seed-$seed/hits_empty.csv"
+              cp "results/robustness/$beam/empty/seed-$seed/run_metadata.json" \
+                 "$OUT_ROOT/empty/seed-$seed/run_metadata.json"
+
+              for shape in "${GEOMETRIES[@]}"; do
+                mkdir -p "$OUT_ROOT/targets/$shape/seed-$seed"
+                STL_PATH="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2/$stl_dir/${STL[$shape]}"
+                (
+                  cd "$OUT_ROOT/targets/$shape/seed-$seed"
+                  "$BIN" 5000 "$shape" "$seed" 3.2 "$STL_PATH" pla \
+                    elsa_gaussian "$sx" "$sy" "$dx" "$dy"
+                )
+              done
+            done
+
+            python analysis/geometry_material_budget.py \
+              --geometry-dir geometry \
+              --mesh-audit results/robustness/original_mesh_audit.json \
+              --rays 20000 \
+              --seed 202612850 \
+              --profile elsa_gaussian \
+              --sigma-x-mm "$sx" --sigma-y-mm "$sy" \
+              --divergence-x-mrad "$dx" --divergence-y-mrad "$dy" \
+              --target-offset-x-mm "$ox" --target-offset-y-mm "$oy" \
+              --bins 16 --min-cell-rays 20 \
+              --output "$OUT_ROOT/cad_geometry_path_budget.json" \
+              --ray-data-npz "$OUT_ROOT/cad_ray_data.npz"
+
+            python postprocessing/compare_detector_scattering_path_maps.py \
+              --hits-root "$OUT_ROOT" \
+              --geometry-npz "$OUT_ROOT/cad_ray_data.npz" \
+              --seeds "${SEEDS[*]}" \
+              --min-cell-tracks 5 \
+              --min-cell-rays 20 \
+              --min-seeds-per-cell 2 \
+              --output "$OUT_ROOT/detector_cad_correlations.json"
+
+            python - "$OUT_ROOT/detector_cad_correlations.json" "$scenario" <<'PY'
+          import json, sys
+          p = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("ROBUSTNESS_SCENARIO", sys.argv[2])
+          for g, groups in p["results"].items():
+              x = groups["mean_path_mm"]["central68_x"]["pooled_seed_average_target_minus_empty"]
+              z = groups["zero_path_fraction"]["central68_x"]["pooled_seed_average_target_minus_empty"]
+              print(g, "mean_path_r=", x["pearson_r"], "zero_fraction_r=", z["pearson_r"],
+                    "cells=", x["n_cells"])
+          PY
+          done
+
+      - name: Build cross-scenario robustness summary
+        run: |
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          root = Path("results/robustness")
+          scenarios = ("nominal", "offset_xm05", "offset_xp05", "offset_ym05",
+                       "offset_yp05", "narrow", "wide")
+          rows = []
+          for scenario in scenarios:
+              path = root / scenario / "detector_cad_correlations.json"
+              report = json.loads(path.read_text())
+              for geometry, groups in report["results"].items():
+                  for cad_metric in ("mean_path_mm", "zero_path_fraction"):
+                      for detector_metric in ("central68_x", "central68_y", "median_radial"):
+                          corr = groups[cad_metric][detector_metric]["pooled_seed_average_target_minus_empty"]
+                          rows.append({
+                              "scenario": scenario,
+                              "geometry": geometry,
+                              "cad_map": cad_metric,
+                              "detector_metric": detector_metric,
+                              "pearson_r": corr["pearson_r"],
+                              "spearman_rho": corr["spearman_rho"],
+                              "valid_cells": corr["n_cells"],
+                          })
+          out = root / "cross_scenario_summary.csv"
+          with out.open("w", newline="", encoding="utf-8") as handle:
+              writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+              writer.writeheader()
+              writer.writerows(rows)
+          (root / "cross_scenario_summary.json").write_text(json.dumps(rows, indent=2) + "\n")
+          print("Wrote", out, "rows=", len(rows))
+          PY
+
+      - name: Upload Geant4 robustness data and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elsa-gyroid-detector-robustness
+          path: |
+            GYROID_GEANT4_BENCHMARK_v2/results/robustness/**/*.csv
+            GYROID_GEANT4_BENCHMARK_v2/results/robustness/**/*.json
+            GYROID_GEANT4_BENCHMARK_v2/results/robustness/**/*.log
+          if-no-files-found: warn
+          retention-days: 90
