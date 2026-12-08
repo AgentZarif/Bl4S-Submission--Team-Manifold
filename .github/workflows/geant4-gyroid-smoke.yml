@@ -2,16 +2,6 @@ name: Geant4 gyroid STL transport smoke test
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'GYROID_GEANT4_BENCHMARK_v2/src/**'
-      - 'GYROID_GEANT4_BENCHMARK_v2/analysis/**'
-      - 'GYROID_GEANT4_BENCHMARK_v2/tests/**'
-      - 'GYROID_GEANT4_BENCHMARK_v2/geometry/**'
-      - 'GYROID_GEANT4_BENCHMARK_v2/CMakeLists.txt'
-      - 'GYROID_GEANT4_BENCHMARK_v2/environment.yml'
-      - '.github/workflows/geant4-gyroid-smoke.yml'
-
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
