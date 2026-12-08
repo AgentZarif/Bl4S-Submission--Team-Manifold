@@ -1,0 +1,97 @@
+name: Re-audit ELSA pilot rectangular-window reports
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageA_rectangular_windows.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_rectangular_window_metadata.py"
+      - ".github/workflows/re-audit-elsa-rectangular-windows.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  metadata-validated-reports:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install report dependencies
+        run: python -m pip install --upgrade pip numpy
+
+      - name: Download archived ELSA Gaussian pilot
+        uses: actions/download-artifact@v4
+        with:
+          name: elsa-gaussian-gyroid-pilot
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: \${{ github.repository }}
+          run-id: 46903378452
+          path: data/elsa-pilot
+
+      - name: Verify archived run metadata directories
+        run: |
+          test -s data/elsa-pilot/elsa/2p9/empty/seed-202612201/run_metadata.json
+          test -s data/elsa-pilot/elsa/3p2/empty/seed-202612211/run_metadata.json
+          echo "Both 2p9 and 3p2 metadata trees are present."
+
+      - name: Run rectangular-window metadata regression tests
+        run: |
+          python -m unittest discover \
+            -s GYROID_GEANT4_BENCHMARK_v2/tests \
+            -p "test_rectangular_window_metadata.py" -v
+
+      - name: Recompute the 2.9 GeV/c report from archived hit data
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageA_rectangular_windows.py \
+            --results-dir data/elsa-pilot/elsa/2p9 \
+            --seeds 202612201 202612202 202612203 \
+            --bin-width-mm 1.0 \
+            --min-cell-tracks 5 \
+            --output results/rectangular_windows_2p9.json
+
+      - name: Recompute the 3.2 GeV/c report from archived hit data
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageA_rectangular_windows.py \
+            --results-dir data/elsa-pilot/elsa/3p2 \
+            --seeds 202612211 202612212 202612213 \
+            --bin-width-mm 1.0 \
+            --min-cell-tracks 5 \
+            --output results/rectangular_windows_3p2.json
+
+      - name: Assert reported energies and beam profiles match metadata
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          expected = {
+              "rectangular_windows_2p9.json": (2.9, "elsa_gaussian"),
+              "rectangular_windows_3p2.json": (3.2, "elsa_gaussian"),
+          }
+          for name, (energy, profile) in expected.items():
+              report = json.loads((Path("results") / name).read_text())
+              config = report["simulation_configuration"]
+              assert abs(float(config["momentum_GeV_c"]) - energy) < 1e-12
+              assert config["beam_profile"] == profile
+              assert report["run_metadata_audit"]["all_runs_match_configuration"] is True
+              assert len(report["input_hit_file_audit"]) == 15
+              print(name, "energy=", config["momentum_GeV_c"],
+                    "profile=", config["beam_profile"],
+                    "metadata_files=", report["run_metadata_audit"]["metadata_file_count"])
+          PY
+
+      - name: Upload metadata-validated crop reports only
+        uses: actions/upload-artifact@v4
+        with:
+          name: metadata-validated-elsa-rectangular-window-reports
+          path: |
+            results/rectangular_windows_2p9.json
+            results/rectangular_windows_3p2.json
+          if-no-files-found: error
+          retention-days: 90
