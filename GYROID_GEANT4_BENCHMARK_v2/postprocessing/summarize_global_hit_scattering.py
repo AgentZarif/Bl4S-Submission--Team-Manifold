@@ -18,6 +18,19 @@ import numpy as np
 
 GEOMETRIES = ("network4", "network8", "sheet4", "sheet8")
 DEFAULT_SEEDS = (202612211, 202612212, 202612213)
+CONFIG_KEYS = (
+    "geant4_version_number", "em_option", "generated_events_requested",
+    "momentum_GeV_c", "material_mode", "material_model",
+    "material_density_g_cm3", "material_radiation_length_mm",
+    "material_radiation_length_g_cm2", "beam_profile", "beam_sigma_x_mm",
+    "beam_sigma_y_mm", "beam_divergence_x_mrad_rms",
+    "beam_divergence_y_mrad_rms", "tracker_active_size_x_mm",
+    "tracker_active_size_y_mm", "tracker_plane_z_mm",
+    "tracker_plane_thickness_um", "hit_coordinate_smearing_um",
+    "pla_model", "pla_density_g_cm3", "pla_radiation_length_mm",
+)
+
+
 PLANE_Z_MM = np.array([-75.0, -50.0, -25.0, 25.0, 50.0, 75.0])
 
 
@@ -132,7 +145,60 @@ def summarize_angles(tracks: np.ndarray) -> dict:
     }
 
 
+def inspect_run_metadata(hits_root: Path, seeds: tuple[int, ...]) -> dict:
+    """Validate one common Geant4 configuration and hash all metadata files."""
+    records = []
+    reference = None
+    for seed in seeds:
+        expected = [("empty", "empty")]
+        expected.extend((geometry, geometry) for geometry in GEOMETRIES)
+        for directory_name, expected_geometry in expected:
+            if expected_geometry == "empty":
+                run_dir = hits_root / "empty" / f"seed-{seed}"
+            else:
+                run_dir = hits_root / "targets" / directory_name / f"seed-{seed}"
+            metadata_path = run_dir / "run_metadata.json"
+            if not metadata_path.is_file():
+                raise FileNotFoundError(f"Missing run metadata: {metadata_path}")
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            if int(metadata.get("seed", -1)) != int(seed):
+                raise ValueError(f"{metadata_path}: seed does not match requested {seed}")
+            if metadata.get("geometry") != expected_geometry:
+                raise ValueError(
+                    f"{metadata_path}: geometry {metadata.get('geometry')} does not match {expected_geometry}"
+                )
+            missing = [key for key in CONFIG_KEYS if key not in metadata]
+            if missing:
+                raise ValueError(f"{metadata_path}: missing configuration keys {missing}")
+            signature = {key: metadata[key] for key in CONFIG_KEYS}
+            if reference is None:
+                reference = signature
+            else:
+                differences = [
+                    key for key in CONFIG_KEYS if signature[key] != reference[key]
+                ]
+                if differences:
+                    raise ValueError(
+                        f"Inconsistent Geant4 configuration in {metadata_path}: {differences}"
+                    )
+            records.append({
+                "file": str(metadata_path),
+                "sha256": sha256_file(metadata_path),
+                "seed": int(seed),
+                "geometry": expected_geometry,
+                "stl_path": metadata.get("stl_path"),
+            })
+    return {
+        "configuration": reference,
+        "all_runs_match_configuration": True,
+        "metadata_file_count": len(records),
+        "metadata_files": records,
+    }
+
+
 def summarize_pilot(hits_root: Path, seeds: tuple[int, ...], half_width: float):
+    metadata_audit = inspect_run_metadata(hits_root, seeds)
+    configuration = metadata_audit["configuration"]
     by_seed = {}
     file_audit = {}
     for seed in seeds:
@@ -203,18 +269,16 @@ def summarize_pilot(hits_root: Path, seeds: tuple[int, ...], half_width: float):
     return {
         "schema_version": "global-hit-only-angular-summary-1.0",
         "purpose": "Descriptive global angle-distribution comparison of the fixed four-geometry Geant4 pilot; not a classifier.",
+        "purpose": (
+            f"Hit-only global scattering summary for {float(configuration['momentum_GeV_c']):g} "
+            f"GeV/c {configuration['beam_profile']} Geant4 EM Option {configuration['em_option']}."
+        ),
         "input_configuration": {
-            "beam_momentum_GeV_c": 3.2,
-            "beam_profile": "elsa_gaussian",
-            "beam_sigma_x_mm": 4.0,
-            "beam_sigma_y_mm": 2.0,
-            "beam_divergence_x_mrad_rms": 0.5,
-            "beam_divergence_y_mrad_rms": 0.2,
-            "Geant4_version_number": 1143,
-            "em_option": 4,
+            **configuration,
             "footprint_half_width_mm": float(half_width),
             "seeds": list(seeds),
         },
+        "run_metadata_audit": metadata_audit,
         "reconstruction": {
             "source_columns_used": ["event", "plane", "x_mm", "y_mm"],
             "explicitly_excluded": ["target_path_mm", "truth_tx_mrad", "truth_ty_mrad", "truth_kinetic_GeV"],
