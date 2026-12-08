@@ -219,11 +219,17 @@ def build_geometry_path_maps(npz_paths: Iterable[Path], min_cell_rays: int) -> t
     starts = np.r_[0, np.flatnonzero(np.diff(sorted_flat)) + 1] if len(sorted_flat) else np.array([], dtype=int)
     ends = np.r_[starts[1:], len(sorted_flat)] if len(sorted_flat) else np.array([], dtype=int)
 
+    cad_metric_names = (
+        "mean_path_mm", "zero_path_fraction", "mean_nonzero_path_mm",
+        "median_nonzero_path_mm", "q90_path_mm", "q95_path_mm", "path_std_mm",
+    )
     maps = {}
     for geometry in GEOMETRIES:
         sample_all = np.concatenate(all_paths[geometry])[inside][order]
-        means = np.full((NX, NY), np.nan)
-        zero_fraction = np.full((NX, NY), np.nan)
+        metric_arrays = {
+            metric: np.full((NX, NY), np.nan, dtype=float)
+            for metric in cad_metric_names
+        }
         counts = np.zeros((NX, NY), dtype=int)
         for start, end in zip(starts, ends):
             i, j = divmod(int(sorted_flat[start]), NY)
@@ -235,13 +241,16 @@ def build_geometry_path_maps(npz_paths: Iterable[Path], min_cell_rays: int) -> t
             if not np.all(np.isfinite(sample)) or np.any(sample < -1e-9):
                 raise ValueError(f"{geometry}: invalid CAD path values in cell {(i, j)}")
             sample = np.maximum(sample, 0.0)
-            means[i, j] = float(np.mean(sample))
-            zero_fraction[i, j] = float(np.mean(sample <= 1.0e-9))
-        maps[geometry] = {
-            "mean_path_mm": means,
-            "zero_path_fraction": zero_fraction,
-            "ray_counts": counts,
-        }
+            nonzero = sample[sample > 1.0e-9]
+            metric_arrays["mean_path_mm"][i, j] = float(np.mean(sample))
+            metric_arrays["zero_path_fraction"][i, j] = float(np.mean(sample <= 1.0e-9))
+            metric_arrays["q90_path_mm"][i, j] = float(np.quantile(sample, 0.90))
+            metric_arrays["q95_path_mm"][i, j] = float(np.quantile(sample, 0.95))
+            metric_arrays["path_std_mm"][i, j] = float(np.std(sample, ddof=1)) if n > 1 else 0.0
+            if len(nonzero):
+                metric_arrays["mean_nonzero_path_mm"][i, j] = float(np.mean(nonzero))
+                metric_arrays["median_nonzero_path_mm"][i, j] = float(np.median(nonzero))
+        maps[geometry] = {**metric_arrays, "ray_counts": counts}
 
     audit = {
         "npz_inputs": input_audit,
@@ -265,7 +274,10 @@ def compare_maps(
     target_offset_y_mm: float = 0.0,
 ) -> dict:
     metrics = ("central68_x", "central68_y", "median_radial")
-    cad_metrics = ("mean_path_mm", "zero_path_fraction")
+    cad_metrics = (
+        "mean_path_mm", "zero_path_fraction", "mean_nonzero_path_mm",
+        "median_nonzero_path_mm", "q90_path_mm", "q95_path_mm", "path_std_mm",
+    )
     results = {}
     input_audit = {}
     for geometry in GEOMETRIES:
@@ -351,7 +363,7 @@ def compare_maps(
         "results": results,
         "interpretation_limits": [
             "Hit data are Geant4 simulation, not real beamline measurements.",
-            "CAD maps are generated independently and used only after hit-only reconstruction; no path/truth values enter detector observables.",
+            "CAD path-distribution descriptors are generated independently and used only after hit-only reconstruction; no path/truth values enter detector observables.",
             "Spatial cells are not independent observations. Correlations are descriptive; no naive cell-wise p-values or causal claims are made.",
             "The result applies only to the simulated beam profile, alignment, energy, tracker and sample model that produced the inputs.",
             "The Stage-B independent four-class validation failure is unchanged; this is not classifier validation or classification accuracy.",
@@ -394,8 +406,8 @@ def main() -> None:
     print(json.dumps({
         geometry: {
             metric: {
-                "mean_path": report["results"][geometry]["mean_path_mm"][metric]["pooled_seed_average_target_minus_empty"],
-                "zero_fraction": report["results"][geometry]["zero_path_fraction"][metric]["pooled_seed_average_target_minus_empty"],
+                cad_metric: report["results"][geometry][cad_metric][metric]["pooled_seed_average_target_minus_empty"]
+                for cad_metric in ("mean_path_mm", "zero_path_fraction", "mean_nonzero_path_mm", "median_nonzero_path_mm", "q90_path_mm", "q95_path_mm", "path_std_mm")
             }
             for metric in ("central68_x", "central68_y", "median_radial")
         }
