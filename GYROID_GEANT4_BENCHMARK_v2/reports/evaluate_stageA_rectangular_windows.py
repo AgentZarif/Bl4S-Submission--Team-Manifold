@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""Stage-A rectangular active-area crop diagnostics.
+"""Rectangular active-area crop diagnostics with run-metadata validation.
 
-Reads raw target/empty hit CSVs from an extracted Stage-A artifact. Uses only
-six tracker x/y hits; ignores truth and Geant4 target_path_mm. Reconstructs
-once in the largest 16x8 mm crop, then evaluates centred rectangular windows.
-
-This is retrospective window-crop analysis of the 2.5 GeV/c Stage-A uniform-
-disk simulation. It is NOT ELSA beam re-transport or final validation.
+Reads raw target/empty hit CSVs and their run_metadata.json files. Uses only
+six tracker x/y hits for reconstruction; ignores truth and target_path_mm.
+Beam, energy, detector and material configuration are read from metadata.
+This is retrospective post-processing, not beam re-transport or final validation.
 """
 from __future__ import annotations
-import argparse, csv, json
+import argparse, csv, json, hashlib
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
@@ -20,7 +18,93 @@ Z=np.array([-75.,-50.,-25.,25.,50.,75.])
 METRICS=("median_dx_mrad","median_dy_mrad","central68_halfwidth_x_mrad",
          "central68_halfwidth_y_mrad","mad_scale_x_mrad","mad_scale_y_mrad",
          "median_radial_mrad")
-WINDOWS=((8.,4.),(5.,4.),(4.,4.),(3.,3.),(8.,3.),(8.,2.))
+WINDOWS=((8.,4.),(5.,4.),(4.,4.),(3.,3.),(8.,2.))
+CONFIG_KEYS=(
+    "geant4_version_number", "em_option", "generated_events_requested",
+    "momentum_GeV_c", "material_mode", "material_model",
+    "material_density_g_cm3", "material_radiation_length_mm",
+    "material_radiation_length_g_cm2", "beam_profile", "beam_sigma_x_mm",
+    "beam_sigma_y_mm", "beam_divergence_x_mrad_rms",
+    "beam_divergence_y_mrad_rms", "tracker_active_size_x_mm",
+    "tracker_active_size_y_mm", "tracker_plane_z_mm",
+    "tracker_plane_thickness_um", "hit_coordinate_smearing_um",
+    "pla_model", "pla_density_g_cm3", "pla_radiation_length_mm",
+)
+
+
+def sha256_file(path:Path):
+    digest=hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda:handle.read(1024*1024),b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def inspect_run_metadata(results_dir:Path,seeds):
+    """Verify one consistent configuration across every target and empty run."""
+    records=[]
+    reference=None
+    for seed in seeds:
+        expected=[("empty","empty")]
+        expected.extend((geometry,geometry) for geometry in GEOMS)
+        for directory_name,expected_geometry in expected:
+            if expected_geometry=="empty":
+                run_dir=results_dir/"empty"/f"seed-{seed}"
+            else:
+                run_dir=results_dir/"targets"/directory_name/f"seed-{seed}"
+            metadata_path=run_dir/"run_metadata.json"
+            if not metadata_path.is_file():
+                raise FileNotFoundError(f"Missing run metadata: {metadata_path}")
+            metadata=json.loads(metadata_path.read_text(encoding="utf-8"))
+            if int(metadata.get("seed",-1))!=int(seed):
+                raise ValueError(
+                    f"{metadata_path}: seed {metadata.get('seed')} does not match requested {seed}"
+                )
+            if metadata.get("geometry")!=expected_geometry:
+                raise ValueError(
+                    f"{metadata_path}: geometry {metadata.get('geometry')} does not match {expected_geometry}"
+                )
+            missing=[key for key in CONFIG_KEYS if key not in metadata]
+            if missing:
+                raise ValueError(f"{metadata_path}: missing configuration keys {missing}")
+            signature={key:metadata[key] for key in CONFIG_KEYS}
+            if reference is None:
+                reference=signature
+            else:
+                differences=[key for key in CONFIG_KEYS if signature[key]!=reference[key]]
+                if differences:
+                    raise ValueError(
+                        f"Inconsistent run configuration in {metadata_path}: {differences}"
+                    )
+            records.append({
+                "file":str(metadata_path),
+                "sha256":sha256_file(metadata_path),
+                "seed":int(seed),
+                "geometry":expected_geometry,
+                "stl_path":metadata.get("stl_path"),
+            })
+
+    return {
+        "configuration":reference,
+        "all_runs_match_configuration":True,
+        "metadata_file_count":len(records),
+        "metadata_files":records,
+    }
+
+
+def describe_configuration(configuration):
+    momentum=float(configuration["momentum_GeV_c"])
+    profile=str(configuration["beam_profile"])
+    option=int(configuration["em_option"])
+    material=str(configuration["material_model"])
+    return (
+        f"Retrospective rectangular-window crops of {momentum:g} GeV/c "
+        f"{profile} Geant4 simulations using EM Option {option} and material "
+        f"model {material}. Existing hit files only; no particle re-transport. "
+        "Not a physical beamline measurement or independent final validation."
+    )
+
+
 
 
 def slope(z,y):
@@ -157,19 +241,26 @@ def main():
     p.add_argument("--seeds",type=int,nargs="+",default=list(SEEDS))
     a=p.parse_args()
     SEEDS=tuple(a.seeds)
+    metadata_audit=inspect_run_metadata(a.results_dir,SEEDS)
+    configuration=metadata_audit["configuration"]
     targets,empty={},{}
     for s in SEEDS:
         empty[s]=read_reconstruct(a.results_dir/"empty"/f"seed-{s}"/"hits_empty.csv")
         for g in GEOMS:
             targets[(g,s)]=read_reconstruct(a.results_dir/"targets"/g/f"seed-{s}"/"hits_target.csv")
-    report={"schema_version":"stageA-rectangular-window-diagnostic-1.0",
-        "purpose":"Retrospective crops of Stage-A 2.5 GeV/c uniform-disk PLA data; not ELSA beam re-transport or a facility simulation.",
+    tracker_x=float(configuration["tracker_active_size_x_mm"])
+    tracker_y=float(configuration["tracker_active_size_y_mm"])
+    report={"schema_version":"rectangular-window-diagnostic-2.0",
+        "purpose":describe_configuration(configuration),
+        "simulation_configuration":configuration,
+        "run_metadata_audit":metadata_audit,
         "seeds":list(SEEDS),"geometries":list(GEOMS),"bin_width_mm":a.bin_width_mm,
         "features":list(METRICS),"holdout_unit":"entire seed group across all four geometries",
         "forbidden_inputs":["truth_*","target_path_mm","target identity","seed identity as feature"],
-        "ELSA_geometry":{"ANEMONE_active_area_mm":[20,10],"gyroid_sample_xy_mm":[16,16],
-            "candidate_16x8_window_margins_to_telescope_mm":[2,1],
-            "beam_profile_warning":"A crop fitting the telescope does not prove that ELSA can supply the required spatial profile or that the beam illuminates every cell with adequate uniformity."},
+        "detector_geometry":{"tracker_active_area_mm":[tracker_x,tracker_y],
+            "gyroid_sample_xy_mm":[16,16],
+            "candidate_16x8_window_margins_to_tracker_mm":[(tracker_x-16)/2,(tracker_y-8)/2],
+            "beam_profile_warning":"A crop fitting the assumed tracker active area does not prove that the facility can supply the required spatial profile or that the beam illuminates every cell with adequate uniformity."},
         "windows":[]}
     for hx,hy in WINDOWS:
         tt,ee={},{}
