@@ -205,6 +205,7 @@ jobs:
           path: |
             GYROID_GEANT4_BENCHMARK_v2/results/robustness/**/*.csv
             GYROID_GEANT4_BENCHMARK_v2/results/robustness/**/*.json
+            GYROID_GEANT4_BENCHMARK_v2/results/robustness/**/*.npz
             GYROID_GEANT4_BENCHMARK_v2/results/robustness/**/*.log
           if-no-files-found: warn
           retention-days: 90
