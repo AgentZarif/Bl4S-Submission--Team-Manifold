@@ -13,6 +13,7 @@ from evaluate_stageA_rectangular_windows import (
     WINDOWS,
     describe_configuration,
     inspect_run_metadata,
+    read_reconstruct,
     select_windows,
 )
 
@@ -117,6 +118,31 @@ class TestRectangularWindowMetadata(unittest.TestCase):
             missing.unlink()
             with self.assertRaises(FileNotFoundError):
                 inspect_run_metadata(root, (101, 102, 103))
+
+
+    def test_target_offset_registration_happens_before_largest_window_cut(self):
+        import csv
+        with tempfile.TemporaryDirectory() as directory:
+            hit_path = Path(directory) / "hits.csv"
+            with hit_path.open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.writer(handle)
+                writer.writerow([
+                    "event", "plane", "x_mm", "y_mm", "target_path_mm",
+                    "truth_tx_mrad", "truth_ty_mrad", "truth_kinetic_GeV",
+                ])
+                for plane in range(6):
+                    writer.writerow([
+                        0, plane, 8.2, 0.1,
+                        "DO_NOT_READ", "DO_NOT_READ", "DO_NOT_READ", "DO_NOT_READ",
+                    ])
+            unregistered = read_reconstruct(hit_path)
+            registered = read_reconstruct(
+                hit_path, offset_x_mm=0.5, offset_y_mm=-0.25
+            )
+            self.assertEqual(unregistered.shape, (0, 4))
+            self.assertEqual(registered.shape, (1, 4))
+            self.assertAlmostEqual(registered[0, 0], 7.7, places=8)
+            self.assertAlmostEqual(registered[0, 1], 0.35, places=8)
 
     def test_description_uses_actual_metadata(self):
         report = describe_configuration(base_configuration(momentum=2.9))
