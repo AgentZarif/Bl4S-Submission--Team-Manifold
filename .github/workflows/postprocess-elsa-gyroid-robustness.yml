@@ -1,0 +1,221 @@
+name: Post-process ELSA gyroid robustness data
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed ELSA robustness workflow run ID"
+        required: true
+        default: "47980121450"
+        type: string
+  workflow_run:
+    workflows:
+      - "ELSA gyroid detector robustness study"
+    types:
+      - completed
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  postprocess:
+    if: ${{{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash -el {0}
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    env:
+      SOURCE_RUN_ID: ${{{ github.event.workflow_run.id || inputs.source_run_id }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install VTK and NumPy for geometry-only post-processing
+        run: python -m pip install --upgrade pip numpy vtk
+
+      - name: Download completed Geant4 robustness artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: elsa-gyroid-detector-robustness
+          github-token: ${{{ secrets.GITHUB_TOKEN }
+          repository: ${{{ github.repository }
+          run-id: ${{{ github.event.workflow_run.id || inputs.source_run_id }
+          path: GYROID_GEANT4_BENCHMARK_v2/data/robustness
+
+      - name: Verify source hit datasets and scenario metadata
+        run: |
+          set -euo pipefail
+          SEEDS=(202612401 202612402 202612403)
+          SCENARIOS=(nominal offset_xm05 offset_xp05 offset_ym05 offset_yp05 narrow wide)
+          GEOMETRIES=(network4 network8 sheet4 sheet8)
+          for scenario in ${SCENARIOS[@]}; do
+            for seed in ${SEEDS[@]}; do
+              test -s "data/robustness/$scenario/empty/seed-$seed/hits_empty.csv"
+              test -s "data/robustness/$scenario/empty/seed-$seed/run_metadata.json"
+              for geometry in ${GEOMETRIES[@]}; do
+                test -s "data/robustness/$scenario/targets/$geometry/seed-$seed/hits_target.csv"
+                test -s "data/robustness/$scenario/targets/$geometry/seed-$seed/run_metadata.json"
+              done
+            done
+          done
+          echo "Verified seven scenarios, three seeds, four target classes and matched empty files."
+
+      - name: Generate independent CAD path maps and fixed-window detector reports
+        run: |
+          set -euo pipefail
+          SEEDS=(202612401 202612402 202612403)
+          SCENARIOS=(nominal offset_xm05 offset_xp05 offset_ym05 offset_yp05 narrow wide)
+          for scenario in ${SCENARIOS[@]}; do
+            case "$scenario" in
+              nominal)
+                sx=4.0; sy=2.0; dx=0.5; dy=0.2; ox=0.0; oy=0.0 ;;
+              offset_xm05)
+                sx=4.0; sy=2.0; dx=0.5; dy=0.2; ox=-0.5; oy=0.0 ;;
+              offset_xp05)
+                sx=4.0; sy=2.0; dx=0.5; dy=0.2; ox=0.5; oy=0.0 ;;
+              offset_ym05)
+                sx=4.0; sy=2.0; dx=0.5; dy=0.2; ox=0.0; oy=-0.5 ;;
+              offset_yp05)
+                sx=4.0; sy=2.0; dx=0.5; dy=0.2; ox=0.0; oy=0.5 ;;
+              narrow)
+                sx=2.5; sy=1.5; dx=0.25; dy=0.10; ox=0.0; oy=0.0 ;;
+              wide)
+                sx=6.0; sy=4.0; dx=1.0; dy=0.60; ox=0.0; oy=0.0 ;;
+            esac
+
+            OUT="results/postprocessing/$scenario"
+            mkdir -p "$OUT"
+
+            python analysis/geometry_material_budget.py \
+              --geometry-dir geometry \
+              --mesh-audit data/robustness/original_mesh_audit.json \
+              --rays 20000 \
+              --seed 202612850 \
+              --profile elsa_gaussian \
+              --sigma-x-mm "$sx" --sigma-y-mm "$sy" \
+              --divergence-x-mrad "$dx" --divergence-y-mrad "$dy" \
+              --target-offset-x-mm "$ox" --target-offset-y-mm "$oy" \
+              --bins 16 --min-cell-rays 20 \
+              --output "$OUT/cad_geometry_path_budget.json" \
+              --ray-data-npz "$OUT/cad_ray_data.npz"
+
+            python postprocessing/compare_detector_scattering_path_maps.py \
+              --hits-root "data/robustness/$scenario" \
+              --geometry-npz "$OUT/cad_ray_data.npz" \
+              --seeds ${SEEDS[@]} \
+              --min-cell-tracks 5 \
+              --min-cell-rays 20 \
+              --min-seeds-per-cell 2 \
+              --output "$OUT/detector_cad_descriptor_correlations.json"
+
+            python reports/evaluate_stageA_rectangular_windows.py \
+              --results-dir "data/robustness/$scenario" \
+              --seeds ${SEEDS[@]} \
+              --bin-width-mm 1.0 \
+              --min-cell-tracks 5 \
+              --window-hx 8.0 --window-hy 3.0 \
+              --target-offset-x-mm "$ox" \
+              --target-offset-y-mm "$oy" \
+              --output "$OUT/locked_16x6_window_template_cv.json"
+          done
+
+      - name: Build cross-scenario robustness summary
+        run: |
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+
+          root = Path("results/postprocessing")
+          scenarios = (
+              "nominal", "offset_xm05", "offset_xp05", "offset_ym05",
+              "offset_yp05", "narrow", "wide",
+          )
+          rows = []
+          for scenario in scenarios:
+              base = root / scenario
+              corr = json.loads((base / "detector_cad_descriptor_correlations.json").read_text())
+              window = json.loads((base / "locked_16x6_window_template_cv.json").read_text())
+              result = window["windows"][0]["classification"]
+              tm = result["target_minus_empty"]
+              to = result["target_only"]
+              classifier = {
+                  "target_minus_empty_correct": tm["correct"],
+                  "target_minus_empty_total": tm["total"],
+                  "target_minus_empty_accuracy": tm["accuracy"],
+                  "target_minus_empty_balanced_accuracy": tm["balanced_accuracy"],
+                  "target_minus_empty_sheet4_recall": tm["per_class_recall"]["sheet4"],
+                  "target_only_correct": to["correct"],
+                  "target_only_total": to["total"],
+                  "target_only_accuracy": to["accuracy"],
+                  "target_only_balanced_accuracy": to["balanced_accuracy"],
+                  "target_only_sheet4_recall": to["per_class_recall"]["sheet4"],
+              }
+              for geometry, groups in corr["results"].items():
+                  for detector_metric in ("central68_x", "central68_y", "median_radial"):
+                      mean_path = groups["mean_path_mm"][detector_metric]["pooled_seed_average_target_minus_empty"]
+                      zero_frac = groups["zero_path_fraction"][detector_metric]["pooled_seed_average_target_minus_empty"]
+                      q95 = groups["q95_path_mm"][detector_metric]["pooled_seed_average_target_minus_empty"]
+                      rows.append({
+                          "scenario": scenario,
+                          "geometry": geometry,
+                          "detector_metric": detector_metric,
+                          "mean_path_pearson_r": mean_path["pearson_r"],
+                          "zero_path_fraction_pearson_r": zero_frac["pearson_r"],
+                          "q95_path_pearson_r": q95["pearson_r"],
+                          "valid_cells": mean_path["n_cells"],
+                          **classifier,
+                      })
+
+          out = root / "cross_scenario_locked_16x6_summary.csv"
+          with out.open("w", newline="", encoding="utf-8") as handle:
+              writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+              writer.writeheader()
+              writer.writerows(rows)
+          (root / "cross_scenario_locked_16x6_summary.json").write_text(
+              json.dumps(rows, indent=2) + "\n", encoding="utf-8"
+          )
+          print("Wrote", out, "rows=", len(rows))
+          PY
+
+      - name: Record source run and analysis protocol
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = {
+              "source_workflow_run_id": int(os.environ["SOURCE_RUN_ID"]),
+              "source_artifact": "elsa-gyroid-detector-robustness",
+              "source_seed_groups": [202612401, 202612402, 202612403],
+              "scenario_count": 7,
+              "geometries": ["network4", "network8", "sheet4", "sheet8"],
+              "locked_window_mm": {"x": [-8, 8], "y": [-3, 3]},
+              "bin_width_mm": 1.0,
+              "target_relative_registration_applied_before_window_cut": True,
+              "cad_map_seed": 202612850,
+              "cad_rays_per_scenario": 20000,
+              "cad_classifier_truth_used": False,
+              "classifier_status": "exploratory three-seed leave-one-seed-group-out diagnostic; not independent validation",
+              "stageB_gate_status": "failed; sealed final-test seeds untouched",
+              "stageC_fresh_validation_dispatched": False,
+          }
+          Path("results/postprocessing/source_and_protocol.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Upload compact post-processing reports only
+        uses: actions/upload-artifact@v4
+        with:
+          name: elsa-gyroid-robustness-postprocessing
+          path: |
+            GYROID_GEANT4_BENCHMARK_v2/results/postprocessing/**/*.json
+            GYROID_GEANT4_BENCHMARK_v2/results/postprocessing/**/*.csv
+          if-no-files-found: error
+          retention-days: 90
