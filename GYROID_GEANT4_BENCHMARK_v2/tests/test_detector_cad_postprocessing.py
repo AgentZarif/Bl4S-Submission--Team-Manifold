@@ -60,8 +60,10 @@ class TestDetectorCadPostprocessing(unittest.TestCase):
                     dx = 0.002 * z if plane >= 3 else 0.0
                     writer.writerow([0, plane, dx, 0.0, "NOT_READ", "NOT_READ", "NOT_READ", "NOT_READ"])
 
-            tracks, audit = read_hit_only_tracks(path)
+            tracks, audit = read_hit_only_tracks(path, target_offset_x_mm=0.5, target_offset_y_mm=-0.25)
             self.assertEqual(tracks.shape, (1, 4))
+            self.assertAlmostEqual(tracks[0, 0], -0.5, places=8)
+            self.assertAlmostEqual(tracks[0, 1], 0.25, places=8)
             self.assertAlmostEqual(tracks[0, 2], 2.0, places=8)
             self.assertEqual(audit["reconstruction_columns_used"], [
                 "event", "plane", "x_mm", "y_mm"
