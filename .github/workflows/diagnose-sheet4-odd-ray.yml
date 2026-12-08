@@ -1,0 +1,38 @@
+name: Diagnose sheet-4 odd CAD ray
+
+on:
+  push:
+    paths:
+      - ".github/workflows/diagnose-sheet4-odd-ray.yml"
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/diagnose_odd_surface_intersection.py"
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash -el {0}
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: GYROID_GEANT4_BENCHMARK_v2/environment.yml
+          cache-environment: true
+      - name: Diagnose the archived narrow-beam CAD ray
+        run: |
+          python analysis/diagnose_odd_surface_intersection.py \
+            --geometry-dir geometry \
+            --seed 202612850 \
+            --rays 20000 \
+            --ray-index 4798 \
+            --sigma-x-mm 2.5 --sigma-y-mm 1.5 \
+            --divergence-x-mrad 0.25 --divergence-y-mrad 0.10 \
+            --output results/odd_ray_diagnostic.json
+      - name: Upload diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheet4-odd-ray-diagnostic
+          path: GYROID_GEANT4_BENCHMARK_v2/results/odd_ray_diagnostic.json
+          retention-days: 90
