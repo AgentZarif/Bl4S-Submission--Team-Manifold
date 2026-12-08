@@ -289,7 +289,7 @@ def main():
         "forbidden_inputs":["truth_*","target_path_mm","target identity","seed identity as feature"],
         "detector_geometry":{"tracker_active_area_mm":[tracker_x,tracker_y],
             "gyroid_sample_xy_mm":[16,16],
-            "candidate_16x8_window_margins_to_tracker_mm":[(tracker_x-16)/2,(tracker_y-8)/2],
+            "analysis_window_margins_to_tracker_mm":{f"{2*hx:g}x{2*hy:g}mm":[(tracker_x-2*hx)/2,(tracker_y-2*hy)/2] for hx,hy in WINDOWS},
             "beam_profile_warning":"A crop fitting the assumed tracker active area does not prove that the facility can supply the required spatial profile or that the beam illuminates every cell with adequate uniformity."},
         "windows":[]}
     for hx,hy in WINDOWS:
