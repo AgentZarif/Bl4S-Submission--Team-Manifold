@@ -384,8 +384,21 @@ The machine-readable reports and all input metadata/CSV hashes are in:
 
 Full numerical tables and caveats are in [CROSS_ENERGY_DETECTOR_CAD_MAP_COMPARISON_2026-12-08.md](./reports/CROSS_ENERGY_DETECTOR_CAD_MAP_COMPARISON_2026-12-08.md). The 2.9 GeV global-summary report now correctly identifies 2.9 GeV/c, ELSA Gaussian, EM Option 4; this supersedes the earlier mislabeled exploratory summary. This remains cross-energy Geant4 simulation evidence, not physical beam data or independent classifier validation.
 
-## Current outstanding transport campaigns (8 December 2026)
+## Earlier transport status (8 December 2026; superseded by the late update below)
 
 The main seven-condition robustness campaign [47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450) remains in its target-simulation step; no failure has been reported, but no result artifact is available yet. Three pilot reruns inadvertently started while the old push trigger was active (runs [47983281907](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983281907), [47983325692](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983325692), and [47983395161](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983395161)) remain in their Gaussian-beam target-simulation stages. The standard Geant4 smoke run [47983354360](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983354360) has completed successfully.
 
 The ELSA pilot and Geant4 smoke workflows are now manual-dispatch only, so ordinary source changes will not launch more transport campaigns. The connected GitHub Actions interface does not expose run cancellation; the already-started duplicate runs have not been cancelled. No Stage-C fresh validation has been launched and no sealed final-test seeds have been accessed.
+
+
+## Late Actions status correction and robustness audit (8 December 2026)
+
+The three previously duplicated ELSA pilot reruns [47983281907](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983281907), [47983325692](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983325692), and [47983395161](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983395161) have all completed successfully. The Geant4 smoke run [47983354360](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983354360) also completed successfully. These runs are not the seven-condition robustness campaign.
+
+The main seven-condition robustness campaign [47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450) has now **completed with failure**. Geant4 target-hit data were generated for the nominal condition, all four known ±0.5 mm target-offset conditions, and all four target geometries in the narrow-beam condition. The independent CAD path analysis then stopped in the narrow condition because one sheet-4 CAD ray (20,000-ray sample index 4798; seed 202612850) produced an odd number of unique surface intersections. The fail-fast check was preserved; no ray was silently removed. The wide-beam empty references exist, but wide-beam target simulations were not started.
+
+Five conditions (nominal plus four offsets) have complete detector/CAD correlation reports. Across these conditions, pooled mean-path Pearson correlations were +0.827 to +0.919 for network-4, +0.833 to +0.946 for network-8, −0.302 to +0.157 for sheet-4, and +0.380 to +0.657 for sheet-8, across the three detector observables. This preserves the previously observed ordering but is descriptive spatial correspondence, not classification success. The known target offsets were supplied for target-relative registration.
+
+The narrow-beam hit files are archived and could be re-analysed after the ray-intersection issue is audited; this requires no new Geant4 transport. The wide-beam target set remains missing and would require a separate transport run. The completion-triggered post-processing run [47994004569](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47994004569) was skipped.
+
+Full accounting, correlation ranges, limitations and next steps are in [ROBUSTNESS_PARTIAL_RESULTS_AND_FAILURE_AUDIT_2026-12-08.md](./reports/ROBUSTNESS_PARTIAL_RESULTS_AND_FAILURE_AUDIT_2026-12-08.md). Stage-B remains failed; Stage-C and sealed final-test seeds remain untouched.
