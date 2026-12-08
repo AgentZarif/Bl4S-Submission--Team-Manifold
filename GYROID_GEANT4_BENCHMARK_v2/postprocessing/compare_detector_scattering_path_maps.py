@@ -162,59 +162,86 @@ def _correlations(x: np.ndarray, y: np.ndarray) -> dict:
 
 
 def build_geometry_path_maps(npz_paths: Iterable[Path], min_cell_rays: int) -> tuple[dict, dict]:
-    """Combine independent ray samples; map entrance rays to the z=0 cell grid."""
+    """Combine ray samples into target-relative CAD mean-path and void-fraction maps."""
     paths = [Path(path) for path in npz_paths]
     if not paths:
         raise ValueError("At least one --geometry-npz file is required")
     all_x0, all_y0 = [], []
     all_paths = {geometry: [] for geometry in GEOMETRIES}
     input_audit = []
+    offsets = set()
     for path in paths:
         with np.load(path) as data:
             required = {"x_entry_mm", "y_entry_mm", "tx", "ty"}
             required.update(f"path_{geometry}_mm" for geometry in GEOMETRIES)
             if not required.issubset(data.files):
                 raise ValueError(f"{path}: missing NPZ arrays {sorted(required-set(data.files))}")
-            # Beam positions are stored at z=-8 mm; extrapolate straight to z=0.
-            x0 = data["x_entry_mm"] + data["tx"] * 8.0
-            y0 = data["y_entry_mm"] + data["ty"] * 8.0
-            all_x0.append(np.asarray(x0, dtype=float))
-            all_y0.append(np.asarray(y0, dtype=float))
+            if "target_offset_x_mm" in data.files:
+                dx = float(np.ravel(data["target_offset_x_mm"])[0])
+                dy = float(np.ravel(data["target_offset_y_mm"])[0])
+            else:
+                dx = dy = 0.0
+            offsets.add((dx, dy))
+            if "x_target_relative_mm" in data.files:
+                x0 = np.asarray(data["x_target_relative_mm"], dtype=float) + data["tx"] * 8.0
+                y0 = np.asarray(data["y_target_relative_mm"], dtype=float) + data["ty"] * 8.0
+            else:
+                x0 = np.asarray(data["x_entry_mm"] + data["tx"] * 8.0 - dx, dtype=float)
+                y0 = np.asarray(data["y_entry_mm"] + data["ty"] * 8.0 - dy, dtype=float)
+            all_x0.append(x0)
+            all_y0.append(y0)
             for geometry in GEOMETRIES:
                 all_paths[geometry].append(np.asarray(data[f"path_{geometry}_mm"], dtype=float))
         input_audit.append({"file": str(path), "sha256": sha256_file(path)})
 
+    if len(offsets) != 1:
+        raise ValueError(f"Geometry NPZ files contain inconsistent target offsets: {sorted(offsets)}")
+    offset_x, offset_y = next(iter(offsets))
     x0 = np.concatenate(all_x0)
     y0 = np.concatenate(all_y0)
-    ix = np.clip(np.floor(x0 + X_HALF_MM).astype(int), 0, NX - 1)
-    iy = np.clip(np.floor(y0 + Y_HALF_MM).astype(int), 0, NY - 1)
+    inside = (
+        (x0 >= -X_HALF_MM) & (x0 < X_HALF_MM)
+        & (y0 >= -Y_HALF_MM) & (y0 < Y_HALF_MM)
+    )
+    x0, y0 = x0[inside], y0[inside]
+    ix = np.floor(x0 + X_HALF_MM).astype(int)
+    iy = np.floor(y0 + Y_HALF_MM).astype(int)
     flat = ix * NY + iy
     order = np.argsort(flat, kind="mergesort")
     sorted_flat = flat[order]
-    starts = np.r_[0, np.flatnonzero(np.diff(sorted_flat)) + 1]
-    ends = np.r_[starts[1:], len(sorted_flat)]
+    starts = np.r_[0, np.flatnonzero(np.diff(sorted_flat)) + 1] if len(sorted_flat) else np.array([], dtype=int)
+    ends = np.r_[starts[1:], len(sorted_flat)] if len(sorted_flat) else np.array([], dtype=int)
 
     maps = {}
     for geometry in GEOMETRIES:
-        p = np.concatenate(all_paths[geometry])[order]
+        sample_all = np.concatenate(all_paths[geometry])[inside][order]
         means = np.full((NX, NY), np.nan)
+        zero_fraction = np.full((NX, NY), np.nan)
         counts = np.zeros((NX, NY), dtype=int)
         for start, end in zip(starts, ends):
             i, j = divmod(int(sorted_flat[start]), NY)
             n = int(end - start)
             counts[i, j] = n
-            sample = p[start:end]
+            sample = sample_all[start:end]
             if n < min_cell_rays:
                 continue
             if not np.all(np.isfinite(sample)) or np.any(sample < -1e-9):
                 raise ValueError(f"{geometry}: invalid CAD path values in cell {(i, j)}")
-            means[i, j] = float(np.mean(np.maximum(sample, 0.0)))
-        maps[geometry] = {"mean_path_mm": means, "ray_counts": counts}
+            sample = np.maximum(sample, 0.0)
+            means[i, j] = float(np.mean(sample))
+            zero_fraction[i, j] = float(np.mean(sample <= 1.0e-9))
+        maps[geometry] = {
+            "mean_path_mm": means,
+            "zero_path_fraction": zero_fraction,
+            "ray_counts": counts,
+        }
 
     audit = {
         "npz_inputs": input_audit,
-        "total_common_rays": int(len(x0)),
-        "coordinate": "target entrance ray extrapolated to z=0; centred target frame",
+        "total_common_rays": int(sum(len(v) for v in all_paths["network4"])),
+        "rays_inside_comparison_window": int(len(x0)),
+        "target_offset_mm": {"x": float(offset_x), "y": float(offset_y)},
+        "coordinate": "target-relative entrance ray extrapolated to z=0",
         "bins": {"x": NX, "y": NY, "width_mm": 1.0, "x_range_mm": [-8, 8], "y_range_mm": [-4, 4]},
         "min_rays_per_geometry_cell": int(min_cell_rays),
     }
@@ -227,76 +254,87 @@ def compare_maps(
     geometry_maps: dict,
     min_cell_tracks: int,
     min_seeds_per_cell: int,
+    target_offset_x_mm: float = 0.0,
+    target_offset_y_mm: float = 0.0,
 ) -> dict:
     metrics = ("central68_x", "central68_y", "median_radial")
+    cad_metrics = ("mean_path_mm", "zero_path_fraction")
     results = {}
     input_audit = {}
     for geometry in GEOMETRIES:
         results[geometry] = {}
-        geometry_path = geometry_maps[geometry]["mean_path_mm"]
         geometry_counts = geometry_maps[geometry]["ray_counts"]
-        for metric in metrics:
-            seed_differences = []
-            seed_valid_masks = []
-            seed_results = []
-            for seed in seeds:
-                target_path = hits_root / "targets" / geometry / f"seed-{seed}" / "hits_target.csv"
-                empty_path = hits_root / "empty" / f"seed-{seed}" / "hits_empty.csv"
-                target, target_audit = read_hit_only_tracks(target_path)
-                empty, empty_audit = read_hit_only_tracks(empty_path)
-                input_audit[f"{geometry}:{seed}:target"] = target_audit
-                input_audit[f"{geometry}:{seed}:empty"] = empty_audit
-                target_map, target_counts = detector_metric_map(target, metric, min_cell_tracks)
-                empty_map, empty_counts = detector_metric_map(empty, metric, min_cell_tracks)
-                difference = target_map - empty_map
-                valid = (
-                    np.isfinite(target_map) & np.isfinite(empty_map)
-                    & (target_counts >= min_cell_tracks)
-                    & (empty_counts >= min_cell_tracks)
-                )
-                mask = valid & np.isfinite(geometry_path)
-                seed_results.append({
-                    "seed": int(seed),
-                    **_correlations(difference[mask], geometry_path[mask]),
-                })
-                seed_differences.append(difference)
-                seed_valid_masks.append(valid)
+        for cad_metric in cad_metrics:
+            geometry_map = geometry_maps[geometry][cad_metric]
+            results[geometry][cad_metric] = {}
+            for metric in metrics:
+                seed_differences = []
+                seed_valid_masks = []
+                seed_results = []
+                for seed in seeds:
+                    target_path = hits_root / "targets" / geometry / f"seed-{seed}" / "hits_target.csv"
+                    empty_path = hits_root / "empty" / f"seed-{seed}" / "hits_empty.csv"
+                    target, target_audit = read_hit_only_tracks(target_path)
+                    empty, empty_audit = read_hit_only_tracks(empty_path)
+                    # Re-register both target and empty maps in target coordinates.
+                    target[:, 0] -= target_offset_x_mm
+                    target[:, 1] -= target_offset_y_mm
+                    empty[:, 0] -= target_offset_x_mm
+                    empty[:, 1] -= target_offset_y_mm
+                    input_audit[f"{geometry}:{seed}:target"] = target_audit
+                    input_audit[f"{geometry}:{seed}:empty"] = empty_audit
+                    target_map, target_counts = detector_metric_map(target, metric, min_cell_tracks)
+                    empty_map, empty_counts = detector_metric_map(empty, metric, min_cell_tracks)
+                    difference = target_map - empty_map
+                    valid = (
+                        np.isfinite(target_map) & np.isfinite(empty_map)
+                        & (target_counts >= min_cell_tracks)
+                        & (empty_counts >= min_cell_tracks)
+                    )
+                    mask = valid & np.isfinite(geometry_map)
+                    seed_results.append({
+                        "seed": int(seed),
+                        **_correlations(difference[mask], geometry_map[mask]),
+                    })
+                    seed_differences.append(difference)
+                    seed_valid_masks.append(valid)
 
-            stacked = np.stack(seed_differences)
-            valid_stack = np.stack(seed_valid_masks)
-            n_seed_valid = np.sum(valid_stack, axis=0)
-            pooled_detector = np.divide(
-                np.nansum(np.where(valid_stack, stacked, np.nan), axis=0),
-                n_seed_valid,
-                out=np.full((NX, NY), np.nan),
-                where=n_seed_valid > 0,
-            )
-            pooled_mask = (
-                np.isfinite(pooled_detector)
-                & np.isfinite(geometry_path)
-                & (n_seed_valid >= min_seeds_per_cell)
-                & (geometry_counts >= 1)
-            )
-            results[geometry][metric] = {
-                "per_seed_target_minus_empty_correlations": seed_results,
-                "pooled_seed_average_target_minus_empty": _correlations(
-                    pooled_detector[pooled_mask], geometry_path[pooled_mask]
-                ),
-                "pooled_cells_requiring_at_least_n_seeds": int(min_seeds_per_cell),
-            }
+                stacked = np.stack(seed_differences)
+                valid_stack = np.stack(seed_valid_masks)
+                n_seed_valid = np.sum(valid_stack, axis=0)
+                pooled_detector = np.divide(
+                    np.nansum(np.where(valid_stack, stacked, np.nan), axis=0),
+                    n_seed_valid,
+                    out=np.full((NX, NY), np.nan),
+                    where=n_seed_valid > 0,
+                )
+                pooled_mask = (
+                    np.isfinite(pooled_detector)
+                    & np.isfinite(geometry_map)
+                    & (n_seed_valid >= min_seeds_per_cell)
+                    & (geometry_counts >= 1)
+                )
+                results[geometry][cad_metric][metric] = {
+                    "per_seed_target_minus_empty_correlations": seed_results,
+                    "pooled_seed_average_target_minus_empty": _correlations(
+                        pooled_detector[pooled_mask], geometry_map[pooled_mask]
+                    ),
+                    "pooled_cells_requiring_at_least_n_seeds": int(min_seeds_per_cell),
+                }
 
     return {
-        "schema_version": "detector-cad-path-map-correlation-1.0",
+        "schema_version": "detector-cad-path-map-correlation-2.0",
         "purpose": (
-            "Exploratory correlation of detector-only simulated scattering maps "
-            "with independently ray-traced CAD mean-path maps; not a classifier."
+            "Exploratory correlation of hit-only simulated scattering maps with "
+            "independent CAD mean-path and void-fraction maps; not a classifier."
         ),
         "hit_reconstruction": {
             "source_columns_used": ["event", "plane", "x_mm", "y_mm"],
             "explicitly_excluded": ["target_path_mm", "truth_tx_mrad", "truth_ty_mrad", "truth_kinetic_GeV"],
             "tracker_z_mm": PLANE_Z_MM.tolist(),
             "track_direction_change": "downstream fitted slope minus upstream fitted slope, in mrad",
-            "map_coordinate": "upstream fitted line intercept at z=0",
+            "map_coordinate": "upstream fitted line intercept at z=0, shifted into target-relative coordinates",
+            "target_offset_mm": {"x": float(target_offset_x_mm), "y": float(target_offset_y_mm)},
             "map_grid": {"x_bins": NX, "y_bins": NY, "bin_width_mm": 1.0, "x_range_mm": [-8, 8], "y_range_mm": [-4, 4]},
             "detector_minimum_tracks_per_cell": int(min_cell_tracks),
         },
@@ -306,10 +344,10 @@ def compare_maps(
         "hit_csv_audit": input_audit,
         "results": results,
         "interpretation_limits": [
-            "Hit data are Geant4 simulation at the configured 3.2 GeV/c ELSA-like Gaussian beam, not real beamline data.",
-            "CAD path maps are generated independently and used only after detector-map reconstruction for descriptive correlation; no path/truth values enter detector observables.",
+            "Hit data are Geant4 simulation, not real beamline measurements.",
+            "CAD maps are generated independently and used only after hit-only reconstruction; no path/truth values enter detector observables.",
             "Spatial cells are not independent observations. Correlations are descriptive; no naive cell-wise p-values or causal claims are made.",
-            "The analysis uses one beam profile, idealized alignment and the configured tracker geometry. It does not establish robustness to all beam/detector nuisance parameters.",
+            "The result applies only to the simulated beam profile, alignment, energy, tracker and sample model that produced the inputs.",
             "The Stage-B independent four-class validation failure is unchanged; this is not classifier validation or classification accuracy.",
         ],
     }
@@ -326,6 +364,8 @@ def main() -> None:
     parser.add_argument("--min-cell-tracks", type=int, default=5)
     parser.add_argument("--min-cell-rays", type=int, default=20)
     parser.add_argument("--min-seeds-per-cell", type=int, default=2)
+    parser.add_argument("--target-offset-x-mm", type=float, default=None)
+    parser.add_argument("--target-offset-y-mm", type=float, default=None)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.min_seeds_per_cell < 1 or args.min_seeds_per_cell > len(args.seeds):
@@ -334,17 +374,22 @@ def main() -> None:
         args.geometry_npz, args.min_cell_rays
     )
     geometry_maps["__audit__"] = geometry_audit
+    offset = geometry_audit["target_offset_mm"]
+    dx = offset["x"] if args.target_offset_x_mm is None else args.target_offset_x_mm
+    dy = offset["y"] if args.target_offset_y_mm is None else args.target_offset_y_mm
+    if not (np.isclose(dx, offset["x"]) and np.isclose(dy, offset["y"])):
+        raise ValueError("Detector target offsets must match the CAD NPZ target offsets")
     report = compare_maps(
         args.hits_root, args.seeds, geometry_maps,
-        args.min_cell_tracks, args.min_seeds_per_cell,
+        args.min_cell_tracks, args.min_seeds_per_cell, dx, dy,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         geometry: {
             metric: {
-                "pooled": report["results"][geometry][metric]["pooled_seed_average_target_minus_empty"],
-                "per_seed": report["results"][geometry][metric]["per_seed_target_minus_empty_correlations"],
+                "mean_path": report["results"][geometry]["mean_path_mm"][metric]["pooled_seed_average_target_minus_empty"],
+                "zero_fraction": report["results"][geometry]["zero_path_fraction"][metric]["pooled_seed_average_target_minus_empty"],
             }
             for metric in ("central68_x", "central68_y", "median_radial")
         }
