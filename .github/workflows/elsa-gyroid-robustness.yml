@@ -10,6 +10,10 @@ on:
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_detector_cad_postprocessing.py"
       - ".github/workflows/elsa-gyroid-robustness.yml"
 
+concurrency:
+  group: elsa-gyroid-detector-robustness
+  cancel-in-progress: true
+
 jobs:
   detector-robustness:
     runs-on: ubuntu-24.04
@@ -63,6 +67,11 @@ jobs:
           python postprocessing/translate_gyroid_stls.py \
             --input-dir geometry --output-dir results/robustness/stl/offset_yp05 \
             --offset-x-mm 0.0 --offset-y-mm 0.5
+          for scenario in offset_xm05 offset_xp05 offset_ym05 offset_yp05; do
+            python analysis/audit_stls.py \
+              --geometry-dir "results/robustness/stl/$scenario" \
+              --output "results/robustness/stl/$scenario/mesh_audit.json"
+          done
 
       - name: Run beam-matched empty reference samples
         run: |
