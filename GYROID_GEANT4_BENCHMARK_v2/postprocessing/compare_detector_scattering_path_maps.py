@@ -280,42 +280,58 @@ def compare_maps(
     )
     results = {}
     input_audit = {}
+
     for geometry in GEOMETRIES:
-        results[geometry] = {}
+        # Cache the detector-only maps once per seed/geometry/metric. The previous
+        # implementation reread and rehashed each CSV for every CAD descriptor.
+        detector_cache = {metric: {"differences": [], "valid_masks": []}
+                          for metric in metrics}
         geometry_counts = geometry_maps[geometry]["ray_counts"]
+
+        for seed in seeds:
+            target_path = hits_root / "targets" / geometry / f"seed-{seed}" / "hits_target.csv"
+            empty_path = hits_root / "empty" / f"seed-{seed}" / "hits_empty.csv"
+            target_tracks, target_audit = read_hit_only_tracks(
+                target_path, target_offset_x_mm, target_offset_y_mm
+            )
+            empty_tracks, empty_audit = read_hit_only_tracks(
+                empty_path, target_offset_x_mm, target_offset_y_mm
+            )
+            input_audit[f"{geometry}:{seed}:target"] = target_audit
+            input_audit[f"{geometry}:{seed}:empty"] = empty_audit
+
+            for metric in metrics:
+                target_map, target_counts = detector_metric_map(
+                    target_tracks, metric, min_cell_tracks
+                )
+                empty_map, empty_counts = detector_metric_map(
+                    empty_tracks, metric, min_cell_tracks
+                )
+                difference = target_map - empty_map
+                valid = (
+                    np.isfinite(target_map) & np.isfinite(empty_map)
+                    & (target_counts >= min_cell_tracks)
+                    & (empty_counts >= min_cell_tracks)
+                )
+                detector_cache[metric]["differences"].append(difference)
+                detector_cache[metric]["valid_masks"].append(valid)
+
+        results[geometry] = {}
         for cad_metric in cad_metrics:
             geometry_map = geometry_maps[geometry][cad_metric]
             results[geometry][cad_metric] = {}
+
             for metric in metrics:
-                seed_differences = []
-                seed_valid_masks = []
+                seed_differences = detector_cache[metric]["differences"]
+                seed_valid_masks = detector_cache[metric]["valid_masks"]
                 seed_results = []
-                for seed in seeds:
-                    target_path = hits_root / "targets" / geometry / f"seed-{seed}" / "hits_target.csv"
-                    empty_path = hits_root / "empty" / f"seed-{seed}" / "hits_empty.csv"
-                    target, target_audit = read_hit_only_tracks(
-                        target_path, target_offset_x_mm, target_offset_y_mm
-                    )
-                    empty, empty_audit = read_hit_only_tracks(
-                        empty_path, target_offset_x_mm, target_offset_y_mm
-                    )
-                    input_audit[f"{geometry}:{seed}:target"] = target_audit
-                    input_audit[f"{geometry}:{seed}:empty"] = empty_audit
-                    target_map, target_counts = detector_metric_map(target, metric, min_cell_tracks)
-                    empty_map, empty_counts = detector_metric_map(empty, metric, min_cell_tracks)
-                    difference = target_map - empty_map
-                    valid = (
-                        np.isfinite(target_map) & np.isfinite(empty_map)
-                        & (target_counts >= min_cell_tracks)
-                        & (empty_counts >= min_cell_tracks)
-                    )
+
+                for seed, difference, valid in zip(seeds, seed_differences, seed_valid_masks):
                     mask = valid & np.isfinite(geometry_map)
                     seed_results.append({
                         "seed": int(seed),
                         **_correlations(difference[mask], geometry_map[mask]),
                     })
-                    seed_differences.append(difference)
-                    seed_valid_masks.append(valid)
 
                 stacked = np.stack(seed_differences)
                 valid_stack = np.stack(seed_valid_masks)
@@ -355,6 +371,7 @@ def compare_maps(
             "target_offset_mm": {"x": float(target_offset_x_mm), "y": float(target_offset_y_mm)},
             "map_grid": {"x_bins": NX, "y_bins": NY, "bin_width_mm": 1.0, "x_range_mm": [-8, 8], "y_range_mm": [-4, 4]},
             "detector_minimum_tracks_per_cell": int(min_cell_tracks),
+            "hit_csv_files_loaded_once_per_geometry_seed": True,
         },
         "geometry_map": geometry_maps["__audit__"],
         "min_seed_maps_per_pooled_cell": int(min_seeds_per_cell),
