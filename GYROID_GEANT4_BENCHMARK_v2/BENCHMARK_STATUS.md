@@ -311,3 +311,24 @@ Full numerical tables, counts, methods and limitations are in [GLOBAL_HIT_ONLY_A
 ## Validation workflow correction (8 December 2026)
 
 The first smoke run after adding the target-offset test failed because its synthetic fixture had already applied the target y offset while the assertion expected it to be applied a second time. The test expectation was corrected in commit `900ec6e0dcf245ae602f2363b29b21bd3ed16a29`. The subsequent Geant4 smoke workflow [47982281044](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47982281044) passed the full Python regression suite and continued into the Option-4 Geant4 simulation stage. This was a test-fixture correction, not a physics or transport-code failure.
+
+
+## Rectangular-window pilot metadata provenance correction (8 December 2026)
+
+The earlier \`rectangular_window_analysis.json\` purpose field was hard-coded as 2.5 GeV/c uniform-disk Stage-A data. The source ELSA pilot workflow actually ran two separate datasets at 2.9 GeV/c and 3.2 GeV/c, both with the ELSA-like Gaussian profile; the purpose label was therefore wrong for both.
+
+The analysis script \`reports/evaluate_stageA_rectangular_windows.py\` is now schema 2.0. It reads all 15 run_metadata.json files for each five-run-per-seed configuration, verifies seed/geometry identity and consistency of Geant4 version, EM option, momentum, material, beam settings, tracker dimensions and hit smearing, and writes SHA-256 hashes of every metadata and hit CSV file into the report. It no longer hard-codes the energy or beam profile.
+
+The corrected audit ran successfully in [Actions 47983622193](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47983622193), artifact ID 16133247920. Both reports are verified:
+- 2p9 = 2.9 GeV/c, ELSA Gaussian, Geant4 11.4.3 EM Option 4;
+- 3p2 = 3.2 GeV/c, ELSA Gaussian, Geant4 11.4.3 EM Option 4.
+
+The corrected 3.2 GeV report reproduces all six original window confusion matrices and prediction counts exactly. The 2.9 GeV report is now separately and correctly labelled. The original 3.2 GeV 12/12 result in the 16×8 mm window remains a three-seed retrospective leave-one-seed-group-out diagnostic, not independent classifier validation. The six windows were all examined; best-window selection must be treated as exploratory. Stage-B independent validation remains failed (10/12 overall; sheet-4 recall 1/3), the sealed final-test seeds remain untouched and Stage-C fresh validation remains unlaunched.
+
+Full details and both corrected diagnostic tables are in [RECTANGULAR_WINDOW_METADATA_PROVENANCE_AUDIT_2026-12-08.md](./reports/RECTANGULAR_WINDOW_METADATA_PROVENANCE_AUDIT_2026-12-08.md).
+
+## Heavy workflow trigger safeguard (8 December 2026)
+
+The ELSA pilot and Geant4 smoke workflows had broad push filters which caused large simulation jobs to start when the rectangular-window report script and tests were edited. The ELSA pilot and Geant4 smoke workflows have now been changed to manual-dispatch only. This prevents future ordinary source edits from starting additional Geant4 transport campaigns.
+
+Three ELSA pilot reruns were inadvertently triggered by the earlier script-fix commits (runs 47983281907, 47983325692 and 47983395161). The metadata correction used the original archived pilot artifact and did not consume any results from these reruns. Stage-C fresh validation was not launched.
