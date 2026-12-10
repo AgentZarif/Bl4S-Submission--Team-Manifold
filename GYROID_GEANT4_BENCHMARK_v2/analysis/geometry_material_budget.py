@@ -16,6 +16,8 @@ from typing import Any
 
 import numpy as np
 
+INTERSECTION_DEDUP_TOLERANCE_MM = 1.0e-6
+
 GEOMETRIES = {
     "network4": "network_4mm_submission_centered.stl",
     "network8": "network_8mm_submission_centered.stl",
@@ -156,9 +158,19 @@ def straight_ray_path(
     ty: float,
     points: Any | None = None,
     cell_ids: Any | None = None,
+    dedup_tolerance_mm: float = INTERSECTION_DEDUP_TOLERANCE_MM,
 ) -> tuple[float, int]:
-    """Return total in-solid length and number of unique surface intersections."""
+    """Return total in-solid length and number of unique surface intersections.
+
+    VTK reports float-coordinate intersections. The 1 nm default preserves
+    distinct near-coincident crossings in the supplied sheet-4 STL; a 10 nm
+    merge incorrectly collapsed one entry/exit pair in the archived 20k-ray
+    narrow-beam sample. The tolerance remains configurable for regression tests.
+    """
     import vtk
+
+    if not np.isfinite(dedup_tolerance_mm) or dedup_tolerance_mm <= 0:
+        raise ValueError("dedup_tolerance_mm must be finite and positive")
 
     if points is None:
         points = vtk.vtkPoints()
@@ -192,7 +204,7 @@ def straight_ray_path(
     raw = raw[np.argsort(raw[:, 2])]
     unique: list[np.ndarray] = []
     for point in raw:
-        if not unique or np.linalg.norm(point - unique[-1]) > 1.0e-5:
+        if not unique or np.linalg.norm(point - unique[-1]) > dedup_tolerance_mm:
             unique.append(point)
     if len(unique) % 2:
         return float("nan"), len(unique)
@@ -512,6 +524,7 @@ def analyze(
         "schema_version": 1,
         "ray_data_npz": str(ray_data_npz) if ray_data_npz is not None else None,
         "analysis": "common-random-number straight-ray CAD material-path comparison",
+        "intersection_deduplication_tolerance_mm": float(INTERSECTION_DEDUP_TOLERANCE_MM),
         "beam_configuration": config,
         "material_model": {
             "radiation_length_mm_assumed": float(radiation_length_mm),
@@ -532,6 +545,7 @@ def analyze(
             "This is an explanatory geometry audit. target_path_mm and these maps must not be used as classifier inputs or presented as directly measurable experimental observables.",
             "The CAD-volume mean-path reference V/(16 mm x 16 mm) applies only to a uniform, normally incident beam over the full square cross-section; it is not the expected mean for the Gaussian ELSA profile.",
             "The STL mesh audit screens facets, bounds, winding and signed volume but is not a formal proof of watertight edge closure.",
+            "VTK surface intersections are deduplicated at 1e-6 mm; regression evidence shows the prior 1e-5 mm setting merged two distinct, oppositely oriented near-coincident sheet-4 crossings in one archived ray.",
         ],
         "quality_checks": {
             "all_four_geometries_present": len(geometry_results) == 4,
