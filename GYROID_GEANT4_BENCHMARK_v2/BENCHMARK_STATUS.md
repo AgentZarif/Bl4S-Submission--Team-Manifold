@@ -402,3 +402,16 @@ Five conditions (nominal plus four offsets) have complete detector/CAD correlati
 The narrow-beam hit files are archived and could be re-analysed after the ray-intersection issue is audited; this requires no new Geant4 transport. The wide-beam target set remains missing and would require a separate transport run. The completion-triggered post-processing run [47994004569](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47994004569) was skipped.
 
 Full accounting, correlation ranges, limitations and next steps are in [ROBUSTNESS_PARTIAL_RESULTS_AND_FAILURE_AUDIT_2026-12-08.md](./reports/ROBUSTNESS_PARTIAL_RESULTS_AND_FAILURE_AUDIT_2026-12-08.md). Stage-B remains failed; Stage-C and sealed final-test seeds remain untouched.
+
+
+## CAD ray-intersection tolerance correction (10 December 2026)
+
+A follow-up diagnostic identified the exact cause of the narrow-beam CAD path failure in robustness run [47980121450](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/47980121450). In sheet-4 ray index 4798 of the 20,000-ray seed-202612850 narrow-beam CAD ensemble, VTK returned two intersections 2.86 nm apart with opposite face-normal projections along the ray. The old 10 nm deduplication tolerance merged them, causing 17 unique intersections. This is consistent with a near-coincident entry/exit pair, not a Geant4 crash.
+
+A full 20,000-ray scan of all four STLs found zero odd-intersection rays at 1 nm, 0.1 nm and 0.01 nm tolerances. Only sheet-4 had a problem at the old 10 nm tolerance (one odd ray); no raw intersection pairs were collapsed at 1 nm in this sample. The exact-coordinate VTK edge screen found zero boundary and zero non-manifold edge segments on sheet-4, though this is not a formal watertightness proof.
+
+The production CAD-ray deduplication tolerance is now 1e-6 mm. A regression test uses the actual sheet-4 STL and exact failing beam ray: old 1e-5 mm yields 17 intersections/non-finite path; new 1e-6 mm yields 18 intersections/finite positive path. The geometry-analysis regression suite and source-mesh audit passed in Actions runs [48471940039](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48471940039) and [48471945105](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48471945105) (the latter is the run after the regression was added; final action status should be checked before treating either as the final gate).
+
+A six-scenario offline replay [48472030295](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48472030295) is using the archived hit files and the corrected geometry analysis. It includes nominal, four known-offset and narrow-beam conditions. Wide-beam target data remain unavailable because those Geant4 target simulations were not started in the original campaign. This post-processing does not launch Geant4 transport.
+
+The correction is numerical CAD path bookkeeping only; it is not improved classifier accuracy or a Stage-B pass. Stage-B remains failed (10/12 overall, sheet-4 recall 1/3), Stage-C remains unlaunched, and the sealed final-test seed groups remain untouched. Full evidence and limits: [CAD_INTERSECTION_TOLERANCE_AUDIT_2026-12-10.md](./reports/CAD_INTERSECTION_TOLERANCE_AUDIT_2026-12-10.md).
