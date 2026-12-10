@@ -103,6 +103,47 @@ class TestGeometryMaterialBudget(unittest.TestCase):
             self.assertEqual(shifted_crossings, 2)
             self.assertAlmostEqual(shifted_path, 16.0, places=5)
 
+
+    def test_sheet4_archived_narrow_beam_ray_preserves_near_coincident_crossings(self):
+        geometry_dir = Path(__file__).resolve().parents[1] / "geometry"
+        stl_path = geometry_dir / "sheet_4mm_submission_centered.stl"
+        self.assertTrue(stl_path.is_file(), f"Missing regression STL: {stl_path}")
+
+        beam = generate_beam(
+            20000,
+            202612850,
+            profile="elsa_gaussian",
+            sigma_x_mm=2.5,
+            sigma_y_mm=1.5,
+            divergence_x_mrad=0.25,
+            divergence_y_mrad=0.10,
+        )
+        ray_index = 4798
+        locator, _, _mesh = build_locator(stl_path)
+
+        old_path, old_crossings = straight_ray_path(
+            locator,
+            float(beam["x_entry_mm"][ray_index]),
+            float(beam["y_entry_mm"][ray_index]),
+            float(beam["tx"][ray_index]),
+            float(beam["ty"][ray_index]),
+            dedup_tolerance_mm=1.0e-5,
+        )
+        corrected_path, corrected_crossings = straight_ray_path(
+            locator,
+            float(beam["x_entry_mm"][ray_index]),
+            float(beam["y_entry_mm"][ray_index]),
+            float(beam["tx"][ray_index]),
+            float(beam["ty"][ray_index]),
+            dedup_tolerance_mm=1.0e-6,
+        )
+
+        self.assertEqual(old_crossings, 17)
+        self.assertTrue(np.isnan(old_path))
+        self.assertEqual(corrected_crossings, 18)
+        self.assertTrue(np.isfinite(corrected_path))
+        self.assertGreater(corrected_path, 0.0)
+
     def test_spatial_map_counts_only_selected_in_footprint_rays(self):
         result = spatial_map(
             x_mm=np.array([-7.5, -7.5, 7.5, 9.0]),
