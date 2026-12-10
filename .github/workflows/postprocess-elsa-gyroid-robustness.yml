@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   postprocess:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     defaults:
@@ -28,7 +28,7 @@ jobs:
         shell: bash -el {0}
         working-directory: GYROID_GEANT4_BENCHMARK_v2
     env:
-      SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.source_run_id }}
+      SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.source_run_id || '47980121450' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           SEEDS=(202612401 202612402 202612403)
-          SCENARIOS=(nominal offset_xm05 offset_xp05 offset_ym05 offset_yp05 narrow wide)
+          SCENARIOS=(nominal offset_xm05 offset_xp05 offset_ym05 offset_yp05 narrow)
           GEOMETRIES=(network4 network8 sheet4 sheet8)
           for scenario in ${SCENARIOS[@]}; do
             for seed in ${SEEDS[@]}; do
@@ -65,13 +65,17 @@ jobs:
               done
             done
           done
-          echo "Verified seven scenarios, three seeds, four target classes and matched empty files."
+          for seed in ${SEEDS[@]}; do
+            test -s "data/robustness/wide/empty/seed-$seed/hits_empty.csv"
+            test -s "data/robustness/wide/empty/seed-$seed/run_metadata.json"
+          done
+          echo "Verified six complete target scenarios, three seeds, four target classes, matched empties, and wide-beam empty references only."
 
       - name: Generate independent CAD path maps and fixed-window detector reports
         run: |
           set -euo pipefail
           SEEDS=(202612401 202612402 202612403)
-          SCENARIOS=(nominal offset_xm05 offset_xp05 offset_ym05 offset_yp05 narrow wide)
+          SCENARIOS=(nominal offset_xm05 offset_xp05 offset_ym05 offset_yp05 narrow)
           for scenario in ${SCENARIOS[@]}; do
             case "$scenario" in
               nominal)
@@ -135,7 +139,7 @@ jobs:
           root = Path("results/postprocessing")
           scenarios = (
               "nominal", "offset_xm05", "offset_xp05", "offset_ym05",
-              "offset_yp05", "narrow", "wide",
+              "offset_yp05", "narrow",
           )
           rows = []
           for scenario in scenarios:
@@ -193,7 +197,15 @@ jobs:
               "source_workflow_run_id": int(os.environ["SOURCE_RUN_ID"]),
               "source_artifact": "elsa-gyroid-detector-robustness",
               "source_seed_groups": [202612401, 202612402, 202612403],
-              "scenario_count": 7,
+              "scenario_count": 6,
+              "planned_scenario_count": 7,
+              "completed_target_scenarios": [
+                  "nominal", "offset_xm05", "offset_xp05",
+                  "offset_ym05", "offset_yp05", "narrow"
+              ],
+              "omitted_scenarios": ["wide"],
+              "wide_beam_target_data_available": False,
+              "intersection_deduplication_tolerance_mm": 1.0e-6,
               "geometries": ["network4", "network8", "sheet4", "sheet8"],
               "locked_window_mm": {"x": [-8, 8], "y": [-3, 3]},
               "bin_width_mm": 1.0,
