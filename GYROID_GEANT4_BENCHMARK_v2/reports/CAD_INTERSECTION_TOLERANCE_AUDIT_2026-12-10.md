@@ -55,6 +55,17 @@ A regression test uses the actual supplied sheet-4 STL and regenerates ray 4798:
 
 The test ran in the geometry-analysis GitHub Actions workflow with VTK installed and passed. The run also passed the geometry-analysis regression suite and the source-mesh audit.
 
+## Independent follow-up at alignment offsets
+
+A separate geometry-only workflow [48471945105](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48471945105) completed successfully after the correction. It ran the regression suite, audited the original meshes, and generated four target-offset CAD path reports (x−0.5, x+0.5, y−0.5 and y+0.5 mm). Each report used 10,000 common incident rays across all four geometries: 16 geometry/offset combinations total.
+
+All four reports recorded:
+- all four geometries present;
+- no odd-intersection geometries;
+- all path values finite and nonnegative.
+
+The exact regression test was included in the run's successful geometry-analysis regression step. This extends evidence beyond the single narrow-beam ray sample, although it is still a finite collection of geometry-only beam samples and not a proof for every possible ray or mesh.
+
 ## Scope and limits
 
 - This correction changes only the numerical deduplication threshold for CAD line/surface intersections.
