@@ -13,6 +13,12 @@ on:
       - "ELSA gyroid detector robustness study"
     types:
       - completed
+  push:
+    branches:
+      - main
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/geometry_material_budget.py"
+      - ".github/workflows/postprocess-elsa-gyroid-robustness.yml"
 
 permissions:
   actions: read
@@ -46,7 +52,7 @@ jobs:
           name: elsa-gyroid-detector-robustness
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id }}
+          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id || '47980121450' }}
           path: GYROID_GEANT4_BENCHMARK_v2/data/robustness
 
       - name: Verify source hit datasets and scenario metadata
