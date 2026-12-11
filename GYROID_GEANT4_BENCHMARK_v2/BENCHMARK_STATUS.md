@@ -439,7 +439,7 @@ A research-feasibility memo proposes testing whether hit-only spatial MCS maps c
 
 This is a hypothesis, not a demonstrated result or a novelty claim. A targeted literature check confirms prior work on gyroid electronic/acoustic topology, MCS-based electron imaging, and topological descriptors of porous microstructures. The millimetre-scale PLA gyroids in this project are not electronic “superatoms”; that label would conflate distinct physical regimes. The potential contribution, if supported by a broader prior-art review and a controlled test, is the detector-observable relationship to topology-derived descriptors.
 
-The immediate next step is a transport-free CAD topology audit of the four existing STL samples. No STL modification, classifier retraining, new Geant4 transport, or Stage-C validation has been launched. See [topology-informed scattering feasibility memo](./reports/TOPOLOGY_INFORMED_SCATTERING_FEASIBILITY_2026-12-11.md).
+The CAD topology audit is now complete. The leading next research direction is a two-view, worst-case-optimized MCS acquisition design; see [two-view optimized gyroid MCS research plan](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md). No STL modification, classifier retraining, new Geant4 transport, or Stage-C validation has been launched.
 
 
 ## Actual submitted-STL boundary topology audit (11 December 2026)
@@ -460,8 +460,27 @@ The leading research direction is now narrowed from generic "topology-informed s
 
 A CAD-only analysis is being developed for common rays through all four STLs. It records the disjoint material intervals and the geometric Fermi–Eyges-type moments A0 = integral ds, A1 = integral (z_exit−z) ds and A2 = integral (z_exit−z)^2 ds, plus chord count and A0*A2−A1^2. In the small-angle approximation these are geometric analogues of the path-integrated scattering-power moments controlling angular variance, position-angle covariance, and lateral-position variance. Fermi–Eyges theory itself is established and is not claimed as novel. The hypothesis is the application-specific test of whether these longitudinal/chord fingerprints have incremental explanatory value for detector-only MCS data from finite gyroid architectures.
 
-The offline workflow [gyroid-axial-moment-fingerprints](../.github/workflows/gyroid-axial-moments.yml) uses only the existing four STLs and 20,000 common CAD rays; it is not Geant4 transport and does not read detector truth. Its latest execution is [Actions run 48787197232](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48787197232). Results are not yet recorded here until the job succeeds and its uploaded artifact is inspected.
+The offline workflow [gyroid-axial-moment-fingerprints](../.github/workflows/gyroid-axial-moments.yml) uses only the existing four STLs and 20,000 common CAD rays; it is not Geant4 transport and does not read detector truth. The mean chord counts were 3.680 (network-4), 2.000 (network-8), 6.068 (sheet-4), and 3.106 (sheet-8), despite mean path lengths all lying between 7.63 and 7.72 mm.
 
 Prior art reviewed includes GeV-electron track-based MCS tomography (Jansen & Schütze, 2018, doi:10.1063/1.5005503), the 2024 electronCT work, the 2026 preprint on raw-hit muon tomography with Fermi–Eyges covariance (arXiv:2606.20180), and recent TPMS studies linking topology and transport. Thus neither MCS tomography, raw-hit covariance, Fermi–Eyges moments, nor generic topology-property correlations are claimed as inventions. The prospective contribution is the narrowly scoped gyroid finite-architecture question and its controlled detector-observability test. A systematic novelty review is still needed before submission claims.
 
 No new Geant4 transport or Stage-C validation has been launched. Stage-B remains failed (10/12 overall, sheet-4 recall 1/3); sealed final-test seeds remain untouched; wide-beam target data remain absent.
+
+
+## Hit-only covariance audit (11 December 2026)
+
+The offline comparison workflow [48789871328](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48789871328), artifact ID 16525415615, compared the archived 3.2 GeV/c ELSA-like Geant4 pilot (three detector seed groups) with independent CAD A0/A1/A2 and chord-count maps. The hit reader used only event, plane, x_mm and y_mm; target_path and truth columns were excluded.
+
+Maximum absolute pooled spatial Spearman correlations against A-moment maps were 0.662 (network-4), 0.682 (network-8), 0.148 (sheet-4), and 0.364 (sheet-8). Maximum absolute correlations against chord-count maps were 0.379, 0.213, 0.175, and 0.186, respectively. These descriptive values cover 121–124 spatial cells; cells are dependent and the results are not p-values or classifier performance. Current detector maps do not demonstrate direct measurement of chord count or genus.
+
+## Incidence-angle and minimal two-view CAD design scan (11 December 2026)
+
+The CAD-only workflow [48790794767](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48790794767), artifact ID 16524204599, tested seven sample orientations on 5,000-ray selection and 5,000-ray held-out ensembles. The best single view on both seeds was normal incidence; a single oblique view did not improve the worst-case geometry-pair distance.
+
+The train-selected two-view set was normal incidence plus a +25 degree sample tilt about x. The frozen pair was evaluated on the held-out CAD seed in [workflow 48791499151](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48791499151), artifact ID 16526062234. The minimum of the six heuristic pairwise CAD distances rose from 0.8549 for normal incidence alone to 1.1850 for the two-view set, a 38.6% increase; all six pairwise distances improved by factors of 1.39–1.56.
+
+This is **CAD separability only**, using normalized empirical Wasserstein distances for path length and chord count. It is not MCS scattering, detector accuracy, ROC-AUC, or measured performance. The two-view proposal must now be tested with hit-only Geant4 simulations before any detector-level gain can be claimed.
+
+Full research plan and novelty boundaries: [TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md). Relevant code includes analysis/scan_gyroid_incidence_angles.py and analysis/evaluate_gyroid_view_combinations.py.
+
+**Decision:** retain normal plus +25 degree x-tilt as a frozen CAD candidate for a future detector-level comparison. Do not launch the new Geant4 comparison or Stage-C fresh validation without explicit authorization. The broader novelty review, physical sample/mount feasibility, and facility-specific confirmation remain open. Stage-B remains failed (10/12 overall; sheet-4 recall 1/3), sealed final-test seeds remain untouched, and wide-beam target data remain absent.
