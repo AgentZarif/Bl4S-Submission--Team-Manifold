@@ -10,7 +10,9 @@ Version 0.1.0 development features:
   finite-value and tracker-order validation;
 - one-dimensional empirical Wasserstein path/chord separation metrics;
 - fixed-total-exposure minimax selection of incidence views and track fractions;
-- optional VTK single-ray and batch-beam tracing with strict segment/chord checks;
+- optional VTK single-ray and batch-beam tracing with strict line/segment/chord checks;
+- global and cellwise beam path/chord statistics with occupancy, hit fractions and Monte Carlo sampling errors;
+- a trace-beam CLI that exports spatial CAD path/chord maps and provenance;
 - six-plane hit-only track reconstruction from event, plane, x_mm and y_mm;
 - per-cell position/angle covariance maps and target-minus-empty subtraction;
 - equal-seed map aggregation with shared whole-seed bootstrap resampling;
