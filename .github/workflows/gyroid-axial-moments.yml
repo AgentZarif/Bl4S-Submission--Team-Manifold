@@ -1,0 +1,53 @@
+name: Gyroid axial scattering moment fingerprints
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/gyroid_axial_moment_fingerprint.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_gyroid_axial_moments.py"
+      - ".github/workflows/gyroid-axial-moments.yml"
+  pull_request:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/gyroid_axial_moment_fingerprint.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_gyroid_axial_moments.py"
+      - ".github/workflows/gyroid-axial-moments.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cad-moments:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install geometry-analysis dependencies
+        run: python -m pip install --upgrade numpy scipy vtk
+      - name: Run analytic moment and topology regression tests
+        run: |
+          python -m unittest discover -s tests -p "test_gyroid_axial_moments.py" -v
+          python -m unittest discover -s tests -p "test_topology_audit.py" -v
+      - name: Compute paired CAD axial-moment fingerprints
+        run: |
+          python analysis/gyroid_axial_moment_fingerprint.py \
+            --geometry-dir geometry \
+            --rays-per-seed 10000 \
+            --seeds 202612801 202612802 \
+            --output results/topology/axial_moment_fingerprint.json \
+            --npz results/topology/axial_moment_fingerprint.npz
+      - name: Upload CAD axial-moment fingerprints
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroid-axial-moment-fingerprints
+          path: |
+            GYROID_GEANT4_BENCHMARK_v2/results/topology/axial_moment_fingerprint.json
+            GYROID_GEANT4_BENCHMARK_v2/results/topology/axial_moment_fingerprint.npz
+          if-no-files-found: error
+          retention-days: 90
