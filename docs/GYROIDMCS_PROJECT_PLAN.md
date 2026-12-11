@@ -47,7 +47,7 @@ The current finite-boundary mesh audit found stable closed, connected, consisten
 
 A 20,000-ray CAD study found mean total material paths clustered around 7.63–7.72 mm but markedly different mean chord counts: approximately 3.680, 2.000, 6.068 and 3.106 for network-4, network-8, sheet-4 and sheet-8. This is a geometry-level observation only.
 
-A CAD-only view scan initially suggested that combining normal incidence with a +25° x-axis tilt increased a per-view quadrature score by 38.6%. That score was not normalized to a fixed total track budget. A subsequent allocation-aware reanalysis, using the same total exposure constraint, selected normal incidence with 100% of tracks and assigned zero tracks to the tilted view. A 50/50 normal/+25° split reduced the held-out worst-pair score from 0.8549 to 0.8379 (about 1.98% lower). The earlier 38.6% figure is superseded and is not a valid equal-budget gain. This is CAD-only screening, not detector performance, classifier accuracy or ROC-AUC.
+A CAD-only view scan initially suggested that combining normal incidence with a +25° x-axis tilt increased an unbudgeted quadrature score by 38.6%. That score was not normalized to a fixed total track budget. The corrected allocation-aware analysis selected normal incidence with 100% of tracks and assigned zero tracks to the tilted view. A 50/50 normal/+25° split reduced the held-out worst-pair score from 0.8549 to 0.8379 (about 1.98% lower). The earlier 38.6% figure is superseded and is not a valid equal-budget gain. The library now includes a linear-programming exposure allocator that can discover when extra views do not justify their cost. This is CAD-only screening, not detector performance, classifier accuracy or ROC-AUC.
 
 The archived hit-only covariance analysis showed stronger CAD-moment correspondence for the two network samples than for the sheet samples. In particular, chord-count maps did not show strong detector correspondence. Direct detector observability of genus or chord multiplicity is therefore not established.
 
@@ -129,14 +129,16 @@ The first version will not create empty placeholder modules for future capabilit
 - mesh boundary audit: vertex welding, edge incidence, connected components, Euler characteristic and genus only when mathematically justified;
 - deterministic Gaussian/uniform-disk beam phase-space sampling with explicit tracker acceptance;
 - empirical one-dimensional Wasserstein distance and fixed-budget minimax view/track allocation from precomputed per-view geometry-pair scores;
+- optional VTK ray tracing with explicit material chord intervals and odd-intersection failure handling;
+- evidence-layer-aware provenance records with input and configuration hashes;
 - JSON output with units, input hash and interpretation limits;
 - unit tests for analytic meshes, invalid files, beam reproducibility and view selection.
 
 **Not included in 0.1.0:** Geant4 execution, detector-data classification, a GUI, automatic material inference or claims of validated detector performance.
 
-### 0.2.0 — geometry ray and material-path engine
+### 0.2.0 — expanded geometry ray and material-path engine
 
-- VTK-backed ray tracing as an optional extra;
+- extend the initial optional VTK ray tracer with validated beam-grid tracing and batch APIs;
 - total material path and disjoint chord intervals;
 - axial geometric moments and spatial maps;
 - tolerance/mesh-quality diagnostics;
@@ -270,8 +272,8 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 | Seven-orientation CAD screen | Completed |
 | Fixed-budget CAD view-allocation replay | Completed; normal-only allocation selected |
 | Hit-only covariance comparison on archived simulation | Completed; weak sheet-geometry correspondence |
-| Installable package foundation | In progress |
-| Optional VTK ray engine | Planned |
+| Installable package foundation | In progress; 0.1.0 core and optional VTK integration tests passing |
+| Optional VTK ray engine | Basic single-segment/chord API implemented; batch maps and convergence work remain |
 | Detector-level tilted-view Geant4 comparison | Not run |
 | Stage-B classifier gate | Failed: 10/12 overall; sheet-4 recall 1/3 |
 | Stage-C fresh validation | Not run |
