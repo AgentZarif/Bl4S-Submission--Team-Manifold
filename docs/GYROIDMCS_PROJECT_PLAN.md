@@ -47,7 +47,7 @@ The current finite-boundary mesh audit found stable closed, connected, consisten
 
 A 20,000-ray CAD study found mean total material paths clustered around 7.63–7.72 mm but markedly different mean chord counts: approximately 3.680, 2.000, 6.068 and 3.106 for network-4, network-8, sheet-4 and sheet-8. This is a geometry-level observation only.
 
-A CAD-only view scan selected normal incidence plus a +25° sample tilt about x. A frozen pair evaluated on one independent CAD ray seed increased the heuristic worst-pair path/chord distance from 0.8549 to 1.1850 (38.6%). This is not a detector performance increase, classifier accuracy or ROC-AUC.
+A CAD-only view scan initially suggested that combining normal incidence with a +25° x-axis tilt increased a per-view quadrature score by 38.6%. That score was not normalized to a fixed total track budget. A subsequent allocation-aware reanalysis, using the same total exposure constraint, selected normal incidence with 100% of tracks and assigned zero tracks to the tilted view. A 50/50 normal/+25° split reduced the held-out worst-pair score from 0.8549 to 0.8379 (about 1.98% lower). The earlier 38.6% figure is superseded and is not a valid equal-budget gain. This is CAD-only screening, not detector performance, classifier accuracy or ROC-AUC.
 
 The archived hit-only covariance analysis showed stronger CAD-moment correspondence for the two network samples than for the sheet samples. In particular, chord-count maps did not show strong detector correspondence. Direct detector observability of genus or chord multiplicity is therefore not established.
 
@@ -128,7 +128,7 @@ The first version will not create empty placeholder modules for future capabilit
 - binary STL reader with strict size/count validation;
 - mesh boundary audit: vertex welding, edge incidence, connected components, Euler characteristic and genus only when mathematically justified;
 - deterministic Gaussian/uniform-disk beam phase-space sampling with explicit tracker acceptance;
-- empirical one-dimensional Wasserstein distance and minimax multi-view selection from precomputed per-view geometry-pair scores;
+- empirical one-dimensional Wasserstein distance and fixed-budget minimax view/track allocation from precomputed per-view geometry-pair scores;
 - JSON output with units, input hash and interpretation limits;
 - unit tests for analytic meshes, invalid files, beam reproducibility and view selection.
 
@@ -212,7 +212,7 @@ The leading research question is:
 
 > Under a fixed total particle/track budget, can a geometry-aware, worst-case-optimized minimal set of incidence views improve hit-only GeV-electron MCS identification of a fixed library of finite gyroid architectures compared with a single normal-incidence view?
 
-The current CAD candidate is normal incidence plus a +25° x-axis sample tilt. This pair is a hypothesis to test, not a frozen physical recommendation. Before a detector-level claim:
+The current CAD fixed-budget maximin screen selects normal incidence alone within the seven tested candidate orientations. The +25° x-axis view remains a candidate to investigate only if a richer physical model or alternative task-specific objective justifies it. Before a detector-level claim:
 
 1. Expand the CAD ray study with additional independent seeds and nearby angles.
 2. Confirm the physical mounting and beamline geometry make the view mechanically and operationally feasible.
@@ -268,7 +268,7 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 | Four-STL boundary topology audit | Completed |
 | CAD chord/path and axial-moment analysis | Completed |
 | Seven-orientation CAD screen | Completed |
-| Held-out CAD two-view selection | Completed |
+| Fixed-budget CAD view-allocation replay | Completed; normal-only allocation selected |
 | Hit-only covariance comparison on archived simulation | Completed; weak sheet-geometry correspondence |
 | Installable package foundation | In progress |
 | Optional VTK ray engine | Planned |
