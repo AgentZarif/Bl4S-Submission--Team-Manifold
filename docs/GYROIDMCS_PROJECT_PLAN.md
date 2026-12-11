@@ -130,6 +130,7 @@ The first version will not create empty placeholder modules for future capabilit
 - Wasserstein path/chord distances and fixed-total-exposure minimax view allocation;
 - six-plane hit-only track reconstruction using only event, plane, x_mm and y_mm;
 - per-cell position/angle covariance maps and matched target-minus-empty subtraction;
+- equal-seed map aggregation with shared whole-seed bootstrap intervals;
 - input/configuration provenance with explicit CAD/simulation/measurement labels and hashes;
 - CLI workflows for STL audit, fixed-budget view selection and hit-only target-minus-empty analysis;
 - synthetic regression tests and archived-data/actual-mesh reproduction workflows.
@@ -272,7 +273,7 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 | Seven-orientation CAD screen | Completed |
 | Fixed-budget CAD view-allocation replay | Completed; normal-only allocation selected |
 | Hit-only covariance comparison on archived simulation | Completed; weak sheet-geometry correspondence |
-| GyroidMCS hit-only API reproduction | Completed; 24 archived CSVs, all 24 maps match within 1e-8 (max difference 7.11e-15) |
+| GyroidMCS hit-only API reproduction | Completed; 24 archived CSVs, all 24 maps match within 1e-8 (max difference 7.11e-15); seed-cluster intervals now included |
 | Installable package foundation | In progress; geometry, design, CLI and hit-only modules implemented; CI and archived-data reproduction passing |
 | Optional VTK ray engine | Single-ray and BeamSample batch tracing implemented; 24 deterministic probes per actual mesh pass; ray-map convergence and performance work remain |
 | Detector-level tilted-view Geant4 comparison | Not run |
