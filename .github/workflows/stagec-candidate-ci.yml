@@ -16,6 +16,7 @@ on:
       - "GYROID_GEANT4_BENCHMARK_v2/tests/**"
       - ".github/workflows/stagec-amplitude-aware-validation.yml"
       - ".github/workflows/stagec-candidate-ci.yml"
+      - ".github/workflows/stagec-training-bank-mirror.yml"
 
 permissions:
   contents: read
