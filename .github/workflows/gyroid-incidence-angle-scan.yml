@@ -1,0 +1,51 @@
+name: Gyroid incidence-angle CAD design scan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/scan_gyroid_incidence_angles.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_incidence_angle_scan.py"
+      - ".github/workflows/gyroid-incidence-angle-scan.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cad-angle-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CAD analysis dependencies
+        run: python -m pip install --upgrade numpy vtk
+
+      - name: Run incidence-angle unit tests
+        run: python -m unittest discover -s tests -p "test_incidence_angle_scan.py" -v
+
+      - name: Scan candidate incidence orientations on common CAD rays
+        run: |
+          python analysis/scan_gyroid_incidence_angles.py \
+            --geometry-dir geometry \
+            --rays 5000 \
+            --train-seed 202612801 \
+            --test-seed 202612802 \
+            --angles 0 0 25 0 -25 0 0 25 0 -25 25 25 -25 25 \
+            --output results/orientation/angle_scan.json
+
+      - name: Upload orientation design study
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroid-incidence-angle-design-scan
+          path: GYROID_GEANT4_BENCHMARK_v2/results/orientation/angle_scan.json
+          if-no-files-found: error
+          retention-days: 90
