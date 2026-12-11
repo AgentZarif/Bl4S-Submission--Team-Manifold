@@ -1,0 +1,48 @@
+name: Gyroid STL topology audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/audit_gyroid_topology.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_topology_audit.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/geometry/*.stl"
+      - ".github/workflows/gyroid-topology-audit.yml"
+  pull_request:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/audit_gyroid_topology.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_topology_audit.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/geometry/*.stl"
+      - ".github/workflows/gyroid-topology-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numerical dependencies
+        run: python -m pip install --upgrade numpy scipy
+      - name: Run topology audit regression tests
+        run: python -m unittest discover -s tests -p "test_topology_audit.py" -v
+      - name: Audit all four submitted STL boundary meshes
+        run: |
+          python analysis/audit_gyroid_topology.py \
+            --geometry-dir geometry \
+            --output results/topology/topology_audit.json
+      - name: Upload topology audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroid-stl-topology-audit
+          path: GYROID_GEANT4_BENCHMARK_v2/results/topology/topology_audit.json
+          if-no-files-found: error
+          retention-days: 90
