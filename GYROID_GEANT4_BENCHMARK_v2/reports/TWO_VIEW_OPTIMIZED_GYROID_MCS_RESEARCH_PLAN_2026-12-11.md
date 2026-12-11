@@ -116,7 +116,7 @@ Relevant prior work:
 - Zhao et al., *Raw-Hit Muon Tomography: A Measurement-Domain Formulation for Cosmic-Ray Muon Imaging* (2026), [arXiv:2606.20180](https://arxiv.org/abs/2606.20180), which already develops raw-hit and Fermi–Eyges covariance ideas in a different particle and imaging regime.
 - *Sub-Unit-Cell Logic Governs Transport in TPMS Architectures* (2026), [Advanced Science](https://doi.org/10.1002/advs.202523188), showing that topology-related TPMS descriptors and transport relationships are already an active topic.
 
-**Candidate novelty statement—not yet established:** a geometry-aware, minimax selection of a *minimal pair* of incidence views for distinguishing a fixed library of finite, nominally material-matched gyroid architectures, followed by a blinded detector-level test of whether the CAD-predicted view gain survives multiple scattering, detector response, and alignment/beam nuisances. A broader systematic literature review is required before presenting this as a novelty claim.
+**Candidate contribution—not yet established:** an open, reproducible software workflow that integrates finite-mesh integrity/topology audits, geometry-derived scattering-path descriptors, and fixed-total-exposure maximin allocation for track-based GeV-electron MCS experiments. The current benchmark is a negative design result: under the tested CAD score and seven-angle grid, the exposure allocator selects normal incidence only. A broader systematic literature review and independent detector-level validation are required before making a novelty claim.
 
 ## 7. What must happen before this becomes a strong competition result
 
@@ -142,11 +142,13 @@ A further search found that optimal projection/view selection is already establi
 - *Active View Selection with Perturbed Gaussian Ensemble for Tomographic Reconstruction* (2026) studies active view selection for sparse-view X-ray CT.
 - Track-based GeV-electron MCS tomography already uses projections at varying sample rotation angles; an associated dataset contains 180 scanned angles.
 
-Therefore neither multi-angle acquisition nor optimal view selection is claimed as a new general method. The prospective contribution must be more specific: **a detector-domain, track-based GeV-electron MCS design of a minimal view pair under a fixed total track/exposure budget, with a minimax objective over the hardest finite-gyroid class pair, and validation against beam/registration/detector nuisances using hit-only observables.**
+Therefore neither multi-angle acquisition nor optimal view selection is claimed as a new general method. The current, more defensible software contribution is a reusable, auditable implementation of fixed-budget acquisition design for this MCS setting, with evidence layers and train/held-out separation.
 
-The equal-exposure constraint is important. Two views must not receive twice the total number of electrons and then be compared unfairly with one view. The future detector test should allocate a fixed total event budget between the normal and tilted views, and compare against a normal-only baseline with the same total tracks. The view pair should be chosen on training/design data and evaluated on untouched seed groups. A broader systematic search for MCS-specific sparse-view design and fixed-library geometry classification is still necessary.
+The fixed-budget CAD reanalysis found no present advantage for the extra view: an equal 50/50 normal/+25° split reduced the held-out worst-pair CAD score by about 1.98%, and the optimizer assigned zero exposure to the oblique view. This is a negative design finding, not a failure of the software. It tells the experimenter not to spend additional tracks or mounting time on a view that does not improve the hardest class pair under the current model.
 
-This makes the idea a credible **candidate application-specific contribution**, not a confirmed first. If prior art is found that already combines this MCS regime, fixed-library classification, and equal-budget minimax view design, this novelty claim must be dropped or refined further.
+A future detector-domain experiment may still find a benefit if realistic transport, view-dependent acceptance, or a different explicitly declared task objective changes the information balance. Such a test must use the same total event budget and independent held-out seed groups. A systematic prior-art search for MCS-specific fixed-budget design and fixed-library geometry identification remains necessary.
+
+The software-plus-research contribution is a **candidate application-specific contribution**, not a confirmed first. If prior art already combines the relevant MCS regime, fixed-library classification and fixed-budget design, this novelty claim must be dropped or refined.
 
 ## 10. Fixed-exposure re-evaluation and scientific correction
 
