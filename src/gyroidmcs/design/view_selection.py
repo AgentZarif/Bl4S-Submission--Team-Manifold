@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 from itertools import combinations
+from math import isfinite
 from typing import Iterable
 
 
 def _view_key(row: dict) -> tuple[float, float]:
     try:
-        return float(row["tilt_x_deg"]), float(row["tilt_y_deg"])
+        tilt_x = float(row["tilt_x_deg"])
+        tilt_y = float(row["tilt_y_deg"])
+        if not isfinite(tilt_x) or not isfinite(tilt_y):
+            raise ValueError("view angles must be finite")
+        return tilt_x, tilt_y
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError("each view row needs finite tilt_x_deg and tilt_y_deg") from exc
 
@@ -23,8 +28,8 @@ def _pair_scores(rows: list[dict], selected: tuple[int, ...]) -> dict:
                 value = float(rows[index]["pairwise_separation"][pair]["combined_distance"])
             except (KeyError, TypeError, ValueError) as exc:
                 raise ValueError(f"missing or invalid combined distance for pair {pair}") from exc
-            if value < 0:
-                raise ValueError("pairwise distances cannot be negative")
+            if not isfinite(value) or value < 0:
+                raise ValueError("pairwise distances must be finite and non-negative")
             values.append(value)
         result[pair] = {
             "per_view_distances": values,
@@ -75,6 +80,12 @@ def select_minimax_views(
     test_keys = [_view_key(row) for row in test]
     if train_keys != test_keys:
         raise ValueError("training and held-out orientation grids must match")
+
+    train_seeds = {row.get("seed") for row in train if row.get("seed") is not None}
+    heldout_seeds = {row.get("seed") for row in test if row.get("seed") is not None}
+    if train_seeds and heldout_seeds and train_seeds.intersection(heldout_seeds):
+        raise ValueError("training and held-out seed groups must be disjoint")
+
     if n_views > len(train):
         raise ValueError("n_views exceeds the number of candidate orientations")
 
