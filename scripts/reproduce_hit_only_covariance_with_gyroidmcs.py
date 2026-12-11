@@ -27,6 +27,15 @@ from summarize_global_hit_scattering import inspect_run_metadata  # noqa: E402
 GEOMETRIES = ("network4", "network8", "sheet4", "sheet8")
 SEEDS = (202612211, 202612212, 202612213)
 
+REFERENCE_METRIC_NAMES = {
+    "var_dx_exit_mm2": "var_dxexit_mm2",
+    "cov_dx_exit_dtheta_x_mm_mrad": "cov_dxexit_dtheta_x_mm_mrad",
+    "var_dtheta_x_mrad2": "var_dtheta_x_mrad2",
+    "var_dy_exit_mm2": "var_dyexit_mm2",
+    "cov_dy_exit_dtheta_y_mm_mrad": "cov_dyexit_dtheta_y_mm_mrad",
+    "var_dtheta_y_mrad2": "var_dtheta_y_mrad2",
+}
+
 
 def _average_maps(maps: list[np.ndarray]) -> np.ndarray:
     stack = np.stack(maps, axis=0)
@@ -105,8 +114,9 @@ def reproduce(
         geometry_metrics = {}
         for metric in COVARIANCE_METRICS:
             pooled = _average_maps(per_metric_maps[metric])
+            reference_metric = REFERENCE_METRIC_NAMES[metric]
             ref_values = np.asarray(
-                reference["detector_results"][geometry]["metrics"][metric][
+                reference["detector_results"][geometry]["metrics"][reference_metric][
                     "pooled_detector_map"
                 ],
                 dtype=float,
