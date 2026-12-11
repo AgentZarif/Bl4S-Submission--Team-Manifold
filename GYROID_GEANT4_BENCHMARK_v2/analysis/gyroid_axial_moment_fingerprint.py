@@ -17,10 +17,43 @@ from pathlib import Path
 import numpy as np
 import vtk
 
-from geometry_material_budget import (
-    GEOMETRIES, TARGET_ENTRY_Z_MM, TARGET_EXIT_Z_MM,
-    build_locator, generate_beam, sha256_file,
-)
+GEOMETRIES = {
+    "network4": "network_4mm_submission_centered.stl",
+    "network8": "network_8mm_submission_centered.stl",
+    "sheet4": "sheet_4mm_submission_centered.stl",
+    "sheet8": "sheet_8mm_submission_centered.stl",
+}
+TARGET_ENTRY_Z_MM = -8.0
+TARGET_EXIT_Z_MM = 8.0
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def build_locator(stl_path: Path):
+    """Load the supplied [0,16] mm STL and centre it at z in [-8,8] mm."""
+    reader = vtk.vtkSTLReader()
+    reader.SetFileName(str(stl_path))
+    reader.Update()
+    source = reader.GetOutput()
+    if source.GetNumberOfCells() <= 0:
+        raise ValueError(f"No STL facets read from {stl_path}")
+    transform = vtk.vtkTransform()
+    transform.Translate(0.0, 0.0, -8.0)
+    transform_filter = vtk.vtkTransformPolyDataFilter()
+    transform_filter.SetTransform(transform)
+    transform_filter.SetInputData(source)
+    transform_filter.Update()
+    shifted = transform_filter.GetOutput()
+    locator = vtk.vtkOBBTree()
+    locator.SetDataSet(shifted)
+    locator.BuildLocator()
+    return locator, shifted
 
 DEDUP_TOL_MM = 1.0e-6
 COMPARISON_X = (-8.0, 8.0)
