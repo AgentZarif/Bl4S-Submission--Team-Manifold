@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -118,7 +120,9 @@ def test_seed_aggregation_validates_bootstrap_parameters(kwargs, message):
 
 def test_seed_aggregation_rejects_mismatched_grid_shapes():
     first = make_seed_difference(1.0)
-    second = make_seed_difference(2.0)
-    second.valid_mask = np.ones((3, 2), dtype=bool)
+    second = replace(
+        make_seed_difference(2.0),
+        valid_mask=np.ones((3, 2), dtype=bool),
+    )
     with pytest.raises(ValueError, match="inconsistent valid_mask"):
         aggregate_seed_covariance_differences({"a": first, "b": second})
