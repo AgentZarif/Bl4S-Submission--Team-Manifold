@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from gyroidmcs.geometry.rays import STLRayTracer
+from gyroidmcs.geometry.rays import OddIntersectionError, STLRayTracer
 
 GEOMETRIES = {
     "network4": "network_4mm_submission_centered.stl",
@@ -18,15 +18,16 @@ GEOMETRIES = {
     "sheet8": "sheet_8mm_submission_centered.stl",
 }
 
-# Fixed target-relative vertical line probes in millimetres.
-PROBES_XY_MM = (
-    (0.0, 0.0),
-    (1.0, 0.5),
-    (-1.0, 1.0),
-    (2.0, -1.5),
-    (-2.0, -0.5),
-    (3.0, 1.0),
-)
+# Fixed-seed generic off-axis target-relative vertical line probes in millimetres.
+# Axis-aligned/symmetry-axis rays can run exactly through triangulation seams;
+# those are separately handled by strict odd-intersection diagnostics.
+PROBE_SEED = 20261211
+PROBE_COUNT = 24
+
+
+def generate_probe_positions() -> np.ndarray:
+    rng = np.random.default_rng(PROBE_SEED)
+    return rng.uniform(-6.5, 6.5, size=(PROBE_COUNT, 2))
 
 
 def verify_ray_tracing(geometry_dir: Path) -> dict:
@@ -38,13 +39,18 @@ def verify_ray_tracing(geometry_dir: Path) -> dict:
             centre_mm=(0.0, 0.0, 8.0),
         )
         rays = []
-        for x_mm, y_mm in PROBES_XY_MM:
-            result = tracer.trace_segment(
-                (x_mm, y_mm, -8.001),
-                (x_mm, y_mm, 8.001),
-                locator_tolerance_mm=1.0e-9,
-                dedup_tolerance_mm=1.0e-6,
-            )
+        for x_mm, y_mm in generate_probe_positions():
+            try:
+                result = tracer.trace_segment(
+                    (float(x_mm), float(y_mm), -8.001),
+                    (float(x_mm), float(y_mm), 8.001),
+                    locator_tolerance_mm=1.0e-9,
+                    dedup_tolerance_mm=1.0e-6,
+                )
+            except OddIntersectionError as exc:
+                raise AssertionError(
+                    f"{geometry} ray at ({x_mm:.9f}, {y_mm:.9f}) mm: {exc}"
+                ) from exc
             if not np.isfinite(result.total_path_mm) or result.total_path_mm < 0:
                 raise AssertionError(
                     f"{geometry} at ({x_mm}, {y_mm}): invalid path length"
@@ -58,8 +64,8 @@ def verify_ray_tracing(geometry_dir: Path) -> dict:
 
             rays.append(
                 {
-                    "x_mm": x_mm,
-                    "y_mm": y_mm,
+                    "x_mm": float(x_mm),
+                    "y_mm": float(y_mm),
                     "total_path_mm": result.total_path_mm,
                     "chord_count": result.chord_count,
                     "chord_lengths_mm": result.chord_lengths_mm.tolist(),
@@ -70,6 +76,7 @@ def verify_ray_tracing(geometry_dir: Path) -> dict:
             "file": filename,
             "sha256": tracer.source_sha256,
             "probe_count": len(rays),
+            "probe_seed": PROBE_SEED,
             "probes": rays,
             "all_paths_finite": True,
             "odd_intersection_policy": "raise",
@@ -80,6 +87,8 @@ def verify_ray_tracing(geometry_dir: Path) -> dict:
         "schema": "gyroidmcs-benchmark-ray-probe-1.0",
         "evidence_layer": "cad",
         "geometry_dir": str(geometry_dir),
+        "probe_seed": PROBE_SEED,
+        "probe_count_per_geometry": PROBE_COUNT,
         "geometries": results,
         "interpretation_limits": [
             "These are deterministic straight-ray geometry checks, not Geant4 transport.",
