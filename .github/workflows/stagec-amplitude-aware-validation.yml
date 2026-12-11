@@ -207,6 +207,13 @@ jobs:
             --preflight-run-id "$GITHUB_RUN_ID" \
             --output results/stageC/preflight/preflight_manifest.json
 
+      - name: Preserve selected training-bank artifact identity
+        if: ${{ inputs.phase == 'preflight' }}
+        run: |
+          set -euo pipefail
+          cp results/stageC/provenance/training_bank_source.json \
+            results/stageC/preflight/training_bank_source.json
+
       - name: Verify preflight manifest before fresh simulation
         if: ${{ inputs.phase == 'fresh_validation' }}
         run: |
