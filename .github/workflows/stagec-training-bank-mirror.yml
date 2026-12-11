@@ -28,51 +28,37 @@ jobs:
           environment-file: GYROID_GEANT4_BENCHMARK_v2/environment.yml
           cache-environment: true
 
-      - name: Select the original source or newest valid mirror
+      - name: Paginate Actions artifacts and select canonical source
         id: source
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           set -euo pipefail
-          curl --fail --location --silent --show-error \
-            --header "Accept: application/vnd.github+json" \
-            --header "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+          PAGES="$RUNNER_TEMP/stagec-artifact-pages"
+          mkdir -p "$PAGES"
+
+          PAGE=1
+          while true; do
+            PAGE_JSON="$PAGES/page-$PAGE.json"
+            curl --fail --location --silent --show-error \
+              --header "Accept: application/vnd.github+json" \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&page=$PAGE" \
+              --output "$PAGE_JSON"
+            COUNT=$(python -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("artifacts", [])))' "$PAGE_JSON")
+            if [[ "$COUNT" -lt 100 ]]; then
+              break
+            fi
+            PAGE=$((PAGE + 1))
+          done
+
+          python reports/stagec_artifacts.py combine \
+            --pages-dir "$PAGES" \
             --output "$RUNNER_TEMP/stagec-artifacts.json"
-
-          python - "$RUNNER_TEMP/stagec-artifacts.json" "$GITHUB_OUTPUT" <<'PY'
-          import json, sys
-          from pathlib import Path
-
-          artifacts = json.loads(Path(sys.argv[1]).read_text()).get("artifacts", [])
-          original_id = 15634677038
-          original = next((item for item in artifacts if item.get("id") == original_id), None)
-          if original and not original.get("expired", False):
-              selected = original
-              kind = "original"
-          else:
-              mirrors = [
-                  item for item in artifacts
-                  if item.get("name") == "stagec-pinned-training-bank"
-                  and not item.get("expired", False)
-              ]
-              if not mirrors:
-                  raise SystemExit(
-                      "Original Stage-B artifact has expired and no valid Stage-C mirror exists."
-                  )
-              selected = max(mirrors, key=lambda item: item.get("created_at", ""))
-              kind = "mirror"
-
-          with open(sys.argv[2], "a", encoding="utf-8") as output:
-              output.write(f"artifact_id={selected['id']}\n")
-              output.write(f"source_kind={kind}\n")
-          print(json.dumps({
-              "artifact_id": selected["id"],
-              "artifact_name": selected.get("name"),
-              "source_kind": kind,
-              "expires_at": selected.get("expires_at"),
-          }, indent=2))
-          PY
+          python reports/stagec_artifacts.py select \
+            --input "$RUNNER_TEMP/stagec-artifacts.json" \
+            --mode mirror \
+            --github-output "$GITHUB_OUTPUT"
 
       - name: Download and verify source training bank
         env:
