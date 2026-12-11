@@ -245,7 +245,7 @@ def analyze(
             "normalized_moment_determinant_mm2": [],
         } for geometry in GEOMETRIES
     }
-    all_x, all_y = [], []
+    all_x, all_y, all_tx, all_ty = [], [], [], []
     input_audit = {}
     seed_summaries = {}
 
@@ -262,6 +262,8 @@ def analyze(
         ty = np.asarray(beam["ty"], dtype=float)
         all_x.append(x)
         all_y.append(y)
+        all_tx.append(tx)
+        all_ty.append(ty)
         for geometry, filename in GEOMETRIES.items():
             stl = geometry_dir / filename
             locator, keepalive = build_locator(stl)
@@ -312,6 +314,7 @@ def analyze(
         for geometry, fields in arrays.items()
     }
     x_all, y_all = np.concatenate(all_x), np.concatenate(all_y)
+    tx_all, ty_all = np.concatenate(all_tx), np.concatenate(all_ty)
 
     # Per-ray common-random-number contrasts and spatial maps for each CAD moment.
     summaries = summarize(combined)
@@ -371,7 +374,7 @@ def analyze(
             "The finite supplied STL models are used; results do not directly describe an infinite periodic gyroid.",
         ],
     }
-    return output, combined, x_all, y_all
+    return output, combined, x_all, y_all, tx_all, ty_all
 
 
 def main() -> None:
@@ -382,7 +385,7 @@ def main() -> None:
     parser.add_argument("--rays-per-seed", type=int, default=10000)
     parser.add_argument("--seeds", type=int, nargs="+", default=[202612801, 202612802])
     args = parser.parse_args()
-    result, arrays, x, y = analyze(args.geometry_dir, args.rays_per_seed, args.seeds)
+    result, arrays, x, y, tx, ty = analyze(args.geometry_dir, args.rays_per_seed, args.seeds)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     np.savez_compressed(
