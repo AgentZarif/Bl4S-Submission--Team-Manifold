@@ -193,6 +193,36 @@ exit displacement and angle changes. It does not perform a material
 classifier, infer the sample material, correct a detector alignment model, or
 prove that a simulated distribution matches a physical beam.
 
+## Aggregate covariance maps across independent seeds
+
+For repeated target-minus-empty runs, retain one `CovarianceDifference` per
+independent seed group and aggregate them:
+
+    from gyroidmcs import aggregate_seed_covariance_differences
+
+    aggregate = aggregate_seed_covariance_differences(
+        {
+            "seed-01": difference_seed_01,
+            "seed-02": difference_seed_02,
+            "seed-03": difference_seed_03,
+        },
+        bootstrap_replicates=2000,
+        confidence_level=0.95,
+        seed=20261211,
+    )
+
+The result contains equal-seed mean and median maps, per-cell percentile
+intervals, and a map of how many seed groups contributed to each cell. The
+bootstrap resamples whole seed groups with a shared resample-index matrix across
+all cells and metrics. It does not resample individual tracks or treat the map
+cells as independent observations.
+
+At least two independent seed groups are required. Intervals based on only two
+or three seed groups are exploratory and should not be advertised as precise
+population-coverage intervals. They quantify between-seed variability only;
+they do not include uncertainty in alignment, detector response, physics lists,
+material properties or beam conditions.
+
 ## Run tests
 
     python -m pytest
