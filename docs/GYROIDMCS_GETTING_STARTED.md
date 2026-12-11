@@ -1,6 +1,6 @@
 # GyroidMCS 0.1.0 — getting started
 
-GyroidMCS is an early-stage research library. Version 0.1.0 contains binary STL boundary auditing, deterministic beam sampling, optional VTK chord tracing, fixed-total-exposure view-allocation utilities and provenance records. It does not yet execute Geant4 or reconstruct detector hits.
+GyroidMCS is an early-stage research library. Version 0.1.0 contains binary STL boundary auditing, deterministic beam sampling, optional VTK chord tracing, fixed-total-exposure view allocation, hit-only six-plane reconstruction, covariance maps and provenance records. It does not execute Geant4 transport or claim validated material classification.
 
 ## Requirements
 
@@ -107,7 +107,11 @@ chord count 0. These cases must not be merged when calculating sample
 statistics.
 
 The batch tracer follows straight rays through the supplied surface. It does
-not simulate multiple scattering, energy loss or detector response.
+not simulate multiple scattering, energy loss or detector response. The ray
+intersection helper also rejects supplied points that are off the requested
+line or outside the finite segment by more than the declared de-duplication
+tolerance. BeamConfig rejects non-finite settings and requires the six tracker
+planes to be ordered with three planes upstream and three downstream of the target.
 
 ## Python API
 
