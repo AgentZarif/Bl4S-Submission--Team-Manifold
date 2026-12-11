@@ -127,24 +127,25 @@ The first version will not create empty placeholder modules for future capabilit
 - strict binary STL reader and tolerance-sweep boundary topology audit;
 - deterministic Gaussian/uniform-disk beam phase-space generation;
 - optional VTK single-ray and batch-beam chord tracing;
+- global and cellwise beam path/chord summaries with occupancy, hit fraction and Monte Carlo sampling errors;
 - Wasserstein path/chord distances and fixed-total-exposure minimax view allocation;
 - six-plane hit-only track reconstruction using only event, plane, x_mm and y_mm;
 - per-cell position/angle covariance maps and matched target-minus-empty subtraction;
 - equal-seed map aggregation with shared whole-seed bootstrap intervals;
 - input/configuration provenance with explicit CAD/simulation/measurement labels and hashes;
-- CLI workflows for STL audit, fixed-budget view selection and hit-only target-minus-empty analysis;
+- CLI workflows for STL audit, fixed-budget view selection, straight-ray beam path maps and hit-only target-minus-empty analysis;
 - synthetic regression tests and archived-data/actual-mesh reproduction workflows.
 
 **Not included in 0.1.0:** Geant4 execution, detector classification, GUI, material inference or claims of validated detector performance. The detector API produces analysis observables; it does not claim the four gyroid classes are reliably distinguishable.
 
-### 0.2.0 — expanded geometry ray and material-path engine
+### 0.2.0 — converged geometry ray and material-path analysis
 
-- extend the initial optional VTK ray tracer with validated beam-grid tracing and batch APIs;
-- total material path and disjoint chord intervals;
-- axial geometric moments and spatial maps;
-- tolerance/mesh-quality diagnostics;
-- common-random-number geometry comparisons;
-- convergence tests over ray count and mesh tolerance.
+- nested, reproducible ray ensembles with independent scramble/seed replicates;
+- ray-count and mesh-tolerance convergence reports for global path/chord distributions;
+- common-random-number, paired geometry comparisons;
+- validated path-map exports with per-cell occupancy and uncertainty;
+- geometric moments and directional/chord-distribution descriptors;
+- robust handling and reporting of rays through mesh seams or degenerate intersections.
 
 Acceptance: ray-path regression agrees with independent reference calculations within a declared numerical tolerance; odd intersections fail loudly.
 
@@ -275,7 +276,7 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 | Hit-only covariance comparison on archived simulation | Completed; weak sheet-geometry correspondence |
 | GyroidMCS hit-only API reproduction | Completed; 24 archived CSVs, all 24 maps match within 1e-8 (max difference 7.11e-15); seed-cluster intervals now included |
 | Installable package foundation | In progress; geometry, design, CLI and hit-only modules implemented; CI and archived-data reproduction passing |
-| Optional VTK ray engine | Single-ray and BeamSample batch tracing implemented; 24 deterministic probes per actual mesh pass; ray-map convergence and performance work remain |
+| Optional VTK ray engine | Single-ray and BeamSample batch tracing, spatial path/chord maps and Monte Carlo sampling errors implemented; 24 deterministic probes per actual mesh pass; multi-seed convergence remains |
 | Detector-level tilted-view Geant4 comparison | Not run |
 | Stage-B classifier gate | Failed: 10/12 overall; sheet-4 recall 1/3 |
 | Stage-C artifact recovery | Completed; paginated lookup finds and verifies pinned mirror 16076355246; training-only replay passes |
@@ -288,7 +289,7 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 ### Immediate build sequence
 
 1. Finish and audit the public 0.1.0 API, CLI and documentation; resolve any remaining package-CI regressions.
-2. Add ray-grid/batch geometry statistics with ray-count convergence and explicit uncertainty.
+2. Add multi-seed ray-count/mesh-tolerance convergence for the new spatial path/chord maps, preserving paired common-random-number comparisons.
 3. Add multi-run hit ingestion, run manifests and per-seed uncertainty/bootstrap reporting.
 4. Rework the weak sheet-geometry detector observables before proposing a classifier.
 5. Run the manual Stage-C preflight on the current frozen commit; it performs source/mesh/build/runtime checks but no detector transport. Do not dispatch fresh_validation without separately authorized confirmation, and do not access sealed final-test seeds.
