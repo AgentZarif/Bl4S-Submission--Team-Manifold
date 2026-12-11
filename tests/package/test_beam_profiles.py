@@ -60,3 +60,25 @@ def test_uniform_disk_profile_is_inside_configured_source_radius():
 def test_invalid_beam_configurations_are_rejected(config):
     with pytest.raises(ValueError):
         generate_beam(config)
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        BeamConfig(n_rays=10.5),
+        BeamConfig(n_rays=10, seed=-1),
+        BeamConfig(n_rays=10, sigma_x_mm=float("nan")),
+        BeamConfig(n_rays=10, sigma_y_mm=float("inf")),
+        BeamConfig(n_rays=10, disk_radius_mm=float("nan"), profile="uniform_disk"),
+        BeamConfig(n_rays=10, divergence_x_mrad=float("nan")),
+        BeamConfig(n_rays=10, divergence_y_mrad=float("inf")),
+        BeamConfig(n_rays=10, source_z_mm=float("nan")),
+        BeamConfig(n_rays=10, tracker_half_x_mm=float("inf")),
+        BeamConfig(n_rays=10, tracker_z_mm=(-75, -50, -25, 25, float("nan"), 75)),
+        BeamConfig(n_rays=10, tracker_z_mm=(-75, -50, 25, -25, 50, 75)),
+        BeamConfig(n_rays=10, target_entry_z_mm=-120.0),
+    ],
+)
+def test_nonfinite_or_misordered_beam_settings_are_rejected(config):
+    with pytest.raises(ValueError):
+        generate_beam(config)
