@@ -69,8 +69,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev,ray-tracing]"
 
-      - name: Test VTK STL loading and chord tracing
-        run: python -m pytest tests/package/test_rays.py -v
+      - name: Test VTK ray tracing and end-to-end beam-map CLI
+        run: |
+          python -m pytest \
+            tests/package/test_rays.py \
+            tests/package/test_cli_ray_beam.py -v
 
       - name: Probe all four benchmark gyroid STLs with VTK
         run: |
