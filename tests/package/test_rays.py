@@ -117,3 +117,81 @@ def test_rotation_matrix_validation_is_strict(tmp_path):
 
     with pytest.raises(ValueError, match="orthogonal"):
         STLRayTracer.from_stl(stl_path, rotation=np.eye(3) * 2.0)
+
+
+
+def test_batch_beam_tracing_preserves_ray_order_and_acceptance_mask(tmp_path):
+    vtk = pytest.importorskip("vtk")
+    from gyroidmcs.beam.profiles import BeamSample
+    from gyroidmcs.geometry.rays import STLRayTracer
+
+    cube = vtk.vtkCubeSource()
+    cube.SetBounds(-1.0, 1.0, -1.0, 1.0, -1.0, 1.0)
+    cube.Update()
+    triangles = vtk.vtkTriangleFilter()
+    triangles.SetInputConnection(cube.GetOutputPort())
+    triangles.Update()
+    stl_path = tmp_path / "cube_batch.stl"
+    writer = vtk.vtkSTLWriter()
+    writer.SetFileName(str(stl_path))
+    writer.SetFileTypeToBinary()
+    writer.SetInputConnection(triangles.GetOutputPort())
+    assert writer.Write() == 1
+
+    tracer = STLRayTracer.from_stl(
+        stl_path,
+        centre_mm=(0.0, 0.0, 0.0),
+    )
+    beam = BeamSample(
+        x_entry_mm=np.array([0.0, 2.0, 0.5]),
+        y_entry_mm=np.array([0.0, 0.0, 0.0]),
+        tx=np.zeros(3),
+        ty=np.zeros(3),
+        nominal_tracker_acceptance=np.array([True, False, True]),
+        configuration={
+            "target_entry_z_mm": -8.0,
+            "target_exit_z_mm": 8.0,
+        },
+    )
+    result = tracer.trace_beam(beam, accepted_only=True)
+
+    assert result.traced_count == 2
+    np.testing.assert_array_equal(result.traced_mask, [True, False, True])
+    assert result.path_lengths_mm[0] == pytest.approx(2.0, abs=1.0e-6)
+    assert np.isnan(result.path_lengths_mm[1])
+    assert result.path_lengths_mm[2] == pytest.approx(2.0, abs=1.0e-6)
+    np.testing.assert_array_equal(result.chord_counts, [1, -1, 1])
+    assert result.ray_paths[1] is None
+
+
+def test_batch_beam_tracing_can_include_tracker_rejected_rays(tmp_path):
+    vtk = pytest.importorskip("vtk")
+    from gyroidmcs.beam.profiles import BeamSample
+    from gyroidmcs.geometry.rays import STLRayTracer
+
+    cube = vtk.vtkCubeSource()
+    cube.SetBounds(-1.0, 1.0, -1.0, 1.0, -1.0, 1.0)
+    cube.Update()
+    triangles = vtk.vtkTriangleFilter()
+    triangles.SetInputConnection(cube.GetOutputPort())
+    triangles.Update()
+    stl_path = tmp_path / "cube_all_rays.stl"
+    writer = vtk.vtkSTLWriter()
+    writer.SetFileName(str(stl_path))
+    writer.SetFileTypeToBinary()
+    writer.SetInputConnection(triangles.GetOutputPort())
+    writer.Write()
+
+    tracer = STLRayTracer.from_stl(stl_path, centre_mm=(0.0, 0.0, 0.0))
+    beam = BeamSample(
+        x_entry_mm=np.array([0.0, 2.0]),
+        y_entry_mm=np.zeros(2),
+        tx=np.zeros(2),
+        ty=np.zeros(2),
+        nominal_tracker_acceptance=np.array([True, False]),
+        configuration={"target_entry_z_mm": -8.0, "target_exit_z_mm": 8.0},
+    )
+    result = tracer.trace_beam(beam, accepted_only=False)
+    np.testing.assert_array_equal(result.traced_mask, [True, True])
+    np.testing.assert_allclose(result.path_lengths_mm, [2.0, 0.0], atol=1.0e-6)
+    np.testing.assert_array_equal(result.chord_counts, [1, 0])
