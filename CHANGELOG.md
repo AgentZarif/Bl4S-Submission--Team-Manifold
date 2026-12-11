@@ -12,6 +12,7 @@ All notable GyroidMCS package changes are recorded here.
 - Added empirical one-dimensional Wasserstein distance and normalized
   path/chord separation metrics.
 - Added train-selected, held-out-evaluated minimax view-set selection.
+- Added an optional VTK STL ray tracer with explicit material chords and strict odd-intersection errors.
 - Added analytic synthetic-mesh and deterministic numerical regression tests.
 
 This is a pre-alpha research-software release. Geant4 execution, VTK ray
