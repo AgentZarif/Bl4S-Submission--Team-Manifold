@@ -477,13 +477,13 @@ Maximum absolute pooled spatial Spearman correlations against A-moment maps were
 
 The CAD-only workflow [48790794767](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48790794767), artifact ID 16524204599, tested seven sample orientations on 5,000-ray selection and 5,000-ray held-out ensembles. The best single view on both seeds was normal incidence; a single oblique view did not improve the worst-case geometry-pair distance.
 
-The train-selected two-view set was normal incidence plus a +25 degree sample tilt about x. The frozen pair was evaluated on the held-out CAD seed in [workflow 48791499151](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48791499151), artifact ID 16526062234. The minimum of the six heuristic pairwise CAD distances rose from 0.8549 for normal incidence alone to 1.1850 for the two-view set, a 38.6% increase; all six pairwise distances improved by factors of 1.39–1.56.
+The original unbudgeted view-combination score selected normal incidence plus a +25 degree x-axis sample tilt and reported a 38.6% increase. That score implicitly gave each view a full standalone exposure and is not a fair fixed-total-track comparison. A subsequent allocation-aware replay in [workflow 48806835095](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48806835095), artifact ID 16534252761, maximized the worst geometry-pair score while constraining view fractions to sum to one. It allocated 100% of tracks to normal incidence and 0% to the +25 degree view. Thus the held-out minimax score is 0.8549, identical to normal-only. An equal 50/50 normal/+25 degree split scored 0.8379 (1.98% below normal-only) on the held-out CAD seed. The earlier 38.6% figure is superseded and must not be presented as a fixed-budget gain.
 
 This is **CAD separability only**, using normalized empirical Wasserstein distances for path length and chord count. It is not MCS scattering, detector accuracy, ROC-AUC, or measured performance. The two-view proposal must now be tested with hit-only Geant4 simulations before any detector-level gain can be claimed.
 
 Full research plan and novelty boundaries: [TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md). Relevant code includes analysis/scan_gyroid_incidence_angles.py and analysis/evaluate_gyroid_view_combinations.py.
 
-**Decision:** retain normal plus +25 degree x-tilt as a frozen CAD candidate for a future detector-level comparison. Do not launch the new Geant4 comparison or Stage-C fresh validation without explicit authorization. The broader novelty review, physical sample/mount feasibility, and facility-specific confirmation remain open. Stage-B remains failed (10/12 overall; sheet-4 recall 1/3), sealed final-test seeds remain untouched, and wide-beam target data remain absent.
+**Decision:** the current CAD evidence does not justify an extra view under a fixed total track budget; normal incidence remains the baseline within the tested seven-angle grid and maximin score. Do not launch the new Geant4 comparison or Stage-C fresh validation without explicit authorization. The broader novelty review, physical sample/mount feasibility, and facility-specific confirmation remain open. Stage-B remains failed (10/12 overall; sheet-4 recall 1/3), sealed final-test seeds remain untouched, and wide-beam target data remain absent.
 
 
 ### Additional novelty boundary — active view selection (11 December 2026)
@@ -491,3 +491,14 @@ Full research plan and novelty boundaries: [TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEAR
 A further literature check found that optimal projection/view selection is established in X-ray CT (including the 2022 IntelliScan work and 2026 active-view-selection work), while earlier GeV-electron MCS tomography already uses multiple rotation angles. The general idea of selecting views is therefore not itself novel.
 
 The candidate contribution is narrowed to a task-specific, hit-only GeV-electron MCS experiment: choose a minimal view pair to maximize the worst-case finite-gyroid class separation under a fixed total track budget, then test the held-out detector-level gain under beam, registration and detector nuisances. The eventual comparison must split the same total event budget across both views and compare fairly with a single-view baseline at equal total tracks. This is a provisional application-specific novelty candidate, not a verified first. See Section 9 of [the two-view research plan](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md).
+
+
+## Fixed-total-track-budget correction (11 December 2026)
+
+The original two-view score combined full per-view distances using sqrt(d1^2 + d2^2). Because each CAD view scan had its own full-size ray ensemble, this treated both views as though each received a complete exposure. It cannot be used to claim a gain over a single view at equal total track count.
+
+GyroidMCS now includes a fixed-budget allocation optimizer. For per-view scores d_ij and track fractions f_j summing to one, it screens the combined distance sqrt(sum_j f_j*d_ij^2), then maximizes the minimum over geometry pairs using a linear programme. This assumes independent view information with squared separation proportional to allocated tracks; it remains a heuristic requiring detector-level validation.
+
+On the archived CAD train/held-out seeds, the two-candidate-view optimizer selected normal incidence with fraction 1.0 and the +25 degree x-view with fraction 0.0. Held-out worst-pair separation remained 0.8549, identical to normal-only. A fixed 50/50 normal/+25 degree split gave 0.8379, a 1.98% decrease. The earlier unbudgeted 38.6% figure is withdrawn as an equal-budget performance claim.
+
+The reusable optimizer is in src/gyroidmcs/design/budget.py; replay script scripts/evaluate_budgeted_gyroid_views.py; tests tests/package/test_budget.py. The next scientific question is how to improve the physical predictor and nuisance model so an additional view can earn exposure by providing independent information—not how to force a second view into the design.
