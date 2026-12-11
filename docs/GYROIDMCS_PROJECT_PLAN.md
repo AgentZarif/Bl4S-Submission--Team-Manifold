@@ -119,22 +119,22 @@ The first version will not create empty placeholder modules for future capabilit
 
 ## 6. Release roadmap
 
-### 0.1.0 — audited geometry and design primitives
+### 0.1.0 — reproducible geometry, design and hit-only analysis
 
-**Initial public package release foundation.**
+**Current development release foundation.** The package is still pre-alpha and should not be described as a stable 1.0 library.
 
-- installable pyproject.toml package;
-- versioned Python API and CLI;
-- binary STL reader with strict size/count validation;
-- mesh boundary audit: vertex welding, edge incidence, connected components, Euler characteristic and genus only when mathematically justified;
-- deterministic Gaussian/uniform-disk beam phase-space sampling with explicit tracker acceptance;
-- empirical one-dimensional Wasserstein distance and fixed-budget minimax view/track allocation from precomputed per-view geometry-pair scores;
-- optional VTK ray tracing with explicit material chord intervals and odd-intersection failure handling;
-- evidence-layer-aware provenance records with input and configuration hashes;
-- JSON output with units, input hash and interpretation limits;
-- unit tests for analytic meshes, invalid files, beam reproducibility and view selection.
+- installable src-layout package, Python API and CLI;
+- strict binary STL reader and tolerance-sweep boundary topology audit;
+- deterministic Gaussian/uniform-disk beam phase-space generation;
+- optional VTK single-ray and batch-beam chord tracing;
+- Wasserstein path/chord distances and fixed-total-exposure minimax view allocation;
+- six-plane hit-only track reconstruction using only event, plane, x_mm and y_mm;
+- per-cell position/angle covariance maps and matched target-minus-empty subtraction;
+- input/configuration provenance with explicit CAD/simulation/measurement labels and hashes;
+- CLI workflows for STL audit, fixed-budget view selection and hit-only target-minus-empty analysis;
+- synthetic regression tests and archived-data/actual-mesh reproduction workflows.
 
-**Not included in 0.1.0:** Geant4 execution, detector-data classification, a GUI, automatic material inference or claims of validated detector performance.
+**Not included in 0.1.0:** Geant4 execution, detector classification, GUI, material inference or claims of validated detector performance. The detector API produces analysis observables; it does not claim the four gyroid classes are reliably distinguishable.
 
 ### 0.2.0 — expanded geometry ray and material-path engine
 
@@ -158,16 +158,16 @@ Acceptance: ray-path regression agrees with independent reference calculations w
 
 Acceptance: design choice is frozen without using the held-out evaluation; equal-budget baseline is mandatory.
 
-### 0.4.0 — detector-hit analysis
+### 0.4.0 — expanded detector analysis and uncertainty
 
-- schema-checked hit import;
-- six-plane track reconstruction;
-- target-minus-empty maps and covariance observables;
-- per-seed outputs and uncertainty summaries;
-- explicit hit-only mode that excludes truth and CAD columns;
-- provenance and metadata checks.
+- robust batch import for multiple runs/seeds and explicit run manifests;
+- uncertainty-aware covariance-map aggregation and per-seed bootstrap summaries;
+- detector alignment/resolution nuisance handling;
+- configurable tracker-plane geometries and analysis windows;
+- stronger tests for missing planes, duplicates, outliers, efficiency and nonuniform acceptance;
+- reproducible map exports and comparison reports.
 
-Acceptance: synthetic known-track tests, malformed-input tests, truth-column leakage tests and archived-data reproduction.
+Acceptance: independent reproduction by a second implementation, synthetic detector-response tests, and uncertainty coverage checks. Existing 0.1.0 hit-only maps are a starting point, not a full detector-analysis framework.
 
 ### 0.5.0 — identification and validation
 
@@ -272,23 +272,24 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 | Seven-orientation CAD screen | Completed |
 | Fixed-budget CAD view-allocation replay | Completed; normal-only allocation selected |
 | Hit-only covariance comparison on archived simulation | Completed; weak sheet-geometry correspondence |
-| Installable package foundation | In progress; 0.1.0 core and optional VTK integration tests passing |
-| Optional VTK ray engine | Single-ray and BeamSample batch tracing implemented; ray-map convergence and performance work remain |
+| GyroidMCS hit-only API reproduction | Completed; 24 archived CSVs, all 24 maps match within 1e-8 (max difference 7.11e-15) |
+| Installable package foundation | In progress; geometry, design, CLI and hit-only modules implemented; CI and archived-data reproduction passing |
+| Optional VTK ray engine | Single-ray and BeamSample batch tracing implemented; 24 deterministic probes per actual mesh pass; ray-map convergence and performance work remain |
 | Detector-level tilted-view Geant4 comparison | Not run |
 | Stage-B classifier gate | Failed: 10/12 overall; sheet-4 recall 1/3 |
-| Stage-C fresh validation | Not run |
+| Stage-C fresh validation | Not run; workflow preflight blocked by unavailable pinned training-bank artifact |
 | Wide-beam target dataset | Missing |
 | Physical sample mass/dimensions and material acceptance | Not yet measured/confirmed |
 | ELSA beamline/track-rate approval | Not confirmed |
 
 ### Immediate build sequence
 
-1. Ship and test package 0.1.0 primitives.
-2. Port the audited VTK ray-path implementation into an optional package backend.
-3. Implement ray-count convergence and geometry fingerprint reports.
-4. Build the equal-budget multi-view design manifest.
-5. Prepare the detector-level simulation protocol; launch a new transport campaign only after its size, seeds and budget are explicitly approved.
-6. Implement hit-only reconstruction as a reusable module.
-7. Revisit the classifier only after the new observable/design comparison is specified and independently testable.
+1. Finish and audit the public 0.1.0 API, CLI and documentation; resolve any remaining package-CI regressions.
+2. Add ray-grid/batch geometry statistics with ray-count convergence and explicit uncertainty.
+3. Add multi-run hit ingestion, run manifests and per-seed uncertainty/bootstrap reporting.
+4. Rework the weak sheet-geometry detector observables before proposing a classifier.
+5. Recover the exact pinned training-bank artifact or preregister a replacement; do not access sealed final-test seeds.
+6. Prepare a detector-level protocol with fixed total track budgets and nuisance conditions; run new transport only after its size, seeds and compute budget are explicitly approved.
+7. Seek independent reproduction of the package workflow on a second geometry family or by an external group.
 
 **Success standard:** a top-level competition project should combine a useful open-source tool, a clearly stated scientific hypothesis, a defensible experimental design, independently reproduced results and honest negative findings. A package alone does not guarantee an international win; the decisive requirement is validated scientific performance.
