@@ -11,6 +11,11 @@ from gyroidmcs.geometry.rays import (
 )
 from gyroidmcs.geometry.stl import read_binary_stl
 from gyroidmcs.geometry.topology import audit_stl, analyze_triangles
+from gyroidmcs.reporting.provenance import (
+    ProvenanceInput,
+    build_provenance_record,
+    write_provenance_json,
+)
 
 __version__ = "0.1.0"
 
@@ -19,8 +24,10 @@ __all__ = [
     "BeamSample",
     "OddIntersectionError",
     "RayPath",
+    "ProvenanceInput",
     "STLRayTracer",
     "audit_stl",
+    "build_provenance_record",
     "analyze_triangles",
     "empirical_wasserstein_1d",
     "generate_beam",
@@ -28,5 +35,6 @@ __all__ = [
     "pair_surface_intersections",
     "read_binary_stl",
     "select_minimax_views",
+    "write_provenance_json",
     "__version__",
 ]
