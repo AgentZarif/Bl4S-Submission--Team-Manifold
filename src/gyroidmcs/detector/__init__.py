@@ -4,6 +4,8 @@ from gyroidmcs.detector.observables import (
     COVARIANCE_METRICS,
     CovarianceDifference,
     CovarianceMapSet,
+    SeedCovarianceAggregate,
+    aggregate_seed_covariance_differences,
     covariance_maps,
     subtract_empty_covariance_maps,
 )
@@ -19,6 +21,8 @@ __all__ = [
     "COVARIANCE_METRICS",
     "CovarianceDifference",
     "CovarianceMapSet",
+    "SeedCovarianceAggregate",
+    "aggregate_seed_covariance_differences",
     "EXCLUDED_COLUMNS",
     "RECONSTRUCTION_COLUMNS",
     "HitSchemaError",
