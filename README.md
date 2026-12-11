@@ -13,7 +13,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 
 ### Current package foundation (0.1.0)
 
-The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, empirical Wasserstein separation metrics, train/held-out minimax view selection, and a command-line interface.
+The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, evidence-layer provenance records, and a command-line interface.
 
 Install a development copy from the repository root:
 
@@ -23,7 +23,7 @@ Run the package tests:
 
     python -m pytest
 
-The package is pre-alpha. It does **not** yet provide Geant4 execution, VTK ray tracing, detector-hit reconstruction or validated classification. These are planned releases, not current features.
+The package is pre-alpha. It does **not** yet provide Geant4 execution, detector-hit reconstruction or validated classification. These are planned releases, not current features.
 
 The source package is MIT-licensed. This does not automatically relicense the existing STL geometries, simulation outputs or third-party assets; their provenance and redistribution rights are handled separately.
 
