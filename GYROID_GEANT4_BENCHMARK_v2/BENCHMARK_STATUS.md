@@ -440,3 +440,28 @@ A research-feasibility memo proposes testing whether hit-only spatial MCS maps c
 This is a hypothesis, not a demonstrated result or a novelty claim. A targeted literature check confirms prior work on gyroid electronic/acoustic topology, MCS-based electron imaging, and topological descriptors of porous microstructures. The millimetre-scale PLA gyroids in this project are not electronic “superatoms”; that label would conflate distinct physical regimes. The potential contribution, if supported by a broader prior-art review and a controlled test, is the detector-observable relationship to topology-derived descriptors.
 
 The immediate next step is a transport-free CAD topology audit of the four existing STL samples. No STL modification, classifier retraining, new Geant4 transport, or Stage-C validation has been launched. See [topology-informed scattering feasibility memo](./reports/TOPOLOGY_INFORMED_SCATTERING_FEASIBILITY_2026-12-11.md).
+
+
+## Actual submitted-STL boundary topology audit (11 December 2026)
+
+A CAD-only topology audit ran successfully on all four exact submission STL files in [Actions run 48786172160](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48786172160), artifact ID 16523618149. Each file is a single connected, closed, consistently oriented two-manifold boundary surface at all four vertex-welding tolerances from 1e-7 to 1e-4 mm. Every case has zero boundary edges, non-manifold edges, orientation mismatches and degenerate faces after welding.
+
+Boundary Euler characteristic / genus:
+- network-4 mm: chi = −488, genus 245;
+- network-8 mm: chi = −52, genus 27;
+- sheet-4 mm: chi = −978, genus 490;
+- sheet-8 mm: chi = −106, genus 54.
+
+For these closed connected orientable boundary surfaces, (b0,b1,b2) = (1,2g,1). These are **boundary-surface** Betti numbers, not yet phase-specific solid/void Betti numbers. They describe the exact finite STL samples, not the ideal infinite periodic surface, and do not establish detector observability or classification. Detailed method, hashes, assumptions and limitations are in [ACTUAL_GYROID_STL_BOUNDARY_TOPOLOGY_AUDIT_2026-12-11.md](./reports/ACTUAL_GYROID_STL_BOUNDARY_TOPOLOGY_AUDIT_2026-12-11.md).
+
+## Topology-informed longitudinal MCS hypothesis (11 December 2026)
+
+The leading research direction is now narrowed from generic "topology-informed scattering" to a testable physical question: can six-plane GeV-electron tracking distinguish the **longitudinal arrangement and multiplicity of material chords** within nominally material-matched finite gyroid samples, even where integrated path length is similar?
+
+A CAD-only analysis is being developed for common rays through all four STLs. It records the disjoint material intervals and the geometric Fermi–Eyges-type moments A0 = integral ds, A1 = integral (z_exit−z) ds and A2 = integral (z_exit−z)^2 ds, plus chord count and A0*A2−A1^2. In the small-angle approximation these are geometric analogues of the path-integrated scattering-power moments controlling angular variance, position-angle covariance, and lateral-position variance. Fermi–Eyges theory itself is established and is not claimed as novel. The hypothesis is the application-specific test of whether these longitudinal/chord fingerprints have incremental explanatory value for detector-only MCS data from finite gyroid architectures.
+
+The offline workflow [gyroid-axial-moment-fingerprints](../.github/workflows/gyroid-axial-moments.yml) uses only the existing four STLs and 20,000 common CAD rays; it is not Geant4 transport and does not read detector truth. Its latest execution is [Actions run 48787197232](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48787197232). Results are not yet recorded here until the job succeeds and its uploaded artifact is inspected.
+
+Prior art reviewed includes GeV-electron track-based MCS tomography (Jansen & Schütze, 2018, doi:10.1063/1.5005503), the 2024 electronCT work, the 2026 preprint on raw-hit muon tomography with Fermi–Eyges covariance (arXiv:2606.20180), and recent TPMS studies linking topology and transport. Thus neither MCS tomography, raw-hit covariance, Fermi–Eyges moments, nor generic topology-property correlations are claimed as inventions. The prospective contribution is the narrowly scoped gyroid finite-architecture question and its controlled detector-observability test. A systematic novelty review is still needed before submission claims.
+
+No new Geant4 transport or Stage-C validation has been launched. Stage-B remains failed (10/12 overall, sheet-4 recall 1/3); sealed final-test seeds remain untouched; wide-beam target data remain absent.
