@@ -278,7 +278,9 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 | Optional VTK ray engine | Single-ray and BeamSample batch tracing implemented; 24 deterministic probes per actual mesh pass; ray-map convergence and performance work remain |
 | Detector-level tilted-view Geant4 comparison | Not run |
 | Stage-B classifier gate | Failed: 10/12 overall; sheet-4 recall 1/3 |
-| Stage-C fresh validation | Not run; workflow preflight blocked by unavailable pinned training-bank artifact |
+| Stage-C artifact recovery | Completed; paginated lookup finds and verifies pinned mirror 16076355246; training-only replay passes |
+| Stage-C manual preflight | Not yet dispatched; preflight workflow now has corrected pagination |
+| Stage-C fresh validation | Not run; remains separately gated and requires explicit confirmation |
 | Wide-beam target dataset | Missing |
 | Physical sample mass/dimensions and material acceptance | Not yet measured/confirmed |
 | ELSA beamline/track-rate approval | Not confirmed |
@@ -289,7 +291,7 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 2. Add ray-grid/batch geometry statistics with ray-count convergence and explicit uncertainty.
 3. Add multi-run hit ingestion, run manifests and per-seed uncertainty/bootstrap reporting.
 4. Rework the weak sheet-geometry detector observables before proposing a classifier.
-5. Recover the exact pinned training-bank artifact or preregister a replacement; do not access sealed final-test seeds.
+5. Run the manual Stage-C preflight on the current frozen commit; it performs source/mesh/build/runtime checks but no detector transport. Do not dispatch fresh_validation without separately authorized confirmation, and do not access sealed final-test seeds.
 6. Prepare a detector-level protocol with fixed total track budgets and nuisance conditions; run new transport only after its size, seeds and compute budget are explicitly approved.
 7. Seek independent reproduction of the package workflow on a second geometry family or by an external group.
 
