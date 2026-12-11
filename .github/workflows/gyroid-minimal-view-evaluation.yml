@@ -1,0 +1,55 @@
+name: Gyroid minimal-view CAD design evaluation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/evaluate_gyroid_view_combinations.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_gyroid_view_combinations.py"
+      - ".github/workflows/gyroid-minimal-view-evaluation.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  evaluate-view-sets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download independent-seed CAD incidence-angle scan
+        uses: actions/download-artifact@v4
+        with:
+          name: gyroid-incidence-angle-design-scan
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 48790794767
+          path: data/angle-scan
+
+      - name: Run minimal-view evaluator tests
+        run: |
+          python -m unittest discover \
+            -s GYROID_GEANT4_BENCHMARK_v2/tests \
+            -p "test_gyroid_view_combinations.py" -v
+
+      - name: Select two views using training seed and evaluate on held-out seed
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/analysis/evaluate_gyroid_view_combinations.py \
+            --input data/angle-scan/angle_scan.json \
+            --output results/orientation/minimal_view_evaluation.json \
+            --n-views 2
+
+      - name: Upload minimal-view evaluation
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroid-minimal-view-evaluation
+          path: results/orientation/minimal_view_evaluation.json
+          if-no-files-found: error
+          retention-days: 90
