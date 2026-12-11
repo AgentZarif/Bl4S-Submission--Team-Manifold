@@ -35,6 +35,32 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def generate_beam(
+    n_rays: int,
+    seed: int,
+    profile: str = "elsa_gaussian",
+    sigma_x_mm: float = 4.0,
+    sigma_y_mm: float = 2.0,
+    divergence_x_mrad: float = 0.5,
+    divergence_y_mrad: float = 0.2,
+) -> dict:
+    """Reproduce the matching ELSA-like Gaussian ray generator."""
+    if n_rays <= 0 or sigma_x_mm <= 0 or sigma_y_mm <= 0:
+        raise ValueError("Ray count and Gaussian beam widths must be positive")
+    rng = np.random.default_rng(seed)
+    x_source = rng.normal(0.0, sigma_x_mm, n_rays)
+    y_source = rng.normal(0.0, sigma_y_mm, n_rays)
+    tx = rng.normal(0.0, divergence_x_mrad * 1.0e-3, n_rays)
+    ty = rng.normal(0.0, divergence_y_mrad * 1.0e-3, n_rays)
+    dz_entry = TARGET_ENTRY_Z_MM - (-100.0)
+    return {
+        "x_entry_mm": x_source + tx * dz_entry,
+        "y_entry_mm": y_source + ty * dz_entry,
+        "tx": tx,
+        "ty": ty,
+    }
+
+
 def build_locator(stl_path: Path):
     """Load the supplied [0,16] mm STL and centre it at z in [-8,8] mm."""
     reader = vtk.vtkSTLReader()
