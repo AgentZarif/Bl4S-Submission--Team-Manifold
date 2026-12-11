@@ -254,10 +254,11 @@ def aggregate_seed_covariance_differences(
     if not np.isfinite(confidence_level) or not 0.0 < confidence_level < 1.0:
         raise ValueError("confidence_level must lie strictly between 0 and 1")
 
-    labels = tuple(sorted(str(label) for label in seed_differences))
-    if len(labels) != len(set(labels)):
-        raise ValueError("seed labels must remain unique after string conversion")
-    ordered = [seed_differences[label] for label in sorted(seed_differences)]
+    raw_labels = list(seed_differences.keys())
+    if any(not isinstance(label, str) or not label.strip() for label in raw_labels):
+        raise ValueError("seed labels must be non-empty strings")
+    labels = tuple(sorted(raw_labels))
+    ordered = [seed_differences[label] for label in labels]
     first = ordered[0]
     grid_shape = np.asarray(first.valid_mask).shape
     if len(grid_shape) != 2 or np.asarray(first.valid_mask).dtype != np.bool_:
@@ -278,6 +279,14 @@ def aggregate_seed_covariance_differences(
                 raise ValueError(f"seed {label}: {metric} grid shape mismatch")
 
     rng = np.random.default_rng(seed)
+    # One shared cluster-resample matrix is used for every spatial cell and
+    # metric, so the bootstrap samples whole seed maps rather than independent
+    # cell-wise fragments.
+    bootstrap_indices = rng.integers(
+        0,
+        len(ordered),
+        size=(bootstrap_replicates, len(ordered)),
+    )
     alpha = (1.0 - confidence_level) / 2.0
     mean_maps: dict[str, npt.NDArray[np.float64]] = {}
     median_maps: dict[str, npt.NDArray[np.float64]] = {}
@@ -310,12 +319,14 @@ def aggregate_seed_covariance_differences(
             means[ix, iy] = float(sums[ix, iy] / n_valid)
             medians[ix, iy] = float(np.median(values))
             if n_valid >= 2:
-                sample_indices = rng.integers(
-                    0,
-                    n_valid,
-                    size=(bootstrap_replicates, n_valid),
+                sampled_seed_maps = stack[bootstrap_indices, ix, iy]
+                sampled_counts = np.sum(np.isfinite(sampled_seed_maps), axis=1)
+                sampled_sums = np.nansum(sampled_seed_maps, axis=1)
+                valid_replicates = sampled_counts > 0
+                bootstrap_means = (
+                    sampled_sums[valid_replicates]
+                    / sampled_counts[valid_replicates]
                 )
-                bootstrap_means = np.mean(values[sample_indices], axis=1)
                 lower[ix, iy] = float(np.quantile(bootstrap_means, alpha))
                 upper[ix, iy] = float(np.quantile(bootstrap_means, 1.0 - alpha))
 
@@ -337,11 +348,12 @@ def aggregate_seed_covariance_differences(
         bootstrap_seed=int(seed),
         audit={
             "resampling_unit": "whole independent seed/run group",
+            "shared_resample_indices_across_all_cells_and_metrics": True,
             "seed_groups_are_equal_weight": True,
             "spatial_cells_resampled_as_independent": False,
             "tracks_resampled_individually": False,
             "minimum_seed_groups_for_interval": 2,
-            "interval_method": "percentile bootstrap of per-cell seed-level map values",
+            "interval_method": "percentile bootstrap of per-cell seed-level map values using shared whole-map resamples",
             "uncertainty_scope": (
                 "between-seed variability only; excludes detector calibration, "
                 "response-model and physical-model uncertainties"
