@@ -61,7 +61,7 @@ def build_rotated_locator(stl_path: Path, rotation: np.ndarray):
     transform_filter.Update()
     rotated = transform_filter.GetOutput()
 
-    locator = vtk.vtkOBBTree()
+    locator = vtk.vtkStaticCellLocator()
     locator.SetDataSet(rotated)
     locator.BuildLocator()
     return locator, rotated
@@ -77,7 +77,7 @@ def trace_ray(locator, x0: float, y0: float, tx: float, ty: float) -> tuple[floa
 
     points = vtk.vtkPoints()
     cell_ids = vtk.vtkIdList()
-    locator.IntersectWithLine(p0.tolist(), p1.tolist(), points, cell_ids)
+    locator.IntersectWithLine(p0.tolist(), p1.tolist(), 1.0e-9, points, cell_ids)
     raw = np.asarray(
         [points.GetPoint(i) for i in range(points.GetNumberOfPoints())],
         dtype=float,
