@@ -73,6 +73,42 @@ OddIntersectionError rather than discarding the ray or silently assigning a
 zero path. The default coordinate de-duplication tolerance is 1e-6 mm; report
 and test the tolerance whenever using this function in scientific results.
 
+## Trace a generated beam through an STL
+
+With the optional VTK backend installed, trace a full generated beam while
+preserving ray order and the idealized tracker acceptance mask:
+
+    from gyroidmcs import BeamConfig, generate_beam
+    from gyroidmcs.geometry.rays import STLRayTracer
+
+    beam = generate_beam(
+        BeamConfig(
+            n_rays=20_000,
+            seed=202612801,
+            profile="elsa_gaussian",
+            sigma_x_mm=4.0,
+            sigma_y_mm=2.0,
+        )
+    )
+    tracer = STLRayTracer.from_stl(
+        "sample.stl",
+        centre_mm=(0.0, 0.0, 8.0),
+    )
+    batch = tracer.trace_beam(beam, accepted_only=True)
+
+    print(batch.traced_count)
+    print(batch.path_lengths_mm)
+    print(batch.chord_counts)
+
+Rays excluded by the idealized acceptance mask retain their original indices:
+their path lengths are NaN, their chord counts are -1, and their per-ray path
+record is None. Accepted rays that miss the material have path length 0 and
+chord count 0. These cases must not be merged when calculating sample
+statistics.
+
+The batch tracer follows straight rays through the supplied surface. It does
+not simulate multiple scattering, energy loss or detector response.
+
 ## Python API
 
     from gyroidmcs import audit_stl
