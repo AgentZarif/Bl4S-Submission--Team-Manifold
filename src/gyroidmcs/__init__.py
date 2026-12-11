@@ -3,6 +3,12 @@
 from gyroidmcs.beam.profiles import BeamConfig, BeamSample, generate_beam
 from gyroidmcs.design.distances import empirical_wasserstein_1d, pair_separation
 from gyroidmcs.design.view_selection import select_minimax_views
+from gyroidmcs.geometry.rays import (
+    OddIntersectionError,
+    RayPath,
+    STLRayTracer,
+    pair_surface_intersections,
+)
 from gyroidmcs.geometry.stl import read_binary_stl
 from gyroidmcs.geometry.topology import audit_stl, analyze_triangles
 
@@ -11,11 +17,15 @@ __version__ = "0.1.0"
 __all__ = [
     "BeamConfig",
     "BeamSample",
+    "OddIntersectionError",
+    "RayPath",
+    "STLRayTracer",
     "audit_stl",
     "analyze_triangles",
     "empirical_wasserstein_1d",
     "generate_beam",
     "pair_separation",
+    "pair_surface_intersections",
     "read_binary_stl",
     "select_minimax_views",
     "__version__",
