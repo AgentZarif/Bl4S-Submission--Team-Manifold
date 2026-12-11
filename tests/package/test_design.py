@@ -74,3 +74,30 @@ def test_minimax_selector_rejects_mismatched_grids_and_invalid_view_count():
         select_minimax_views(train, heldout, n_views=1)
     with pytest.raises(ValueError, match="exceeds"):
         select_minimax_views(train[:1], [heldout[0]], n_views=2)
+
+
+def test_minimax_selector_rejects_reused_seed_group():
+    train = [
+        make_row(0, 0, [1.0] * 6, 10),
+        make_row(25, 0, [1.2] * 6, 10),
+    ]
+    heldout = [
+        make_row(0, 0, [1.1] * 6, 10),
+        make_row(25, 0, [1.3] * 6, 10),
+    ]
+    with pytest.raises(ValueError, match="seed groups must be disjoint"):
+        select_minimax_views(train, heldout, n_views=2)
+
+
+def test_minimax_selector_rejects_nonfinite_distance():
+    train = [
+        make_row(0, 0, [1.0] * 6, 10),
+        make_row(25, 0, [1.2] * 6, 10),
+    ]
+    heldout = [
+        make_row(0, 0, [1.1] * 6, 20),
+        make_row(25, 0, [1.3] * 6, 20),
+    ]
+    train[0]["pairwise_separation"][PAIRS[0]]["combined_distance"] = float("nan")
+    with pytest.raises(ValueError, match="finite and non-negative"):
+        select_minimax_views(train, heldout, n_views=2)
