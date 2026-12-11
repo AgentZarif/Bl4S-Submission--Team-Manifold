@@ -97,7 +97,27 @@ def pair_surface_intersections(
             total_path_mm=0.0,
         )
 
-    parameters = (points - start[None, :]) @ direction
+    offsets = points - start[None, :]
+    parameters = offsets @ direction
+    projected_points = start[None, :] + parameters[:, None] * direction[None, :]
+    line_residuals = np.linalg.norm(points - projected_points, axis=1)
+    on_line = line_residuals <= dedup_tolerance_mm
+    on_segment = (
+        (parameters >= -dedup_tolerance_mm)
+        & (parameters <= segment_length + dedup_tolerance_mm)
+    )
+    if not np.all(on_line):
+        worst = float(np.max(line_residuals))
+        raise ValueError(
+            "intersection points must lie on the requested ray line "
+            f"within {dedup_tolerance_mm:g} mm (worst residual {worst:g} mm)"
+        )
+    if not np.all(on_segment):
+        raise ValueError(
+            "intersection points must lie on the finite ray segment "
+            f"within {dedup_tolerance_mm:g} mm"
+        )
+
     points = points[np.argsort(parameters, kind="mergesort")]
 
     unique = [points[0]]
