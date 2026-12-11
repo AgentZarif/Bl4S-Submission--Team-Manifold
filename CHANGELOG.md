@@ -19,6 +19,8 @@ All notable GyroidMCS package changes are recorded here.
 - Added six-plane hit-only track reconstruction, spatial covariance maps and target-minus-empty subtraction.
 - Added an `analyze-hits` CLI that exports maps with input and configuration provenance.
 - Added equal-seed covariance aggregation with 95% percentile intervals from whole-seed bootstrap resampling.
+- Added finite-value and tracker-order validation for beam configurations.
+- Added finite ray-segment membership checks for VTK intersection points.
 - Added a reproducible 24-ray integration probe over each of the four actual benchmark STLs.
 - Added analytic synthetic-mesh and deterministic numerical regression tests.
 
