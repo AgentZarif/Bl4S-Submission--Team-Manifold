@@ -233,6 +233,7 @@ def source_files(repo_root: Path) -> list[Path]:
             repo_root / "tests" / "test_amplitude_aware_training_cv.py",
             repo_root / "tests" / "test_stagec_evaluate_amplitude_aware.py",
             repo_root / "tests" / "test_stagec_campaign.py",
+            repo_root / "tests" / "test_stagec_artifacts.py",
             repo_root / "reports" / "amplitude_aware_training_cv.py",
             repo_root / "reports" / "stagec_evaluate_amplitude_aware.py",
             repo_root / "reports" / "stagec_campaign.py",
