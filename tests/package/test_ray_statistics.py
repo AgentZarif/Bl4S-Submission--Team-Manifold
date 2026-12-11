@@ -97,7 +97,7 @@ def test_cells_below_occupancy_threshold_are_nan_but_counts_remain():
     "mutator, message",
     [
         (lambda b, p: (b, BeamPathBatch(
-            path_lengths_mm=np.asarray([0.0] * 10),
+            path_lengths_mm=np.where(p.traced_mask, 0.0, np.nan),
             chord_counts=p.chord_counts,
             traced_mask=p.traced_mask,
             ray_paths=p.ray_paths,
