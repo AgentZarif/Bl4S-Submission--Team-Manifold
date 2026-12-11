@@ -23,7 +23,7 @@ Run the package tests:
 
     python -m pytest
 
-The package is pre-alpha. It does **not** yet provide Geant4 execution, detector-hit reconstruction or validated classification. These are planned releases, not current features.
+The package is pre-alpha. It does **not** yet provide Geant4 execution or a validated material classifier. Hit-only track reconstruction and covariance analysis are implemented, but they do not establish reliable four-class identification.
 
 The source package is MIT-licensed. This does not automatically relicense the existing STL geometries, simulation outputs or third-party assets; their provenance and redistribution rights are handled separately.
 
