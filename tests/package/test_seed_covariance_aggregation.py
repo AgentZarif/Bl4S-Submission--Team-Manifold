@@ -48,6 +48,7 @@ def test_seed_aggregation_uses_equal_seed_weight_and_masks_invalid_cells():
     assert result.audit["resampling_unit"] == "whole independent seed/run group"
     assert result.audit["spatial_cells_resampled_as_independent"] is False
     assert result.audit["tracks_resampled_individually"] is False
+    assert result.audit["shared_resample_indices_across_all_cells_and_metrics"] is True
 
 
 def test_seed_bootstrap_is_reproducible_with_fixed_seed():
