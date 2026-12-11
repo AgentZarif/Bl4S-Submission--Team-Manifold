@@ -1,4 +1,4 @@
-# Two-view, worst-case-optimized MCS fingerprints for finite gyroid architectures
+# Exposure-aware MCS experiment design for finite gyroid architectures
 
 **Date:** 11 December 2026  
 **Evidence level:** CAD screening complete; detector-level oblique-view validation not yet performed.  
@@ -120,9 +120,9 @@ Relevant prior work:
 
 ## 7. What must happen before this becomes a strong competition result
 
-1. **Freeze the CAD design.** Keep the normal and +25° x-tilt pair fixed. Expand the independent CAD ray seed count and test nearby angles (for example, 15°, 20°, 30°) without reusing held-out results for tuning.
-2. **Run a detector-level forward test.** Only after explicit authorization, simulate the normal and selected tilted configurations with matched empty controls and independent seeds. Record the same material, momentum, tracker, and beam metadata. This is not started by this report.
-3. **Use hit-only observables.** Reconstruct each view from tracker hits alone. Compare single-view and two-view performance using a predeclared score, including sheet-4 recall and the network-4/sheet-8 bottleneck pair. Never feed CAD path, chord count, truth angles, or target path columns into the detector classifier.
+1. **Improve the CAD design model.** Keep normal incidence as the current baseline because the fixed-budget optimizer allocates all exposure there. Expand independent CAD ray seeds, test additional angles and beam/acceptance conditions, and freeze any new design only when the fixed-budget held-out worst-pair score improves.
+2. **Run a detector-level forward test only when justified.** Only after explicit authorization, simulate the normal-only baseline and any additional view that receives a nonzero allocation under a predeclared fixed-budget design. Use matched empty controls and independent seeds, and record the same material, momentum, tracker and beam metadata. This is not started by this report.
+3. **Use hit-only observables.** Reconstruct each view from tracker hits alone. Compare the fixed-budget design with a normal-only baseline using a predeclared score, including sheet-4 recall and the network-4/sheet-8 bottleneck pair. Never feed CAD path, chord count, truth angles, or target path columns into the detector classifier.
 4. **Test nuisance robustness.** Include sample registration/alignment, beam width/divergence, hit resolution, acceptance, and view-angle uncertainty. Estimate performance at equal total track budgets so two views are not given twice as many particles without accounting for acquisition cost.
 5. **Use a genuinely untouched validation.** Preserve the sealed Stage-B final-test seeds; any new fresh validation must be authorized and pre-registered. Stage-B remains failed at 10/12 overall with sheet-4 recall 1/3.
 6. **Check the actual experiment.** A physical two-orientation setup, sample mounting, printability/material acceptance, and facility beam conditions need confirmation. The current material and ELSA-like beam are provisional simulations, not measured facility conditions.
