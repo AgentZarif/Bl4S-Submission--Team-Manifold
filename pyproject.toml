@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gyroidmcs"
+version = "0.1.0"
+description = "Reproducible geometry-aware analysis and experimental design for multiple-scattering studies of architected materials."
+readme = "src/gyroidmcs/README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Team Manifold" }
+]
+keywords = [
+  "multiple-scattering",
+  "gyroid",
+  "TPMS",
+  "materials-science",
+  "scientific-computing",
+  "tomography",
+  "geometry"
+]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Physics"
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10"
+]
+
+[project.optional-dependencies]
+ray-tracing = ["vtk>=9.2"]
+dev = ["pytest>=7.4", "build>=1.0", "ruff>=0.4"]
+
+[project.scripts]
+gyroidmcs = "gyroidmcs.cli:main"
+
+[project.urls]
+Repository = "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold"
+ProjectPlan = "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/docs/GYROIDMCS_PROJECT_PLAN.md"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/package"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
