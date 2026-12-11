@@ -273,7 +273,7 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 | Fixed-budget CAD view-allocation replay | Completed; normal-only allocation selected |
 | Hit-only covariance comparison on archived simulation | Completed; weak sheet-geometry correspondence |
 | Installable package foundation | In progress; 0.1.0 core and optional VTK integration tests passing |
-| Optional VTK ray engine | Basic single-segment/chord API implemented; batch maps and convergence work remain |
+| Optional VTK ray engine | Single-ray and BeamSample batch tracing implemented; ray-map convergence and performance work remain |
 | Detector-level tilted-view Geant4 comparison | Not run |
 | Stage-B classifier gate | Failed: 10/12 overall; sheet-4 recall 1/3 |
 | Stage-C fresh validation | Not run |
