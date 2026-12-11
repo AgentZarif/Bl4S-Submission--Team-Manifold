@@ -66,6 +66,12 @@ def select_minimax_views(
     per-view distances in quadrature for each geometry pair, then maximizes the
     minimum distance over all pairs (a maximin design).
 
+    IMPORTANT: this legacy score treats each candidate view as if it received
+    its own full standalone exposure. It is an unbudgeted screening score and
+    must not be used to claim a gain over a single view at fixed total tracks.
+    For fixed total exposure, use select_budgeted_views, which allocates track
+    fractions summing to one and can assign zero tracks to an unhelpful view.
+
     A normal-incidence row (0, 0) is required as a reference. No held-out value
     is used to select the view set.
     """
