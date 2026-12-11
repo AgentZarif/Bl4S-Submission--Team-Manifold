@@ -16,6 +16,7 @@ on:
       - "LICENSE"
       - "src/gyroidmcs/**"
       - "tests/package/**"
+      - "scripts/**"
       - ".github/workflows/gyroidmcs-package-ci.yml"
 
 permissions:
@@ -70,6 +71,20 @@ jobs:
 
       - name: Test VTK STL loading and chord tracing
         run: python -m pytest tests/package/test_rays.py -v
+
+      - name: Probe all four benchmark gyroid STLs with VTK
+        run: |
+          python scripts/verify_gyroidmcs_benchmark_ray_tracing.py \
+            --geometry-dir GYROID_GEANT4_BENCHMARK_v2/geometry \
+            --output reports/gyroidmcs-benchmark-ray-probes.json
+
+      - name: Upload benchmark VTK ray probes
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroidmcs-benchmark-ray-probes
+          path: reports/gyroidmcs-benchmark-ray-probes.json
+          if-no-files-found: error
+          retention-days: 90
 
   benchmark-mesh-reproduction:
     runs-on: ubuntu-24.04
