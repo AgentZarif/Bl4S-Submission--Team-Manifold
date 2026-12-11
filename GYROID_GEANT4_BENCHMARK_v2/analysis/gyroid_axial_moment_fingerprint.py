@@ -71,7 +71,7 @@ def build_locator(stl_path: Path):
         raise ValueError(f"No STL facets read from {stl_path}")
     transform = vtk.vtkTransform()
     transform.Translate(0.0, 0.0, -8.0)
-    transform_filter = vtk.vtkTransformPolyDataFilter()
+    transform_filter = vtk.vtkTransformFilter()
     transform_filter.SetTransform(transform)
     transform_filter.SetInputData(source)
     transform_filter.Update()
@@ -264,7 +264,7 @@ def analyze(
         all_y.append(y)
         for geometry, filename in GEOMETRIES.items():
             stl = geometry_dir / filename
-            locator, _, keepalive = build_locator(stl)
+            locator, keepalive = build_locator(stl)
             local = {key: np.full(n_rays, np.nan, dtype=float) for key in arrays[geometry]}
             odd = []
             for index in range(n_rays):
