@@ -15,6 +15,8 @@ All notable GyroidMCS package changes are recorded here.
 - Added fixed-total-exposure minimax track-allocation optimization, which can assign zero exposure to unhelpful views.
 - Added provenance records with input hashes and explicit CAD/simulation/measurement evidence layers.
 - Added an optional VTK STL ray tracer with explicit material chords and strict odd-intersection errors.
+- Added batch tracing of generated BeamSample rays while preserving original ordering and acceptance masks.
+- Added a reproducible 24-ray integration probe over each of the four actual benchmark STLs.
 - Added analytic synthetic-mesh and deterministic numerical regression tests.
 
 This is a pre-alpha research-software release. Geant4 execution, detector-hit
