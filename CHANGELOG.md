@@ -1,0 +1,19 @@
+# Changelog
+
+All notable GyroidMCS package changes are recorded here.
+
+## 0.1.0 — initial development release
+
+- Added installable src-layout Python package and CLI.
+- Added strict binary STL reader and SHA-256 helper.
+- Added tolerance-sweep boundary topology audit with edge-incidence,
+  connected-component, Euler-characteristic and conditional genus reporting.
+- Added deterministic Gaussian and uniform-disk beam phase-space sampling.
+- Added empirical one-dimensional Wasserstein distance and normalized
+  path/chord separation metrics.
+- Added train-selected, held-out-evaluated minimax view-set selection.
+- Added analytic synthetic-mesh and deterministic numerical regression tests.
+
+This is a pre-alpha research-software release. Geant4 execution, VTK ray
+tracing, detector-hit reconstruction and classifier validation are not yet
+part of the package.
