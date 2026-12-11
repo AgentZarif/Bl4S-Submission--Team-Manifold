@@ -113,6 +113,44 @@ line or outside the finite segment by more than the declared de-duplication
 tolerance. BeamConfig rejects non-finite settings and requires the six tracker
 planes to be ordered with three planes upstream and three downstream of the target.
 
+## Trace a beam and export spatial CAD path/chord maps
+
+With VTK installed, run the complete straight-ray CAD workflow from the CLI:
+
+    gyroidmcs trace-beam path/to/sample.stl \
+      --n-rays 20000 \
+      --seed 202612801 \
+      --profile elsa_gaussian \
+      --sigma-x-mm 4 \
+      --sigma-y-mm 2 \
+      --map-x-half-width-mm 8 \
+      --map-y-half-width-mm 4 \
+      --nx 16 \
+      --ny 8 \
+      --min-rays-per-cell 10 \
+      --output reports/path-map.json
+
+Use --profile uniform_disk and --disk-radius-mm for a disk source. Beam
+divergences are configurable with --divergence-x-mrad and
+--divergence-y-mrad. Optional sample tilts can be passed with --tilt-x-deg
+and --tilt-y-deg; the documented convention applies x rotation followed by
+y rotation to column-vector coordinates, in memory only.
+
+The JSON output includes the input STL hash, beam seed and settings, sample
+transform, locator/de-duplication tolerances, global path/chord summaries,
+cellwise mean path and chord-count maps, Monte Carlo standard errors,
+material-hit fractions and occupancy counts.
+
+**Zero-path trajectories are included** in global and cell statistics.
+Tracker-rejected rays are excluded by default; pass
+--include-tracker-rejected to trace them as well. Untraced rays are never
+relabelled as zero-material paths.
+
+The reported standard errors describe Monte Carlo ray-sampling variability
+only. They do not include mesh discretization, material properties, detector
+response, alignment or Geant4 transport uncertainty. The result is a CAD
+geometric predictor, not a simulated MCS observable or measured detector map.
+
 ## Python API
 
     from gyroidmcs import audit_stl
