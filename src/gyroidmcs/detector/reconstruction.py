@@ -160,12 +160,15 @@ def reconstruct_hit_only_csv(
     features: list[tuple[float, float, float, float, float, float]] = []
     retained_event_ids: list[str] = []
     incomplete_events = 0
+    complete_tracks = 0
+    outside_window_tracks = 0
 
     for event_id, hits in events.items():
         if set(hits) != set(range(6)):
             incomplete_events += 1
             continue
 
+        complete_tracks += 1
         x = np.asarray([hits[index][0] for index in range(6)], dtype=float)
         y = np.asarray([hits[index][1] for index in range(6)], dtype=float)
 
@@ -177,6 +180,7 @@ def reconstruct_hit_only_csv(
         x0 = intercept_x_up - target_offset_x_mm
         y0 = intercept_y_up - target_offset_y_mm
         if abs(x0) > x_half_width_mm or abs(y0) > y_half_width_mm:
+            outside_window_tracks += 1
             continue
 
         delta_x_exit = (
@@ -214,18 +218,8 @@ def reconstruct_hit_only_csv(
             "sha256": sha256_file(file_path),
             "csv_rows_read": total_rows,
             "events_with_any_valid_plane": len(events),
-            "complete_six_plane_tracks": len(features) + (
-                incomplete_events
-            ) - sum(
-                1 for hits in events.values()
-                if set(hits) == set(range(6))
-                and (
-                    abs(_fit_line(z[:3], np.asarray([hits[i][0] for i in range(3)]))[1]
-                        - target_offset_x_mm) > x_half_width_mm
-                    or abs(_fit_line(z[:3], np.asarray([hits[i][1] for i in range(3)]))[1]
-                        - target_offset_y_mm) > y_half_width_mm
-                )
-            ),
+            "complete_six_plane_tracks": complete_tracks,
+            "complete_tracks_outside_analysis_window": outside_window_tracks,
             "incomplete_events_skipped": incomplete_events,
             "tracks_retained_in_analysis_window": int(len(feature_array)),
             "duplicate_event_plane_rows": duplicate_rows,
