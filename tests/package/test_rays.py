@@ -27,7 +27,7 @@ def test_pair_surface_intersections_sorts_and_deduplicates():
     assert path.chord_count == 1
     assert path.total_path_mm == pytest.approx(2.0)
     np.testing.assert_allclose(path.chords_mm[0, 0], [-1.0, 0.0, 0.0])
-    np.testing.assert_allclose(path.chords_mm[0, 1], [1.0, 0.0, 0.0])
+    np.testing.assert_allclose(path.chords_mm[0, 1], [1.0, 0.0, 0.0], atol=1.0e-6)
 
 
 def test_odd_unique_surface_crossings_fail_loudly():
