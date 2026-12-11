@@ -484,3 +484,10 @@ This is **CAD separability only**, using normalized empirical Wasserstein distan
 Full research plan and novelty boundaries: [TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md). Relevant code includes analysis/scan_gyroid_incidence_angles.py and analysis/evaluate_gyroid_view_combinations.py.
 
 **Decision:** retain normal plus +25 degree x-tilt as a frozen CAD candidate for a future detector-level comparison. Do not launch the new Geant4 comparison or Stage-C fresh validation without explicit authorization. The broader novelty review, physical sample/mount feasibility, and facility-specific confirmation remain open. Stage-B remains failed (10/12 overall; sheet-4 recall 1/3), sealed final-test seeds remain untouched, and wide-beam target data remain absent.
+
+
+### Additional novelty boundary — active view selection (11 December 2026)
+
+A further literature check found that optimal projection/view selection is established in X-ray CT (including the 2022 IntelliScan work and 2026 active-view-selection work), while earlier GeV-electron MCS tomography already uses multiple rotation angles. The general idea of selecting views is therefore not itself novel.
+
+The candidate contribution is narrowed to a task-specific, hit-only GeV-electron MCS experiment: choose a minimal view pair to maximize the worst-case finite-gyroid class separation under a fixed total track budget, then test the held-out detector-level gain under beam, registration and detector nuisances. The eventual comparison must split the same total event budget across both views and compare fairly with a single-view baseline at equal total tracks. This is a provisional application-specific novelty candidate, not a verified first. See Section 9 of [the two-view research plan](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md).
