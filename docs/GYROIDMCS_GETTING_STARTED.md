@@ -43,6 +43,36 @@ The report includes:
 
 These are properties of the finite triangulated boundary surface. They are not automatically Betti numbers of the enclosed solid and void phases.
 
+## Optional VTK ray tracing
+
+Install the optional VTK dependency:
+
+    python -m pip install -e ".[ray-tracing]"
+
+The ray tracer keeps the source STL unchanged and applies any requested rigid
+rotation/translation to an in-memory copy:
+
+    import numpy as np
+    from gyroidmcs.geometry.rays import STLRayTracer
+
+    tracer = STLRayTracer.from_stl(
+        "sample.stl",
+        centre_mm=(0.0, 0.0, 8.0),
+        translation_mm=(0.0, 0.0, 0.0),
+        rotation=np.eye(3),
+    )
+    result = tracer.trace_segment(
+        start_mm=(0.0, 0.0, -20.0),
+        end_mm=(0.0, 0.0, 20.0),
+    )
+    print(result.total_path_mm, result.chord_count)
+
+The returned object contains every paired material chord and its length. If
+the deduplicated surface intersections are odd, the tracer raises
+OddIntersectionError rather than discarding the ray or silently assigning a
+zero path. The default coordinate de-duplication tolerance is 1e-6 mm; report
+and test the tolerance whenever using this function in scientific results.
+
 ## Python API
 
     from gyroidmcs import audit_stl
