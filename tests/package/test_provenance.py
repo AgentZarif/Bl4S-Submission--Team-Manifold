@@ -1,0 +1,100 @@
+import hashlib
+import json
+
+import pytest
+
+from gyroidmcs.reporting.provenance import (
+    ProvenanceInput,
+    build_provenance_record,
+    write_provenance_json,
+)
+
+
+def test_provenance_record_hashes_inputs_and_labels_evidence_layers(tmp_path):
+    cad_file = tmp_path / "sample.stl"
+    hit_file = tmp_path / "hits.csv"
+    cad_file.write_bytes(b"synthetic-cad-data")
+    hit_file.write_text("event,plane,x_mm,y_mm\n0,0,0,0\n", encoding="utf-8")
+
+    record = build_provenance_record(
+        analysis_name="test-analysis",
+        inputs={
+            "geometry": ProvenanceInput(cad_file, "cad", "synthetic geometry"),
+            "detector_hits": ProvenanceInput(hit_file, "simulation", "synthetic hits"),
+        },
+        configuration={"momentum_GeV_c": 3.2, "seed": 42},
+        software_version="0.1.0",
+        notes=("Synthetic test only.",),
+    )
+
+    assert record["schema"] == "gyroidmcs-provenance-1.0"
+    assert record["evidence_layer"] == "mixed"
+    assert record["evidence_layers_used"] == ["cad", "simulation"]
+    assert record["inputs"]["geometry"]["sha256"] == hashlib.sha256(
+        b"synthetic-cad-data"
+    ).hexdigest()
+    assert "tmp" not in record["inputs"]["geometry"]["file_name"]
+    assert record["configuration"]["seed"] == 42
+    assert len(record["configuration_sha256"]) == 64
+
+
+def test_provenance_record_is_deterministic_for_same_inputs(tmp_path):
+    source = tmp_path / "data.bin"
+    source.write_bytes(b"same bytes")
+    kwargs = {
+        "analysis_name": "deterministic",
+        "inputs": {"source": ProvenanceInput(source, "cad")},
+        "configuration": {"seed": 9, "width_mm": 12.0},
+        "software_version": "0.1.0",
+    }
+    first = build_provenance_record(**kwargs)
+    second = build_provenance_record(**kwargs)
+    assert first == second
+
+
+def test_provenance_writer_creates_parent_and_valid_json(tmp_path):
+    source = tmp_path / "mesh.stl"
+    source.write_bytes(b"stl test")
+    record = build_provenance_record(
+        analysis_name="writer",
+        inputs={"mesh": ProvenanceInput(source, "cad")},
+        configuration={},
+        software_version="0.1.0",
+    )
+    destination = write_provenance_json(record, tmp_path / "reports" / "run.json")
+    loaded = json.loads(destination.read_text(encoding="utf-8"))
+    assert loaded == record
+
+
+def test_provenance_rejects_unknown_evidence_layer(tmp_path):
+    source = tmp_path / "data"
+    source.write_text("x", encoding="utf-8")
+    with pytest.raises(ValueError, match="evidence_layer"):
+        build_provenance_record(
+            analysis_name="bad",
+            inputs={"source": ProvenanceInput(source, "truth")},
+            configuration={},
+            software_version="0.1.0",
+        )
+
+
+def test_provenance_rejects_nonfinite_configuration(tmp_path):
+    source = tmp_path / "data"
+    source.write_text("x", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON-serializable"):
+        build_provenance_record(
+            analysis_name="bad",
+            inputs={"source": ProvenanceInput(source, "cad")},
+            configuration={"invalid": float("nan")},
+            software_version="0.1.0",
+        )
+
+
+def test_provenance_rejects_missing_input(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        build_provenance_record(
+            analysis_name="missing",
+            inputs={"missing": ProvenanceInput(tmp_path / "absent", "cad")},
+            configuration={},
+            software_version="0.1.0",
+        )
