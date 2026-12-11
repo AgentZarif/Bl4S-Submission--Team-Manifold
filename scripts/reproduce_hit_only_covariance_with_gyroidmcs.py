@@ -12,6 +12,7 @@ import numpy as np
 
 from gyroidmcs.detector.observables import (
     COVARIANCE_METRICS,
+    aggregate_seed_covariance_differences,
     covariance_maps,
     subtract_empty_covariance_maps,
 )
@@ -37,15 +38,11 @@ REFERENCE_METRIC_NAMES = {
 }
 
 
-def _average_maps(maps: list[np.ndarray]) -> np.ndarray:
-    stack = np.stack(maps, axis=0)
-    finite = np.isfinite(stack)
-    counts = np.sum(finite, axis=0)
-    sums = np.sum(np.where(finite, stack, 0.0), axis=0)
-    output = np.full(stack.shape[1:], np.nan, dtype=float)
-    valid = counts > 0
-    output[valid] = sums[valid] / counts[valid]
-    return output
+def _json_map(values: np.ndarray) -> list[list[float | None]]:
+    return [
+        [None if not np.isfinite(value) else float(value) for value in row]
+        for row in np.asarray(values, dtype=float)
+    ]
 
 
 def reproduce(
@@ -54,6 +51,8 @@ def reproduce(
     *,
     min_tracks_per_cell: int = 10,
     absolute_tolerance: float = 1.0e-8,
+    bootstrap_replicates: int = 2000,
+    bootstrap_seed: int = 20261211,
 ) -> dict:
     """Regenerate the archived pooled maps and compare them to the prior report."""
     metadata_audit = inspect_run_metadata(hits_root, SEEDS)
@@ -67,7 +66,7 @@ def reproduce(
     all_maps_match = True
 
     for geometry in GEOMETRIES:
-        per_metric_maps = {metric: [] for metric in COVARIANCE_METRICS}
+        seed_differences = {}
         seed_records = []
 
         for seed in SEEDS:
@@ -92,8 +91,7 @@ def reproduce(
                 min_tracks_in_each_sample=min_tracks_per_cell,
             )
 
-            for metric in COVARIANCE_METRICS:
-                per_metric_maps[metric].append(difference.maps[metric])
+            seed_differences[str(seed)] = difference
 
             seed_records.append(
                 {
@@ -111,9 +109,16 @@ def reproduce(
             file_audit[f"{geometry}:{seed}:target"] = target_tracks.audit
             file_audit[f"{geometry}:{seed}:empty"] = empty_tracks.audit
 
+        aggregate = aggregate_seed_covariance_differences(
+            seed_differences,
+            bootstrap_replicates=bootstrap_replicates,
+            confidence_level=0.95,
+            seed=bootstrap_seed,
+        )
+
         geometry_metrics = {}
         for metric in COVARIANCE_METRICS:
-            pooled = _average_maps(per_metric_maps[metric])
+            pooled = aggregate.mean_maps[metric]
             reference_metric = REFERENCE_METRIC_NAMES[metric]
             ref_values = np.asarray(
                 reference["detector_results"][geometry]["metrics"][reference_metric][
@@ -146,10 +151,17 @@ def reproduce(
                 "max_absolute_difference_from_archived_report": max_difference,
                 "absolute_tolerance": float(absolute_tolerance),
                 "matches_archived_report": bool(matches),
-                "pooled_map": [
-                    [None if not np.isfinite(value) else float(value) for value in row]
-                    for row in pooled
-                ],
+                "pooled_map": _json_map(pooled),
+                "seed_median_map": _json_map(aggregate.median_maps[metric]),
+                "seed_bootstrap_ci_lower": _json_map(aggregate.ci_lower_maps[metric]),
+                "seed_bootstrap_ci_upper": _json_map(aggregate.ci_upper_maps[metric]),
+                "contributing_seed_count_map": aggregate.seed_counts[metric].tolist(),
+                "seed_bootstrap": {
+                    "confidence_level": aggregate.confidence_level,
+                    "replicates": aggregate.bootstrap_replicates,
+                    "seed": aggregate.bootstrap_seed,
+                    "resampling_unit": "whole independent seed/run group",
+                },
             }
 
         geometry_results[geometry] = {
@@ -172,6 +184,12 @@ def reproduce(
             "grid": {"nx": 16, "ny": 8, "cell_width_mm": 1.0},
             "min_tracks_per_cell": int(min_tracks_per_cell),
             "absolute_tolerance_vs_archived_report": float(absolute_tolerance),
+            "seed_bootstrap": {
+                "replicates": int(bootstrap_replicates),
+                "confidence_level": 0.95,
+                "random_seed": int(bootstrap_seed),
+                "resampling_unit": "whole independent seed/run group",
+            },
             "track_reconstruction_columns": ["event", "plane", "x_mm", "y_mm"],
             "truth_and_cad_columns_used": False,
         },
@@ -185,7 +203,8 @@ def reproduce(
         "interpretation_limits": [
             "The source is archived Geant4 simulation, not measured beam data.",
             "The test reproduces the previous analysis; it is not a new validation set.",
-            "Three seed groups are an exploratory dataset and not an independent final-test sample.",
+            "Only three seed groups are available; their bootstrap intervals are exploratory and cannot establish precise population coverage.",
+            "Bootstrap resamples whole seed groups, not cells or individual tracks; calibration and model uncertainty are excluded.",
             "Agreement with an old script establishes implementation consistency, not physical-model validity.",
         ],
     }
@@ -205,6 +224,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--min-tracks-per-cell", type=int, default=10)
     parser.add_argument("--absolute-tolerance", type=float, default=1.0e-8)
+    parser.add_argument("--bootstrap-replicates", type=int, default=2000)
+    parser.add_argument("--bootstrap-seed", type=int, default=20261211)
     args = parser.parse_args()
 
     report = reproduce(
@@ -212,6 +233,8 @@ def main() -> None:
         args.reference_json,
         min_tracks_per_cell=args.min_tracks_per_cell,
         absolute_tolerance=args.absolute_tolerance,
+        bootstrap_replicates=args.bootstrap_replicates,
+        bootstrap_seed=args.bootstrap_seed,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
