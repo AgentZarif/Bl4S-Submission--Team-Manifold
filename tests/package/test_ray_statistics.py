@@ -102,14 +102,14 @@ def test_cells_below_occupancy_threshold_are_nan_but_counts_remain():
             traced_mask=p.traced_mask,
             ray_paths=p.ray_paths,
             source_sha256=p.source_sha256,
-        )), "finite non-negative"),
+        )), "zero-material rays must have zero chords"),
         (lambda b, p: (b, BeamPathBatch(
             path_lengths_mm=p.path_lengths_mm,
-            chord_counts=np.asarray([0] * 10),
+            chord_counts=np.where(p.traced_mask, 0, -1).astype(np.int64),
             traced_mask=p.traced_mask,
             ray_paths=p.ray_paths,
             source_sha256=p.source_sha256,
-        )), "zero-material rays"),
+        )), "positive material paths must contain at least one chord"),
     ],
 )
 def test_inconsistent_path_batch_representation_is_rejected(mutator, message):
