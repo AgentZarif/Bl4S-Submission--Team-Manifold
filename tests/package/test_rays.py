@@ -195,3 +195,25 @@ def test_batch_beam_tracing_can_include_tracker_rejected_rays(tmp_path):
     np.testing.assert_array_equal(result.traced_mask, [True, True])
     np.testing.assert_allclose(result.path_lengths_mm, [2.0, 0.0], atol=1.0e-6)
     np.testing.assert_array_equal(result.chord_counts, [1, 0])
+
+
+def test_intersections_off_the_requested_ray_line_are_rejected():
+    points = np.array([[-1.0, 0.0, 0.0], [1.0, 0.01, 0.0]])
+    with pytest.raises(ValueError, match="ray line"):
+        pair_surface_intersections(
+            points,
+            start_mm=(-2.0, 0.0, 0.0),
+            end_mm=(2.0, 0.0, 0.0),
+            dedup_tolerance_mm=1.0e-6,
+        )
+
+
+def test_intersections_outside_the_finite_segment_are_rejected():
+    points = np.array([[-3.0, 0.0, 0.0], [3.0, 0.0, 0.0]])
+    with pytest.raises(ValueError, match="finite ray segment"):
+        pair_surface_intersections(
+            points,
+            start_mm=(-2.0, 0.0, 0.0),
+            end_mm=(2.0, 0.0, 0.0),
+            dedup_tolerance_mm=1.0e-6,
+        )
