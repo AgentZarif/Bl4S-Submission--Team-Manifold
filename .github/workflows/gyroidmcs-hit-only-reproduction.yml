@@ -1,0 +1,64 @@
+name: GyroidMCS archived hit-only reproduction
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/gyroidmcs/detector/**"
+      - "scripts/reproduce_hit_only_covariance_with_gyroidmcs.py"
+      - ".github/workflows/gyroidmcs-hit-only-reproduction.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install GyroidMCS core
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Download archived 3.2 GeV/c hit data
+        uses: actions/download-artifact@v4
+        with:
+          name: elsa-gaussian-gyroid-pilot
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 46903378452
+          path: data/pilot
+
+      - name: Download archived hit-only covariance reference
+        uses: actions/download-artifact@v4
+        with:
+          name: hit-only-axial-covariance-comparison
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 48789871328
+          path: data/reference
+
+      - name: Reproduce archived covariance maps with GyroidMCS
+        run: |
+          python scripts/reproduce_hit_only_covariance_with_gyroidmcs.py \
+            --hits-root data/pilot/elsa/3p2 \
+            --reference-json data/reference/hit_only_axial_covariance.json \
+            --output reports/gyroidmcs-hit-only-covariance-reproduction.json \
+            --min-tracks-per-cell 10 \
+            --absolute-tolerance 1e-8
+
+      - name: Upload GyroidMCS reproduction report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroidmcs-hit-only-covariance-reproduction
+          path: reports/gyroidmcs-hit-only-covariance-reproduction.json
+          if-no-files-found: error
+          retention-days: 90
