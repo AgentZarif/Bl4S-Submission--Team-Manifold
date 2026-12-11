@@ -106,6 +106,26 @@ The budget-aware selector accepts per-view geometry-pair separation scores for a
 
 The screening combination assumes independent view information and that squared standardized separation scales linearly with allocated tracks. This is not detector accuracy or a statistical power estimate; it must be checked against a physical transport/detector model. See tests/package/test_budget.py and the project plan.
 
+## Allocate a fixed total track budget across views
+
+The CLI can replay a CAD angle-scan JSON containing training and held-out
+orientation rows:
+
+    gyroidmcs select-budgeted-views angle_scan.json \
+      --candidate-views 2 \
+      --output budgeted_design.json
+
+The optimizer selects a subset and track fractions using training/design rows
+only. It evaluates the frozen allocation on disjoint held-out seeds. The
+fractions sum to one, so the result compares view combinations at fixed total
+exposure. An added view may receive zero tracks if it does not help the
+worst-case geometry pair.
+
+The score assumes independent view information and that squared standardized
+separation scales linearly with allocated tracks. It is an experimental-design
+screening model, not detector accuracy, a statistical power calculation or a
+validated physical MCS prediction. Detector-level validation is still required.
+
 ## Run tests
 
     python -m pytest
