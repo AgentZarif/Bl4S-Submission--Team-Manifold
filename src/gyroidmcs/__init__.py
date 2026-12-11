@@ -1,6 +1,7 @@
 """GyroidMCS: geometry-aware multiple-scattering research tools."""
 
 from gyroidmcs.beam.profiles import BeamConfig, BeamSample, generate_beam
+from gyroidmcs.design.budget import select_budgeted_views
 from gyroidmcs.design.distances import empirical_wasserstein_1d, pair_separation
 from gyroidmcs.design.view_selection import select_minimax_views
 from gyroidmcs.geometry.rays import (
@@ -34,6 +35,7 @@ __all__ = [
     "pair_separation",
     "pair_surface_intersections",
     "read_binary_stl",
+    "select_budgeted_views",
     "select_minimax_views",
     "write_provenance_json",
     "__version__",
