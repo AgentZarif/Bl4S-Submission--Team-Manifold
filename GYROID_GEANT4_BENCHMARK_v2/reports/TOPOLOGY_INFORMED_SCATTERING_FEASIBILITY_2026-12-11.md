@@ -88,3 +88,14 @@ No STL changes, classifier changes, new Geant4 simulations, or Stage-C validatio
 - “Computational Intelligence in Stochastic Reconstruction of Porous Microstructures for Image-Based Poro/Micro-Mechanical Modeling” (2025/2026 review), https://pmc.ncbi.nlm.nih.gov/articles/PMC12884968/.
 - ANU EPINET, “The Gyroid,” https://epinet.anu.edu.au/page/epinet2_mathematics_g_surface.
 
+
+
+## Update — 11 December 2026: topology audit completed; research direction refined
+
+The actual finite-STL boundary audit is complete. Its measured boundary genera are network-4 245, network-8 27, sheet-4 490, and sheet-8 54, stable across the tested vertex-welding tolerance sweep. Full results are in [ACTUAL_GYROID_STL_BOUNDARY_TOPOLOGY_AUDIT_2026-12-11.md](./ACTUAL_GYROID_STL_BOUNDARY_TOPOLOGY_AUDIT_2026-12-11.md).
+
+The follow-on common-ray CAD analysis found very different chord multiplicities despite similar integrated path lengths. However, the archived detector-only covariance maps showed weak chord-count correspondence, particularly for the sheet geometries. This does not support claiming that the current detector setup directly reads out topology.
+
+The better research direction identified by subsequent work is **two-view, worst-case-optimized MCS acquisition for finite gyroid classification**. A CAD-only scan selected normal incidence plus a +25° x-axis sample tilt; a frozen held-out CAD-seed test showed a 38.6% increase in the heuristic worst-pair path/chord separation metric over normal incidence alone. This is not a detector performance gain. Full evidence, prior-art boundary and required validation steps are in [TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md](./TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md).
+
+This update supersedes the earlier recommendation in this memo to make the CAD topology audit the immediate next step. The audit is complete; the new two-view proposal remains CAD-stage only. No Geant4 transport or Stage-C validation was launched.
