@@ -237,6 +237,7 @@ def source_files(repo_root: Path) -> list[Path]:
             repo_root / "reports" / "stagec_evaluate_amplitude_aware.py",
             repo_root / "reports" / "stagec_campaign.py",
             repo_root / "reports" / "stagec_training_bank.py",
+            repo_root / "reports" / "stagec_artifacts.py",
             repo_root / "reports" / "STAGEC_FRESH_VALIDATION_PROTOCOL_2026-12-05.md",
             repo_root.parent / ".github" / "workflows" / "stagec-amplitude-aware-validation.yml",
             repo_root.parent / ".github" / "workflows" / "stagec-candidate-ci.yml",
