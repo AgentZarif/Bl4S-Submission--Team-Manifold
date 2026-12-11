@@ -162,6 +162,37 @@ separation scales linearly with allocated tracks. It is an experimental-design
 screening model, not detector accuracy, a statistical power calculation or a
 validated physical MCS prediction. Detector-level validation is still required.
 
+## Analyze hit-only detector data
+
+Use the CLI to reconstruct six-plane tracks from a target sample and a matched
+empty/reference file, then calculate per-cell covariance differences:
+
+    gyroidmcs analyze-hits target_hits.csv \
+      --empty-csv empty_hits.csv \
+      --evidence-layer simulation \
+      --min-tracks-per-cell 10 \
+      --output reports/hit-analysis.json
+
+For measured tracker data, declare `--evidence-layer measurement` instead.
+The label is an explicit user declaration; GyroidMCS does not infer whether a
+file is simulated or measured.
+
+The input CSVs must contain `event`, `plane`, `x_mm` and `y_mm`. Only
+these four columns are used for reconstruction. Other columns, including
+truth-angle and CAD-path fields, are ignored. Duplicate event/plane rows are
+errors by default; `--duplicate-policy first` is available only as an explicit
+alternative and is recorded in the audit.
+
+The JSON report includes input hashes, configuration hash, evidence-layer
+label, reconstruction audit, occupancy maps, target and empty covariance
+maps, and target-minus-empty maps. Cells with insufficient tracks are
+represented as JSON `null`, not as zero.
+
+The routine reconstructs upstream/downstream straight-line fits and computes
+exit displacement and angle changes. It does not perform a material
+classifier, infer the sample material, correct a detector alignment model, or
+prove that a simulated distribution matches a physical beam.
+
 ## Run tests
 
     python -m pytest
@@ -172,7 +203,7 @@ validated physical MCS prediction. Detector-level validation is still required.
 - Topology is computed on the triangulated boundary surface.
 - No volumetric solid/void Betti-number calculation is implemented yet.
 - VTK ray tracing is an optional extra; Geant4 transport is not implemented in the package yet.
-- No detector-hit importer or classifier is implemented in the package yet.
+- Hit-only track reconstruction and covariance maps are implemented; a validated detector classifier is not.
 - Existing benchmark geometries/data have not automatically been relicensed for redistribution.
 
 Please report bugs with the input file hash, package version, Python version, operating system and a minimal reproducible example. Do not attach confidential or restricted experimental data to public issues.
