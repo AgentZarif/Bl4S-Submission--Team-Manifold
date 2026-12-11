@@ -48,7 +48,7 @@ class ViewCombinationTests(unittest.TestCase):
         }
         result = evaluate_view_combinations(document, n_views=2)
         selection = result["view_set_selection"]
-        self.assertEqual(selection["selected_views"], [[0.0, 0.0], [25.0, 0.0]])
+        self.assertEqual(selection["selected_views"], [(0.0, 0.0), (25.0, 0.0)])
         self.assertGreater(
             selection["held_out_minimum_pairwise_distance"],
             selection["held_out_normal_incidence_only_minimum_pairwise_distance"],
