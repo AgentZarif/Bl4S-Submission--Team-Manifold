@@ -415,3 +415,28 @@ The production CAD-ray deduplication tolerance is now 1e-6 mm. A regression test
 A six-scenario offline replay [48472030295](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48472030295) is using the archived hit files and the corrected geometry analysis. It includes nominal, four known-offset and narrow-beam conditions. Wide-beam target data remain unavailable because those Geant4 target simulations were not started in the original campaign. This post-processing does not launch Geant4 transport.
 
 The correction is numerical CAD path bookkeeping only; it is not improved classifier accuracy or a Stage-B pass. Stage-B remains failed (10/12 overall, sheet-4 recall 1/3), Stage-C remains unlaunched, and the sealed final-test seed groups remain untouched. Full evidence and limits: [CAD_INTERSECTION_TOLERANCE_AUDIT_2026-12-10.md](./reports/CAD_INTERSECTION_TOLERANCE_AUDIT_2026-12-10.md).
+
+
+## Six-scenario archived-data robustness replay (11 December 2026)
+
+The corrected CAD intersection tolerance was applied to an offline replay of the archived Geant4 robustness hit data in [Actions run 48472030295](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48472030295), artifact ID 16367785201. The replay completed successfully and covers six scenarios: nominal, narrow beam, and four known ±0.5 mm x/y target offsets. It uses the existing target/empty hit files and regenerated CAD maps; it launched no Geant4 transport. The planned wide-beam target scenario remains unavailable.
+
+The locked 16 × 6 mm, three-seed-group leave-one-seed-group-out diagnostic gave target-minus-empty results:
+- nominal: 10/12, balanced accuracy 0.833, sheet-4 recall 1/3;
+- narrow beam: 9/12, balanced accuracy 0.750, sheet-4 recall 0/3;
+- x = −0.5 mm: 10/12, balanced accuracy 0.833, sheet-4 recall 1/3;
+- x = +0.5 mm: 8/12, balanced accuracy 0.667, sheet-4 recall 0/3;
+- y = −0.5 mm: 8/12, balanced accuracy 0.667, sheet-4 recall 0/3;
+- y = +0.5 mm: 11/12, balanced accuracy 0.917, sheet-4 recall 3/3.
+
+These are exploratory retrospective diagnostics on only three seed groups, not independent validation. Their variation across imposed offsets warns against claiming robust four-class classification. In the nominal condition, median-radial-scattering versus CAD mean-path Pearson correlations were 0.919 (network-4), 0.931 (network-8), −0.137 (sheet-4), and 0.526 (sheet-8). The broad pattern remains strong network, intermediate sheet-8, weak/unresolved sheet-4. Correlations are descriptive spatial associations, not classifier performance or independent-cell significance tests.
+
+The full six-scenario JSON/CSV artifact is retained for 90 days. Stage-B remains failed (10/12 overall; sheet-4 recall 1/3); Stage-C fresh validation has not been launched; sealed final-test seeds remain untouched. The wide-beam target simulation remains unstarted.
+
+## Topology-informed scattering research direction (11 December 2026)
+
+A research-feasibility memo proposes testing whether hit-only spatial MCS maps contain information about the connectivity of finite gyroid architectures, beyond global scattering widths and simple local CAD path descriptors. Candidate CAD-side descriptors include solid/void Betti numbers, Euler characteristic, directional spanning, and stability under voxel resolution and boundary treatment.
+
+This is a hypothesis, not a demonstrated result or a novelty claim. A targeted literature check confirms prior work on gyroid electronic/acoustic topology, MCS-based electron imaging, and topological descriptors of porous microstructures. The millimetre-scale PLA gyroids in this project are not electronic “superatoms”; that label would conflate distinct physical regimes. The potential contribution, if supported by a broader prior-art review and a controlled test, is the detector-observable relationship to topology-derived descriptors.
+
+The immediate next step is a transport-free CAD topology audit of the four existing STL samples. No STL modification, classifier retraining, new Geant4 transport, or Stage-C validation has been launched. See [topology-informed scattering feasibility memo](./reports/TOPOLOGY_INFORMED_SCATTERING_FEASIBILITY_2026-12-11.md).
