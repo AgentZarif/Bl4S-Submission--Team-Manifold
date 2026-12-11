@@ -524,3 +524,22 @@ The actual-mesh VTK ray integration completed successfully in [Actions run 48809
 Current GyroidMCS 0.1.0 core/optional capabilities include strict binary STL import, finite-boundary topology audit, deterministic beam sampling, optional VTK single-ray and BeamSample batch chord tracing, fixed-total-exposure view/track allocation, CLI entry points, and evidence-layer-aware provenance records. It does not yet run Geant4 or reconstruct detector hits. The package remains pre-alpha and has not been published to PyPI.
 
 No new particle-transport campaign or Stage-C fresh validation was launched.
+
+
+## Stage-C training-bank pagination correction (11 December 2026)
+
+The earlier artifact-availability blocker above is resolved. The Stage-C preflight and candidate-CI workflows queried only the first 100 Actions artifacts, while the repository had 271 total artifacts. The pinned source therefore appeared missing even though it was still present on a later page.
+
+A complete paginated inventory located:
+- the canonical original Stage-B source artifact 15634677038 (run 46912760636);
+- the verified, unexpired 90-day Stage-C mirror named stagec-pinned-training-bank, artifact ID **16076355246** (preservation run 47854980488).
+
+The mirror is not a replacement simulation bank. Its verification process checks all 75 frozen training-bank products against the existing per-file content digest 1b19ac1c9f0ac1b6495d159c07d84c29c94d98902434b3bf65767e0cf12e22f2c. No validation/final-test partition is extracted or modified.
+
+A shared pagination and selection helper was added at reports/stagec_artifacts.py, with 11 tests covering full-page pagination, incomplete inventories, duplicate/conflicting IDs, expiry, canonical-source preference and mirror fallback. The helper is included in the frozen Stage-C source hash manifest. The amplitude-aware preflight, weekly mirror and candidate-CI workflows now paginate the Actions artifact inventory before selecting a source.
+
+The corrected Stage-C candidate CI completed successfully in [Actions run 48817166533](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48817166533). It passed all Stage-B/Stage-C regression tests and all 11 new artifact tests, selected mirror ID 16076355246, verified the training bank, and completed the training-only replay. The replay preserved its expected development results: frozen Pearson target-minus-empty 16/20 and amplitude-aware standardized distance 20/20 for both target-minus-empty and target-only.
+
+**Interpretation:** this resolves the artifact-discovery/preflight-input blocker and confirms that the pinned training data can be read and reproduced. It is still only a training-only model-development replay. It is not an independent Stage-C classifier validation, does not change the Stage-B failure (10/12 overall; sheet-4 recall 1/3), and does not access the sealed final-test seed groups.
+
+The manual Stage-C preflight phase has **not yet been dispatched**. The separate fresh_validation phase remains unrun and requires its own explicit confirm_fresh_validation=true input after a successful preflight on the exact same commit. No new Geant4 transport campaign was started as part of this correction.
