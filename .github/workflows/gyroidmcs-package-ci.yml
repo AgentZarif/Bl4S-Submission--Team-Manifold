@@ -69,3 +69,32 @@ jobs:
 
       - name: Test VTK STL loading and chord tracing
         run: python -m pytest tests/package/test_rays.py -v
+
+  benchmark-mesh-reproduction:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install GyroidMCS core
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Reproduce topology audit on the four actual benchmark STLs
+        run: |
+          python -m gyroidmcs --version
+          python scripts/verify_gyroidmcs_benchmark_meshes.py \
+            --geometry-dir GYROID_GEANT4_BENCHMARK_v2/geometry \
+            --output-dir reports/gyroidmcs-benchmark-audit
+
+      - name: Upload reproducible benchmark mesh audits
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroidmcs-benchmark-mesh-audits
+          path: reports/gyroidmcs-benchmark-audit/*.json
+          if-no-files-found: error
+          retention-days: 90
