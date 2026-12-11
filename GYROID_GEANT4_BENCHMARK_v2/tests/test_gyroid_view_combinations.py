@@ -24,8 +24,8 @@ def make_row(x, y, distances):
         "tilt_x_deg": x,
         "tilt_y_deg": y,
         "pairwise_separation": {
-            pair: {"combined_distance": float(distances[pair])}
-            for pair in PAIRS
+            pair: {"combined_distance": float(value)}
+            for pair, value in zip(PAIRS, distances)
         },
     }
 
