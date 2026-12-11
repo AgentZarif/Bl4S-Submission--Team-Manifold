@@ -1,6 +1,6 @@
 # GyroidMCS 0.1.0 — getting started
 
-GyroidMCS is an early-stage research library. The first release foundation contains binary STL boundary auditing, deterministic beam sampling and CAD-only view-selection utilities. It does not yet execute Geant4 or reconstruct detector hits.
+GyroidMCS is an early-stage research library. Version 0.1.0 contains binary STL boundary auditing, deterministic beam sampling, optional VTK chord tracing, fixed-total-exposure view-allocation utilities and provenance records. It does not yet execute Geant4 or reconstruct detector hits.
 
 ## Requirements
 
@@ -100,11 +100,11 @@ and test the tolerance whenever using this function in scientific results.
 
 The tracker-acceptance flag is an idealized unscattered straight-line geometry screen. It is not a full detector efficiency model.
 
-## Select views from precomputed CAD scores
+## Select views under a fixed total track budget
 
-The public minimax selector accepts per-view geometry-pair separation scores for a training/design seed and a separate held-out seed. It selects views only from the training data and evaluates that frozen choice on held-out rows. The held-out scores must not be used to tune the view set.
+The budget-aware selector accepts per-view geometry-pair separation scores for a training/design seed and a separate held-out seed. It chooses a candidate view subset and track fractions whose sum is one, maximizing the worst geometry-pair score on training rows only. The frozen view allocation is then evaluated on the held-out rows. If an additional view does not improve the limiting pair, the optimizer may assign it zero tracks.
 
-See tests/package/test_design.py for a minimal synthetic example and the project plan for interpretation limits.
+The screening combination assumes independent view information and that squared standardized separation scales linearly with allocated tracks. This is not detector accuracy or a statistical power estimate; it must be checked against a physical transport/detector model. See tests/package/test_budget.py and the project plan.
 
 ## Run tests
 
@@ -115,7 +115,7 @@ See tests/package/test_design.py for a minimal synthetic example and the project
 - Only binary STL is accepted by the core mesh reader.
 - Topology is computed on the triangulated boundary surface.
 - No volumetric solid/void Betti-number calculation is implemented yet.
-- No ray tracing or Geant4 transport is implemented in the package 0.1.0 core.
+- VTK ray tracing is an optional extra; Geant4 transport is not implemented in the package yet.
 - No detector-hit importer or classifier is implemented in the package yet.
 - Existing benchmark geometries/data have not automatically been relicensed for redistribution.
 
