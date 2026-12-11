@@ -78,6 +78,8 @@ def reconstruct_hit_only_csv(
     z = np.asarray(plane_z_mm, dtype=float)
     if not np.isfinite(z).all():
         raise ValueError("tracker z positions must be finite")
+    if np.any(np.diff(z) <= 0):
+        raise ValueError("tracker z positions must be strictly increasing")
     numeric_config = np.asarray(
         [
             target_exit_z_mm,
