@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import vtk
 
-from analysis.geometry_material_budget import (
+from geometry_material_budget import (
     GEOMETRIES, TARGET_ENTRY_Z_MM, TARGET_EXIT_Z_MM,
     build_locator, generate_beam, sha256_file,
 )
