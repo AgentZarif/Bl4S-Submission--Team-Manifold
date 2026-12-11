@@ -75,7 +75,7 @@ jobs:
       - name: Paginate Actions artifacts and select the pinned training source
         id: training_bank
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
