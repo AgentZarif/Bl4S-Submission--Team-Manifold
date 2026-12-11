@@ -502,3 +502,10 @@ GyroidMCS now includes a fixed-budget allocation optimizer. For per-view scores 
 On the archived CAD train/held-out seeds, the two-candidate-view optimizer selected normal incidence with fraction 1.0 and the +25 degree x-view with fraction 0.0. Held-out worst-pair separation remained 0.8549, identical to normal-only. A fixed 50/50 normal/+25 degree split gave 0.8379, a 1.98% decrease. The earlier unbudgeted 38.6% figure is withdrawn as an equal-budget performance claim.
 
 The reusable optimizer is in src/gyroidmcs/design/budget.py; replay script scripts/evaluate_budgeted_gyroid_views.py; tests tests/package/test_budget.py. The next scientific question is how to improve the physical predictor and nuisance model so an additional view can earn exposure by providing independent information—not how to force a second view into the design.
+
+
+## Stage-C workflow preflight blocker (11 December 2026)
+
+The existing Stage-C classifier/workflow checks were retried after the report updates. Their Stage-B/Stage-C unit tests passed, including evaluator gate logic and campaign-integrity tests, but the preflight step could not locate a valid pinned training-bank mirror or the original Stage-B artifact ID 15634677038. The workflow stopped at artifact selection; it did **not** launch Geant4 transport, fit a classifier, or run fresh validation.
+
+This is an artifact-availability blocker, not a new classifier result. Before any Stage-C campaign can be run, the exact pinned training-bank bytes and their hash manifest must be recovered or a replacement training bank must be created through a separately authorized and pre-registered process. The sealed final-test seed groups remain untouched. No replacement simulation campaign has been started.
