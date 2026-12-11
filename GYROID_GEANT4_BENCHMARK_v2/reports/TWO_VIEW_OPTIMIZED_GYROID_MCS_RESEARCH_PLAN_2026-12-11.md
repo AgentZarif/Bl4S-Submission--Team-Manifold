@@ -124,3 +124,17 @@ Relevant prior work:
 **Advance the two-view optimized MCS design as the leading research direction, but keep it at CAD-proof-of-concept stage.** It offers a clear scientific question and a falsifiable experimental prediction. Do not present the 38.6% CAD-distance increase as a detector performance gain. The next decisive result is a matched, hit-only Geant4 comparison of normal-only versus normal-plus-25° views, followed by an untouched-seed test. No new Geant4 transport or Stage-C validation has been initiated here.
 
 This direction is more defensible than calling the polymer samples “superatoms”: the latter would incorrectly imply an electronic quantum regime that this GeV-electron, millimetre-scale scattering experiment does not probe.
+
+
+## 9. Additional novelty check: view selection itself is prior art
+
+A further search found that optimal projection/view selection is already established in X-ray CT:
+- *IntelliScan: Improving the quality of x-ray computed tomography surface data through intelligent selection of projection angles* (2022) simulates candidate orientations and selects views using a task-specific quality metric.
+- *Active View Selection with Perturbed Gaussian Ensemble for Tomographic Reconstruction* (2026) studies active view selection for sparse-view X-ray CT.
+- Track-based GeV-electron MCS tomography already uses projections at varying sample rotation angles; an associated dataset contains 180 scanned angles.
+
+Therefore neither multi-angle acquisition nor optimal view selection is claimed as a new general method. The prospective contribution must be more specific: **a detector-domain, track-based GeV-electron MCS design of a minimal view pair under a fixed total track/exposure budget, with a minimax objective over the hardest finite-gyroid class pair, and validation against beam/registration/detector nuisances using hit-only observables.**
+
+The equal-exposure constraint is important. Two views must not receive twice the total number of electrons and then be compared unfairly with one view. The future detector test should allocate a fixed total event budget between the normal and tilted views, and compare against a normal-only baseline with the same total tracks. The view pair should be chosen on training/design data and evaluated on untouched seed groups. A broader systematic search for MCS-specific sparse-view design and fixed-library geometry classification is still necessary.
+
+This makes the idea a credible **candidate application-specific contribution**, not a confirmed first. If prior art is found that already combines this MCS regime, fixed-library classification, and equal-budget minimax view design, this novelty claim must be dropped or refined further.
