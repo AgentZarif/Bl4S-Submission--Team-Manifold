@@ -34,10 +34,40 @@ class BeamConfig:
     tracker_half_y_mm: float | None = None
 
     def validate(self) -> None:
+        if isinstance(self.n_rays, bool) or not isinstance(self.n_rays, (int, np.integer)):
+            raise ValueError("n_rays must be an integer")
         if self.n_rays <= 0:
             raise ValueError("n_rays must be positive")
+        if isinstance(self.seed, bool) or not isinstance(self.seed, (int, np.integer)):
+            raise ValueError("seed must be a non-negative integer")
+        if self.seed < 0:
+            raise ValueError("seed must be a non-negative integer")
         if self.profile not in {"elsa_gaussian", "uniform_disk"}:
             raise ValueError("profile must be 'elsa_gaussian' or 'uniform_disk'")
+
+        numeric_values = [
+            self.sigma_x_mm,
+            self.sigma_y_mm,
+            self.disk_radius_mm,
+            self.source_z_mm,
+            self.target_entry_z_mm,
+            self.target_exit_z_mm,
+            self.tracker_half_x_mm,
+            *self.tracker_z_mm,
+        ]
+        if self.divergence_x_mrad is not None:
+            numeric_values.append(self.divergence_x_mrad)
+        if self.divergence_y_mrad is not None:
+            numeric_values.append(self.divergence_y_mrad)
+        if self.tracker_half_y_mm is not None:
+            numeric_values.append(self.tracker_half_y_mm)
+        try:
+            finite_values = np.isfinite(np.asarray(numeric_values, dtype=float)).all()
+        except (TypeError, ValueError) as exc:
+            raise ValueError("beam and tracker settings must be finite numeric values") from exc
+        if not finite_values:
+            raise ValueError("beam and tracker settings must be finite numeric values")
+
         if self.profile == "elsa_gaussian" and (
             self.sigma_x_mm <= 0 or self.sigma_y_mm <= 0
         ):
@@ -48,12 +78,22 @@ class BeamConfig:
             raise ValueError("divergence_x_mrad cannot be negative")
         if self.divergence_y_mrad is not None and self.divergence_y_mrad < 0:
             raise ValueError("divergence_y_mrad cannot be negative")
+        if self.target_entry_z_mm <= self.source_z_mm:
+            raise ValueError("target entry must be downstream of the beam source")
         if self.target_exit_z_mm <= self.target_entry_z_mm:
             raise ValueError("target exit must be downstream of target entry")
         if len(self.tracker_z_mm) != 6:
             raise ValueError("exactly six tracker z positions are required")
-        if len(set(self.tracker_z_mm)) != 6:
-            raise ValueError("tracker z positions must be unique")
+        tracker_z = np.asarray(self.tracker_z_mm, dtype=float)
+        if np.any(np.diff(tracker_z) <= 0):
+            raise ValueError("tracker z positions must be strictly increasing")
+        if not (
+            tracker_z[2] < self.target_entry_z_mm
+            < self.target_exit_z_mm < tracker_z[3]
+        ):
+            raise ValueError(
+                "the first three tracker planes must be upstream and the last three downstream"
+            )
         if self.tracker_half_x_mm <= 0:
             raise ValueError("tracker_half_x_mm must be positive")
         if self.tracker_half_y_mm is not None and self.tracker_half_y_mm <= 0:
