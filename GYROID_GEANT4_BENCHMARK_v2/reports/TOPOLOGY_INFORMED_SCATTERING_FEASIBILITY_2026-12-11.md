@@ -96,6 +96,15 @@ The actual finite-STL boundary audit is complete. Its measured boundary genera a
 
 The follow-on common-ray CAD analysis found very different chord multiplicities despite similar integrated path lengths. However, the archived detector-only covariance maps showed weak chord-count correspondence, particularly for the sheet geometries. This does not support claiming that the current detector setup directly reads out topology.
 
-The better research direction identified by subsequent work is **two-view, worst-case-optimized MCS acquisition for finite gyroid classification**. A CAD-only scan selected normal incidence plus a +25° x-axis sample tilt; a frozen held-out CAD-seed test showed a 38.6% increase in the heuristic worst-pair path/chord separation metric over normal incidence alone. This is not a detector performance gain. Full evidence, prior-art boundary and required validation steps are in [TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md](./TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md).
+The better software direction identified by subsequent work is **fixed-total-exposure, worst-case experiment design for hit-based GeV-electron MCS studies**. A corrected CAD-only replay found that the current worst-pair objective allocates all tracks to normal incidence and zero to the +25° x-axis tilt. An equal 50/50 split reduced the held-out worst-pair score by about 1.98%. The former 38.6% unbudgeted score is superseded and must not be presented as an equal-budget gain. Full evidence and corrected methodology are in [TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md](./TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md).
 
 This update supersedes the earlier recommendation in this memo to make the CAD topology audit the immediate next step. The audit is complete; the new two-view proposal remains CAD-stage only. No Geant4 transport or Stage-C validation was launched.
+
+
+## Fixed-exposure correction (11 December 2026)
+
+The earlier two-view discussion in this memo quoted a 38.6% increase based on the unbudgeted quadrature sum of per-view distances. That comparison implicitly gave every view a full standalone exposure and was not fair at equal total tracks.
+
+The GyroidMCS fixed-budget allocator now uses an exposure fraction for each view and maximizes the worst geometry-pair score on training seeds, then evaluates the frozen allocation on a disjoint held-out seed. For the current seven-view CAD scan and two-view candidate sets, the optimizer assigns all tracks to normal incidence and zero to the +25 degree view. A 50/50 normal/+25 degree split lowers the held-out worst-pair metric by about 1.98%. Therefore the present evidence does not support adding the oblique view under this objective.
+
+This negative result is retained as part of the research record. It prevents an unbudgeted simulation comparison from being misrepresented as a more efficient experiment.
