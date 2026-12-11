@@ -1,0 +1,54 @@
+name: GyroidMCS package CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pyproject.toml"
+      - "LICENSE"
+      - "src/gyroidmcs/**"
+      - "tests/package/**"
+      - ".github/workflows/gyroidmcs-package-ci.yml"
+  pull_request:
+    paths:
+      - "pyproject.toml"
+      - "LICENSE"
+      - "src/gyroidmcs/**"
+      - "tests/package/**"
+      - ".github/workflows/gyroidmcs-package-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package-tests:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: \${{ matrix.python-version }}
+
+      - name: Install package and development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run GyroidMCS regression tests
+        run: python -m pytest tests/package -v
+
+      - name: Check module and CLI entry points
+        run: |
+          python -m gyroidmcs --version
+          gyroidmcs --version
+          python -m compileall -q src/gyroidmcs
+
+      - name: Build source and wheel distributions
+        run: |
+          python -m pip install build
+          python -m build
