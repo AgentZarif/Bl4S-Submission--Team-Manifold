@@ -208,3 +208,147 @@ def subtract_empty_covariance_maps(
             "input_evidence": "reconstructed detector hits only",
         },
     )
+
+
+
+@dataclass(frozen=True)
+class SeedCovarianceAggregate:
+    """Equal-seed aggregate maps and seed-cluster bootstrap intervals."""
+
+    mean_maps: Mapping[str, npt.NDArray[np.float64]]
+    median_maps: Mapping[str, npt.NDArray[np.float64]]
+    ci_lower_maps: Mapping[str, npt.NDArray[np.float64]]
+    ci_upper_maps: Mapping[str, npt.NDArray[np.float64]]
+    seed_counts: Mapping[str, npt.NDArray[np.int64]]
+    seed_labels: tuple[str, ...]
+    confidence_level: float
+    bootstrap_replicates: int
+    bootstrap_seed: int
+    audit: dict
+
+
+def aggregate_seed_covariance_differences(
+    seed_differences: Mapping[str, CovarianceDifference],
+    *,
+    bootstrap_replicates: int = 2000,
+    confidence_level: float = 0.95,
+    seed: int = 20261211,
+) -> SeedCovarianceAggregate:
+    """Aggregate per-seed target-minus-empty maps with seed-cluster intervals.
+
+    Each mapping entry must represent one independent run/seed group. The
+    bootstrap resamples whole seed-level maps, not spatial cells or individual
+    tracks. For a given cell, only seed maps with finite values and a true
+    validity mask contribute. At least two contributing seed groups are
+    required for a percentile interval; otherwise its limits remain NaN.
+
+    Means and medians give each seed group equal weight. This avoids letting a
+    high-statistics seed dominate merely because it happened to yield more
+    accepted tracks. The resulting intervals quantify between-seed variation
+    only and do not include calibration, detector-response or model uncertainty.
+    """
+    if len(seed_differences) < 2:
+        raise ValueError("at least two independent seed groups are required")
+    if bootstrap_replicates < 100:
+        raise ValueError("bootstrap_replicates must be at least 100")
+    if not np.isfinite(confidence_level) or not 0.0 < confidence_level < 1.0:
+        raise ValueError("confidence_level must lie strictly between 0 and 1")
+
+    labels = tuple(sorted(str(label) for label in seed_differences))
+    if len(labels) != len(set(labels)):
+        raise ValueError("seed labels must remain unique after string conversion")
+    ordered = [seed_differences[label] for label in sorted(seed_differences)]
+    first = ordered[0]
+    grid_shape = np.asarray(first.valid_mask).shape
+    if len(grid_shape) != 2 or np.asarray(first.valid_mask).dtype != np.bool_:
+        raise ValueError("each seed difference must contain a 2D boolean valid_mask")
+
+    for label, difference in zip(labels, ordered):
+        valid = np.asarray(difference.valid_mask)
+        if valid.shape != grid_shape or valid.dtype != np.bool_:
+            raise ValueError(f"seed {label}: inconsistent valid_mask shape or dtype")
+        if np.asarray(difference.target_counts).shape != grid_shape:
+            raise ValueError(f"seed {label}: target count grid shape mismatch")
+        if np.asarray(difference.empty_counts).shape != grid_shape:
+            raise ValueError(f"seed {label}: empty count grid shape mismatch")
+        for metric in COVARIANCE_METRICS:
+            if metric not in difference.maps:
+                raise ValueError(f"seed {label}: missing covariance metric {metric}")
+            if np.asarray(difference.maps[metric]).shape != grid_shape:
+                raise ValueError(f"seed {label}: {metric} grid shape mismatch")
+
+    rng = np.random.default_rng(seed)
+    alpha = (1.0 - confidence_level) / 2.0
+    mean_maps: dict[str, npt.NDArray[np.float64]] = {}
+    median_maps: dict[str, npt.NDArray[np.float64]] = {}
+    lower_maps: dict[str, npt.NDArray[np.float64]] = {}
+    upper_maps: dict[str, npt.NDArray[np.float64]] = {}
+    seed_counts: dict[str, npt.NDArray[np.int64]] = {}
+
+    for metric in COVARIANCE_METRICS:
+        layers = []
+        for difference in ordered:
+            values = np.asarray(difference.maps[metric], dtype=float).copy()
+            values[~np.asarray(difference.valid_mask, dtype=bool)] = np.nan
+            values[~np.isfinite(values)] = np.nan
+            layers.append(values)
+        stack = np.stack(layers, axis=0)
+
+        counts = np.sum(np.isfinite(stack), axis=0).astype(np.int64)
+        sums = np.nansum(stack, axis=0)
+        means = np.full(grid_shape, np.nan, dtype=float)
+        medians = np.full(grid_shape, np.nan, dtype=float)
+        lower = np.full(grid_shape, np.nan, dtype=float)
+        upper = np.full(grid_shape, np.nan, dtype=float)
+
+        for ix, iy in np.ndindex(grid_shape):
+            n_valid = int(counts[ix, iy])
+            if n_valid == 0:
+                continue
+            values = stack[:, ix, iy]
+            values = values[np.isfinite(values)]
+            means[ix, iy] = float(sums[ix, iy] / n_valid)
+            medians[ix, iy] = float(np.median(values))
+            if n_valid >= 2:
+                sample_indices = rng.integers(
+                    0,
+                    n_valid,
+                    size=(bootstrap_replicates, n_valid),
+                )
+                bootstrap_means = np.mean(values[sample_indices], axis=1)
+                lower[ix, iy] = float(np.quantile(bootstrap_means, alpha))
+                upper[ix, iy] = float(np.quantile(bootstrap_means, 1.0 - alpha))
+
+        mean_maps[metric] = means
+        median_maps[metric] = medians
+        lower_maps[metric] = lower
+        upper_maps[metric] = upper
+        seed_counts[metric] = counts
+
+    return SeedCovarianceAggregate(
+        mean_maps=mean_maps,
+        median_maps=median_maps,
+        ci_lower_maps=lower_maps,
+        ci_upper_maps=upper_maps,
+        seed_counts=seed_counts,
+        seed_labels=labels,
+        confidence_level=float(confidence_level),
+        bootstrap_replicates=int(bootstrap_replicates),
+        bootstrap_seed=int(seed),
+        audit={
+            "resampling_unit": "whole independent seed/run group",
+            "seed_groups_are_equal_weight": True,
+            "spatial_cells_resampled_as_independent": False,
+            "tracks_resampled_individually": False,
+            "minimum_seed_groups_for_interval": 2,
+            "interval_method": "percentile bootstrap of per-cell seed-level map values",
+            "uncertainty_scope": (
+                "between-seed variability only; excludes detector calibration, "
+                "response-model and physical-model uncertainties"
+            ),
+            "note": (
+                "Intervals based on very few seed groups are exploratory and "
+                "should not be interpreted as precise population coverage."
+            ),
+        },
+    )
