@@ -64,6 +64,7 @@ def _fit_slopes(values: np.ndarray, z: np.ndarray) -> tuple[np.ndarray, np.ndarr
 def reconstruct_hit_only_position_angle(path: Path) -> tuple[np.ndarray, dict]:
     """Return [x0,y0,dx_exit,dy_exit,dtheta_x,dtheta_y] from hit columns only."""
     frame = pd.read_csv(path, usecols=HIT_COLUMNS)
+    csv_rows_total = int(len(frame))
     missing = sorted(set(HIT_COLUMNS) - set(frame.columns))
     if missing:
         raise ValueError(f"{path}: missing hit columns {missing}")
@@ -127,7 +128,7 @@ def reconstruct_hit_only_position_angle(path: Path) -> tuple[np.ndarray, dict]:
     return features, {
         "file": str(path),
         "sha256": sha256_file(path),
-        "csv_rows": int(len(frame)) + duplicate_rows,
+        "csv_rows": csv_rows_total,
         "events_with_any_hit": n_events_total,
         "complete_six_plane_tracks": int(np.count_nonzero(complete)),
         "tracks_inside_16x8_mm_window": int(len(features)),
@@ -447,17 +448,15 @@ def main() -> None:
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({
-        geometry: {
-            metric: {
-                cad_metric: result["spearman_rho"]
-                for cad_metric, result in metric_result["pooled_equal_seed_average"].items()
+    compact = {}
+    for geometry, record in report["detector_results"].items():
+        compact[geometry] = {}
+        for metric, metric_result in record["metrics"].items():
+            compact[geometry][metric] = {
+                cad_metric: stats["spearman_rho"]
+                for cad_metric, stats in metric_result["pooled_equal_seed_average"].items()
             }
-            for metric, metric_result in record["metrics"].items()
-        }
-        for geometry, record in report["detector_results"].items()
-        for metric in []  # kept empty in compact output; full maps are in JSON
-    }, indent=2))
+    print(json.dumps(compact, indent=2))
 
 
 if __name__ == "__main__":
