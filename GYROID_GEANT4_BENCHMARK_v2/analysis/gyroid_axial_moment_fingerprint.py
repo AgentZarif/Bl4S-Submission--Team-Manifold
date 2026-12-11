@@ -390,6 +390,9 @@ def main() -> None:
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     np.savez_compressed(
         args.npz, x_entry_mm=x, y_entry_mm=y,
+        x_target_center_mm=x + tx * 8.0,
+        y_target_center_mm=y + ty * 8.0,
+        tx=tx, ty=ty,
         **{
             f"{geometry}_{key}": values
             for geometry, fields in arrays.items()
