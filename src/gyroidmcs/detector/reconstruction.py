@@ -94,6 +94,10 @@ def reconstruct_hit_only_csv(
         raise ValueError("target plane, window and registration values must be finite")
     if x_half_width_mm <= 0 or y_half_width_mm <= 0:
         raise ValueError("analysis-window half-widths must be positive")
+    if not (z[2] < target_exit_z_mm < z[3]):
+        raise ValueError(
+            "the first three tracker planes must be upstream and the last three downstream"
+        )
     if duplicate_policy not in {"error", "first"}:
         raise ValueError("duplicate_policy must be 'error' or 'first'")
 
