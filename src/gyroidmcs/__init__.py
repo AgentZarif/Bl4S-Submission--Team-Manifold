@@ -4,6 +4,16 @@ from gyroidmcs.beam.profiles import BeamConfig, BeamSample, generate_beam
 from gyroidmcs.design.budget import select_budgeted_views
 from gyroidmcs.design.distances import empirical_wasserstein_1d, pair_separation
 from gyroidmcs.design.view_selection import select_minimax_views
+from gyroidmcs.detector import (
+    COVARIANCE_METRICS,
+    CovarianceDifference,
+    CovarianceMapSet,
+    HitSchemaError,
+    TrackBatch,
+    covariance_maps,
+    reconstruct_hit_only_csv,
+    subtract_empty_covariance_maps,
+)
 from gyroidmcs.geometry.rays import (
     BeamPathBatch,
     OddIntersectionError,
@@ -23,6 +33,14 @@ __version__ = "0.1.0"
 
 __all__ = [
     "BeamConfig",
+    "COVARIANCE_METRICS",
+    "CovarianceDifference",
+    "CovarianceMapSet",
+    "HitSchemaError",
+    "TrackBatch",
+    "covariance_maps",
+    "reconstruct_hit_only_csv",
+    "subtract_empty_covariance_maps",
     "BeamPathBatch",
     "BeamSample",
     "OddIntersectionError",
