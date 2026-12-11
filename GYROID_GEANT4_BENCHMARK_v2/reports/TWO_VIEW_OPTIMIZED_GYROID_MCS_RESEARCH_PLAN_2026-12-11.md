@@ -65,33 +65,41 @@ These are exploratory associations over approximately 121–124 spatial cells, p
 
 Reproducible hit-only analysis: [compare_hit_only_axial_covariance.py](../postprocessing/compare_hit_only_axial_covariance.py). Workflow: [hit-only-axial-covariance.yml](../../.github/workflows/hit-only-axial-covariance.yml).
 
-## 5. CAD-only incidence-angle and two-view result
+## 5. CAD-only incidence-angle screening — corrected for fixed total exposure
 
-A new CAD ray-tracing scan used the same nominal ELSA-like Gaussian phase space and the four actual STLs. It tested seven sample orientations: normal incidence, ±25° tilts about x and y, and two diagonal tilts. For each geometry and orientation it traced 5,000 rays on a selection seed and 5,000 rays on an independent held-out seed, using the same generated phase-space ensemble across the four geometries at each view.
+A CAD ray-tracing scan used the provisional ELSA-like Gaussian phase space and the four actual STLs. It tested seven sample orientations: normal incidence, ±25° tilts about x and y, and two diagonal tilts. For each geometry and orientation it traced 5,000 rays on a selection seed and 5,000 rays on an independent held-out seed.
 
-For every geometry pair, a screening distance combines the empirical one-dimensional Wasserstein distances in total material path and chord count, each normalized by the pair's pooled standard deviation. The single-view objective is the minimum of the six pairwise combined distances.
+For every geometry pair and view, the screening distance combines empirical one-dimensional Wasserstein distances in total material path and chord count, each normalized by the pair's pooled standard deviation. Normal incidence was the best single view on both the selection and held-out CAD seeds among the seven tested orientations.
 
-**Single-view result:** normal incidence was best on the training seed and remained best among the seven individual views on the held-out seed. Thus a single oblique view was not a better robust choice in this coarse grid.
+### Why the earlier 38.6% two-view claim is withdrawn
 
-**Two-view result:** evaluating all view pairs on the training seed selected:
-- normal incidence: (0°, 0°);
-- a sample tilt of +25° about the x-axis: (25°, 0°).
+The initial view-combination calculation used the quadrature sum of per-view distances, sqrt(d1^2 + d2^2). That implicitly gave each view the information contribution associated with a full standalone exposure. It is not a fair comparison with a single view when both designs must use the same total number of tracks.
 
-That view pair was frozen and evaluated on the held-out CAD ray seed:
+For a fixed total track budget split into fractions f_j across independent views, a first-order screening approximation is:
 
-| Held-out score | Normal view only | Selected two-view pair |
-|---|---:|---:|
-| Minimum pairwise distance | 0.8549 | 1.1850 |
-| Mean pairwise distance | 1.1763 | 1.7685 |
+\[
+D_i = \sqrt{\sum_j f_j d_{ij}^{\,2}}, \qquad \sum_j f_j=1,
+\]
 
-The held-out worst-pair distance increased by **38.6%**. All six geometry-pair distances increased, by factors of approximately 1.39–1.56. The hardest pair remains network-4 versus sheet-8.
+where i denotes a geometry pair and d_ij is that pair's per-view standardized CAD separation. This assumes independent view information and squared separation proportional to allocated track count. It is a heuristic design approximation, not a calibrated statistical power or detector-performance model.
 
-This is the strongest new design result so far, but the score is a **heuristic CAD separability metric**. It is not classifier accuracy, ROC-AUC, detector resolution, or evidence that physical MCS measurements improve by 38.6%. The angle grid is small and the held-out evaluation uses one independent CAD seed only.
+On the held-out CAD ray seed:
+- Normal incidence alone has worst-pair separation 0.8549.
+- A 50/50 normal plus +25° x-tilt allocation has worst-pair separation 0.8379, about **1.98% lower**.
+- A 50/50 normal plus −25° x-tilt allocation has worst-pair separation 0.8393, about **1.83% lower**.
+- The +25° pair improves five of six geometry pairs, but worsens the bottleneck pair network-4 versus sheet-8.
+
+The new linear-programming exposure allocator selected normal incidence with 100% of the tracks and assigned zero tracks to the +25° candidate view. Its held-out worst-pair score was exactly the normal-only baseline, 0.8549. Therefore the present CAD screen does **not** justify spending half the fixed track budget on an oblique view.
+
+### Corrected conclusion
+
+The useful result is not that two views improve discrimination. It is that an exposure-aware maximin design tool can reject an apparently attractive extra view when it harms the hardest geometry pair under a fixed budget. The current candidate acquisition design remains normal incidence within the seven-angle grid and the chosen screening metric. This is CAD-only and provisional; it does not establish that normal incidence is physically optimal once transport, detector response and nuisance variables are modelled.
 
 Reproducibility:
-- Single-angle CAD scan: [Actions run 48790794767](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48790794767), artifact ID 16524204599.
-- Held-out two-view selection: [Actions run 48791499151](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48791499151), artifact ID 16526062234.
-- Code: [scan_gyroid_incidence_angles.py](../analysis/scan_gyroid_incidence_angles.py), [evaluate_gyroid_view_combinations.py](../analysis/evaluate_gyroid_view_combinations.py).
+- Seven-angle CAD scan: [Actions run 48790794767](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48790794767), artifact ID 16524204599.
+- Original unbudgeted two-view evaluator (retained as historical code): [Actions run 48791499151](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48791499151), artifact ID 16526062234. Its 38.6% figure is **not valid for a fixed-total-exposure comparison**.
+- Fixed-budget re-evaluation: [Actions run 48806835095](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48806835095), artifact ID 16534252761.
+- Code: [scan_gyroid_incidence_angles.py](../analysis/scan_gyroid_incidence_angles.py), [budget.py](../../src/gyroidmcs/design/budget.py), [evaluate_budgeted_gyroid_views.py](../../scripts/evaluate_budgeted_gyroid_views.py).
 
 ## 6. Novelty boundary and literature already checked
 
@@ -121,10 +129,11 @@ Relevant prior work:
 
 ## 8. Decision
 
-**Advance the two-view optimized MCS design as the leading research direction, but keep it at CAD-proof-of-concept stage.** It offers a clear scientific question and a falsifiable experimental prediction. Do not present the 38.6% CAD-distance increase as a detector performance gain. The next decisive result is a matched, hit-only Geant4 comparison of normal-only versus normal-plus-25° views, followed by an untouched-seed test. No new Geant4 transport or Stage-C validation has been initiated here.
+**Advance GyroidMCS as an exposure-aware scientific experimental-design toolkit, not as a claim that two-view acquisition has already improved this experiment.** The current seven-angle CAD screen favours normal incidence under the tested maximin fixed-budget objective. The next decisive research task is to improve the per-view physics/measurement model and see whether a different beam/acceptance/geometry design yields a held-out gain that survives fixed exposure, transport and realistic nuisance conditions.
 
-This direction is more defensible than calling the polymer samples “superatoms”: the latter would incorrectly imply an electronic quantum regime that this GeV-electron, millimetre-scale scattering experiment does not probe.
+No new Geant4 transport or Stage-C validation has been initiated here. Stage-B remains failed, with 10/12 overall and sheet-4 recall 1/3.
 
+This is more defensible than calling the polymer samples “superatoms”: the latter would incorrectly imply an electronic quantum regime that this GeV-electron, millimetre-scale scattering experiment does not probe.
 
 ## 9. Additional novelty check: view selection itself is prior art
 
@@ -138,3 +147,12 @@ Therefore neither multi-angle acquisition nor optimal view selection is claimed 
 The equal-exposure constraint is important. Two views must not receive twice the total number of electrons and then be compared unfairly with one view. The future detector test should allocate a fixed total event budget between the normal and tilted views, and compare against a normal-only baseline with the same total tracks. The view pair should be chosen on training/design data and evaluated on untouched seed groups. A broader systematic search for MCS-specific sparse-view design and fixed-library geometry classification is still necessary.
 
 This makes the idea a credible **candidate application-specific contribution**, not a confirmed first. If prior art is found that already combines this MCS regime, fixed-library classification, and equal-budget minimax view design, this novelty claim must be dropped or refined further.
+
+## 10. Fixed-exposure re-evaluation and scientific correction
+
+The original unbudgeted quadrature combination was superseded by an allocation-aware linear programme in GyroidMCS. The programme maximizes the worst geometry-pair score over view fractions, using only training-seed data, then evaluates those frozen fractions on a disjoint held-out seed.
+
+For the present angle scan, the optimizer assigns all exposure to normal incidence and zero to the +25° x-tilt. This demonstrates that extra views are not automatically beneficial under an equal total track budget. The +25° split helps most pairs but harms the limiting network-4/sheet-8 pair enough to reduce the maximin objective.
+
+The earlier 38.6% figure is retained only as a historical unbudgeted score and must not be presented in grant or competition material as an equal-budget improvement. The fixed-budget replay is the correct comparison for the current CAD dataset. A detector-level experiment is still required before claiming anything about physical scattering performance.
+
