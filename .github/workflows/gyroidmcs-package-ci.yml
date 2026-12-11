@@ -8,6 +8,7 @@ on:
       - "LICENSE"
       - "src/gyroidmcs/**"
       - "tests/package/**"
+      - "scripts/**"
       - ".github/workflows/gyroidmcs-package-ci.yml"
   pull_request:
     paths:
