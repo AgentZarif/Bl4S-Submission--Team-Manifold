@@ -232,18 +232,17 @@ def main() -> None:
     parser.add_argument("--rays", type=int, default=5000)
     parser.add_argument("--train-seed", type=int, default=202612801)
     parser.add_argument("--test-seed", type=int, default=202612802)
-    parser.add_argument("--tilts", type=float, nargs="*", default=[
-        0.0, 25.0, 0.0, 0.0, 0.0, 25.0, -25.0,
-    ])
-    parser.add_argument("--tilt-pairs", type=float, nargs="*", default=[
-        0.0, 0.0, 25.0, 0.0, -25.0, 0.0, 25.0, 25.0, 0.0, -25.0, 25.0, 25.0, -25.0, -25.0,
-    ])
+    parser.add_argument("--angles", type=float, nargs="+", default=[
+        0.0, 0.0, 25.0, 0.0, -25.0, 0.0,
+        0.0, 25.0, 0.0, -25.0, 25.0, 25.0, -25.0, 25.0,
+    ], help="Flat sequence of (tilt_x_deg, tilt_y_deg) pairs")
     args = parser.parse_args()
-    if len(args.tilts) * 2 != len(args.tilt_pairs):
-        raise ValueError("--tilts must supply one x tilt for every pair")
-    orientations = []
-    for idx, (tx, ty) in enumerate(zip(args.tilts, args.tilt_pairs[::2])):
-        orientations.append((float(tx), float(ty)))
+    if len(args.angles) % 2:
+        raise ValueError("--angles must contain x/y pairs")
+    orientations = [
+        (float(args.angles[i]), float(args.angles[i + 1]))
+        for i in range(0, len(args.angles), 2)
+    ]
 
     # De-duplicate exact orientation pairs while preserving input order.
     orientations = list(dict.fromkeys(orientations))
