@@ -509,3 +509,18 @@ The reusable optimizer is in src/gyroidmcs/design/budget.py; replay script scrip
 The existing Stage-C classifier/workflow checks were retried after the report updates. Their Stage-B/Stage-C unit tests passed, including evaluator gate logic and campaign-integrity tests, but the preflight step could not locate a valid pinned training-bank mirror or the original Stage-B artifact ID 15634677038. The workflow stopped at artifact selection; it did **not** launch Geant4 transport, fit a classifier, or run fresh validation.
 
 This is an artifact-availability blocker, not a new classifier result. Before any Stage-C campaign can be run, the exact pinned training-bank bytes and their hash manifest must be recovered or a replacement training bank must be created through a separately authorized and pre-registered process. The sealed final-test seed groups remain untouched. No replacement simulation campaign has been started.
+
+
+## GyroidMCS software reproduction and ray-tracing integration (11 December 2026)
+
+The installable GyroidMCS package CI now passes on Python 3.10, 3.11 and 3.12, including:
+- analytic topology, beam, design, budget-allocation, provenance, CLI and ray-pairing tests;
+- a VTK synthetic-cube single-ray and batch-ray integration test;
+- reproduction of all four actual benchmark STL boundary-topology reports;
+- a separate VTK probe of 24 deterministic generic off-axis rays through each of the four actual benchmark STLs.
+
+The actual-mesh VTK ray integration completed successfully in [Actions run 48809444788](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48809444788), artifact ID 16535326291. It produced finite paired chord results with no odd-intersection failures for those 24 generic probe rays per geometry at 1e-6 mm de-duplication tolerance. The probe positions are software integration fixtures, not a representative beam ensemble. Exact path/chord summary and matching STL hashes are recorded in [GYROIDMCS_BENCHMARK_RAY_TRACING_CHECK_2026-12-11.md](../../docs/GYROIDMCS_BENCHMARK_RAY_TRACING_CHECK_2026-12-11.md).
+
+Current GyroidMCS 0.1.0 core/optional capabilities include strict binary STL import, finite-boundary topology audit, deterministic beam sampling, optional VTK single-ray and BeamSample batch chord tracing, fixed-total-exposure view/track allocation, CLI entry points, and evidence-layer-aware provenance records. It does not yet run Geant4 or reconstruct detector hits. The package remains pre-alpha and has not been published to PyPI.
+
+No new particle-transport campaign or Stage-C fresh validation was launched.
