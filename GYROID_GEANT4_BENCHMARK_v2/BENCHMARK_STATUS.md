@@ -439,7 +439,7 @@ A research-feasibility memo proposes testing whether hit-only spatial MCS maps c
 
 This is a hypothesis, not a demonstrated result or a novelty claim. A targeted literature check confirms prior work on gyroid electronic/acoustic topology, MCS-based electron imaging, and topological descriptors of porous microstructures. The millimetre-scale PLA gyroids in this project are not electronic “superatoms”; that label would conflate distinct physical regimes. The potential contribution, if supported by a broader prior-art review and a controlled test, is the detector-observable relationship to topology-derived descriptors.
 
-The CAD topology audit is now complete. The leading next research direction is a two-view, worst-case-optimized MCS acquisition design; see [two-view optimized gyroid MCS research plan](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md). No STL modification, classifier retraining, new Geant4 transport, or Stage-C validation has been launched.
+The CAD topology audit is complete. The leading software direction is GyroidMCS: a reusable geometry, ray/path, provenance and fixed-total-exposure experiment-design library. The current fixed-budget CAD screen selects normal incidence alone within the tested grid; it does not support claiming a two-view gain. See [the corrected research plan](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md) and [the GyroidMCS project plan](../../docs/GYROIDMCS_PROJECT_PLAN.md). No STL modification, classifier retraining, new Geant4 transport, or Stage-C validation has been launched.
 
 
 ## Actual submitted-STL boundary topology audit (11 December 2026)
@@ -479,7 +479,7 @@ The CAD-only workflow [48790794767](https://github.com/AgentZarif/Bl4S-Submissio
 
 The original unbudgeted view-combination score selected normal incidence plus a +25 degree x-axis sample tilt and reported a 38.6% increase. That score implicitly gave each view a full standalone exposure and is not a fair fixed-total-track comparison. A subsequent allocation-aware replay in [workflow 48806835095](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48806835095), artifact ID 16534252761, maximized the worst geometry-pair score while constraining view fractions to sum to one. It allocated 100% of tracks to normal incidence and 0% to the +25 degree view. Thus the held-out minimax score is 0.8549, identical to normal-only. An equal 50/50 normal/+25 degree split scored 0.8379 (1.98% below normal-only) on the held-out CAD seed. The earlier 38.6% figure is superseded and must not be presented as a fixed-budget gain.
 
-This is **CAD separability only**, using normalized empirical Wasserstein distances for path length and chord count. It is not MCS scattering, detector accuracy, ROC-AUC, or measured performance. The two-view proposal must now be tested with hit-only Geant4 simulations before any detector-level gain can be claimed.
+This is **CAD design screening only**, using normalized empirical Wasserstein distances for path length and chord count. It is not MCS scattering, detector accuracy, ROC-AUC, or measured performance. Under the corrected fixed-budget score there is no current reason to spend tracks on a second view; the next detector-level experiment should be selected only after the physical model and objective justify it.
 
 Full research plan and novelty boundaries: [TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md). Relevant code includes analysis/scan_gyroid_incidence_angles.py and analysis/evaluate_gyroid_view_combinations.py.
 
@@ -490,7 +490,7 @@ Full research plan and novelty boundaries: [TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEAR
 
 A further literature check found that optimal projection/view selection is established in X-ray CT (including the 2022 IntelliScan work and 2026 active-view-selection work), while earlier GeV-electron MCS tomography already uses multiple rotation angles. The general idea of selecting views is therefore not itself novel.
 
-The candidate contribution is narrowed to a task-specific, hit-only GeV-electron MCS experiment: choose a minimal view pair to maximize the worst-case finite-gyroid class separation under a fixed total track budget, then test the held-out detector-level gain under beam, registration and detector nuisances. The eventual comparison must split the same total event budget across both views and compare fairly with a single-view baseline at equal total tracks. This is a provisional application-specific novelty candidate, not a verified first. See Section 9 of [the two-view research plan](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md).
+The candidate software contribution is a reproducible, evidence-layer-aware workflow for geometry auditing and fixed-total-exposure experiment design in hit-based GeV-electron MCS studies of architected materials. The current benchmark demonstrates that the optimizer can reject an unhelpful second view; it has not shown a detector-level gain. This is a provisional application-specific software contribution, not a verified first. See [the corrected GyroidMCS research plan](./reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md).
 
 
 ## Fixed-total-track-budget correction (11 December 2026)
