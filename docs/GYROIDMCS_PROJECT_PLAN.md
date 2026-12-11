@@ -1,0 +1,292 @@
+# GyroidMCS — project plan and technical roadmap
+
+**Project:** GyroidMCS  
+**Repository:** AgentZarif/Bl4S-Submission--Team-Manifold  
+**Plan version:** 1.0  
+**Date:** 11 December 2026  
+**Initial software milestone:** 0.1.0
+
+## 1. Mission
+
+GyroidMCS is an open-source scientific Python toolkit for geometry-aware analysis and experimental design in particle multiple-scattering studies of architected materials.
+
+The long-term goal is to let a researcher move through a reproducible workflow:
+
+1. describe and validate a 3D material geometry;
+2. calculate geometry-dependent beam/path descriptors;
+3. design a measurement configuration under explicit exposure and detector constraints;
+4. connect to a particle-transport simulator such as Geant4;
+5. reconstruct observables from detector hits;
+6. quantify uncertainty and test whether candidate structures are distinguishable;
+7. export a provenance-rich report that another researcher can reproduce.
+
+The software is intended to be useful beyond the four current gyroid samples. The first benchmark will remain the four finite network/sheet gyroid STL files in GYROID_GEANT4_BENCHMARK_v2/geometry/.
+
+## 2. Scientific problem and motivation
+
+Architected materials can have similar gross dimensions and total material budgets while differing in connectivity, chord distributions and spatial arrangement. A single global scattering-width summary may therefore discard useful spatial information. Conversely, geometry-derived descriptors do not automatically become detector observables.
+
+GyroidMCS will keep three evidence layers separate:
+
+- **CAD prediction:** quantities computed directly from geometry, such as mesh topology, material path lengths, chord multiplicity and candidate view scores.
+- **Transport simulation:** quantities produced by a declared simulation model, including simulated tracker hits and material/beam metadata.
+- **Measurement:** quantities reconstructed from actual detector data, with calibration, acceptance, uncertainty and provenance recorded.
+
+A CAD predictor must never be silently passed off as a measured detector feature. Detector-only classifiers must not read CAD path lengths, Geant4 truth columns or target-path labels.
+
+## 3. First benchmark and current evidence
+
+The first benchmark contains four finite STL geometries:
+
+- network gyroid, 4 mm pitch;
+- network gyroid, 8 mm pitch;
+- sheet gyroid, 4 mm pitch;
+- sheet gyroid, 8 mm pitch.
+
+The current finite-boundary mesh audit found stable closed, connected, consistently oriented boundary surfaces across a weld-tolerance sweep. Their boundary genera were 245, 27, 490 and 54, respectively. These are invariants of the submitted finite triangulated boundary meshes; they are not phase-specific solid/void Betti numbers and not detector measurements.
+
+A 20,000-ray CAD study found mean total material paths clustered around 7.63–7.72 mm but markedly different mean chord counts: approximately 3.680, 2.000, 6.068 and 3.106 for network-4, network-8, sheet-4 and sheet-8. This is a geometry-level observation only.
+
+A CAD-only view scan selected normal incidence plus a +25° sample tilt about x. A frozen pair evaluated on one independent CAD ray seed increased the heuristic worst-pair path/chord distance from 0.8549 to 1.1850 (38.6%). This is not a detector performance increase, classifier accuracy or ROC-AUC.
+
+The archived hit-only covariance analysis showed stronger CAD-moment correspondence for the two network samples than for the sheet samples. In particular, chord-count maps did not show strong detector correspondence. Direct detector observability of genus or chord multiplicity is therefore not established.
+
+**The current independent Stage-B classifier validation failed:** 10/12 overall, with sheet-4 recall 1/3. Stage-C fresh validation has not been run, sealed final-test seeds remain untouched, and the planned wide-beam target dataset is missing. These facts remain visible in all reports. The software project does not change or conceal them.
+
+Detailed research records:
+- GYROID_GEANT4_BENCHMARK_v2/BENCHMARK_STATUS.md
+- GYROID_GEANT4_BENCHMARK_v2/reports/ACTUAL_GYROID_STL_BOUNDARY_TOPOLOGY_AUDIT_2026-12-11.md
+- GYROID_GEANT4_BENCHMARK_v2/reports/TWO_VIEW_OPTIMIZED_GYROID_MCS_RESEARCH_PLAN_2026-12-11.md
+
+## 4. Product definition
+
+### 4.1 Target users
+
+- materials-science and metamaterials researchers;
+- TPMS/porous-material researchers;
+- particle-imaging and detector-physics groups;
+- university laboratories;
+- students and educators using reproducible computational experiments.
+
+### 4.2 User-facing interfaces
+
+1. **Python API:** the primary interface for analysis notebooks and research pipelines.
+2. **Command-line interface:** reproducible audits and batch jobs in CI or on a cluster.
+3. **Graphical application:** a later optional layer, only after the underlying scientific APIs are stable.
+
+The first releases prioritize the Python API and CLI. A GUI is not a prerequisite for a useful research library.
+
+### 4.3 Product principles
+
+- Reproducibility before visual polish.
+- Explicit units in public APIs and serialized data.
+- Strict separation of geometry truth, simulation truth and measured detector observables.
+- Deterministic random-number handling with explicit seeds.
+- Hash every geometry and raw-data input used in a report.
+- Preserve zero-material trajectories; never silently drop failures.
+- Fail closed on malformed meshes, missing metadata or inconsistent configurations.
+- Make uncertainty and known failure modes visible.
+- Optional heavyweight dependencies: core geometry inspection should not require Geant4.
+- No hidden network calls, telemetry or upload of user data.
+
+## 5. Planned software architecture
+
+    src/gyroidmcs/
+      __init__.py
+      cli.py
+      beam/
+        profiles.py
+      geometry/
+        stl.py
+        topology.py
+        rays.py
+      design/
+        distances.py
+        view_selection.py
+      simulation/
+        geant4.py
+      detector/
+        hits.py
+        reconstruction.py
+        observables.py
+      validation/
+        protocols.py
+        metrics.py
+      reporting/
+        provenance.py
+
+The first version will not create empty placeholder modules for future capabilities. Each module will be added when it has a defined interface and tests.
+
+## 6. Release roadmap
+
+### 0.1.0 — audited geometry and design primitives
+
+**Initial public package release foundation.**
+
+- installable pyproject.toml package;
+- versioned Python API and CLI;
+- binary STL reader with strict size/count validation;
+- mesh boundary audit: vertex welding, edge incidence, connected components, Euler characteristic and genus only when mathematically justified;
+- deterministic Gaussian/uniform-disk beam phase-space sampling with explicit tracker acceptance;
+- empirical one-dimensional Wasserstein distance and minimax multi-view selection from precomputed per-view geometry-pair scores;
+- JSON output with units, input hash and interpretation limits;
+- unit tests for analytic meshes, invalid files, beam reproducibility and view selection.
+
+**Not included in 0.1.0:** Geant4 execution, detector-data classification, a GUI, automatic material inference or claims of validated detector performance.
+
+### 0.2.0 — geometry ray and material-path engine
+
+- VTK-backed ray tracing as an optional extra;
+- total material path and disjoint chord intervals;
+- axial geometric moments and spatial maps;
+- tolerance/mesh-quality diagnostics;
+- common-random-number geometry comparisons;
+- convergence tests over ray count and mesh tolerance.
+
+Acceptance: ray-path regression agrees with independent reference calculations within a declared numerical tolerance; odd intersections fail loudly.
+
+### 0.3.0 — experiment-design engine
+
+- view-set objectives with explicit pairwise losses;
+- maximin and mean-separation objectives;
+- fixed total track/exposure allocation;
+- train/design versus held-out seed separation;
+- angle, beam and acceptance nuisance scans;
+- reproducible design manifests.
+
+Acceptance: design choice is frozen without using the held-out evaluation; equal-budget baseline is mandatory.
+
+### 0.4.0 — detector-hit analysis
+
+- schema-checked hit import;
+- six-plane track reconstruction;
+- target-minus-empty maps and covariance observables;
+- per-seed outputs and uncertainty summaries;
+- explicit hit-only mode that excludes truth and CAD columns;
+- provenance and metadata checks.
+
+Acceptance: synthetic known-track tests, malformed-input tests, truth-column leakage tests and archived-data reproduction.
+
+### 0.5.0 — identification and validation
+
+- baseline classifiers and interpretable template methods;
+- grouped splits by complete simulation seed / experimental run;
+- locked analysis windows and thresholds;
+- confusion matrices, per-class recall, balanced accuracy and calibration;
+- permutation/negative controls and nuisance stress testing;
+- pre-registered validation manifests.
+
+Acceptance: no tuning on final-test groups; report failure cases and per-class uncertainty.
+
+### 0.6.0 — Geant4 adapter
+
+- optional build/run interface to the existing Geant4 benchmark;
+- declarative beam, detector and material configuration;
+- run manifests and metadata validation;
+- no requirement for a Geant4 installation for the base package.
+
+Acceptance: independent path checks, material/configuration audits and reproducible smoke tests.
+
+### 1.0.0 — stable research release
+
+- stable documented public API;
+- versioned file formats;
+- end-to-end example on a benchmark geometry;
+- benchmark dataset card and license/provenance review;
+- reproducible CI and tagged release;
+- tutorial and methods paper.
+
+A 1.0 release is earned by verified interfaces and documented limitations, not by calendar date.
+
+### 2.x and later — broader structured-material support
+
+- additional TPMS families, lattices and porous geometries;
+- alternative transport backends;
+- experimental instrument adapters;
+- plugin architecture for geometry sources and analysis methods;
+- optional graphical workbench.
+
+## 7. Research programme attached to the software
+
+The leading research question is:
+
+> Under a fixed total particle/track budget, can a geometry-aware, worst-case-optimized minimal set of incidence views improve hit-only GeV-electron MCS identification of a fixed library of finite gyroid architectures compared with a single normal-incidence view?
+
+The current CAD candidate is normal incidence plus a +25° x-axis sample tilt. This pair is a hypothesis to test, not a frozen physical recommendation. Before a detector-level claim:
+
+1. Expand the CAD ray study with additional independent seeds and nearby angles.
+2. Confirm the physical mounting and beamline geometry make the view mechanically and operationally feasible.
+3. Compare normal-only and two-view acquisition at the **same total generated and accepted track budget**.
+4. Use matched empty controls and independent seed groups.
+5. Reconstruct from tracker hits only.
+6. Include beam profile/divergence, alignment, view-angle error, detector resolution and acceptance as nuisance variables.
+7. Preserve existing sealed validation data; use a new pre-registered held-out campaign for any new claim.
+8. Report the difficult network-4/sheet-8 pair and sheet-4 recall explicitly.
+
+The broad concepts of MCS tomography, multi-angle imaging, Fermi–Eyges covariance and optimal projection selection are prior art. The candidate contribution is the specific equal-budget, worst-case view-pair design and detector-domain evaluation for this finite gyroid classification task. A systematic prior-art review remains mandatory.
+
+## 8. Quality, testing and scientific governance
+
+Every release must satisfy:
+
+- unit tests for numerical kernels and input parsing;
+- integration tests on synthetic geometry/data;
+- end-to-end examples with fixed random seeds;
+- static type and lint checks where practical;
+- CI on supported Python versions;
+- no use of sealed test groups for tuning;
+- input SHA-256 hashes and software version in generated reports;
+- explicit classification of outputs as CAD, simulated or measured;
+- a changelog entry for behavior-changing updates.
+
+Scientific reports must state assumptions, configuration, sample size, uncertainty, failure cases and limitations. Spatial-cell correlations must not be treated as independent-cell p-values.
+
+## 9. Open-source, data and licensing policy
+
+- The GyroidMCS source package is intended to use the MIT License unless the project owner chooses another license before a tagged public release.
+- The package license does **not** automatically relicense the existing STL geometries, Geant4 datasets, beamline documents, papers or third-party code in this repository.
+- Each data/geometry asset needs its own owner, provenance and redistribution review before being bundled into a general public dataset.
+- Public examples should use synthetic meshes or assets with verified redistribution rights.
+- Contributions should include tests and a short description of scientific assumptions.
+
+## 10. Grant and sustainability strategy
+
+The grant proposition is scientific software infrastructure rather than a one-off classifier:
+
+**Need:** researchers lack a cohesive, reproducible workflow joining 3D architected-material geometry, particle-scattering experiment design and hit-only detector analysis.
+
+**Deliverables:** an installable open-source library, CLI, documented benchmark, reproducible examples, validated analysis workflows and a methods manuscript.
+
+**Impact measures:** independent installations, reproducible runs by another group, external issues/contributions, reuse on a second material family, and citations or documented laboratory adoption.
+
+The first grant should fund a bounded 0.1–0.4 milestone and external reproducibility—not promise a universal material-imaging platform prematurely.
+
+## 11. Current project status and immediate priorities
+
+| Workstream | Status |
+|---|---|
+| Four-STL boundary topology audit | Completed |
+| CAD chord/path and axial-moment analysis | Completed |
+| Seven-orientation CAD screen | Completed |
+| Held-out CAD two-view selection | Completed |
+| Hit-only covariance comparison on archived simulation | Completed; weak sheet-geometry correspondence |
+| Installable package foundation | In progress |
+| Optional VTK ray engine | Planned |
+| Detector-level tilted-view Geant4 comparison | Not run |
+| Stage-B classifier gate | Failed: 10/12 overall; sheet-4 recall 1/3 |
+| Stage-C fresh validation | Not run |
+| Wide-beam target dataset | Missing |
+| Physical sample mass/dimensions and material acceptance | Not yet measured/confirmed |
+| ELSA beamline/track-rate approval | Not confirmed |
+
+### Immediate build sequence
+
+1. Ship and test package 0.1.0 primitives.
+2. Port the audited VTK ray-path implementation into an optional package backend.
+3. Implement ray-count convergence and geometry fingerprint reports.
+4. Build the equal-budget multi-view design manifest.
+5. Prepare the detector-level simulation protocol; launch a new transport campaign only after its size, seeds and budget are explicitly approved.
+6. Implement hit-only reconstruction as a reusable module.
+7. Revisit the classifier only after the new observable/design comparison is specified and independently testable.
+
+**Success standard:** a top-level competition project should combine a useful open-source tool, a clearly stated scientific hypothesis, a defensible experimental design, independently reproduced results and honest negative findings. A package alone does not guarantee an international win; the decisive requirement is validated scientific performance.
