@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
+
+from jsonschema import Draft202012Validator
 
 from gyroidmcs.detector.batch import analyze_hit_run_manifest
 
@@ -34,6 +37,12 @@ def test_committed_synthetic_detector_example_reproduces_and_runs(tmp_path):
         assert (tmp_path / filename).read_bytes() == (EXAMPLE_DIR / filename).read_bytes()
 
     report = analyze_hit_run_manifest(EXAMPLE_DIR / "manifest.json")
+    output_schema = json.loads(
+        (ROOT / "schemas" / "gyroidmcs-hit-run-batch-analysis-1.0.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert list(Draft202012Validator(output_schema).iter_errors(report)) == []
     assert report["evidence_layer"] == "synthetic"
     assert report["run_count"] == 4
     assert report["target_run_count"] == 2
