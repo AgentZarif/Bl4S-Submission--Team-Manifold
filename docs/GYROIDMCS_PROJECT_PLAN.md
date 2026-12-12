@@ -297,3 +297,25 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 7. Seek independent reproduction of the package workflow on a second geometry family or by an external group.
 
 **Success standard:** a top-level competition project should combine a useful open-source tool, a clearly stated scientific hypothesis, a defensible experimental design, independently reproduced results and honest negative findings. A package alone does not guarantee an international win; the decisive requirement is validated scientific performance.
+
+
+## 12. Implementation status update — 12 December 2026
+
+The following items previously listed as future work are now implemented in the 0.1.0 development tree:
+
+- global and spatial beam-path/chord statistics with explicit zero-path and untraced-ray handling;
+- the `gyroidmcs trace-beam` CLI, including spatial maps, occupancy and provenance;
+- nested multi-seed ray-count convergence through `run_ray_count_convergence`, with independent seed replicates, Student-t intervals, nested ray prefixes and common-random-number support across geometries;
+- synthetic-cube integration coverage for the ray-count workflow.
+
+The package CI recorded for the latest implementation passed: 87 tests on each of Python 3.10, 3.11 and 3.12 (six skipped per version), 13 optional-VTK tests, and the benchmark-mesh reproduction job.
+
+**Corrected next library priority:** implement mesh-tolerance sensitivity/convergence and paired multi-geometry reports. Do not describe ray-count convergence as still missing.
+
+The BL4S proposal work now has its own integrated execution plan and evidence-aligned draft:
+- `docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md`
+- `docs/BL4S_2027_SUBMISSION_DRAFT.md`
+
+The proposal's primary endpoint is pairwise detector-domain identifiability and uncertainty. It does not claim successful four-class classification; Stage-B failed its per-class recall gate. The earlier unbudgeted 38.6% two-view result is withdrawn; the corrected fixed-total-exposure CAD screen selects normal incidence only among the tested views.
+
+Remaining external blockers include facility confirmation, sample mounting, exact material approval, and physical coupon mass/dimension measurements. These cannot be solved by software commits.
