@@ -51,6 +51,7 @@ def test_tolerance_sensitivity_recovers_box_path_and_paired_deltas(tmp_path):
     assert report["schema"] == "gyroidmcs-ray-tolerance-sensitivity-1.0"
     assert report["replicate_seeds"] == [800, 801, 802]
     assert report["beam_configuration"]["seed"] == 800
+    assert report["beam_configuration"]["seed"] == 800
     assert len(report["per_tolerance_summary"]) == 2
     for row in report["per_tolerance_summary"]:
         aggregate = row["aggregate"]
