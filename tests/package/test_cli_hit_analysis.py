@@ -49,7 +49,7 @@ def write_hit_file(path, *, n_events=24, angular_scale=0.2, position_scale=0.001
                 )
 
 
-def test_cli_analyze_hits_writes_covariance_maps_and_provenance(tmp_path, capsys):
+def test_cli_analyze_hits_writes_covariance_maps_and_provenance(tmp_path, capsys, assert_report_matches_schema):
     target = tmp_path / "target.csv"
     empty = tmp_path / "empty.csv"
     output = tmp_path / "reports" / "hit-analysis.json"
@@ -72,6 +72,7 @@ def test_cli_analyze_hits_writes_covariance_maps_and_provenance(tmp_path, capsys
     ) == 0
 
     report = json.loads(output.read_text(encoding="utf-8"))
+    assert_report_matches_schema(report, "gyroidmcs-hit-only-analysis-1.0.schema.json")
     assert report["schema"] == "gyroidmcs-hit-only-analysis-1.0"
     assert report["software_version"]
     assert report["provenance"]["software"]["name"] == "gyroidmcs"
