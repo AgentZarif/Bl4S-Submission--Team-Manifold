@@ -135,3 +135,41 @@ jobs:
           path: reports/gyroidmcs-benchmark-audit/*.json
           if-no-files-found: error
           retention-days: 90
+
+  windows-package-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run package tests and lint on Windows
+        run: |
+          python -m pytest tests/package -v
+          python -m ruff check src/gyroidmcs tests/package
+          python -m compileall -q src/gyroidmcs
+          python -m gyroidmcs --version
+          python -m gyroidmcs --help
+
+      - name: Build wheel and smoke-test clean Windows install
+        shell: pwsh
+        run: |
+          python -m pip install build
+          python -m build --wheel
+          $wheel = (Get-ChildItem dist -Filter *.whl | Select-Object -First 1).FullName
+          if (-not $wheel) { throw "No wheel was produced" }
+          $smoke = Join-Path $env:RUNNER_TEMP "gyroidmcs-wheel-smoke"
+          python -m venv $smoke
+          $smokePython = Join-Path $smoke "Scripts\python.exe"
+          & $smokePython -m pip install $wheel
+          & $smokePython -m pip check
+          & $smokePython -m gyroidmcs --version
+          & $smokePython -m gyroidmcs --help
+          & $smokePython -c 'from importlib.resources import files; p=files("gyroidmcs.schemas"); names=sorted(x.name for x in p.iterdir() if x.name.endswith(".schema.json")); assert len(names) == 7, names; print(names)'
