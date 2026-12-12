@@ -56,11 +56,11 @@ that the team will be assigned there or that the proposed sample is accepted.
   processing.
 - The facility visit rule reviewed requires a travelling student to have
   reached 16 by the September 2027 visit; the rule was stated as strict.
-- Based on the date of birth previously supplied (23 October 2011), you will
-  still be 15 during September 2027. On that published rule, you cannot be a
-  travelling student for the 2027 visit. This does not by itself settle
-  whether you can contribute as a non-travelling team member; the organizers
-  must confirm the precise participation conditions in writing.
+- Any team member who will still be under 16 during the September 2027 visit
+  cannot travel under the age requirement reviewed. Do not place individual
+  dates of birth in this public repository. An affected student should ask
+  the organizers to confirm whether non-travelling team participation is
+  allowed and what parental-consent requirements apply.
 
 This is a hard logistics/eligibility issue, not something that can be fixed by
 changing the scientific proposal. Do not misstate age or bypass consent
@@ -137,7 +137,7 @@ before submission.
 | Gate | Current state | Required evidence to close |
 |---|---|---|
 | Team roster (minimum 5) | Unknown | Confirm roster and eligibility |
-| Travel eligibility | **Likely blocked for you in 2027** | Written organizer confirmation for non-travelling participation |
+| Travel eligibility | Under-16 travellers are blocked under the guide reviewed; individual ages are not stored here | Written organizer confirmation for any non-travelling participation |
 | Assigned facility | Unknown until organizers allocate | Official allocation |
 | Beam parameter set | Incomplete | Facility beam specification |
 | Tracker/readout model | Incomplete | Plane, resolution, efficiency, rate and data-format values |
