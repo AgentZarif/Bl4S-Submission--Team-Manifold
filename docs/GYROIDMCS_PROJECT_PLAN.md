@@ -135,7 +135,7 @@ The first version will not create empty placeholder modules for future capabilit
 - input/configuration provenance with explicit CAD/simulation/measurement labels and hashes;
 - CLI workflows for STL audit, fixed-budget view selection, straight-ray beam path maps, manifest-backed multi-geometry comparison and matched detector-run analysis;
 - nested multi-seed ray-count convergence, paired geometry comparisons and locator/de-duplication tolerance sensitivity;
-- validated hit-run and geometry manifests, five primary report schemas, plus provenance-aware output schema versioning;
+- validated hit-run and geometry manifests, nine CLI/batch report schemas, plus provenance-aware output schema versioning;
 - deterministic synthetic detector and STL examples with regeneration/end-to-end tests;
 - Linux and Windows CI, clean wheel smoke installs, optional VTK integration tests and archived-data/actual-mesh reproduction workflows.
 
@@ -292,7 +292,7 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 | Installable package foundation | In progress toward a 0.1.x release candidate; geometry, design, CLI, tolerance sensitivity, geometry manifests and matched detector-run batch analysis implemented; current CI green |
 | Optional VTK ray engine | Single-ray and BeamSample batch tracing, spatial path/chord maps, multi-seed convergence, paired geometry comparison, tolerance sensitivity and manifest-driven geometry batch reports implemented; 24 deterministic probes per actual mesh pass |
 | Matched detector-run manifest and batch hit analysis | Implemented; target/empty pair validation and seed-level bootstrap aggregation covered by synthetic tests |
-| Versioned JSON schemas | Two manifest schemas plus five primary output-report schemas; all seven packaged in the wheel and repository/package copies byte-compared |
+| Versioned JSON schemas | Two manifest schemas plus nine output-report schemas; all eleven packaged in the wheel and repository/package copies byte-compared |
 | Cross-platform packaging | Linux Python 3.10–3.12 matrix, optional VTK, Windows base-package suite/Ruff/CLI and clean wheel install all pass in CI |
 | Detector-level tilted-view Geant4 comparison | Not run |
 | Stage-B classifier gate | Failed: 10/12 overall; sheet-4 recall 1/3 |
@@ -305,22 +305,20 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 
 ### Immediate build sequence
 
-1. Finish the release archive audit for both wheel and sdist; confirm metadata,
-   license files, schema assets and console entry points.
-2. Complete the remaining legacy CLI/provenance report schemas and add
-   versioned compatibility fixtures.
-3. Audit numerical assumptions and error paths in confidence intervals,
+1. Complete external clean-machine reproduction of the source/wheel
+   installation and the documented examples.
+2. Audit numerical assumptions and error paths in confidence intervals,
    missing rays, zero-material paths, odd intersections and seed pairing.
-4. Add memory/performance checks for large STL and beam arrays while keeping
+3. Add memory/performance checks for large STL and beam arrays while keeping
    the core usable without VTK.
-5. Review dependency minimums, package metadata and external clean-machine
-   reproduction.
-6. Obtain the missing DESY guide and written facility answers on beam,
+4. Review optional-VTK minimum-version compatibility and dependency
+   constraints beyond the pinned NumPy/SciPy baseline.
+5. Obtain the missing DESY guide and written facility answers on beam,
    readout/rate, mounting and sample safety.
-7. Run manual Stage-C preflight only if the project owner still authorizes
+6. Run manual Stage-C preflight only if the project owner still authorizes
    that diagnostic; it performs no detector transport. Fresh validation and
    sealed final-test access remain separately gated.
-8. Continue detector nuisance modelling only after independent calibration
+7. Continue detector nuisance modelling only after independent calibration
    inputs exist; do not insert guessed corrections.
 
 **Success standard:** a top-level competition project should combine a useful open-source tool, a clearly stated scientific hypothesis, a defensible experimental design, independently reproduced results and honest negative findings. A package alone does not guarantee an international win; the decisive requirement is validated scientific performance.
@@ -410,25 +408,27 @@ CSV files byte-for-byte, and the manifest executes through the same
 now treats `synthetic` as an evidence layer distinct from `simulation` and
 `measurement`.
 
-Draft 2020-12 JSON Schemas now cover both input manifests and the five
-primary output reports: detector batch, geometry batch, paired geometry
-comparison, nested ray-count convergence and tolerance sensitivity. All
-seven schemas are shipped inside the wheel as `gyroidmcs.schemas`. CI
-byte-compares repository/package copies, validates actual generated reports,
-and checks the resources in a clean install.
+Draft 2020-12 JSON Schemas now cover both input manifests and all nine output
+reports. In addition to the detector/geometry batch and convergence reports,
+the CLI report contracts cover STL topology audits, budgeted-view selection,
+hit-only analysis and straight-ray beam maps. All eleven schemas ship inside
+the wheel as `gyroidmcs.schemas`. CI byte-compares repository/package copies,
+validates actual generated reports, and checks the resources in a clean
+install.
 
 The package README used as wheel metadata now documents the current APIs,
 install extras, CLI workflows, packaged schemas and scientific limits. The
 repository README was cleaned of duplicate work-plan links.
 
-Latest fully green cross-platform and distribution CI:
-[run 48993389125](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993389125).
-Python 3.10 and 3.12 each reported 140 passed/11 skipped; Windows also
-reported 140 passed/11 skipped; optional VTK reported 33 passed; all four
-benchmark STL files passed their 24-probe ray checks. The standard-library archive auditor passed in the same run: both the wheel
-and sdist contain all seven schemas; the wheel contains project metadata,
-CLI entry point and MIT license; the sdist contains its project metadata,
-package README and MIT license.
+Latest fully green cross-platform, minimum-dependency and distribution CI:
+[run 48994931622](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48994931622).
+Python 3.12 and Windows each reported 140 passed/11 skipped; the minimum
+runtime job passed 140/11 with NumPy 1.24.0 and SciPy 1.10.0; optional VTK
+reported 33 passed; all four benchmark STL files passed their 24-probe ray
+checks. The standard-library archive auditor passed: both wheel and sdist
+contain all eleven schemas; the wheel contains project metadata, CLI entry
+point and MIT license; the sdist contains its project metadata, package
+README and MIT license.
 
 
 ## 16. Cross-platform package, documentation and wheel schema resources — 12 December 2026
@@ -441,9 +441,32 @@ verified on Windows and Linux without weakening value-level reproducibility.
 The Windows PowerShell steps use explicit exit-code checks to prevent an
 earlier failing native command from being masked by a later successful one.
 
-All seven Draft 2020-12 schema documents are packaged as
+All eleven Draft 2020-12 schema documents are packaged as
 `gyroidmcs.schemas`. The clean wheel check confirms they are present after
 installation, and tests byte-compare each package copy with its repository
 counterpart. A standard-library archive auditor checks the wheel and sdist for
 schema assets, distribution metadata, the console script and MIT license.
-The archive audit passed in CI run [48993389125](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993389125), verifying both wheel and sdist contents and required metadata/license assets.
+The archive audit passed in CI run [48994931622](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48994931622), verifying both wheel and sdist contents and required metadata/license assets.
+
+
+## 17. CLI report provenance and complete output schema coverage — 12 December 2026
+
+The CLI now documents all data-producing commands in
+`docs/CLI_REFERENCE.md`: `audit-stl`, `select-budgeted-views`,
+`analyze-hits`, `trace-beam`, `compare-geometries` and `analyze-runs`.
+Each has a versioned report identifier and exposes a software-version marker
+plus relevant input-file hashes, configuration and evidence/run metadata.
+The two legacy commands that lacked these fields now report provenance:
+`audit-stl` uses the standard CAD provenance record, while
+`select-budgeted-views` hashes the angle-scan input and records its candidate
+view configuration. The geometry and detector batch commands retain their
+manifest and per-input hashes, with the software version included in their
+provenance blocks.
+
+The four corresponding legacy report schemas—STL topology audit,
+budgeted-view selection, hit-only analysis and straight-ray beam analysis—
+bring the current schema set to eleven files (two manifest schemas and nine
+output report schemas). The tests validate actual generated reports against
+the packaged copies. The complete CI run
+[48994931622](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48994931622)
+passes all Python, Windows, VTK, benchmark and minimum-runtime jobs.
