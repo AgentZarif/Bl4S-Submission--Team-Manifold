@@ -63,6 +63,7 @@ def test_trace_beam_cli_outputs_spatial_maps_and_provenance(tmp_path, capsys):
 
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["schema"] == "gyroidmcs-straight-ray-beam-analysis-1.0"
+    assert report["software_version"]
     assert report["evidence_layer"] == "cad"
     assert report["provenance"]["inputs"]["geometry"]["sha256"]
     assert report["global_summary"]["traced_rays"] == 1000
