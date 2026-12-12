@@ -1,6 +1,6 @@
 # MASTER WORK REGISTER — BL4S 2027 + GyroidMCS
 
-**Last audited:** 12 December 2026 (updated after CI run 48984519215)  
+**Last audited:** 12 December 2026 (updated after fully green cross-platform CI run 48993191339; archive audit is in progress)  
 **Branch:** `main`  
 **Purpose:** single authoritative inventory of remaining work. This file supersedes scattered "next steps" in older project notes.  
 **Working rule:** every item has an owner, dependency and a completion test. A task is not complete because a plan or code stub exists.
@@ -175,12 +175,12 @@
 - [x] **F14 — Nested multi-seed ray-count convergence API.**
 - [x] **F15 — Paired multi-geometry ray-convergence comparison API.**
 - [x] **F16 — API documentation for ray-count convergence and paired geometry comparison.**
-- [x] **F17 — CI across Python 3.10, 3.11 and 3.12; optional VTK tests and actual benchmark STL probes.**
-- [x] **F18 — Build source/wheel distributions and smoke-install wheel in a clean virtual environment.** Latest verified package workflow: [48984519215](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48984519215).
+- [x] **F17 — CI across Python 3.10, 3.11 and 3.12, Windows, optional VTK and actual benchmark STL probes.** Latest fully green cross-platform workflow: [48993191339](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993191339).
+- [x] **F18 — Build source/wheel distributions and smoke-install wheel in clean Linux and Windows environments.** The wheel includes all seven JSON schemas, CLI entry point, project metadata and MIT license. Clean wheel checks and `pip check` pass in [run 48993191339](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993191339).
 
 ### F2. Next library implementation and hardening
 
-- [x] **F19 — Implement ray-intersection tolerance sensitivity API.** `run_ray_tolerance_sensitivity` evaluates identical seeded rays across locator/deduplication tolerance pairs. It reports odd-intersection and valid-ray fractions, path/chord summaries and paired seed uncertainty. All-failed conditions are retained with undefined path statistics represented as `null`. The current CI run 48984519215 passes the VTK suite (32 tests).
+- [x] **F19 — Implement ray-intersection tolerance sensitivity API.** `run_ray_tolerance_sensitivity` evaluates identical seeded rays across locator/deduplication tolerance pairs. It reports odd-intersection and valid-ray fractions, path/chord summaries and paired seed uncertainty. All-failed conditions are retained with undefined path statistics represented as `null`. VTK integration and analytic geometry example tests pass (33 tests in run 48993191339).
 - [x] **F20 — Implement paired multi-geometry batch report/export.** Added `run_ray_comparison_manifest` and the `gyroidmcs compare-geometries` command: relative STL paths, per-geometry transforms/hashes, shared beam draws, nested ray-count curves, paired geometry comparisons and JSON report export. Synthetic VTK integration test passes.
 - [x] **F21 — Harden comparison input schemas.** Paired-comparison validation checks required keys, 64-character SHA-256 format, seed/count integer types and order, finite metric values, metric completeness, schedule monotonicity, and nested beam-configuration compatibility. Malformed records fail with actionable `ValueError` messages.
 - [x] **F22 — Add metadata/data manifests for multi-run detector input.** Added `gyroidmcs-hit-run-manifest-1.0` with explicit run IDs, sample IDs, seed groups, target/empty roles, one-to-one empty-reference IDs, evidence layer, acquisition-configuration hashes and raw-file SHA-256. Pair compatibility and unique-file requirements are validated before reconstruction.
@@ -189,18 +189,18 @@
 - [ ] **F24b — Implement calibrated nuisance corrections only when inputs exist.** Require independently measured per-plane alignment, resolution, efficiency/acceptance maps and calibration covariance; never insert guessed defaults.
 - [x] **F25 — Add explicit missing-plane, duplicate-hit, outlier and low-occupancy synthetic tests.** Incomplete middle-plane events are audited/skipped; duplicate event/plane rows and malformed hits are rejected or explicitly handled; low-occupancy map cells remain invalid; an injected end-plane outlier is shown to bias ordinary least-squares fits and is not silently removed. Latest package tests include these cases.
 - [x] **F26 — Add end-to-end synthetic detector hit-run example.** `examples/detector_runs/` contains a deterministic standard-library generator, four toy six-plane CSVs, a matched-run manifest and data card. CI regenerates the CSVs byte-for-byte and executes `analyze-runs`; evidence is labelled `synthetic`, not simulation.
-- [ ] **F26b — Add a standalone synthetic STL geometry example.** The VTK tests build analytic cubes in temporary directories, but a checked-in generator/data card for `compare-geometries` remains to be added.
+- [x] **F26b — Add a standalone synthetic STL geometry example.** `examples/geometry_comparison/` contains a standard-library binary-STL generator, versioned manifest and data card. The optional-VTK end-to-end test runs `compare-geometries` and checks the paired CAD path difference against the analytic 1 mm thickness difference.
 - [x] **F27 — Add input manifest schemas and compatibility/version policy.** Draft 2020-12 JSON Schemas cover hit-run and multi-geometry manifests; CI validates both schemas and repository examples. `docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md` defines additive versus breaking changes, units, null semantics and migrations.
-- [ ] **F27b — Formalize JSON Schemas for output report payloads.** Cover detector batch, paired geometry comparison, ray-convergence and tolerance-sensitivity reports with versioned fixtures and compatibility tests.
+- [x] **F27b — Formalize JSON Schemas for primary output report payloads.** Draft 2020-12 schemas cover detector batch, geometry batch, paired geometry comparison, nested ray-count convergence and tolerance sensitivity. CI validates the actual detector, geometry, paired, convergence and tolerance reports. Legacy CLI/provenance report schemas remain tracked separately.
 - [ ] **F28 — Add complete CLI help/examples and provenance fields for every command.**
 - [x] **F29 — Run static lint and style checks.** CI now runs Ruff with an explicit correctness-focused baseline (`E4`, `E7`, `E9`, `F`) and passes. Broader stylistic rule families remain a separate gradual-cleanup task rather than an unreviewed all-at-once gate.
-- [ ] **F30 — Review public API for units, naming, optional-dependency boundaries and error messages.**
+- [x] **F30 — Review and document the public API surface.** `docs/API_REFERENCE.md` documents root imports, CLI commands, units, optional VTK boundaries and evidence layers. A base-environment test checks root exports without VTK.**
 - [ ] **F31 — Audit numerical assumptions.** Confidence intervals, independent replicate definitions, zero paths, untraced rays, odd intersections, near-duplicate crossings, and tolerance stability.
 - [x] **F32 — Audit reproducibility.** The manifest runner uses the same validated BeamConfig and seed schedule for every geometry; synthetic VTK tests verify the paired thin-versus-thick path difference remains exactly 2 mm at every nested ray count.
 - [ ] **F33 — Add memory/performance checks for large STL and beam arrays.** Keep core usable on low-resource machines; VTK remains optional.
-- [ ] **F34 — Test on Windows as well as Ubuntu.** Document any platform-specific CLI/install limitations.
+- [x] **F34 — Test on Windows as well as Ubuntu.** The Windows job runs the full base package suite, Ruff, CLI checks, wheel build, clean install, `pip check` and schema-resource verification. Synthetic CSV reproduction normalizes platform newline conventions. Verified in run [48993191339](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993191339).
 - [ ] **F35 — Check dependency minimum versions and clean base install.** Verify base import/CLI without VTK and optional VTK extra separately.
-- [ ] **F36 — Review package README vs root README and remove duplicate/stale instructions.**
+- [x] **F36 — Review package README vs root README and remove duplicate/stale instructions.** The wheel README now describes current matched-run and multi-geometry workflows, packaged schemas, install options and scientific limits; duplicate root README links were removed.**
 
 ### F3. Release and sustainability
 
