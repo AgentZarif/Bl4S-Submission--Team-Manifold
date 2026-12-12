@@ -2,6 +2,18 @@
 
 All notable GyroidMCS package changes are recorded here.
 
+## Unreleased
+
+- Added deterministic matched detector-run and analytic STL examples, each
+  with end-to-end tests and explicit synthetic/CAD evidence labels.
+- Added versioned Draft 2020-12 schemas for both input manifests and five
+  primary report payloads.
+- Shipped all seven JSON schemas inside the wheel as `gyroidmcs.schemas`;
+  clean-install CI now checks their presence and count.
+- Added an output-schema compatibility policy and public API documentation.
+- Added detector nuisance-model specification and explicit OLS/no-outlier-
+  rejection audit fields and tests.
+
 ## 0.1.0 — initial development release
 
 - Added installable src-layout Python package and CLI.
