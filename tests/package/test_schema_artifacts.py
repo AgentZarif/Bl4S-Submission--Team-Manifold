@@ -66,3 +66,16 @@ def test_geometry_schema_rejects_bad_rotation_shape():
     example["geometries"][0]["rotation"] = [[1.0, 0.0], [0.0, 1.0]]
     errors = list(Draft202012Validator(schema).iter_errors(example))
     assert errors
+
+
+def test_all_output_report_schemas_are_valid_json_schemas():
+    schema_names = (
+        "gyroidmcs-paired-ray-convergence-comparison-1.0.schema.json",
+        "gyroidmcs-ray-count-convergence-1.0.schema.json",
+        "gyroidmcs-hit-run-batch-analysis-1.0.schema.json",
+        "gyroidmcs-ray-comparison-batch-1.0.schema.json",
+        "gyroidmcs-ray-tolerance-sensitivity-1.0.schema.json",
+    )
+    for name in schema_names:
+        schema = json.loads((SCHEMAS / name).read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
