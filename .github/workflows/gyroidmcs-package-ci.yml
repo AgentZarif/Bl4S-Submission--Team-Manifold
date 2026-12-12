@@ -62,6 +62,9 @@ jobs:
           python -m pip install build
           python -m build
 
+      - name: Audit wheel and source distribution contents
+        run: python scripts/verify_gyroidmcs_distribution.py --dist-dir dist --expected-version 0.1.0
+
       - name: Smoke-test the built wheel in a clean environment
         run: |
           python -m venv /tmp/gyroidmcs-wheel-smoke
