@@ -141,3 +141,20 @@ def test_manifest_rejects_duplicate_geometry_files_before_vtk(tmp_path):
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(ValueError, match="distinct SHA-256"):
         run_ray_comparison_manifest(path)
+
+def test_manifest_reports_missing_geometry_file(tmp_path):
+    manifest = {
+        "schema": "gyroidmcs-ray-comparison-manifest-1.0",
+        "beam_configuration": {"profile": "uniform_disk"},
+        "ray_count_schedule": [16, 32],
+        "n_replicates": 2,
+        "base_seed": 700,
+        "geometries": [
+            {"name": "first", "stl": "absent.stl", "centre_mm": [0, 0, 0]},
+            {"name": "second", "stl": "also-absent.stl", "centre_mm": [0, 0, 0]},
+        ],
+    }
+    path = tmp_path / "missing.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="STL file does not exist"):
+        run_ray_comparison_manifest(path)
