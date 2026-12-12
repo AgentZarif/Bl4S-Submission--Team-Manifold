@@ -18,6 +18,7 @@ from gyroidmcs.detector.observables import (
     subtract_empty_covariance_maps,
 )
 from gyroidmcs.detector.reconstruction import reconstruct_hit_only_csv
+from gyroidmcs.geometry.ray_batch import run_ray_comparison_manifest
 from gyroidmcs.geometry.ray_statistics import summarize_beam_paths
 from gyroidmcs.geometry.rays import STLRayTracer
 from gyroidmcs.geometry.topology import DEFAULT_WELD_TOLERANCES_MM, audit_stl
@@ -182,6 +183,13 @@ def _build_parser() -> argparse.ArgumentParser:
     trace.add_argument("--locator-tolerance-mm", type=float, default=1.0e-9)
     trace.add_argument("--dedup-tolerance-mm", type=float, default=1.0e-6)
     _add_output_argument(trace)
+
+    compare = subparsers.add_parser(
+        "compare-geometries",
+        help="run paired ray-count convergence for multiple STL geometries from a JSON manifest",
+    )
+    compare.add_argument("manifest", type=Path, help="JSON geometry-comparison manifest")
+    _add_output_argument(compare)
 
     return parser
 
@@ -456,6 +464,10 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.command == "trace-beam":
             _write_json(_run_beam_trace(args), args.output)
+            return 0
+
+        if args.command == "compare-geometries":
+            _write_json(run_ray_comparison_manifest(args.manifest), args.output)
             return 0
 
     except (OSError, RuntimeError, ValueError, KeyError, json.JSONDecodeError) as exc:
