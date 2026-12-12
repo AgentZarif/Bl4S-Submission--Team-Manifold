@@ -92,7 +92,7 @@ jobs:
           python -m pytest \
             tests/package/test_rays.py \
             tests/package/test_cli_ray_beam.py \
-            tests/package/test_ray_batch.py \
+            tests/package/test_ray_batch.py tests/package/test_ray_analytic_references.py \
             tests/package/test_ray_tolerance.py \
             tests/package/test_geometry_example.py -v
 
@@ -248,4 +248,4 @@ jobs:
 
       - name: Run VTK integration suite on minimum VTK
         run: |
-          python -m pytest tests/package/test_ray_convergence.py tests/package/test_ray_tolerance.py tests/package/test_ray_batch.py tests/package/test_geometry_example.py tests/package/test_cli_ray_beam.py -v
+          python -m pytest tests/package/test_ray_convergence.py tests/package/test_ray_tolerance.py tests/package/test_ray_batch.py tests/package/test_ray_analytic_references.py tests/package/test_geometry_example.py tests/package/test_cli_ray_beam.py -v
