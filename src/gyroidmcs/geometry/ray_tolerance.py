@@ -7,7 +7,6 @@ does not modify the STL, estimate mesh-welding topology, or model MCS physics.
 from __future__ import annotations
 
 from dataclasses import asdict, replace
-from itertools import combinations
 from typing import Sequence
 
 import numpy as np
