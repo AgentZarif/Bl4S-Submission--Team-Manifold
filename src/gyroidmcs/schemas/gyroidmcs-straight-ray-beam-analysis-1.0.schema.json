@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-straight-ray-beam-analysis-1.0.schema.json",
+  "title": "GyroidMCS straight-ray beam path-map report 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "software_version",
+    "evidence_layer",
+    "provenance",
+    "geometry_transform",
+    "beam_configuration",
+    "ray_tracing_configuration",
+    "spatial_map_configuration",
+    "global_summary",
+    "spatial_maps",
+    "track_counts",
+    "audit",
+    "interpretation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-straight-ray-beam-analysis-1.0"
+    },
+    "software_version": {
+      "type": "string"
+    },
+    "evidence_layer": {
+      "const": "cad"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema",
+        "analysis_name",
+        "software",
+        "inputs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "gyroidmcs-provenance-1.0"
+        },
+        "analysis_name": {
+          "type": "string"
+        },
+        "software": {
+          "type": "object",
+          "required": [
+            "name",
+            "version"
+          ],
+          "properties": {
+            "name": {
+              "const": "gyroidmcs"
+            },
+            "version": {
+              "type": "string"
+            }
+          }
+        },
+        "evidence_layer": {
+          "enum": [
+            "cad",
+            "synthetic",
+            "simulation",
+            "measurement",
+            "mixed"
+          ]
+        },
+        "evidence_layers_used": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "cad",
+              "synthetic",
+              "simulation",
+              "measurement"
+            ]
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "file_name",
+              "bytes",
+              "sha256",
+              "evidence_layer"
+            ],
+            "properties": {
+              "file_name": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "evidence_layer": {
+                "enum": [
+                  "cad",
+                  "synthetic",
+                  "simulation",
+                  "measurement"
+                ]
+              }
+            }
+          }
+        },
+        "configuration": {
+          "type": "object"
+        },
+        "configuration_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "geometry_transform": {
+      "type": "object"
+    },
+    "beam_configuration": {
+      "type": "object"
+    },
+    "ray_tracing_configuration": {
+      "type": "object"
+    },
+    "spatial_map_configuration": {
+      "type": "object"
+    },
+    "global_summary": {
+      "type": "object"
+    },
+    "spatial_maps": {
+      "type": "object"
+    },
+    "track_counts": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "audit": {
+      "type": "object"
+    },
+    "interpretation_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
