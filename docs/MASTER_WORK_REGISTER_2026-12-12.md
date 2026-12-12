@@ -1,0 +1,276 @@
+# MASTER WORK REGISTER — BL4S 2027 + GyroidMCS
+
+**Last audited:** 12 December 2026  
+**Branch:** `main`  
+**Purpose:** single authoritative inventory of remaining work. This file supersedes scattered "next steps" in older project notes.  
+**Working rule:** every item has an owner, dependency and a completion test. A task is not complete because a plan or code stub exists.
+
+## Status vocabulary
+
+- **DONE** — implemented or verified with an evidence link.
+- **IN PROGRESS** — active work; acceptance test remains.
+- **OPEN** — work not yet done.
+- **BLOCKED: TEAM** — requires student/team/coach action.
+- **BLOCKED: FACILITY** — requires confirmation from BL4S, ELSA, DESY or CLEAR staff.
+- **GATED** — must not run until explicit approval; especially expensive transport/validation.
+- **NOT A SUBMISSION ASSET** — internal AI-generated planning scaffold only.
+
+## A. Project-wide evidence and governance
+
+- [x] **A01 — Inventory current repository.** Audited the recursive Git tree: 266 tracked files; current default branch is `main`.
+- [x] **A02 — Establish evidence layers.** Keep CAD geometry, Geant4 simulation and physical measurement separate in every report and API.
+- [x] **A03 — Record the failed Stage-B gate.** 10/12 overall; sheet-4 recall 1/3; per-class gate failed. Do not write "validated four-class classifier".
+- [x] **A04 — Correct the two-view claim.** Withdraw the earlier unbudgeted 38.6% figure from current-facing claims. Corrected fixed-total-exposure CAD allocation chooses normal incidence only among the seven tested orientations.
+- [x] **A05 — Preserve sealed final-test data.** Stage-B final-test groups 202612309–202612318 remain untouched.
+- [x] **A06 — Establish simulation authorization boundary.** No new Geant4 transport or fresh Stage-C validation is launched by ordinary documentation/software work.
+- [ ] **A07 — Maintain claim-to-evidence ledger.** For every numerical or novelty claim, record source report, raw artifact, script, workflow run, evidence layer and limitations. Update after every new result. Owner: software/research maintainer.
+- [ ] **A08 — Audit old documents for stale claims.** Search README, reports, proposal notes and notebooks for "Stage-B pending", "38.6% gain", "four-class success", "mass-matched", and other superseded language. Owner: software/research maintainer.
+- [ ] **A09 — Reconcile conflicting project status notes.** Ensure one canonical status page identifies the latest decisions; mark historical material as historical instead of silently deleting it.
+- [ ] **A10 — Create a release/submission freeze manifest.** Record commit SHA, source hashes, input geometry hashes, report hashes, workflow IDs and environment versions for each review snapshot.
+
+## B. BL4S 2027 rules, team and submission process
+
+### B1. Official requirements already checked
+
+- [x] **B01 — Verify proposal requirements.** Written experiment proposal: up to 1,000 words; PDF; diagrams may support it; references/formulas/acknowledgements and a reasonable amount of words in figures are outside the word count. Source: official [proposal guidelines](https://beamlineforschools.cern/proposal-submission/) and [submission form](https://beamlineforschools.cern/registration-2027/).
+- [x] **B02 — Verify deadline.** 12 March 2027, 23:59 CET (Geneva time). Source: [official terms](https://beamlineforschools.cern/terms-and-conditions/).
+- [x] **B03 — Verify optional components.** Optional one-minute team/proposal video; optional outreach proposal up to 200 words. Only the written experiment proposal is used to select winning experiment teams. Source: official proposal guidelines and invitation.
+- [x] **B04 — Verify team size/supervision.** At least 5 students for a winning-team invitation; up to 9 students and 1–2 adult supervisors. Source: official terms.
+- [x] **B05 — Verify under-16 privacy and travel rules.** Under-16 participants at submission must be anonymous or have parental consent for data processing; only students aged 16+ at the September 2027 visit may travel. The submission form also asks for an at-least-16 student contact in addition to coach contacts. Source: official [terms](https://beamlineforschools.cern/terms-and-conditions/) and [submission form](https://beamlineforschools.cern/registration-2027/).
+- [x] **B06 — Verify AI-authorship restriction.** The current official feasibility page says AI may be used as a sounding board, but must not write or generate the proposal. Students must write and understand the submission themselves. Source: [official experiment-feasibility guidance](https://beamlineforschools.cern/experiment-feasibility/).
+- [x] **B07 — Verify logo/copyright restrictions.** Do not use CERN, DESY, ELSA or University of Bonn logos without permission; BL4S logo is allowed. Third-party images/media require permission. Source: official proposal guidelines and terms.
+- [x] **B08 — Verify facility assignment model.** BL4S assigns the facility that best matches the proposal; teams do not select the final site. 2027 facilities are CERN CLEAR, DESY and ELSA. Source: official invitation/submission information.
+- [ ] **B09 — Verify all current official rules once more before submission.** Recheck deadline, form fields, exact PDF/parental-consent requirements, and any changes after this audit.
+
+### B2. Student/team actions — not software tasks
+
+- [ ] **B10 — Confirm eligible team membership.** Confirm there are at least 5 student members and identify the likely 5–9 students who would form the winning team.
+- [ ] **B11 — Confirm adult coach(es).** At least one coach; preferably two, with at least one school-affiliated teacher if possible. Confirm that a coach can accompany and supervise the team if selected.
+- [ ] **B12 — Confirm 16+ student contact.** The form requests a student contact who is at least 16. Identify an eligible student and a reachable email.
+- [ ] **B13 — Decide under-16 participation mode.** Each under-16 student must be anonymous or submit parental consent for data processing; personalised participation certificates require consent.
+- [ ] **B14 — Check travel eligibility individually.** Identify which students will be 16 or older on the September 2027 visit date. Do not imply every contributor can travel.
+- [ ] **B15 — Confirm team/school information.** Team name spelling, school(s), country, student count, gender-count totals, coach details and team email/contact fields must match the form.
+- [ ] **B16 — Subscribe to optional BL4S updates and attend useful online sessions.** Team-owned; save dates, notes and any official rule updates.
+
+### B3. Proposal authorship and packaging
+
+- [ ] **B17 — Student-authored proposal.** Students must write the actual proposal together in their own words. AI must not generate or rewrite the proposal. AI support is limited to technical fact-checking, feasibility questions, independent critique and checking calculations against official documents.
+- [ ] **B18 — Re-author from scratch.** The existing AI-generated draft files are internal scaffolds only. Do not submit them or copy their prose. Students should use the task checklist and technical evidence, then author an original proposal themselves.
+- [ ] **B19 — Review the student-authored proposal for scientific correctness.** Provide critique and flag unsupported claims without replacing the students' writing.
+- [ ] **B20 — Check proposal sections.** Ensure motivation, experimental idea/how the beam is used, and what students hope to take away are present.
+- [ ] **B21 — Check word count.** Count the final student-authored proposal using the official convention; target no more than 1,000 words, not the 1,100-word tolerance ceiling.
+- [ ] **B22 — Add optional outreach proposal only if real.** Up to 200 words; describe an activity already organised or concretely planned, inclusive of underserved/less-exposed groups. Do not invent a past activity.
+- [ ] **B23 — Decide on optional one-minute video.** Only after the written proposal is stable; students introduce themselves and explain the proposal in their own words.
+- [ ] **B24 — Prepare the PDF.** Check legibility, figure credits/permissions, page order, word count and no protected facility logos.
+- [ ] **B25 — Prepare the approximately 50-word form summary.** It must be student-authored; the existing AI-generated summary is not for submission.
+- [ ] **B26 — Complete the actual online form.** Use coach as primary contact, eligible student fallback contact, correct ages and consent options, school/team info, category and summary.
+- [ ] **B27 — Keep a verified submission backup.** Save final PDF, optional assets, form values, submission timestamp and confirmation.
+
+## C. Scientific core: gyroid MCS hypothesis and evidence
+
+### C1. Existing results that are completed, with limits
+
+- [x] **C01 — Audit the four supplied STL boundary meshes.** Closed, connected, consistently oriented boundary surfaces under the reported welding-tolerance sweep. Their Euler characteristics/genera belong to finite triangulated boundary surfaces, not direct solid/void Betti numbers.
+- [x] **C02 — Compute CAD path/chord distributions.** Common-ray straight-line CAD summaries exist. Mean total paths are close; mean disconnected chord counts differ. These are geometric predictions, not detector measurements.
+- [x] **C03 — Build Geant4 v2 geometry/transport smoke pipeline.** All four STL imports and documented geometry checks were exercised.
+- [x] **C04 — Independently cross-check Geant4 path diagnostics.** VTK/STL straight-ray checks and revised geometry/path acceptance gate are archived.
+- [x] **C05 — Produce Stage-A spatial-map pilot.** Three-seed exploratory map-template analysis exists; it is not final validation.
+- [x] **C06 — Produce ELSA-like Gaussian-beam pilot.** 2.9/3.2 GeV/c simulated pilot results exist; only three seed groups per energy.
+- [x] **C07 — Run Stage-B independent fit/validation.** Completed and failed the per-class gate: 10/12; sheet-4 recall 1/3.
+- [x] **C08 — Compare hit-only detector maps with CAD descriptors.** Archived hit-only covariance/path comparisons exist; results are heterogeneous and descriptive.
+- [x] **C09 — Correct the fixed-total-exposure angle-selection analysis.** Current tested CAD screen chooses normal incidence only; no validated two-view gain.
+- [x] **C10 — Audit surface-intersection tolerance failure.** A 10 nm deduplication threshold merged a distinct 2.86 nm crossing pair in one sheet-4 ray; the benchmark analysis moved to 1 nm and added regression/offset checks. This is a numerical ray-intersection issue, not an STL edit or Geant4 transport result.
+
+### C2. Research tasks still needed
+
+- [ ] **C11 — Freeze the exact primary scientific endpoint.** Prefer pairwise detector-domain identifiability/repeatability under fixed configuration; classifier accuracy remains secondary and must not be assumed.
+- [ ] **C12 — Define the primary pairwise hypotheses.** Specify architecture contrasts and pitch contrasts separately, with one declared primary pair or contrast and a valid negative outcome.
+- [ ] **C13 — Re-check the prior-art boundary.** Track-based electron MCS, spatial scattering maps, MCS tomography, Fermi–Eyges covariance, XCT and optimal view selection are prior art. Limit any novelty statement to a genuinely supported application-specific contribution.
+- [ ] **C14 — Quantify expected MCS scale.** Independently calculate expected angular broadening using material radiation length, effective path, beam energy and the stated approximation; compare with tracker resolution and beam divergence. Check against Geant4 outputs and state validity range.
+- [ ] **C15 — Audit all physical model inputs.** Material composition/density, PLA additives, support material, solid fraction, sample dimensions, surface/mesh representation, beam spread, detector material and hit response.
+- [ ] **C16 — Explain the Stage-B failure.** Investigate why sheet-4 was confused with network-8, whether this is intrinsic projection ambiguity, material budget, map variation, acceptance or detector noise. Do not tune against the spent Stage-B validation seeds.
+- [ ] **C17 — Audit global vs spatial observables.** Keep the global-summary baseline and map-based approach comparable on the same run groups and input feature restrictions.
+- [ ] **C18 — Predeclare a repeatability/pairwise analysis protocol.** Define maps, binning, low-occupancy mask, empty subtraction, normalization, pairwise metric, run-level resampling and acceptance thresholds before new labels are inspected.
+- [ ] **C19 — Determine whether the finite four-class question is still the right experiment.** If one or more classes are not physically identifiable, consider an honestly narrower architecture-only question, subject to independent evidence and student understanding.
+- [ ] **C20 — Remove the withdrawn 38.6% two-view claim everywhere current-facing.**
+- [ ] **C21 — Write a scientific methods/limitations report for the final chosen endpoint.** Include assumptions, negative findings, and all known confounders.
+
+## D. Facility, apparatus and experimental feasibility
+
+### D1. Current facility evidence
+
+- [x] **D01 — Review current ELSA feasibility guide.** It lists 0.8–3.2 GeV electron beam; six Mimosa26 planes; ANEMONE few-µm tracking, 2 × 1 cm² active area and 115 μs rolling-shutter readout; high-rate guidance capped/recommended at 100 kHz. This aligns most closely with the current ELSA-like simulation but does not verify actual run conditions.
+- [x] **D02 — Review current CLEAR feasibility guide.** It lists 60–220 MeV/c electron beam and a different detector set; the current 3.2 GeV/c six-plane ANEMONE setup cannot be transferred unchanged.
+- [x] **D03 — Check DESY feasibility guide link.** The current BL4S page's DESY-document link did not return a usable technical PDF in this audit; detailed DESY feasibility remains unverified.
+- [ ] **D04 — Re-read the current BL4S Beam & Detectors guide.** Obtain a readable current copy, including DESY parameters, before final facility-neutral claims.
+- [ ] **D05 — Compare all three facility options fairly.** Identify which facility can support a useful electron MCS measurement and what redesign is needed for each. Do not assume ELSA selection.
+- [ ] **D06 — Ask BL4S technical contacts which facility matches this proposal.** Send concise, student-owned feasibility questions; record the response in the repository.
+
+### D2. ELSA/beamline questions
+
+- [ ] **D07 — Confirm beam energy selection and schedule.** 2.9/3.2 GeV energy changes take 1–3 hours and availability depends on the primary experiment; confirm which condition can be supplied.
+- [ ] **D08 — Confirm usable intensity and rate.** Do not equate the listed 100 kHz limit with a usable six-plane coincidence/track rate.
+- [ ] **D09 — Resolve rolling-shutter occupancy.** Confirm how 115 μs rolling-shutter readout, beam spills, track overlap, triggers and TLU association affect unique reconstructed tracks.
+- [ ] **D10 — Confirm beam profile, divergence and energy spread at the sample.** Treat all Gaussian widths/divergences used in existing pilots as assumptions until confirmed.
+- [ ] **D11 — Confirm exact telescope planes, spacing, materials, active area, resolution and efficiency.**
+- [ ] **D12 — Confirm sample holder/clearance and mounting limits.** Verify 16 mm cube plus holder fits without obscuring active area or violating safety rules.
+- [ ] **D13 — Confirm translation/alignment procedure and achievable repeatability.** No rotation stage is required by the current primary proposal; do not promise one.
+- [ ] **D14 — Confirm DAQ format, event association, dead time, trigger logic and data export.**
+- [ ] **D15 — Confirm beam-time allocation and access constraints.** ELSA guide gives a maximum of less than 10 days; devise a realistic sequence with setup and contingency time.
+- [ ] **D16 — Confirm whether online feedback is possible.** Decide what diagnostics can be checked during beam time, not solely after the run.
+
+### D3. Sample and safety readiness
+
+- [ ] **D17 — Identify exact filament.** Manufacturer, product name, SDS, technical datasheet, density, additives, pigments, flame retardants, support material and cleaning/adhesive materials.
+- [ ] **D18 — Obtain written facility safety approval.** The guides strongly discourage flammable target materials; do not assume PLA is automatically accepted.
+- [ ] **D19 — Obtain/print the four physical coupons.** Keep the submitted STL files unchanged unless the team explicitly chooses a new, versioned geometry study.
+- [ ] **D20 — Weigh each coupon and measure external dimensions.** Record instrument precision and measurement method.
+- [ ] **D21 — Estimate actual bulk/areal-density differences.** Compare mass, projected thickness and CAD solid fraction; include uncertainty.
+- [ ] **D22 — Decide whether physical coupons need redesign/matching.** Sheet-4 CAD solid fraction is about 0.69% above the mean of the other three. Any geometry change must be versioned and re-audited.
+- [ ] **D23 — Decide whether a homogeneous same-material reference can be made and approved.**
+- [ ] **D24 — Freeze sample identity and run labels.** Preserve traceability between physical coupon, STL hash, print batch, mass/dimensions and detector file IDs.
+
+### D4. Run-plan and statistics
+
+- [ ] **D25 — Choose the primary sample position and incidence.** Current CAD fixed-budget baseline is normal incidence only within the seven tested orientations.
+- [ ] **D26 — Design empty-reference and repeat runs.** Match beam settings; randomize sample order where practical; define drift checks.
+- [ ] **D27 — Calculate event requirements from real cell occupancy and repeatability.** Replace current simulation-only arithmetic after facility rate confirmation.
+- [ ] **D28 — Set map window/grid and occupancy thresholds.** Ensure the window lies within the usable beam/telescope overlap.
+- [ ] **D29 — Freeze analysis and exclusion criteria before looking at class labels.**
+- [ ] **D30 — Specify data quality monitoring.** Plane efficiency, track-quality, beam position, occupancy, spill variation, timestamp/trigger integrity.
+- [ ] **D31 — Define uncertainty.** Separate track-count statistics, run-to-run variation, beam conditions, alignment, detector response and coupon-to-coupon material uncertainty.
+- [ ] **D32 — Prepare a beam-time Gantt/run sequence.** Include setup, empty reference, four coupons, repeats, controls, alignment checks and contingency.
+- [ ] **D33 — Prepare fallback outcomes.** If classification fails, report pairwise non-identifiability and repeatability limits; do not force a positive conclusion.
+
+## E. Stage-C and detector validation governance
+
+- [x] **E01 — Recover Stage-C training artifact.** Pinned training bank was recovered and its content audit/manifest are documented.
+- [x] **E02 — Create a preflight-only Stage-C runbook.** It distinguishes source/build preflight from fresh-validation transport.
+- [ ] **E03 — Decide whether Stage-C preflight is still useful.** If so, dispatch only the `preflight` phase with `confirm_fresh_validation=false`; verify it does not access the sealed final-test data.
+- [ ] **E04 — Review the fresh-validation protocol and whether it answers the proposal question.** Do not run simply because a workflow exists.
+- [ ] **E05 — Obtain explicit owner approval before any fresh validation.** The proposed Stage-C campaign is 50 Geant4 runs (10 fresh seed groups × 5 runs) at 20,000 primaries/run; it is a separate compute campaign.
+- [ ] **E06 — If authorized, freeze code, geometry, environment and evaluator hashes before transport.**
+- [ ] **E07 — If authorized, run fresh Stage-C validation once and evaluate only after complete provenance/hash audit.**
+- [ ] **E08 — If validation fails, stop and preserve the failure.** New method requires a new independent seed bank; never recycle validation as final test.
+- [ ] **E09 — Do not access Stage-B sealed final-test seeds without a separately justified, authorized final-test decision.**
+- [ ] **E10 — Physical beamline validation remains separate.** Simulation success does not imply measured ELSA performance.
+
+## F. GyroidMCS core library
+
+### F1. Implemented foundation
+
+- [x] **F01 — Installable src-layout package and CLI.**
+- [x] **F02 — Strict binary STL reader and SHA-256 helper.**
+- [x] **F03 — Boundary topology audit with tolerance sweep, edge incidence, connected components, Euler characteristic and conditional genus.**
+- [x] **F04 — Deterministic Gaussian/uniform-disk beam generation and idealized tracker acceptance.**
+- [x] **F05 — Optional VTK single-ray and batch-beam chord tracing.**
+- [x] **F06 — Strict odd-intersection handling and finite segment checks.**
+- [x] **F07 — Global/spatial path and chord statistics, occupancy maps and ray-sampling errors.**
+- [x] **F08 — `trace-beam` CLI with provenance-rich outputs.**
+- [x] **F09 — Wasserstein distance and minimax view-selection primitives.**
+- [x] **F10 — Fixed-total-exposure minimax allocation.**
+- [x] **F11 — Six-plane hit-only reconstruction and target-minus-empty covariance maps.**
+- [x] **F12 — Whole-seed covariance aggregation/bootstrap intervals.**
+- [x] **F13 — Provenance records with input/configuration hashes and explicit evidence layers.**
+- [x] **F14 — Nested multi-seed ray-count convergence API.**
+- [x] **F15 — Paired multi-geometry ray-convergence comparison API.**
+- [x] **F16 — API documentation for ray-count convergence and paired geometry comparison.**
+- [x] **F17 — CI across Python 3.10, 3.11 and 3.12; optional VTK tests and actual benchmark STL probes.**
+- [x] **F18 — Build source/wheel distributions and smoke-install wheel in a clean virtual environment.** Latest verified package workflow: [48954972383](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48954972383).
+
+### F2. Next library implementation and hardening
+
+- [ ] **F19 — Implement ray-intersection tolerance sensitivity API.** Sweep locator/deduplication tolerances on identical seeded rays; report odd-intersection/failure fractions, valid-ray fractions, path/chord statistic changes and paired uncertainty. Do not treat a smaller tolerance as automatically correct.
+- [ ] **F20 — Implement paired multi-geometry batch report/export.** Current pairwise comparison API exists; add documented serialization/CLI/manifest flow for a set of STL geometries.
+- [ ] **F21 — Harden comparison input schemas.** Validate missing keys, metric rows, replicate ordering, hash format, and configuration compatibility; ensure malformed reports fail with actionable errors.
+- [ ] **F22 — Add metadata/data manifests for multi-run detector input.** Explicit run ID, seed/group, sample ID, empty-reference association, evidence layer, configuration hash, and raw-file SHA-256.
+- [ ] **F23 — Add batch hit ingestion and run-level aggregation.** Reconstruct each run independently; never merge tracks before preserving run identity; aggregate at run/seed level.
+- [ ] **F24 — Add detector nuisance/registration tools only after explicit mathematical spec.** Alignment shifts, hit resolution, efficiency, nonuniform acceptance; do not hide corrections in black-box preprocessing.
+- [ ] **F25 — Add explicit missing-plane, duplicate-hit, outlier and low-occupancy synthetic tests.**
+- [ ] **F26 — Add end-to-end synthetic example.** Use generated synthetic cube/STL and synthetic hit data; avoid shipping benchmark data unless redistribution rights are clear.
+- [ ] **F27 — Add a machine-readable output schema and compatibility/version policy.**
+- [ ] **F28 — Add complete CLI help/examples and provenance fields for every command.**
+- [ ] **F29 — Run static lint and style checks.** Current CI installs Ruff but does not yet run a Ruff check. Add a baseline and fix actionable findings.
+- [ ] **F30 — Review public API for units, naming, optional-dependency boundaries and error messages.**
+- [ ] **F31 — Audit numerical assumptions.** Confidence intervals, independent replicate definitions, zero paths, untraced rays, odd intersections, near-duplicate crossings, and tolerance stability.
+- [ ] **F32 — Audit reproducibility.** Confirm common random numbers truly reuse the same beam draws across geometries and that paired statistics align by the same replicate seeds.
+- [ ] **F33 — Add memory/performance checks for large STL and beam arrays.** Keep core usable on low-resource machines; VTK remains optional.
+- [ ] **F34 — Test on Windows as well as Ubuntu.** Document any platform-specific CLI/install limitations.
+- [ ] **F35 — Check dependency minimum versions and clean base install.** Verify base import/CLI without VTK and optional VTK extra separately.
+- [ ] **F36 — Review package README vs root README and remove duplicate/stale instructions.**
+
+### F3. Release and sustainability
+
+- [ ] **F37 — Complete source/wheel/sdist audit.** Inspect built archive contents, metadata, license and package data.
+- [ ] **F38 — Audit license/provenance for every example asset.** MIT package license does not relicense supplied STL meshes, Geant4 outputs, BL4S documents or papers.
+- [ ] **F39 — Create a synthetic example dataset card.** Define schema, units, generator, hashes, license and evidence layer.
+- [ ] **F40 — Write release notes and known limitations.**
+- [ ] **F41 — Create a reproducible install/test guide and troubleshooting section.**
+- [ ] **F42 — External clean-machine reproduction.** A second person should install from a clean environment and run the synthetic tutorial.
+- [ ] **F43 — Set release version only after release gate.** Current `0.1.0` is pre-alpha; do not call it stable or publish to PyPI prematurely.
+- [ ] **F44 — Tag release candidate and archive CI artifacts.**
+- [ ] **F45 — Prepare a methods/software paper only after API stability and independent reproduction.**
+
+## G. Research and software integration
+
+- [ ] **G01 — Make every BL4S proposal evidence statement traceable to GyroidMCS or benchmark scripts/reports.**
+- [ ] **G02 — Create a one-command reproduction bundle for the safe, license-cleared synthetic pipeline.**
+- [ ] **G03 — Ensure package output distinguishes CAD geometry from simulated/physical detector data.**
+- [ ] **G04 — Compare CAD descriptors with detector-only hit observables using run-level uncertainty and no truth leakage.**
+- [ ] **G05 — Do not present CAD-only separation as detector accuracy or physical MCS performance.**
+- [ ] **G06 — Review whether the library itself is a credible standalone open-source contribution independent of the BL4S classifier outcome.**
+- [ ] **G07 — Build external user documentation around actual stable workflows, not future roadmap features.**
+
+## H. Submission and final acceptance gates
+
+### BL4S proposal acceptance
+
+- [ ] Students have written the proposal themselves; AI-generated scaffold text is not submitted.
+- [ ] All students can explain the physics, apparatus, analysis and null result.
+- [ ] Proposal is within 1,000 words and in English PDF format.
+- [ ] Team and coach details, 16+ student contact, under-16 privacy consent and school data are correct.
+- [ ] Facility fit uses current official documents and marks every unconfirmed item.
+- [ ] Sample safety/material, holder, dimensions and run-rate feasibility are not assumed.
+- [ ] All numerical claims have traceable evidence and all negative evidence is reported.
+- [ ] Optional outreach/video assets, if used, are genuine student work and separately checked.
+- [ ] Final form is submitted by 12 March 2027, 23:59 CET; backup retained.
+
+### GyroidMCS 0.1.x release-candidate acceptance
+
+- [ ] Core base install works without VTK.
+- [ ] Optional VTK install works and ray workflow passes.
+- [ ] Unit/integration tests, lint and build all pass.
+- [ ] Wheel and sdist install/run from a clean environment.
+- [ ] API docs match implementation.
+- [ ] Every output contains appropriate provenance and evidence-layer labels.
+- [ ] Synthetic examples reproduce deterministically.
+- [ ] License/asset rights are clear.
+- [ ] Known limitations include no Geant4 engine and no validated four-class classifier.
+- [ ] A second person reproduces the tutorial before public release.
+
+### Scientific-result acceptance
+
+- [ ] Primary observable and pairwise hypotheses frozen.
+- [ ] Experimental beam/detector configuration confirmed by facility.
+- [ ] Exact samples/material and areal density measured and approved.
+- [ ] Predeclared, independent validation completed only with explicit approval.
+- [ ] Detector-only results use hit-derived inputs only.
+- [ ] Uncertainty and failure cases are reported by class and independent run group.
+- [ ] Physical beam result is not inferred from Geant4 simulation success.
+
+## I. Immediate execution queue
+
+1. Update all AI-generated proposal scaffold files with a clear **NOT FOR SUBMISSION** warning.
+2. Complete this master register and link it from README.
+3. Implement and test the ray-intersection tolerance sensitivity API.
+4. Add Ruff to the package CI and fix the first reported issues.
+5. Expand the facility comparison from current official feasibility documents; request/obtain the DESY guide and BL4S technical feedback.
+6. Have the student team re-author its own 1,000-word proposal using the evidence/feasibility checklist; the assistant only fact-checks and critiques.
+7. Continue the library release-candidate audit after the new API and CI checks pass.
+
+## J. External blockers and non-authorized work
+
+- **Team-owned:** team size, coaches, privacy consent, sample printing, coupon mass/dimensions, student-authored proposal, final PDF/video/outreach, form submission.
+- **Facility-owned:** beam profile/rate, telescope configuration, DAQ/readout, sample holder/clearance, alignment, sample safety approval, actual beam-time plan.
+- **Gated:** any new Geant4 transport campaign, fresh Stage-C validation, or opening sealed test data. An ordinary request to continue software work does not authorize these runs.
+- **Not a current deliverable:** claim of universal 3D reconstruction, direct detector measurement of genus/chord count, or a validated four-class classifier.
