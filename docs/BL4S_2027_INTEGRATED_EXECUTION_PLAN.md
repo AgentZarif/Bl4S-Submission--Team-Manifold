@@ -172,3 +172,12 @@ The concise proposal draft and its form summary are:
 - `docs/BL4S_2027_FORM_SUMMARY_50_WORDS.md`.
 
 The longer `docs/BL4S_2027_SUBMISSION_DRAFT.md` remains the technical master draft, not the upload-ready proposal. The concise draft still requires collective student review, facility-document review and final PDF formatting.
+
+
+## Important authorship correction — 12 December 2026
+
+The current official BL4S 2027 experiment-feasibility page explicitly says AI may be used as a sounding board but must not write or generate the proposal. Therefore, the previous AI-generated proposal text and 50-word summary have been withdrawn and replaced with `NOT FOR SUBMISSION` notices. Students must write the actual proposal and form summary themselves. Assistant support is limited to fact-checking, feasibility Q&A, calculation checks and critique of student-authored material without rewriting it.
+
+Official source: https://beamlineforschools.cern/experiment-feasibility/
+
+The authoritative remaining-task inventory is now `docs/MASTER_WORK_REGISTER_2026-12-12.md`; the current facility comparison is `docs/BL4S_2027_FACILITY_COMPARISON.md`.
