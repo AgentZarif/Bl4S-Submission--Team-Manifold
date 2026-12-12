@@ -172,9 +172,6 @@ def run_ray_comparison_manifest(manifest_path: str | Path) -> dict:
             raise ValueError(f"geometries[{index}].stl must be a non-empty path")
         stl_input = Path(stl_value).expanduser()
         stl_path = stl_input.resolve() if stl_input.is_absolute() else (path.parent / stl_input).resolve()
-        if not stl_path.is_file():
-            raise ValueError(f"geometry {name!r} STL file does not exist: {stl_path}")
-
         centre = _vector3(specification.get("centre_mm"), f"geometries[{index}].centre_mm")
         translation = _vector3(
             specification.get("translation_mm", (0.0, 0.0, 0.0)),
@@ -184,6 +181,8 @@ def run_ray_comparison_manifest(manifest_path: str | Path) -> dict:
             specification.get("rotation", np.eye(3).tolist()),
             f"geometries[{index}].rotation",
         )
+        if not stl_path.is_file():
+            raise ValueError(f"geometry {name!r} STL file does not exist: {stl_path}")
         geometry_hash = sha256_file(stl_path)
         names.append(name)
         hashes.append(geometry_hash)
