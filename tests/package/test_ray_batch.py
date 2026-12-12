@@ -97,7 +97,7 @@ def test_compare_geometries_cli_writes_json_report(tmp_path, capsys):
         (lambda value: value.__setitem__("schema", "wrong"), "manifest schema"),
         (lambda value: value.__setitem__("ray_count_schedule", [32, 16]), "strictly increasing"),
         (lambda value: value.__setitem__("n_replicates", 1), "at least 2"),
-        (lambda value: value["geometries"][0].__setitem__("name", "same"), "unique"),
+        (lambda value: value["geometries"][1].__setitem__("name", "first"), "unique"),
         (lambda value: value["geometries"][0].__setitem__("centre_mm", [0, 1]), "three finite numbers"),
         (lambda value: value["beam_configuration"].__setitem__("mystery", 1), "unknown beam_configuration"),
     ],
