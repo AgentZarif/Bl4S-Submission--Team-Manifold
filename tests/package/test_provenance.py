@@ -98,3 +98,15 @@ def test_provenance_rejects_missing_input(tmp_path):
             configuration={},
             software_version="0.1.0",
         )
+
+def test_provenance_accepts_synthetic_evidence_layer(tmp_path):
+    source = tmp_path / "toy-hits.csv"
+    source.write_text("event,plane,x_mm,y_mm\\n", encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="synthetic-example",
+        inputs={"toy_hits": ProvenanceInput(source, "synthetic", "deterministic toy data")},
+        configuration={"generator": "gyroidmcs-toy-hit-example-1.0"},
+        software_version="0.1.0",
+    )
+    assert record["evidence_layer"] == "synthetic"
+    assert record["evidence_layers_used"] == ["synthetic"]
