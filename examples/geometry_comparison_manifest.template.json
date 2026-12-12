@@ -1,0 +1,40 @@
+{
+  "schema": "gyroidmcs-ray-comparison-manifest-1.0",
+  "beam_configuration": {
+    "profile": "uniform_disk",
+    "disk_radius_mm": 0.5,
+    "divergence_x_mrad": 0,
+    "divergence_y_mrad": 0
+  },
+  "ray_count_schedule": [
+    5000,
+    10000,
+    20000
+  ],
+  "n_replicates": 5,
+  "base_seed": 20261212,
+  "accepted_only": true,
+  "locator_tolerance_mm": 1e-9,
+  "dedup_tolerance_mm": 0.000001,
+  "confidence_level": 0.95,
+  "geometries": [
+    {
+      "name": "network_4mm",
+      "stl": "PATH_TO_NETWORK_4MM.stl",
+      "centre_mm": [
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "sheet_4mm",
+      "stl": "PATH_TO_SHEET_4MM.stl",
+      "centre_mm": [
+        0,
+        0,
+        8
+      ]
+    }
+  ]
+}
