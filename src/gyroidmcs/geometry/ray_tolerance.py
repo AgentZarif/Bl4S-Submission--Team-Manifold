@@ -38,24 +38,50 @@ def _integer(value: int, name: str, minimum: int = 1) -> int:
     return number
 
 
-def _aggregate(values: Sequence[float], confidence_level: float) -> dict:
-    array = np.asarray(values, dtype=float)
-    if array.ndim != 1 or len(array) < 2 or not np.isfinite(array).all():
-        raise ValueError("replicate estimates must contain at least two finite values")
+def _aggregate(values: Sequence[float | None], confidence_level: float) -> dict:
+    finite_values = []
+    for index, value in enumerate(values):
+        if value is None:
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)):
+            raise ValueError(f"replicate estimate {index} must be finite or None")
+        number = float(value)
+        if not np.isfinite(number):
+            raise ValueError(f"replicate estimate {index} must be finite or None")
+        finite_values.append(number)
+
+    array = np.asarray(finite_values, dtype=float)
+    summary = {
+        "mean_across_replicates": None,
+        "between_seed_standard_deviation": None,
+        "standard_error_of_mean": None,
+        "confidence_level": float(confidence_level),
+        "t_interval_lower": None,
+        "t_interval_upper": None,
+        "replicate_count": len(array),
+        "requested_replicate_count": len(values),
+    }
+    if len(array) == 0:
+        return summary
+
     mean = float(np.mean(array))
+    summary["mean_across_replicates"] = mean
+    if len(array) < 2:
+        return summary
+
     sd = float(np.std(array, ddof=1))
     sem = sd / np.sqrt(len(array))
     critical = float(t.ppf((1.0 + confidence_level) / 2.0, df=len(array) - 1))
     half_width = critical * sem
-    return {
-        "mean_across_replicates": mean,
-        "between_seed_standard_deviation": sd,
-        "standard_error_of_mean": float(sem),
-        "confidence_level": float(confidence_level),
-        "t_interval_lower": float(mean - half_width),
-        "t_interval_upper": float(mean + half_width),
-        "replicate_count": int(len(array)),
-    }
+    summary.update(
+        {
+            "between_seed_standard_deviation": sd,
+            "standard_error_of_mean": float(sem),
+            "t_interval_lower": float(mean - half_width),
+            "t_interval_upper": float(mean + half_width),
+        }
+    )
+    return summary
 
 
 def _validate_tolerance_pairs(tolerance_pairs: Sequence[Sequence[float]]) -> tuple[tuple[float, float], ...]:
@@ -161,14 +187,19 @@ def _trace_one_replicate(
 
     attempted_count = int(len(indices))
     valid_count = len(path_lengths)
-    if valid_count == 0:
-        raise RuntimeError(
-            "all attempted rays produced odd-intersection failures at "
-            f"locator={locator_tolerance_mm:g} mm, dedup={dedup_tolerance_mm:g} mm"
-        )
-
     paths = np.asarray(path_lengths, dtype=float)
     chords = np.asarray(chord_counts, dtype=float)
+    if valid_count:
+        mean_path = float(np.mean(paths))
+        median_path = float(np.median(paths))
+        q95_path = float(np.quantile(paths, 0.95))
+        mean_chords = float(np.mean(chords))
+        material_hit_fraction = float(np.mean(paths > 0.0))
+    else:
+        # All attempted rays failed intersection validation. Preserve the
+        # failure counts; path/chord observables are undefined, not zero.
+        mean_path = median_path = q95_path = mean_chords = material_hit_fraction = None
+
     return {
         "generated_rays": int(len(x)),
         "nominally_accepted_rays": int(np.count_nonzero(acceptance)),
@@ -177,11 +208,11 @@ def _trace_one_replicate(
         "odd_intersection_failures": int(failed_count),
         "first_failed_ray_indices": failed_indices,
         "failed_ray_index_list_truncated": failed_count > len(failed_indices),
-        "mean_material_path_mm": float(np.mean(paths)),
-        "median_material_path_mm": float(np.median(paths)),
-        "q95_material_path_mm": float(np.quantile(paths, 0.95)),
-        "mean_chord_count": float(np.mean(chords)),
-        "material_hit_fraction": float(np.mean(paths > 0.0)),
+        "mean_material_path_mm": mean_path,
+        "median_material_path_mm": median_path,
+        "q95_material_path_mm": q95_path,
+        "mean_chord_count": mean_chords,
+        "material_hit_fraction": material_hit_fraction,
         "odd_intersection_fraction": float(failed_count / attempted_count),
         "valid_fraction_of_attempted_rays": float(valid_count / attempted_count),
         "valid_fraction_of_generated_rays": float(valid_count / len(x)),
@@ -233,7 +264,7 @@ def run_ray_tolerance_sensitivity(
 
     replicate_seeds = tuple(seed + index for index in range(replicates))
     per_pair: list[dict] = []
-    values_by_pair: list[dict[str, list[float]]] = [
+    values_by_pair: list[dict[str, list[float | None]]] = [
         {metric: [] for metric in _METRICS} for _ in pairs
     ]
 
@@ -260,7 +291,10 @@ def run_ray_tolerance_sensitivity(
             )
             replicate_records.append(record)
             for metric in _METRICS:
-                values_by_pair[pair_index][metric].append(float(record[metric]))
+                value = record[metric]
+                values_by_pair[pair_index][metric].append(
+                    None if value is None else float(value)
+                )
 
         per_pair.append(
             {
@@ -289,13 +323,15 @@ def run_ray_tolerance_sensitivity(
     for pair_index in range(1, len(pairs)):
         pair_differences = {}
         for metric in _METRICS:
-            deltas = (
-                np.asarray(values_by_pair[pair_index][metric], dtype=float)
-                - np.asarray(reference_values[metric], dtype=float)
-            )
+            candidate_values = values_by_pair[pair_index][metric]
+            reference_metric_values = reference_values[metric]
+            deltas = [
+                None if candidate is None or reference is None else candidate - reference
+                for candidate, reference in zip(candidate_values, reference_metric_values)
+            ]
             pair_differences[metric] = {
-                **_aggregate(deltas.tolist(), float(confidence_level)),
-                "paired_differences_by_seed": deltas.tolist(),
+                **_aggregate(deltas, float(confidence_level)),
+                "paired_differences_by_seed": deltas,
                 "sign_convention": "candidate tolerance pair minus first/reference tolerance pair",
             }
         paired_comparisons.append(
