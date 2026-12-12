@@ -575,3 +575,8 @@ An editable JSON file is also included at
 placeholder STL paths and adjust the beam and geometry transforms before
 running it. The matching machine-readable schema is
 `schemas/gyroidmcs-ray-comparison-manifest-1.0.schema.json`.
+
+
+A complete generated-STL example is available in
+[examples/geometry_comparison](../examples/geometry_comparison/README.md). It
+generates two closed binary boxes and checks their paired CAD path difference.
