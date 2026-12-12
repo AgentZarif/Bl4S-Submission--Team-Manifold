@@ -100,8 +100,6 @@ def test_paired_comparison_rejects_non_finite_metrics():
         (lambda row: row.__setitem__("accepted_only", 1), "accepted_only must be boolean"),
         (lambda row: row["base_beam_configuration"].__setitem__("n_rays", 10), "largest ray_count_schedule"),
         (lambda row: row["base_beam_configuration"].__setitem__("seed", 101), "first replicate seed"),
-        (lambda row: row["base_beam_configuration"].__setitem__("n_rays", 10), "largest ray_count_schedule"),
-        (lambda row: row["base_beam_configuration"].__setitem__("seed", 101), "first replicate seed"),
         (lambda row: row["convergence_curve"][0]["replicate_estimates"][0].__setitem__("seed", True), "seed order mismatch"),
         (lambda row: row["convergence_curve"][0].__setitem__("requested_rays_per_replicate", True), "ray_count_schedule order"),
         (lambda row: row.__setitem__("base_beam_configuration", {"n_rays": float("nan")}), "non-finite"),
