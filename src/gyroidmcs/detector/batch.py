@@ -236,8 +236,8 @@ def analyze_hit_run_manifest(manifest_path: str | Path) -> dict:
         raise ValueError(f"manifest schema must be {_MANIFEST_SCHEMA!r}")
 
     evidence_layer = document.get("evidence_layer")
-    if not isinstance(evidence_layer, str) or evidence_layer not in {"simulation", "measurement"}:
-        raise ValueError("evidence_layer must be 'simulation' or 'measurement'")
+    if not isinstance(evidence_layer, str) or evidence_layer not in {"synthetic", "simulation", "measurement"}:
+        raise ValueError("evidence_layer must be 'synthetic', 'simulation' or 'measurement'")
     analysis = _validate_analysis_configuration(document.get("analysis_configuration"))
 
     raw_runs = document.get("runs")
@@ -430,7 +430,7 @@ def analyze_hit_run_manifest(manifest_path: str | Path) -> dict:
             "Seed-cluster aggregation treats each target/empty pair as one independent group; tracks are not pooled across runs.",
             "Configuration hashes are exact JSON hashes and only establish declared metadata equality; they do not prove hardware settings were correct.",
             "Only event, plane, x_mm and y_mm enter reconstruction; truth-angle and CAD-path columns are ignored.",
-            "The caller declares simulation or measurement evidence; the manifest does not independently establish it.",
+            "The caller declares synthetic, simulation or measurement evidence; the manifest does not independently establish it.",
             "The covariance maps are descriptive hit-derived observables, not a validated material classifier.",
             "Bootstrap intervals describe between-seed-group variability and exclude calibration, detector-response and physical-model uncertainty.",
         ],
