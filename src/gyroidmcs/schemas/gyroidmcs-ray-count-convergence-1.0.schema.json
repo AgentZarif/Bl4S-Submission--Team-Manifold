@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-ray-count-convergence-1.0.schema.json",
+  "title": "GyroidMCS nested ray-count convergence result 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "geometry_sha256",
+    "ray_counts_nested",
+    "same_max_size_beam_prefixes_within_replicate",
+    "common_random_numbers_across_geometries",
+    "base_beam_configuration",
+    "ray_count_schedule",
+    "replicate_seeds",
+    "n_replicates",
+    "accepted_only",
+    "locator_tolerance_mm",
+    "dedup_tolerance_mm",
+    "confidence_level",
+    "metrics",
+    "convergence_curve",
+    "interpretation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-ray-count-convergence-1.0"
+    },
+    "geometry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "ray_counts_nested": {
+      "const": true
+    },
+    "same_max_size_beam_prefixes_within_replicate": {
+      "const": true
+    },
+    "common_random_numbers_across_geometries": {
+      "type": "string"
+    },
+    "base_beam_configuration": {
+      "type": "object"
+    },
+    "ray_count_schedule": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "replicate_seeds": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "n_replicates": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "accepted_only": {
+      "type": "boolean"
+    },
+    "locator_tolerance_mm": {
+      "type": "number",
+      "minimum": 0
+    },
+    "dedup_tolerance_mm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "confidence_level": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "convergence_curve": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "requested_rays_per_replicate",
+          "replicate_estimates",
+          "aggregate"
+        ],
+        "properties": {
+          "requested_rays_per_replicate": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "replicate_estimates": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object"
+            }
+          },
+          "aggregate": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "interpretation_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
