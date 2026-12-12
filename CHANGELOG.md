@@ -24,6 +24,7 @@ All notable GyroidMCS package changes are recorded here.
 - Added global and cellwise beam path/chord summaries with zero-path preservation, occupancy thresholds and Monte Carlo sampling errors.
 - Added a trace-beam CLI for provenance-rich spatial CAD path/chord map generation.
 - Added nested multi-seed ray-count convergence with independent replicate seeds, Student-t intervals and common-random-number support for paired geometry comparisons.
+- Added paired multi-geometry convergence summaries with seed-matched differences and confidence intervals.
 - Added a reproducible 24-ray integration probe over each of the four actual benchmark STLs.
 - Added analytic synthetic-mesh and deterministic numerical regression tests.
 
