@@ -16,6 +16,7 @@ from gyroidmcs.detector import (
     reconstruct_hit_only_csv,
     subtract_empty_covariance_maps,
 )
+from gyroidmcs.geometry.ray_batch import run_ray_comparison_manifest
 from gyroidmcs.geometry.ray_comparison import compare_ray_count_convergence
 from gyroidmcs.geometry.ray_convergence import run_ray_count_convergence
 from gyroidmcs.geometry.ray_statistics import BeamPathStatistics, summarize_beam_paths
@@ -66,6 +67,7 @@ __all__ = [
     "read_binary_stl",
     "select_budgeted_views",
     "select_minimax_views",
+    "run_ray_comparison_manifest",
     "run_ray_count_convergence",
     "run_ray_tolerance_sensitivity",
     "compare_ray_count_convergence",
