@@ -44,6 +44,9 @@ jobs:
       - name: Run GyroidMCS regression tests
         run: python -m pytest tests/package -v
 
+      - name: Check Python style with Ruff
+        run: python -m ruff check src/gyroidmcs tests/package
+
       - name: Check module and CLI entry points
         run: |
           python -m gyroidmcs --version
