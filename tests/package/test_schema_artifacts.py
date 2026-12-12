@@ -1,0 +1,68 @@
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+
+import pytest
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMAS = ROOT / "schemas"
+
+
+@pytest.mark.parametrize(
+    "schema_name,example_path",
+    [
+        (
+            "gyroidmcs-hit-run-manifest-1.0.schema.json",
+            ROOT / "examples" / "detector_runs" / "manifest.json",
+        ),
+        (
+            "gyroidmcs-ray-comparison-manifest-1.0.schema.json",
+            ROOT / "examples" / "geometry_comparison_manifest.template.json",
+        ),
+    ],
+)
+def test_versioned_manifest_schema_validates_its_example(schema_name, example_path):
+    schema = json.loads((SCHEMAS / schema_name).read_text(encoding="utf-8"))
+    example = json.loads(example_path.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    errors = list(Draft202012Validator(schema).iter_errors(example))
+    assert errors == []
+
+
+def test_hit_run_schema_requires_reference_for_target_role():
+    schema = json.loads(
+        (SCHEMAS / "gyroidmcs-hit-run-manifest-1.0.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    example = json.loads(
+        (ROOT / "examples" / "detector_runs" / "manifest.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    invalid = copy.deepcopy(example)
+    target = next(run for run in invalid["runs"] if run["role"] == "target")
+    del target["empty_reference_run_id"]
+    errors = list(Draft202012Validator(schema).iter_errors(invalid))
+    assert any("empty_reference_run_id" in error.message for error in errors)
+
+
+def test_geometry_schema_rejects_bad_rotation_shape():
+    schema = json.loads(
+        (SCHEMAS / "gyroidmcs-ray-comparison-manifest-1.0.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    example = json.loads(
+        (
+            ROOT
+            / "examples"
+            / "geometry_comparison_manifest.template.json"
+        ).read_text(encoding="utf-8")
+    )
+    example["geometries"][0]["rotation"] = [[1.0, 0.0], [0.0, 1.0]]
+    errors = list(Draft202012Validator(schema).iter_errors(example))
+    assert errors
