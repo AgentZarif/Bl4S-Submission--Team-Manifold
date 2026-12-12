@@ -2,7 +2,7 @@
 
 ## Current BL4S 2027 submission status — 12 December 2026
 
-The current concise proposal draft (within the official 1,000-word limit) is [docs/BL4S_2027_1000_WORD_PROPOSAL.md](./docs/BL4S_2027_1000_WORD_PROPOSAL.md). The longer [technical master draft](./docs/BL4S_2027_SUBMISSION_DRAFT.md) supports it, alongside the [integrated completion plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md) and [claim-to-evidence ledger](./docs/BL4S_CLAIM_EVIDENCE_LEDGER.md).
+The earlier AI-generated proposal text has been withdrawn and is **not for submission**. BL4S explicitly says AI must not write or generate the proposal; students must author it themselves. Use the [master work register](./docs/MASTER_WORK_REGISTER_2026-12-12.md), [official submission checklist](./docs/BL4S_2027_OFFICIAL_SUBMISSION_CHECKLIST.md), [facility comparison](./docs/BL4S_2027_FACILITY_COMPARISON.md), and [claim-to-evidence ledger](./docs/BL4S_CLAIM_EVIDENCE_LEDGER.md) as technical reference only.
 
 **Scientific status:** the Stage-B four-class validation gate failed (10/12 overall; sheet-4 recall 1/3). The sealed final-test groups remain untouched. The proposal therefore asks which pairwise distinctions are identifiable and with what uncertainty; it does not claim successful four-class classification. The earlier unbudgeted 38.6% two-view improvement has been withdrawn. The corrected equal-total-exposure CAD screen selects normal incidence only among the seven tested views.
 
@@ -15,6 +15,9 @@ This repository now hosts **GyroidMCS**, an early-stage scientific Python librar
 
 The software is being developed alongside the BL4S gyroid benchmark, but is intended to become reusable beyond the original four samples.
 
+- [Master BL4S + GyroidMCS work register](./docs/MASTER_WORK_REGISTER_2026-12-12.md)
+- [BL4S facility comparison](./docs/BL4S_2027_FACILITY_COMPARISON.md)
+- [Integrated BL4S/GyroidMCS plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md)
 - [Formal project plan and release roadmap](./docs/GYROIDMCS_PROJECT_PLAN.md)
 - [Getting started](./docs/GYROIDMCS_GETTING_STARTED.md)
 - [Package changelog](./CHANGELOG.md)
@@ -22,7 +25,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 
 ### Current package foundation (0.1.0)
 
-The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, spatial covariance maps, target-minus-empty subtraction, evidence-layer provenance records, and CLI workflows.
+The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, spatial covariance maps, target-minus-empty subtraction, evidence-layer provenance records, and CLI workflows.
 
 Install a development copy from the repository root:
 
