@@ -175,6 +175,13 @@ def test_hit_run_manifest_preserves_pairs_and_aggregates_by_seed_group(tmp_path)
     assert report["provenance"]["truth_and_cad_columns_used"] is False
 
 
+
+def test_hit_run_manifest_keeps_synthetic_evidence_layer_distinct(tmp_path):
+    manifest = make_manifest(tmp_path)
+    manifest["evidence_layer"] = "synthetic"
+    report = analyze_hit_run_manifest(write_manifest(tmp_path, manifest))
+    assert report["evidence_layer"] == "synthetic"
+
 def test_analyze_runs_cli_exports_manifest_report(tmp_path, capsys):
     manifest = make_manifest(tmp_path)
     manifest_path = write_manifest(tmp_path, manifest)
