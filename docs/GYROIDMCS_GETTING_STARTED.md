@@ -279,3 +279,40 @@ material properties or beam conditions.
 - Existing benchmark geometries/data have not automatically been relicensed for redistribution.
 
 Please report bugs with the input file hash, package version, Python version, operating system and a minimal reproducible example. Do not attach confidential or restricted experimental data to public issues.
+
+
+## Nested ray-count convergence across independent seeds
+
+The VTK-backed API can estimate how CAD path/chord summaries change as the ray count increases, while separating within-beam ray variation from between-seed Monte Carlo variation:
+
+```python
+from gyroidmcs import BeamConfig
+from gyroidmcs.geometry.rays import STLRayTracer
+from gyroidmcs.geometry.ray_convergence import run_ray_count_convergence
+
+tracer = STLRayTracer.from_stl(
+    "sample.stl",
+    centre_mm=(0.0, 0.0, 8.0),
+)
+config = BeamConfig(
+    n_rays=4096,  # replaced by the largest requested prefix
+    seed=202612801,
+    profile="elsa_gaussian",
+    sigma_x_mm=4.0,
+    sigma_y_mm=2.0,
+)
+result = run_ray_count_convergence(
+    tracer,
+    config,
+    ray_counts=(512, 1024, 2048, 4096),
+    n_replicates=5,
+    base_seed=202612801,
+    accepted_only=True,
+)
+```
+
+Each replicate generates and traces one beam at the maximum requested size. Smaller ray counts use prefixes of that same beam, so the convergence points are nested and correlated. Independent replicate seeds are used to estimate between-seed standard deviations, standard errors and Student-t intervals.
+
+For paired comparisons across multiple geometries, call the function for each geometry using the same beam configuration, ray-count schedule, replicate count and base seed. This reuses common beam phase-space draws across geometries.
+
+The intervals quantify between-seed Monte Carlo variability only. They do not include mesh discretization, material, beam-model, detector-response or Geant4 uncertainty. This is straight-ray CAD analysis, not MCS transport. No universal convergence threshold is imposed: select and justify a tolerance for the observable and scientific purpose.
