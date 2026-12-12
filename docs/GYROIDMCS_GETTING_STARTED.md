@@ -339,3 +339,43 @@ comparison = compare_ray_count_convergence(
 For every geometry pair, ray count and metric, the output reports the mean paired difference, between-seed standard deviation, standard error and Student-t interval. The sign convention is geometry A minus geometry B.
 
 The function checks that the input reports share their ray-count schedule, replicate seeds, beam configuration, acceptance setting and ray tolerances. It cannot prove that the original calls used identical beam phase-space draws; the researcher must ensure common random numbers were actually used. Intervals describe between-seed variability of paired CAD differences, not detector performance or physical-model uncertainty.
+
+
+## Ray-intersection tolerance sensitivity
+
+Use this analysis to check whether straight-ray path/chord summaries are stable under different VTK line-locator and surface-intersection de-duplication tolerances. It evaluates every tolerance pair on the same generated rays within each seed replicate and reports odd-intersection failures instead of silently discarding them.
+
+```python
+from gyroidmcs import BeamConfig, run_ray_tolerance_sensitivity
+from gyroidmcs.geometry.rays import STLRayTracer
+
+tracer = STLRayTracer.from_stl(
+    "sample.stl",
+    centre_mm=(0.0, 0.0, 8.0),
+)
+config = BeamConfig(
+    n_rays=5000,
+    seed=202612901,
+    profile="elsa_gaussian",
+    sigma_x_mm=4.0,
+    sigma_y_mm=2.0,
+)
+
+report = run_ray_tolerance_sensitivity(
+    tracer,
+    config,
+    tolerance_pairs=(
+        (1e-9, 1e-5),
+        (1e-9, 1e-6),
+        (1e-9, 1e-7),
+    ),
+    n_replicates=5,
+    base_seed=202612901,
+)
+```
+
+Each pair is `(locator_tolerance_mm, dedup_tolerance_mm)`. The first pair is the reference for paired per-seed differences. Outputs include valid-ray fractions, odd-intersection fractions, mean/median/95th-percentile path lengths, mean chord count, between-seed intervals and paired differences.
+
+The tool counts odd-intersection failures separately. Path summaries are calculated only from valid traced rays, while the failure fraction remains visible. It does not silently relabel a failed ray as a zero-material trajectory. A lower de-duplication tolerance is not automatically better: compare both the failure rate and the stability of path/chord distributions, and inspect failed ray indices when needed.
+
+This is a numerical straight-ray CAD sensitivity test. It does not weld vertices, re-mesh the STL, establish the true topology of a physical sample, simulate multiple scattering, or validate detector classification. The tolerance sweep can be computationally expensive because rays are traced at every tolerance pair and seed.
