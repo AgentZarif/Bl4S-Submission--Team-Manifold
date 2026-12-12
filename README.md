@@ -24,6 +24,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Manifest JSON Schemas](./schemas/)
 - [Output schema/versioning policy](./docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md)
 - [Synthetic detector-run example dataset](./examples/detector_runs/README.md)
+- [Synthetic STL comparison example](./examples/geometry_comparison/README.md)
 - [Package changelog](./CHANGELOG.md)
 - [Scientific benchmark status](./GYROID_GEANT4_BENCHMARK_v2/BENCHMARK_STATUS.md)
 
