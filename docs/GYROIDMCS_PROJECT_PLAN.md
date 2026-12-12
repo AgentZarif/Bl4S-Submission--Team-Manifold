@@ -275,8 +275,9 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 | Fixed-budget CAD view-allocation replay | Completed; normal-only allocation selected |
 | Hit-only covariance comparison on archived simulation | Completed; weak sheet-geometry correspondence |
 | GyroidMCS hit-only API reproduction | Completed; 24 archived CSVs, all 24 maps match within 1e-8 (max difference 7.11e-15); seed-cluster intervals now included |
-| Installable package foundation | In progress; geometry, design, CLI and hit-only modules implemented; CI and archived-data reproduction passing |
-| Optional VTK ray engine | Single-ray and BeamSample batch tracing, spatial path/chord maps and Monte Carlo sampling errors implemented; 24 deterministic probes per actual mesh pass; multi-seed convergence remains |
+| Installable package foundation | In progress toward a 0.1.x release candidate; geometry, design, CLI, tolerance sensitivity, geometry manifests and matched detector-run batch analysis implemented; current CI green |
+| Optional VTK ray engine | Single-ray and BeamSample batch tracing, spatial path/chord maps, multi-seed convergence, paired geometry comparison, tolerance sensitivity and manifest-driven geometry batch reports implemented; 24 deterministic probes per actual mesh pass |
+| Matched detector-run manifest and batch hit analysis | Implemented; target/empty pair validation and seed-level bootstrap aggregation covered by synthetic tests |
 | Detector-level tilted-view Geant4 comparison | Not run |
 | Stage-B classifier gate | Failed: 10/12 overall; sheet-4 recall 1/3 |
 | Stage-C artifact recovery | Completed; paginated lookup finds and verifies pinned mirror 16076355246; training-only replay passes |
@@ -288,10 +289,11 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 
 ### Immediate build sequence
 
-1. Finish and audit the public 0.1.0 API, CLI and documentation; resolve any remaining package-CI regressions.
-2. Add multi-seed ray-count/mesh-tolerance convergence for the new spatial path/chord maps, preserving paired common-random-number comparisons.
-3. Add multi-run hit ingestion, run manifests and per-seed uncertainty/bootstrap reporting.
+1. Complete the public 0.1.x output-schema and compatibility policy, including versioned examples and stable error behavior.
+2. Add mathematically specified alignment, hit-resolution, efficiency and nonuniform-acceptance nuisance models.
+3. Extend synthetic detector tests for outliers, missing-plane patterns and realistic acceptance holes.
 4. Rework the weak sheet-geometry detector observables before proposing a classifier.
+5. Complete Windows clean-install testing, package-asset license review and external reproduction.
 5. Run the manual Stage-C preflight on the current frozen commit; it performs source/mesh/build/runtime checks but no detector transport. Do not dispatch fresh_validation without separately authorized confirmation, and do not access sealed final-test seeds.
 6. Prepare a detector-level protocol with fixed total track budgets and nuisance conditions; run new transport only after its size, seeds and compute budget are explicitly approved.
 7. Seek independent reproduction of the package workflow on a second geometry family or by an external group.
@@ -309,9 +311,9 @@ The following items previously listed as future work are now implemented in the 
 - synthetic-cube integration coverage for the ray-count workflow;
 - paired multi-geometry ray-convergence comparison API with seed-matched differences, uncertainty intervals and input-compatibility checks.
 
-The package CI recorded for the latest implementation passed: 87 tests on each of Python 3.10, 3.11 and 3.12 (six skipped per version), 13 optional-VTK tests, and the benchmark-mesh reproduction job.
+The latest verified package CI run for the detector batch implementation (run 48983428900) passed on Python 3.10, 3.11 and 3.12. The Python 3.12 package suite reported 128 passed and 10 skipped; the optional-VTK job reported 32 passed; benchmark-mesh reproduction passed.
 
-**Corrected next library priority:** implement mesh-tolerance sensitivity/convergence and paired multi-geometry reports. Do not describe ray-count convergence as still missing.
+**Completed since the earlier roadmap update:** ray-intersection tolerance sensitivity, paired multi-geometry manifest/CLI reports, strict paired-comparison schema validation, matched detector-run manifests and seed-level batch hit aggregation. Do not describe these as still missing.
 
 The BL4S proposal work now has its own integrated execution plan and evidence-aligned draft:
 - `docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md`
@@ -327,3 +329,38 @@ Remaining external blockers include facility confirmation, sample mounting, exac
 The 0.1.0 development package now includes `run_ray_tolerance_sensitivity`. It traces identical seeded beam draws at multiple VTK locator/de-duplication tolerance pairs, reports odd-intersection failures and valid-ray fractions, summarizes path/chord statistics, and calculates paired per-seed differences against the first tolerance pair. It does not perform vertex welding or topology reconstruction.
 
 A synthetic thin-box fixture reproduces the numerical failure mode in which a large de-duplication threshold merges a physically distinct narrow entry/exit interval. This API is intended for numerical diagnostics; it must not automatically choose a production tolerance or imply that smaller is always better.
+
+
+## 14. Matched detector-run manifests and batch analysis — 12 December 2026
+
+The 0.1.0 development tree now includes the `analyze_hit_run_manifest`
+API and the `gyroidmcs analyze-runs` CLI command. A
+`gyroidmcs-hit-run-manifest-1.0` manifest records each raw hit file, evidence
+layer, sample ID, seed group, run role, matched empty-reference ID and
+acquisition-configuration object. The tool hashes raw hit inputs and
+canonicalized acquisition metadata.
+
+Validation requires each target run to reference exactly one dedicated
+empty-reference run, a matching seed-group label and an identical
+acquisition-configuration hash. Empty references cannot be reused, all
+declared empty runs must be consumed, and each sample must have at least two
+independent seed groups. Duplicate raw hit-file contents are rejected to
+avoid inadvertent double counting.
+
+Each target and empty file is reconstructed independently. Only event,
+plane, x_mm and y_mm are used; truth-angle and CAD-path columns are ignored.
+Target-minus-empty covariance maps are retained per run pair, then aggregated
+across independent seed groups with equal seed weight and whole-seed bootstrap
+intervals. The output records a caller-declared simulation/measurement
+evidence layer, input hashes, pairing audit and statistical limits.
+
+Synthetic tests cover successful multi-seed aggregation, the CLI JSON export,
+configuration/seed mismatches, duplicate empty-reference use, missing
+references and duplicate raw-file hashes. Latest verified CI: run
+[48983428900](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48983428900),
+with 128 package tests passed/10 skipped on Python 3.12, 32 optional-VTK tests
+passed, and benchmark-mesh reproduction passed.
+
+This is a run-ingestion and descriptive covariance workflow, not a classifier.
+It does not prove that declared acquisition metadata matches the physical
+hardware, and simulation evidence is not measurement evidence.
