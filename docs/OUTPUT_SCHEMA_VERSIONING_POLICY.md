@@ -7,7 +7,7 @@
 Every report must include:
 
 - a stable schema identifier such as `gyroidmcs-hit-run-batch-analysis-1.0`;
-- an explicit evidence layer (`cad`, `synthetic`, `simulation`, `measurement`, or a documented mixed layer where appropriate);
+- an explicit evidence layer (`cad`, `synthetic`, `simulation`, `measurement`, or a documented mixed layer) whenever the report represents such evidence; derived design/optimization reports may omit a top-level layer when their source layer is not declared, but must preserve input hashes and must not invent one;
 - input SHA-256 hashes and a canonical configuration hash where inputs/configuration exist;
 - units in field names or an accompanying units object;
 - clear distinctions between missing/undefined values and measured numerical zero;
