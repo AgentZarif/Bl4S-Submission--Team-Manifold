@@ -69,7 +69,7 @@ def test_paired_comparison_rejects_mismatched_seeds():
     a = _result("a" * 64)
     b = _result("b" * 64)
     b["replicate_seeds"] = [200, 201, 202]
-    with pytest.raises(ValueError, match="replicate seeds"):
+    with pytest.raises(ValueError, match="seed order mismatch"):
         compare_ray_count_convergence({"a": a, "b": b})
 
 
