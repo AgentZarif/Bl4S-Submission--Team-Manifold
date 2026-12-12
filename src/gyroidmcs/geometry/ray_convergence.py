@@ -30,6 +30,17 @@ def _integer(value, name: str, *, minimum: int = 1) -> int:
     return result
 
 
+def _finite_number(value, name: str) -> float:
+    if isinstance(value, (bool, np.bool_)) or not isinstance(
+        value, (int, float, np.integer, np.floating)
+    ):
+        raise ValueError(f"{name} must be a finite number")
+    number = float(value)
+    if not np.isfinite(number):
+        raise ValueError(f"{name} must be a finite number")
+    return number
+
+
 def _aggregate_replicates(values: list[float], confidence_level: float) -> dict:
     array = np.asarray(values, dtype=float)
     if array.ndim != 1 or len(array) < 2 or not np.isfinite(array).all():
@@ -43,7 +54,7 @@ def _aggregate_replicates(values: list[float], confidence_level: float) -> dict:
         "mean_across_replicates": mean,
         "between_seed_standard_deviation": standard_deviation,
         "standard_error_of_mean": float(standard_error),
-        "confidence_level": float(confidence_level),
+        "confidence_level": confidence,
         "t_interval_lower": float(mean - half_width),
         "t_interval_upper": float(mean + half_width),
         "replicate_count": int(len(array)),
@@ -91,14 +102,22 @@ def run_ray_count_convergence(
 
     replicates = _integer(n_replicates, "n_replicates", minimum=2)
     seed = _integer(base_seed, "base_seed", minimum=0)
-    if not np.isfinite(confidence_level) or not 0.0 < confidence_level < 1.0:
+    confidence = _finite_number(confidence_level, "confidence_level")
+    if not 0.0 < confidence < 1.0:
         raise ValueError("confidence_level must lie strictly between 0 and 1")
-    if not np.isfinite([locator_tolerance_mm, dedup_tolerance_mm]).all():
-        raise ValueError("ray tolerances must be finite")
-    if locator_tolerance_mm < 0:
+    locator_tolerance = _finite_number(locator_tolerance_mm, "locator_tolerance_mm")
+    dedup_tolerance = _finite_number(dedup_tolerance_mm, "dedup_tolerance_mm")
+    if locator_tolerance < 0:
         raise ValueError("locator_tolerance_mm must be non-negative")
-    if dedup_tolerance_mm <= 0:
+    if dedup_tolerance <= 0:
         raise ValueError("dedup_tolerance_mm must be positive")
+    if not isinstance(accepted_only, bool):
+        raise ValueError("accepted_only must be boolean")
+    if not isinstance(beam_config, BeamConfig):
+        raise TypeError("beam_config must be a BeamConfig")
+    beam_config.validate()
+    if not isinstance(tracer, STLRayTracer):
+        raise TypeError("tracer must be an STLRayTracer")
 
     max_rays = counts[-1]
     replicate_seeds = tuple(seed + index for index in range(replicates))
@@ -117,8 +136,8 @@ def run_ray_count_convergence(
         path_batch = tracer.trace_beam(
             beam,
             accepted_only=accepted_only,
-            locator_tolerance_mm=locator_tolerance_mm,
-            dedup_tolerance_mm=dedup_tolerance_mm,
+            locator_tolerance_mm=locator_tolerance,
+            dedup_tolerance_mm=dedup_tolerance,
         )
 
         for ray_count in counts:
@@ -162,7 +181,7 @@ def run_ray_count_convergence(
         for metric in _METRICS:
             aggregates[metric] = _aggregate_replicates(
                 [row[metric] for row in replicate_rows],
-                confidence_level,
+                confidence,
             )
             current_mean = aggregates[metric]["mean_across_replicates"]
             if metric in previous_means:
@@ -186,6 +205,12 @@ def run_ray_count_convergence(
             }
         )
 
+    base_beam_configuration = {
+        **beam_config.__dict__,
+        "n_rays": max_rays,
+        "seed": seed,
+    }
+
     return {
         "schema": "gyroidmcs-ray-count-convergence-1.0",
         "geometry_sha256": tracer.source_sha256,
@@ -195,16 +220,13 @@ def run_ray_count_convergence(
             "Use identical beam configuration, ray_counts, n_replicates and "
             "base_seed for each geometry tracer."
         ),
-        "base_beam_configuration": {
-            **beam_config.__dict__,
-            "n_rays": max_rays,
-        },
+        "base_beam_configuration": base_beam_configuration,
         "ray_count_schedule": list(counts),
         "replicate_seeds": list(replicate_seeds),
         "n_replicates": int(replicates),
         "accepted_only": bool(accepted_only),
-        "locator_tolerance_mm": float(locator_tolerance_mm),
-        "dedup_tolerance_mm": float(dedup_tolerance_mm),
+        "locator_tolerance_mm": locator_tolerance,
+        "dedup_tolerance_mm": dedup_tolerance,
         "confidence_level": float(confidence_level),
         "metrics": list(_METRICS),
         "convergence_curve": per_count,
