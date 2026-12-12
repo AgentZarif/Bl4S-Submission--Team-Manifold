@@ -1,6 +1,6 @@
 # MASTER WORK REGISTER — BL4S 2027 + GyroidMCS
 
-**Last audited:** 12 December 2026 (fully green CLI/provenance, cross-platform, dependency-minimum and distribution audit: CI run 48995963409)  
+****Last audited:** 12 December 2026 (numerical-integrity and cross-platform CI run 48996988786)
 **Branch:** `main`  
 **Purpose:** single authoritative inventory of remaining work. This file supersedes scattered "next steps" in older project notes.  
 **Working rule:** every item has an owner, dependency and a completion test. A task is not complete because a plan or code stub exists.
@@ -276,3 +276,13 @@
 - **Facility-owned:** beam profile/rate, telescope configuration, DAQ/readout, sample holder/clearance, alignment, sample safety approval, actual beam-time plan.
 - **Gated:** any new Geant4 transport campaign, fresh Stage-C validation, or opening sealed test data. An ordinary request to continue software work does not authorize these runs.
 - **Not a current deliverable:** claim of universal 3D reconstruction, direct detector measurement of genus/chord count, or a validated four-class classifier.
+
+## Numerical-integrity audit — 12 December 2026
+
+- `run_ray_count_convergence" now records the actual `base_seed" as the seed in its base beam configuration, rather than echoing a possibly different initial `BeamConfig.seed".
+- `run_ray_tolerance_sensitivity" likewise records the first replicate seed in its beam configuration.
+- `compare_ray_count_convergence" rejects reports whose declared base beam ray count differs from the largest ray-count prefix or whose declared seed differs from the first replicate seed.
+- Convergence input validation rejects Boolean/non-numeric tolerances, non-Boolean acceptance flags, invalid confidence levels, invalid `BeamConfig" objects and non-tracer inputs with explicit errors.
+- Low-level `STLRayTracer.trace_beam", `trace_segment" and `pair_surface_intersections" reject Boolean, string, non-finite and non-positive tolerance values as appropriate.
+- A dedicated regression test preserves the distinction between invalid intersections and a valid zero-path/no-crossing ray.
+- All numerical-integrity tests pass in CI run [48996988786](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48996988786).
