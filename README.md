@@ -2,7 +2,7 @@
 
 ## Current BL4S 2027 submission status — 12 December 2026
 
-The current working proposal is [docs/BL4S_2027_SUBMISSION_DRAFT.md](./docs/BL4S_2027_SUBMISSION_DRAFT.md), supported by the [integrated completion plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md) and [claim-to-evidence ledger](./docs/BL4S_CLAIM_EVIDENCE_LEDGER.md).
+The current concise proposal draft (within the official 1,000-word limit) is [docs/BL4S_2027_1000_WORD_PROPOSAL.md](./docs/BL4S_2027_1000_WORD_PROPOSAL.md). The longer [technical master draft](./docs/BL4S_2027_SUBMISSION_DRAFT.md) supports it, alongside the [integrated completion plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md) and [claim-to-evidence ledger](./docs/BL4S_CLAIM_EVIDENCE_LEDGER.md).
 
 **Scientific status:** the Stage-B four-class validation gate failed (10/12 overall; sheet-4 recall 1/3). The sealed final-test groups remain untouched. The proposal therefore asks which pairwise distinctions are identifiable and with what uncertainty; it does not claim successful four-class classification. The earlier unbudgeted 38.6% two-view improvement has been withdrawn. The corrected equal-total-exposure CAD screen selects normal incidence only among the seven tested views.
 
