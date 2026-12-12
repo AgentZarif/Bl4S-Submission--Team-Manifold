@@ -290,10 +290,15 @@ label, reconstruction audit, occupancy maps, target and empty covariance
 maps, and target-minus-empty maps. Cells with insufficient tracks are
 represented as JSON `null`, not as zero.
 
-The routine reconstructs upstream/downstream straight-line fits and computes
-exit displacement and angle changes. It does not perform a material
-classifier, infer the sample material, correct a detector alignment model, or
-prove that a simulated distribution matches a physical beam.
+The routine uses ordinary least-squares upstream/downstream straight-line fits
+and computes exit displacement and angle changes. It does not apply robust
+outlier rejection: an anomalous hit can influence the fitted track, and the
+audit explicitly records `outlier_rejection_applied: false`. It also does not
+infer the sample material, correct a detector alignment model, or prove that a
+simulated distribution matches a physical beam. See
+[the detector nuisance-model specification](./DETECTOR_NUISANCE_MODEL_SPEC.md)
+for the mathematical requirements before alignment, resolution or efficiency
+corrections are implemented.
 
 ## Aggregate covariance maps across independent seeds
 
