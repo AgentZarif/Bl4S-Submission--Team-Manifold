@@ -279,7 +279,7 @@ def test_single_hit_outlier_is_retained_and_not_silently_corrected(tmp_path):
         dx_exit=0.0,
         dy_exit=0.0,
     )
-    rows[1]["x_mm"] = f"{float(rows[1]['x_mm']) + 0.6:.12g}"
+    rows[0]["x_mm"] = f"{float(rows[0]['x_mm']) + 0.6:.12g}"
     path = tmp_path / "one-hit-outlier.csv"
     write_csv(path, rows)
 
