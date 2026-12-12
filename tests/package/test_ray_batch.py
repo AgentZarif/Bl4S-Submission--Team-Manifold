@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
 
 import pytest
 
@@ -55,6 +58,13 @@ def test_manifest_runner_compares_multiple_geometries_with_common_rays(tmp_path)
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
     report = run_ray_comparison_manifest(manifest_path)
+    root = Path(__file__).resolve().parents[2]
+    output_schema = json.loads(
+        (root / "schemas" / "gyroidmcs-ray-comparison-batch-1.0.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert list(Draft202012Validator(output_schema).iter_errors(report)) == []
 
     assert report["schema"] == "gyroidmcs-ray-comparison-batch-1.0"
     assert report["evidence_layer"] == "cad"
