@@ -20,6 +20,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Integrated BL4S/GyroidMCS plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md)
 - [Formal project plan and release roadmap](./docs/GYROIDMCS_PROJECT_PLAN.md)
 - [Getting started](./docs/GYROIDMCS_GETTING_STARTED.md)
+- [Public API reference](./docs/API_REFERENCE.md)
 - [Detector nuisance-model specification](./docs/DETECTOR_NUISANCE_MODEL_SPEC.md)
 - [Manifest JSON Schemas](./schemas/)
 - [Output schema/versioning policy](./docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md)
