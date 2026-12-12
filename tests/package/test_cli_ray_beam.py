@@ -22,7 +22,7 @@ def write_cube_stl(path):
     assert writer.Write() == 1
 
 
-def test_trace_beam_cli_outputs_spatial_maps_and_provenance(tmp_path, capsys):
+def test_trace_beam_cli_outputs_spatial_maps_and_provenance(tmp_path, capsys, assert_report_matches_schema):
     pytest.importorskip("vtk")
     stl = tmp_path / "cube.stl"
     output = tmp_path / "beam-path-map.json"
@@ -62,6 +62,7 @@ def test_trace_beam_cli_outputs_spatial_maps_and_provenance(tmp_path, capsys):
     ) == 0
 
     report = json.loads(output.read_text(encoding="utf-8"))
+    assert_report_matches_schema(report, "gyroidmcs-straight-ray-beam-analysis-1.0.schema.json")
     assert report["schema"] == "gyroidmcs-straight-ray-beam-analysis-1.0"
     assert report["software_version"]
     assert report["evidence_layer"] == "cad"
