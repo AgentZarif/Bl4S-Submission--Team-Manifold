@@ -66,6 +66,23 @@ def test_manifest_runner_compares_multiple_geometries_with_common_rays(tmp_path)
     )
     assert list(Draft202012Validator(output_schema).iter_errors(report)) == []
 
+    paired_schema = json.loads(
+        (root / "schemas" / "gyroidmcs-paired-ray-convergence-comparison-1.0.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert list(
+        Draft202012Validator(paired_schema).iter_errors(report["paired_comparison"])
+    ) == []
+
+    convergence_schema = json.loads(
+        (root / "schemas" / "gyroidmcs-ray-count-convergence-1.0.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    for convergence in report["geometry_results"].values():
+        assert list(Draft202012Validator(convergence_schema).iter_errors(convergence)) == []
+
     assert report["schema"] == "gyroidmcs-ray-comparison-batch-1.0"
     assert report["evidence_layer"] == "cad"
     assert len(report["manifest_sha256"]) == 64
