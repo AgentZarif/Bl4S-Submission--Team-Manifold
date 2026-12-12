@@ -320,3 +320,10 @@ The BL4S proposal work now has its own integrated execution plan and evidence-al
 The proposal's primary endpoint is pairwise detector-domain identifiability and uncertainty. It does not claim successful four-class classification; Stage-B failed its per-class recall gate. The earlier unbudgeted 38.6% two-view result is withdrawn; the corrected fixed-total-exposure CAD screen selects normal incidence only among the tested views.
 
 Remaining external blockers include facility confirmation, sample mounting, exact material approval, and physical coupon mass/dimension measurements. These cannot be solved by software commits.
+
+
+## 13. Ray-intersection tolerance sensitivity — 12 December 2026
+
+The 0.1.0 development package now includes `run_ray_tolerance_sensitivity`. It traces identical seeded beam draws at multiple VTK locator/de-duplication tolerance pairs, reports odd-intersection failures and valid-ray fractions, summarizes path/chord statistics, and calculates paired per-seed differences against the first tolerance pair. It does not perform vertex welding or topology reconstruction.
+
+A synthetic thin-box fixture reproduces the numerical failure mode in which a large de-duplication threshold merges a physically distinct narrow entry/exit interval. This API is intended for numerical diagnostics; it must not automatically choose a production tolerance or imply that smaller is always better.
