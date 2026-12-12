@@ -561,8 +561,11 @@ CI validates real reports against the detector-batch, geometry-batch and
 tolerance-sensitivity output schemas. The versioning policy describes the
 remaining legacy report schemas still required before a stable release.
 
-The Python development extra installs `jsonschema` so the repository tests
-validate the schema documents and checked-in examples. The runtime CLI also
+The seven schema files are also shipped in the installed wheel as the
+`gyroidmcs.schemas` package. Load them with `importlib.resources.files("gyroidmcs.schemas")`;
+do not depend on a repository-root `schemas/` path. The Python development
+extra installs `jsonschema` so the repository tests validate the schema
+documents and checked-in examples. The runtime CLI also
 performs additional cross-record checks (unique IDs and hashes, strictly
 increasing ray schedules, one-to-one target/empty pairing and matching seed
 groups) that cannot be expressed by these schemas alone. Read
