@@ -103,7 +103,7 @@ def make_manifest(tmp_path):
                 "role": "target",
                 "hits_csv": "target-g1.csv",
                 "empty_reference_run_id": "empty-g1",
-                "acquisition_configuration": acquisition,
+                "acquisition_configuration": dict(acquisition),
             },
             {
                 "run_id": "empty-g1",
@@ -111,7 +111,7 @@ def make_manifest(tmp_path):
                 "seed_group": "g1",
                 "role": "empty_reference",
                 "hits_csv": "empty-g1.csv",
-                "acquisition_configuration": acquisition,
+                "acquisition_configuration": dict(acquisition),
             },
             {
                 "run_id": "target-g2",
@@ -120,7 +120,7 @@ def make_manifest(tmp_path):
                 "role": "target",
                 "hits_csv": "target-g2.csv",
                 "empty_reference_run_id": "empty-g2",
-                "acquisition_configuration": acquisition,
+                "acquisition_configuration": dict(acquisition),
             },
             {
                 "run_id": "empty-g2",
@@ -128,7 +128,7 @@ def make_manifest(tmp_path):
                 "seed_group": "g2",
                 "role": "empty_reference",
                 "hits_csv": "empty-g2.csv",
-                "acquisition_configuration": acquisition,
+                "acquisition_configuration": dict(acquisition),
             },
         ],
     }
