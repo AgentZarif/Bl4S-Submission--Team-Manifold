@@ -33,17 +33,22 @@ The following reports have versioned Draft 2020-12 JSON Schemas:
 - `gyroidmcs-paired-ray-convergence-comparison-1.0`
 - `gyroidmcs-ray-count-convergence-1.0`
 - `gyroidmcs-ray-tolerance-sensitivity-1.0`
+- `gyroidmcs-stl-topology-audit-1.0`
+- `gyroidmcs-budgeted-view-selection-1.0`
+- `gyroidmcs-hit-only-analysis-1.0`
+- `gyroidmcs-straight-ray-beam-analysis-1.0`
 
-These cover the central run-preserving detector workflow and the nested
-ray-comparison/convergence workflows. CI validates the actual detector,
-geometry-batch and tolerance-sensitivity reports produced by synthetic test
-fixtures, and validates the standalone paired/convergence schema documents.
+Together with the two manifest schemas, these are eleven Draft 2020-12
+documents shipped inside the wheel as `gyroidmcs.schemas`. They cover every
+data-producing CLI command and the paired/convergence subreports. CI checks
+schema validity, repository/package byte equality, and the actual
+`audit-stl`, `select-budgeted-views`, `analyze-hits`, `trace-beam`,
+`compare-geometries` and `analyze-runs` report payloads.
+
 Some nested diagnostic/audit objects intentionally permit additive fields;
 their core units, estimator semantics, hashes, pairing and report identifiers
-remain constrained.
-
-Other legacy CLI/provenance report payloads still need formal output schemas
-before a stable release.
+remain constrained. The manifest runtime validators also enforce relational
+constraints beyond JSON Schema.
 
 ## 4. Versioning rules
 
@@ -76,4 +81,4 @@ Input manifests are validated against an explicit schema identifier. New validat
 
 ## 6. Current limitations
 
-The 0.1.0 package is pre-alpha. Public field names and report semantics can still evolve before 0.1.x. The schemas listed above cover the primary manifest and batch-analysis workflows; remaining legacy CLI and provenance outputs need schemas plus compatibility fixtures. Do not tag a stable release or publish to PyPI until that work and external clean-environment reproduction are complete.
+The 0.1.0 package is pre-alpha. Public field names and report semantics can still evolve before 0.1.x. All current CLI report types now have schema identifiers and schema documents; further schema changes require versioned fixtures and migration notes. Do not tag a stable release or publish to PyPI until external clean-environment reproduction and the remaining release gates are complete.
