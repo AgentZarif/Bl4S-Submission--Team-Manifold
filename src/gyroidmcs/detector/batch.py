@@ -119,7 +119,7 @@ def _validate_analysis_configuration(value: Any) -> dict:
         raise ValueError("analysis window half-widths must be positive")
 
     duplicate_policy = config["duplicate_policy"]
-    if duplicate_policy not in {"error", "first"}:
+    if not isinstance(duplicate_policy, str) or duplicate_policy not in {"error", "first"}:
         raise ValueError("duplicate_policy must be 'error' or 'first'")
 
     nx = _integer(config["nx"], "analysis_configuration.nx", minimum=1)
@@ -236,7 +236,7 @@ def analyze_hit_run_manifest(manifest_path: str | Path) -> dict:
         raise ValueError(f"manifest schema must be {_MANIFEST_SCHEMA!r}")
 
     evidence_layer = document.get("evidence_layer")
-    if evidence_layer not in {"simulation", "measurement"}:
+    if not isinstance(evidence_layer, str) or evidence_layer not in {"simulation", "measurement"}:
         raise ValueError("evidence_layer must be 'simulation' or 'measurement'")
     analysis = _validate_analysis_configuration(document.get("analysis_configuration"))
 
@@ -264,7 +264,7 @@ def analyze_hit_run_manifest(manifest_path: str | Path) -> dict:
                 raise ValueError(f"{context}.{field_name} must be a non-empty string")
         if run_id in runs_by_id:
             raise ValueError(f"run_id values must be unique; duplicate {run_id!r}")
-        if role not in {"target", "empty_reference"}:
+        if not isinstance(role, str) or role not in {"target", "empty_reference"}:
             raise ValueError(f"{context}.role must be 'target' or 'empty_reference'")
         config_json, config_hash = _canonical_configuration(
             raw_run.get("acquisition_configuration"), context
