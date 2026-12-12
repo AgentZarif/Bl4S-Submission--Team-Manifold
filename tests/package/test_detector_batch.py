@@ -193,6 +193,9 @@ def test_analyze_runs_cli_exports_manifest_report(tmp_path, capsys):
 
     report = json.loads(output_path.read_text(encoding="utf-8"))
     assert report["schema"] == "gyroidmcs-hit-run-batch-analysis-1.0"
+    assert report["software_version"]
+    assert report["provenance"]["software"]["name"] == "gyroidmcs"
+    assert report["provenance"]["manifest"]["sha256"] == report["manifest_sha256"]
     assert report["sample_aggregates"]["network-4mm"]["seed_labels"] == ["g1", "g2"]
     assert "Wrote" in capsys.readouterr().out
 
