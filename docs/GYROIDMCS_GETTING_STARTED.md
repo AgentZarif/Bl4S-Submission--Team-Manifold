@@ -555,3 +555,10 @@ increasing ray schedules, one-to-one target/empty pairing and matching seed
 groups) that cannot be expressed by these schemas alone. Read
 [the output-schema versioning policy](./OUTPUT_SCHEMA_VERSIONING_POLICY.md)
 before consuming reports in downstream automation.
+
+
+An editable JSON file is also included at
+`examples/geometry_comparison_manifest.template.json`. Replace its two
+placeholder STL paths and adjust the beam and geometry transforms before
+running it. The matching machine-readable schema is
+`schemas/gyroidmcs-ray-comparison-manifest-1.0.schema.json`.
