@@ -1,0 +1,25 @@
+# Python build and test outputs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local virtual environments
+.venv/
+venv/
+
+# Regenerable example outputs (source data and generators remain committed)
+examples/detector_runs/report.json
+examples/geometry_comparison/report.json
+examples/geometry_comparison/thin_box.stl
+examples/geometry_comparison/thick_box.stl
+
+# CI benchmark report outputs
+reports/gyroidmcs-benchmark-ray-probes.json
+reports/gyroidmcs-benchmark-audit/
