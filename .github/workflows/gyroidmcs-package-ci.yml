@@ -71,7 +71,7 @@ jobs:
           /tmp/gyroidmcs-wheel-smoke/bin/python -m pip install dist/*.whl
           /tmp/gyroidmcs-wheel-smoke/bin/python -m gyroidmcs --version
           /tmp/gyroidmcs-wheel-smoke/bin/gyroidmcs --help
-          /tmp/gyroidmcs-wheel-smoke/bin/python -c 'from importlib.resources import files; p=files("gyroidmcs.schemas"); names=sorted(x.name for x in p.iterdir() if x.name.endswith(".schema.json")); assert len(names) == 7, names; print("wheel schema resources:", *names, sep="\\n  ")'
+          /tmp/gyroidmcs-wheel-smoke/bin/python -c 'from importlib.resources import files; p=files("gyroidmcs.schemas"); names=sorted(x.name for x in p.iterdir() if x.name.endswith(".schema.json")); assert len(names) == 11, names; print("wheel schema resources:", *names, sep="\\n  ")'
 
   optional-vtk:
     runs-on: ubuntu-24.04
@@ -192,7 +192,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $smokePython -m gyroidmcs --help
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $smokePython -c 'from importlib.resources import files; p=files("gyroidmcs.schemas"); names=sorted(x.name for x in p.iterdir() if x.name.endswith(".schema.json")); assert len(names) == 7, names; print(names)'
+          & $smokePython -c 'from importlib.resources import files; p=files("gyroidmcs.schemas"); names=sorted(x.name for x in p.iterdir() if x.name.endswith(".schema.json")); assert len(names) == 11, names; print(names)'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   minimum-dependencies:
