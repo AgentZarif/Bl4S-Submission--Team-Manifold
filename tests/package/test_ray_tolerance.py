@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from gyroidmcs.beam.profiles import BeamConfig
+from gyroidmcs.beam.profiles import BeamConfig, generate_beam
 from gyroidmcs.geometry.ray_tolerance import run_ray_tolerance_sensitivity
 from gyroidmcs.geometry.rays import STLRayTracer
 
@@ -136,4 +136,31 @@ def test_tolerance_sensitivity_rejects_invalid_design(
             pairs,
             n_replicates=replicates,
             base_seed=base_seed,
+        )
+
+def test_stl_ray_tracer_rejects_boolean_acceptance_and_tolerances(tmp_path):
+    pytest.importorskip("vtk")
+    stl = tmp_path / "validation-box.stl"
+    write_box(stl)
+    tracer = STLRayTracer.from_stl(stl, centre_mm=(0.0, 0.0, 0.0))
+    beam = generate_beam(
+        BeamConfig(
+            n_rays=8,
+            seed=123,
+            profile="uniform_disk",
+            disk_radius_mm=0.2,
+            divergence_x_mrad=0.0,
+            divergence_y_mrad=0.0,
+        )
+    )
+
+    with pytest.raises(ValueError, match="accepted_only must be boolean"):
+        tracer.trace_beam(beam, accepted_only=1)
+    with pytest.raises(ValueError, match="locator_tolerance_mm must be a finite number"):
+        tracer.trace_beam(beam, locator_tolerance_mm=True)
+    with pytest.raises(ValueError, match="dedup_tolerance_mm must be a finite number"):
+        tracer.trace_segment(
+            (0.0, 0.0, -1.0),
+            (0.0, 0.0, 1.0),
+            dedup_tolerance_mm=False,
         )
