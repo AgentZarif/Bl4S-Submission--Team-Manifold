@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 
 
@@ -86,8 +87,8 @@ def test_cli_analyze_hits_writes_covariance_maps_and_provenance(tmp_path, capsys
         "x_mm",
         "y_mm",
     ]
-    assert report["provenance"]["inputs"]["target_hits"]["sha256"]
-    assert report["provenance"]["inputs"]["empty_hits"]["sha256"]
+    assert report["provenance"]["inputs"]["target_hits"]["sha256"] == hashlib.sha256(target.read_bytes()).hexdigest()
+    assert report["provenance"]["inputs"]["empty_hits"]["sha256"] == hashlib.sha256(empty.read_bytes()).hexdigest()
     assert report["difference_audit"]["valid_cell_count"] >= 1
     assert "var_dx_exit_mm2" in report["target_minus_empty_covariance_maps"]
     assert "Wrote" in capsys.readouterr().out
