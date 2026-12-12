@@ -111,6 +111,27 @@ def _validate_result_record(record: Any, name: str) -> dict:
         at_least=2,
     )
 
+    declared_rays = record["base_beam_configuration"].get("n_rays")
+    if (
+        isinstance(declared_rays, (bool, np.bool_))
+        or not isinstance(declared_rays, (int, np.integer))
+        or int(declared_rays) != schedule[-1]
+    ):
+        raise ValueError(
+            f"result for {name!r} base_beam_configuration.n_rays must equal "
+            "the largest ray_count_schedule entry"
+        )
+    declared_seed = record["base_beam_configuration"].get("seed")
+    if (
+        isinstance(declared_seed, (bool, np.bool_))
+        or not isinstance(declared_seed, (int, np.integer))
+        or int(declared_seed) != seeds[0]
+    ):
+        raise ValueError(
+            f"result for {name!r} base_beam_configuration.seed must equal "
+            "the first replicate seed"
+        )
+
     if "n_replicates" in record:
         declared_replicates = _integer_sequence(
             [record["n_replicates"]],
