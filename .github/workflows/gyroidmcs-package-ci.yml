@@ -150,10 +150,17 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
 
-      - name: Run package tests and lint on Windows
+      - name: Run package tests on Windows
+        shell: pwsh
+        run: python -m pytest tests/package -v
+
+      - name: Run Ruff on Windows
+        shell: pwsh
+        run: python -m ruff check src/gyroidmcs tests/package
+
+      - name: Check CLI entry points on Windows
+        shell: pwsh
         run: |
-          python -m pytest tests/package -v
-          python -m ruff check src/gyroidmcs tests/package
           python -m compileall -q src/gyroidmcs
           python -m gyroidmcs --version
           python -m gyroidmcs --help
