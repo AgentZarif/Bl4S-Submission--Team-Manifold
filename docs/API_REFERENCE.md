@@ -94,7 +94,21 @@ correction algorithms.
 
 ## Versioning
 
-Input manifests and primary batch reports have versioned JSON Schemas. See
-`docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md` for compatibility rules. The API is
+Input manifests and primary batch reports have versioned JSON Schemas. They
+are shipped inside the wheel and can be loaded without relying on repository
+paths:
+
+```python
+from importlib.resources import files
+
+schema_dir = files("gyroidmcs.schemas")
+hit_run_schema = schema_dir.joinpath(
+    "gyroidmcs-hit-run-manifest-1.0.schema.json"
+)
+```
+
+The returned resource is a Traversable; use its `read_text(encoding="utf-8")`
+method to load JSON. See `docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md` for
+compatibility rules. The API is
 pre-alpha; do not assume an unversioned output or undocumented function is a
 stable public contract.
