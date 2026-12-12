@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-ray-comparison-manifest-1.0.schema.json",
+  "title": "GyroidMCS multi-geometry ray comparison manifest 1.0",
+  "description": "Defines one reproducible common-random-number CAD ray comparison across STL geometries.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "beam_configuration",
+    "ray_count_schedule",
+    "n_replicates",
+    "base_seed",
+    "geometries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-ray-comparison-manifest-1.0"
+    },
+    "beam_configuration": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "ray_count_schedule": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "n_replicates": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "base_seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "accepted_only": {
+      "type": "boolean"
+    },
+    "locator_tolerance_mm": {
+      "type": "number",
+      "minimum": 0
+    },
+    "dedup_tolerance_mm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "confidence_level": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "geometries": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/geometry"
+      }
+    }
+  },
+  "$defs": {
+    "vector3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "rotation3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "stl",
+        "centre_mm"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "centre_mm": {
+          "$ref": "#/$defs/vector3"
+        },
+        "translation_mm": {
+          "$ref": "#/$defs/vector3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/rotation3"
+        }
+      }
+    }
+  }
+}
