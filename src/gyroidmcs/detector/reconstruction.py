@@ -236,6 +236,8 @@ def reconstruct_hit_only_csv(
             "ignored_known_truth_or_path_columns": [
                 name for name in EXCLUDED_COLUMNS if name in header
             ],
+            "fit_method": "ordinary_least_squares",
+            "outlier_rejection_applied": False,
             "feature_columns": [
                 "x0_mm",
                 "y0_mm",
