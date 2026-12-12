@@ -5,6 +5,7 @@ from gyroidmcs.design.budget import select_budgeted_views
 from gyroidmcs.design.distances import empirical_wasserstein_1d, pair_separation
 from gyroidmcs.design.view_selection import select_minimax_views
 from gyroidmcs.detector import (
+    analyze_hit_run_manifest,
     COVARIANCE_METRICS,
     CovarianceDifference,
     CovarianceMapSet,
@@ -40,6 +41,7 @@ __version__ = "0.1.0"
 
 __all__ = [
     "BeamConfig",
+    "analyze_hit_run_manifest",
     "COVARIANCE_METRICS",
     "CovarianceDifference",
     "CovarianceMapSet",
