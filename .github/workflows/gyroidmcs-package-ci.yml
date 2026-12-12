@@ -162,21 +162,32 @@ jobs:
         shell: pwsh
         run: |
           python -m compileall -q src/gyroidmcs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m gyroidmcs --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m gyroidmcs --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build wheel and smoke-test clean Windows install
         shell: pwsh
         run: |
           python -m pip install build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m build --wheel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $wheel = (Get-ChildItem dist -Filter *.whl | Select-Object -First 1).FullName
           if (-not $wheel) { throw "No wheel was produced" }
           $smoke = Join-Path $env:RUNNER_TEMP "gyroidmcs-wheel-smoke"
           python -m venv $smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $smokePython = Join-Path $smoke "Scripts\python.exe"
           & $smokePython -m pip install $wheel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $smokePython -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $smokePython -m gyroidmcs --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $smokePython -m gyroidmcs --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $smokePython -c 'from importlib.resources import files; p=files("gyroidmcs.schemas"); names=sorted(x.name for x in p.iterdir() if x.name.endswith(".schema.json")); assert len(names) == 7, names; print(names)'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
