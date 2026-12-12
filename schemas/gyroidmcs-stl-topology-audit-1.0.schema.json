@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-stl-topology-audit-1.0.schema.json",
+  "title": "GyroidMCS binary STL topology audit report 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "software_version",
+    "evidence_layer",
+    "file",
+    "path",
+    "bytes",
+    "sha256",
+    "triangle_count",
+    "tolerance_sweep",
+    "topology_signature_stable_across_tolerance_sweep",
+    "provenance",
+    "interpretation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-stl-topology-audit-1.0"
+    },
+    "software_version": {
+      "type": "string"
+    },
+    "evidence_layer": {
+      "const": "cad"
+    },
+    "file": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 84
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "triangle_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "topology_signature_stable_across_tolerance_sweep": {
+      "type": "boolean"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema",
+        "analysis_name",
+        "software",
+        "inputs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "gyroidmcs-provenance-1.0"
+        },
+        "analysis_name": {
+          "type": "string"
+        },
+        "software": {
+          "type": "object",
+          "required": [
+            "name",
+            "version"
+          ],
+          "properties": {
+            "name": {
+              "const": "gyroidmcs"
+            },
+            "version": {
+              "type": "string"
+            }
+          }
+        },
+        "evidence_layer": {
+          "enum": [
+            "cad",
+            "synthetic",
+            "simulation",
+            "measurement",
+            "mixed"
+          ]
+        },
+        "evidence_layers_used": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "cad",
+              "synthetic",
+              "simulation",
+              "measurement"
+            ]
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "file_name",
+              "bytes",
+              "sha256",
+              "evidence_layer"
+            ],
+            "properties": {
+              "file_name": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "evidence_layer": {
+                "enum": [
+                  "cad",
+                  "synthetic",
+                  "simulation",
+                  "measurement"
+                ]
+              }
+            }
+          }
+        },
+        "configuration": {
+          "type": "object"
+        },
+        "configuration_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "tolerance_sweep": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "weld_tolerance_mm",
+          "vertices",
+          "edges",
+          "faces",
+          "euler_characteristic_total_boundary",
+          "boundary_edges",
+          "nonmanifold_edges",
+          "orientation_mismatch_edges",
+          "degenerate_faces_after_weld",
+          "surface_connected_components",
+          "components",
+          "bounds_min_mm",
+          "bounds_max_mm",
+          "closed_oriented_2manifold_screen"
+        ],
+        "properties": {
+          "weld_tolerance_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "vertices": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "edges": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "faces": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "euler_characteristic_total_boundary": {
+            "type": "integer"
+          },
+          "boundary_edges": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nonmanifold_edges": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orientation_mismatch_edges": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "degenerate_faces_after_weld": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "surface_connected_components": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "bounds_min_mm": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "bounds_max_mm": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "signed_mesh_volume_mm3": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "minimum_triangle_area_mm2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "closed_oriented_2manifold_screen": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "interpretation_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
