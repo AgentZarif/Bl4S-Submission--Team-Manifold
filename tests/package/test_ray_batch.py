@@ -103,6 +103,8 @@ def test_compare_geometries_cli_writes_json_report(tmp_path, capsys):
     ],
 )
 def test_manifest_rejects_invalid_configuration_before_tracing(tmp_path, mutate, message):
+    (tmp_path / "first.stl").write_bytes(b"placeholder one")
+    (tmp_path / "second.stl").write_bytes(b"placeholder two")
     manifest = {
         "schema": "gyroidmcs-ray-comparison-manifest-1.0",
         "beam_configuration": {"profile": "uniform_disk"},
@@ -110,8 +112,8 @@ def test_manifest_rejects_invalid_configuration_before_tracing(tmp_path, mutate,
         "n_replicates": 3,
         "base_seed": 700,
         "geometries": [
-            {"name": "first", "stl": "missing-a.stl", "centre_mm": [0, 0, 0]},
-            {"name": "second", "stl": "missing-b.stl", "centre_mm": [0, 0, 0]},
+            {"name": "first", "stl": "first.stl", "centre_mm": [0, 0, 0]},
+            {"name": "second", "stl": "second.stl", "centre_mm": [0, 0, 0]},
         ],
     }
     mutate(manifest)
