@@ -54,6 +54,21 @@ class RayPath:
         return int(self.chord_lengths_mm.size)
 
 
+def _validate_tolerance(value, name: str, *, allow_zero: bool) -> float:
+    if isinstance(value, (bool, np.bool_)) or not isinstance(
+        value, (int, float, np.integer, np.floating)
+    ):
+        raise ValueError(f"{name} must be a finite number")
+    tolerance = float(value)
+    if not np.isfinite(tolerance):
+        raise ValueError(f"{name} must be a finite number")
+    if allow_zero and tolerance < 0:
+        raise ValueError(f"{name} must be non-negative")
+    if not allow_zero and tolerance <= 0:
+        raise ValueError(f"{name} must be positive")
+    return tolerance
+
+
 def pair_surface_intersections(
     intersection_points_mm: npt.ArrayLike,
     start_mm: npt.ArrayLike,
@@ -67,6 +82,9 @@ def pair_surface_intersections(
     raises OddIntersectionError; it is never converted to a missing or zero
     path silently.
     """
+    dedup_tolerance_mm = _validate_tolerance(
+        dedup_tolerance_mm, "dedup_tolerance_mm", allow_zero=False
+    )
     points = np.asarray(intersection_points_mm, dtype=float)
     start = np.asarray(start_mm, dtype=float)
     end = np.asarray(end_mm, dtype=float)
@@ -78,9 +96,6 @@ def pair_surface_intersections(
         raise ValueError("intersection_points_mm must have shape (n, 3)")
     if not np.isfinite(points).all() or not np.isfinite(start).all() or not np.isfinite(end).all():
         raise ValueError("ray coordinates and intersection points must be finite")
-    if not np.isfinite(dedup_tolerance_mm) or dedup_tolerance_mm <= 0:
-        raise ValueError("dedup_tolerance_mm must be finite and positive")
-
     segment = end - start
     segment_length = float(np.linalg.norm(segment))
     if segment_length <= 0:
@@ -261,6 +276,15 @@ class STLRayTracer:
         geometry-only straight-ray calculation: it does not model scattering,
         energy loss, detector efficiency or stochastic transport.
         """
+        if not isinstance(accepted_only, bool):
+            raise ValueError("accepted_only must be boolean")
+        locator_tolerance = _validate_tolerance(
+            locator_tolerance_mm, "locator_tolerance_mm", allow_zero=True
+        )
+        dedup_tolerance = _validate_tolerance(
+            dedup_tolerance_mm, "dedup_tolerance_mm", allow_zero=False
+        )
+
         x = np.asarray(beam_sample.x_entry_mm, dtype=float)
         y = np.asarray(beam_sample.y_entry_mm, dtype=float)
         tx = np.asarray(beam_sample.tx, dtype=float)
@@ -302,8 +326,8 @@ class STLRayTracer:
                 result = self.trace_segment(
                     start,
                     end,
-                    locator_tolerance_mm=locator_tolerance_mm,
-                    dedup_tolerance_mm=dedup_tolerance_mm,
+                    locator_tolerance_mm=locator_tolerance,
+                    dedup_tolerance_mm=dedup_tolerance,
                 )
             except OddIntersectionError as exc:
                 raise OddIntersectionError(
@@ -330,6 +354,12 @@ class STLRayTracer:
         dedup_tolerance_mm: float = 1.0e-6,
     ) -> RayPath:
         """Trace one finite line segment through the loaded surface."""
+        locator_tolerance = _validate_tolerance(
+            locator_tolerance_mm, "locator_tolerance_mm", allow_zero=True
+        )
+        dedup_tolerance = _validate_tolerance(
+            dedup_tolerance_mm, "dedup_tolerance_mm", allow_zero=False
+        )
         try:
             import vtk
         except ImportError as exc:
@@ -343,15 +373,12 @@ class STLRayTracer:
             raise ValueError("start_mm and end_mm must each have shape (3,)")
         if not np.isfinite(start).all() or not np.isfinite(end).all():
             raise ValueError("ray endpoints must be finite")
-        if not np.isfinite(locator_tolerance_mm) or locator_tolerance_mm < 0:
-            raise ValueError("locator_tolerance_mm must be finite and non-negative")
-
         points = vtk.vtkPoints()
         cell_ids = vtk.vtkIdList()
         self._locator.IntersectWithLine(
             start.tolist(),
             end.tolist(),
-            float(locator_tolerance_mm),
+            locator_tolerance,
             points,
             cell_ids,
         )
@@ -359,4 +386,4 @@ class STLRayTracer:
             [points.GetPoint(index) for index in range(points.GetNumberOfPoints())],
             dtype=float,
         ).reshape((-1, 3))
-        return pair_surface_intersections(raw, start, end, dedup_tolerance_mm)
+        return pair_surface_intersections(raw, start, end, dedup_tolerance)
