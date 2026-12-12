@@ -38,7 +38,7 @@ dependencies = [
 
 [project.optional-dependencies]
 ray-tracing = ["vtk>=9.2"]
-dev = ["pytest>=7.4", "build>=1.0", "ruff>=0.4"]
+dev = ["pytest>=7.4", "build>=1.0", "ruff>=0.4", "jsonschema>=4.18"]
 
 [project.scripts]
 gyroidmcs = "gyroidmcs.cli:main"
