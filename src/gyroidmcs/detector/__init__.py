@@ -1,5 +1,6 @@
 """Hit-only detector-data analysis."""
 
+from gyroidmcs.detector.batch import analyze_hit_run_manifest
 from gyroidmcs.detector.observables import (
     COVARIANCE_METRICS,
     CovarianceDifference,
@@ -18,6 +19,7 @@ from gyroidmcs.detector.reconstruction import (
 )
 
 __all__ = [
+    "analyze_hit_run_manifest",
     "COVARIANCE_METRICS",
     "CovarianceDifference",
     "CovarianceMapSet",
