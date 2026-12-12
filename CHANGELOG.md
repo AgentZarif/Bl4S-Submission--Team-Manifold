@@ -25,7 +25,9 @@ All notable GyroidMCS package changes are recorded here.
 - Added a trace-beam CLI for provenance-rich spatial CAD path/chord map generation.
 - Added nested multi-seed ray-count convergence with independent replicate seeds, Student-t intervals and common-random-number support for paired geometry comparisons.
 - Added paired multi-geometry convergence summaries with seed-matched differences and confidence intervals.
-- Added ray-intersection tolerance sensitivity scans with odd-crossing failure accounting, paired seed comparisons and path/chord stability summaries.
+- Added ray-intersection tolerance sensitivity scans with odd-crossing failure accounting, paired seed comparisons and path/chord stability summaries. All-failed tolerance conditions preserve failure fractions and represent undefined path statistics as null.
+- Added a manifest-driven multi-geometry comparison CLI with per-STL hashes, shared beam draws and paired convergence exports.
+- Added matched-run detector batch analysis with strict target/empty pairing, acquisition-configuration hashes, raw-hit hashes and equal-seed aggregate maps.
 - Added a reproducible 24-ray integration probe over each of the four actual benchmark STLs.
 - Added analytic synthetic-mesh and deterministic numerical regression tests.
 
