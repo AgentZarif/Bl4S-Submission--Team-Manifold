@@ -439,3 +439,99 @@ Each pair is `(locator_tolerance_mm, dedup_tolerance_mm)`. The first pair is the
 The tool counts odd-intersection failures separately. Path summaries are calculated only from valid traced rays, while the failure fraction remains visible. It does not silently relabel a failed ray as a zero-material trajectory. A lower de-duplication tolerance is not automatically better: compare both the failure rate and the stability of path/chord distributions, and inspect failed ray indices when needed.
 
 This is a numerical straight-ray CAD sensitivity test. It does not weld vertices, re-mesh the STL, establish the true topology of a physical sample, simulate multiple scattering, or validate detector classification. The tolerance sweep can be computationally expensive because rays are traced at every tolerance pair and seed.
+
+
+## Batch analyse matched detector runs
+
+Use `analyze-runs` when there are multiple target-sample runs and matched
+empty-reference runs. A target entry must name its empty run explicitly.
+Each pair must use the same `seed_group` and exactly the same declared
+`acquisition_configuration`; the runner hashes that configuration and both
+raw hit files. An empty-reference run can be matched to only one target run.
+
+A minimal manifest has this structure:
+
+    {
+      "schema": "gyroidmcs-hit-run-manifest-1.0",
+      "evidence_layer": "simulation",
+      "analysis_configuration": {
+        "nx": 16,
+        "ny": 8,
+        "min_tracks_per_cell": 10,
+        "bootstrap_replicates": 2000,
+        "confidence_level": 0.95,
+        "bootstrap_seed": 20261211
+      },
+      "runs": [
+        {
+          "run_id": "network4-g1-target",
+          "sample_id": "network4",
+          "seed_group": "g1",
+          "role": "target",
+          "hits_csv": "data/network4-g1.csv",
+          "empty_reference_run_id": "g1-empty",
+          "acquisition_configuration": {
+            "beam_energy_GeV": 3.2,
+            "tracker_configuration": "six-plane-v1"
+          }
+        },
+        {
+          "run_id": "g1-empty",
+          "sample_id": "empty",
+          "seed_group": "g1",
+          "role": "empty_reference",
+          "hits_csv": "data/g1-empty.csv",
+          "acquisition_configuration": {
+            "beam_energy_GeV": 3.2,
+            "tracker_configuration": "six-plane-v1"
+          }
+        },
+        {
+          "run_id": "network4-g2-target",
+          "sample_id": "network4",
+          "seed_group": "g2",
+          "role": "target",
+          "hits_csv": "data/network4-g2.csv",
+          "empty_reference_run_id": "g2-empty",
+          "acquisition_configuration": {
+            "beam_energy_GeV": 3.2,
+            "tracker_configuration": "six-plane-v1"
+          }
+        },
+        {
+          "run_id": "g2-empty",
+          "sample_id": "empty",
+          "seed_group": "g2",
+          "role": "empty_reference",
+          "hits_csv": "data/g2-empty.csv",
+          "acquisition_configuration": {
+            "beam_energy_GeV": 3.2,
+            "tracker_configuration": "six-plane-v1"
+          }
+        }
+      ]
+    }
+
+All hit-file paths are resolved relative to the manifest. The evidence layer
+must be declared as `simulation` or `measurement`; it is recorded, not
+inferred. Every run needs a unique ID, file and raw-file hash. Every target
+must have its own empty reference, and each sample needs at least two
+independent seed groups before aggregation.
+
+Run the batch analysis with:
+
+    gyroidmcs analyze-runs configs/detector-runs.json \
+      --output reports/detector-run-analysis.json
+
+The report keeps each target/empty reconstruction and covariance difference
+separate, then aggregates the per-seed difference maps with equal seed weight
+and whole-seed bootstrap intervals. Tracks are never pooled across runs.
+Only `event`, `plane`, `x_mm` and `y_mm` are used for reconstruction;
+truth-angle and CAD-path columns are ignored.
+
+The acquisition-configuration hash checks only that the metadata declared in
+the manifest is identical within a pair. It does not prove the hardware used
+those settings. Likewise, declaring `measurement` does not independently
+establish that a file contains physical measurements. Preserve run logs,
+calibration records and facility metadata alongside the CSV files.
+
