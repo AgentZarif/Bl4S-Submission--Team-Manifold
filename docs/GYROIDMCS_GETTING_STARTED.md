@@ -580,3 +580,5 @@ running it. The matching machine-readable schema is
 A complete generated-STL example is available in
 [examples/geometry_comparison](../examples/geometry_comparison/README.md). It
 generates two closed binary boxes and checks their paired CAD path difference.
+
+See the [public API reference](./API_REFERENCE.md) for import paths, CLI commands, units and dependency boundaries.
