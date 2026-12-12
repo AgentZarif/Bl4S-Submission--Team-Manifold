@@ -18,6 +18,8 @@ on:
       - "LICENSE"
       - "src/gyroidmcs/**"
       - "tests/package/**"
+      - "schemas/**"
+      - "examples/**"
       - "scripts/**"
       - ".github/workflows/gyroidmcs-package-ci.yml"
 
