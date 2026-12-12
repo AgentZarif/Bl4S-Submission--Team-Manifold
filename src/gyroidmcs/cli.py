@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -67,6 +68,33 @@ def _covariance_maps_to_json(map_set) -> dict:
         for metric in COVARIANCE_METRICS
     }
 
+
+
+def _file_provenance(path: Path) -> dict:
+    resolved = path.expanduser().resolve()
+    raw_bytes = resolved.read_bytes()
+    return {
+        "file_name": resolved.name,
+        "bytes": len(raw_bytes),
+        "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+    }
+
+
+def _cli_provenance(
+    analysis_name: str,
+    inputs: dict[str, Path],
+    configuration: dict,
+) -> dict:
+    return {
+        "schema": "gyroidmcs-cli-provenance-1.0",
+        "analysis_name": analysis_name,
+        "software": {"name": "gyroidmcs", "version": __version__},
+        "inputs": {
+            label: _file_provenance(path)
+            for label, path in sorted(inputs.items())
+        },
+        "configuration": configuration,
+    }
 
 def _add_output_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
@@ -271,6 +299,7 @@ def _run_hit_analysis(args: argparse.Namespace) -> dict:
 
     return {
         "schema": "gyroidmcs-hit-only-analysis-1.0",
+        "software_version": __version__,
         "evidence_layer": args.evidence_layer,
         "provenance": provenance,
         "analysis_config": {
@@ -423,6 +452,7 @@ def _run_beam_trace(args: argparse.Namespace) -> dict:
     )
     return {
         "schema": "gyroidmcs-straight-ray-beam-analysis-1.0",
+        "software_version": __version__,
         "evidence_layer": "cad",
         "provenance": provenance,
         "geometry_transform": geometry_transform,
@@ -452,16 +482,49 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.command == "audit-stl":
-            _write_json(audit_stl(args.stl, args.tolerances_mm), args.output)
+            report = audit_stl(args.stl, args.tolerances_mm)
+            report.update(
+                {
+                    "schema": "gyroidmcs-stl-topology-audit-1.0",
+                    "software_version": __version__,
+                    "evidence_layer": "cad",
+                    "provenance": _cli_provenance(
+                        "binary-stl-boundary-topology-audit",
+                        {"geometry": args.stl},
+                        {"weld_tolerances_mm": list(args.tolerances_mm)},
+                    ),
+                }
+            )
+            _write_json(report, args.output)
             return 0
 
         if args.command == "select-budgeted-views":
-            document = json.loads(args.input.read_text(encoding="utf-8"))
+            raw_input = args.input.read_bytes()
+            document = json.loads(raw_input.decode("utf-8"))
             orientations = document["orientations"]
             result = select_budgeted_views(
                 orientations["train"],
                 orientations["held_out"],
                 n_candidate_views=args.candidate_views,
+            )
+            result.update(
+                {
+                    "schema": "gyroidmcs-budgeted-view-selection-1.0",
+                    "software_version": __version__,
+                    "provenance": {
+                        **_cli_provenance(
+                            "fixed-total-exposure-budgeted-view-selection",
+                            {"angle_scan": args.input},
+                            {"candidate_view_count": args.candidate_views},
+                        ),
+                        "input_sha256": hashlib.sha256(raw_input).hexdigest(),
+                    },
+                    "interpretation_limits": [
+                        *result.get("interpretation_limits", []),
+                        "The view-selection result is conditional on the declared pairwise-separation input; it is not detector performance.",
+                        "Train/design rows select the views and allocation; held-out rows evaluate that frozen selection.",
+                    ],
+                }
             )
             _write_json(result, args.output)
             return 0
@@ -475,11 +538,34 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "compare-geometries":
-            _write_json(run_ray_comparison_manifest(args.manifest), args.output)
+            report = run_ray_comparison_manifest(args.manifest)
+            report["software_version"] = __version__
+            report["provenance"] = {
+                **_cli_provenance(
+                    "manifest-driven-paired-cad-geometry-comparison",
+                    {"manifest": args.manifest},
+                    {
+                        "ray_count_schedule": report["ray_count_schedule"],
+                        "replicate_seeds": report["replicate_seeds"],
+                        "accepted_only": report["accepted_only"],
+                        "locator_tolerance_mm": report["locator_tolerance_mm"],
+                        "dedup_tolerance_mm": report["dedup_tolerance_mm"],
+                    },
+                ),
+                "geometry_inputs": report["geometries"],
+            }
+            _write_json(report, args.output)
             return 0
 
         if args.command == "analyze-runs":
-            _write_json(analyze_hit_run_manifest(args.manifest), args.output)
+            report = analyze_hit_run_manifest(args.manifest)
+            report["software_version"] = __version__
+            report["provenance"]["software"] = {
+                "name": "gyroidmcs",
+                "version": __version__,
+            }
+            report["provenance"]["manifest"] = _file_provenance(args.manifest)
+            _write_json(report, args.output)
             return 0
 
     except (OSError, RuntimeError, ValueError, KeyError, json.JSONDecodeError) as exc:
