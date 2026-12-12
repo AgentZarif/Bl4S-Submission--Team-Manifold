@@ -18,6 +18,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Master BL4S + GyroidMCS work register](./docs/MASTER_WORK_REGISTER_2026-12-12.md)
 - [BL4S facility comparison](./docs/BL4S_2027_FACILITY_COMPARISON.md)
 - [Integrated BL4S/GyroidMCS plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md)
+- [BL4S facility feasibility and blockers](./docs/BL4S_2027_FACILITY_FEASIBILITY_AND_BLOCKERS.md)
 - [Formal project plan and release roadmap](./docs/GYROIDMCS_PROJECT_PLAN.md)
 - [Getting started](./docs/GYROIDMCS_GETTING_STARTED.md)
 - [Public API reference](./docs/API_REFERENCE.md)
@@ -26,14 +27,12 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Output schema/versioning policy](./docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md)
 - [Synthetic detector-run example dataset](./examples/detector_runs/README.md)
 - [Synthetic STL comparison example](./examples/geometry_comparison/README.md)
-- [Master work register — BL4S proposal and GyroidMCS task inventory](./docs/MASTER_WORK_REGISTER_2026-12-12.md)
-- [Integrated BL4S 2027 execution plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md)
 - [Package changelog](./CHANGELOG.md)
 - [Scientific benchmark status](./GYROID_GEANT4_BENCHMARK_v2/BENCHMARK_STATUS.md)
 
 ### Current package foundation (0.1.0)
 
-The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, manifest-driven geometry comparison, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, matched target/empty detector-run manifests, run-level covariance maps and equal-seed bootstrap aggregation, evidence-layer provenance records, and CLI workflows (compare-geometries, analyze-runs).
+The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, manifest-driven geometry comparison, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, matched target/empty detector-run manifests, run-level covariance maps and equal-seed bootstrap aggregation, evidence-layer provenance records, seven JSON Schemas shipped inside the wheel, and CLI workflows (compare-geometries, analyze-runs).
 
 Install a development copy from the repository root:
 
