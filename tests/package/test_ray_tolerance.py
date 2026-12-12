@@ -83,11 +83,18 @@ def test_tolerance_sensitivity_counts_collapsed_thin_crossings(tmp_path):
     )
 
     broad, fine = report["per_tolerance_summary"]
-    assert broad["aggregate"]["odd_intersection_fraction"]["mean_across_replicates"] > 0.0
+    assert broad["aggregate"]["odd_intersection_fraction"]["mean_across_replicates"] == pytest.approx(1.0)
+    assert broad["aggregate"]["valid_fraction_of_attempted_rays"]["mean_across_replicates"] == pytest.approx(0.0)
+    assert broad["aggregate"]["mean_material_path_mm"]["mean_across_replicates"] is None
+    assert broad["aggregate"]["mean_material_path_mm"]["replicate_count"] == 0
+    assert broad["aggregate"]["mean_material_path_mm"]["requested_replicate_count"] == 2
     assert fine["aggregate"]["odd_intersection_fraction"]["mean_across_replicates"] == pytest.approx(0.0)
     assert fine["aggregate"]["valid_fraction_of_attempted_rays"]["mean_across_replicates"] == pytest.approx(1.0)
-    assert any(
-        row["odd_intersection_failures"] > 0
+    paired_path = report["paired_comparisons_to_first_tolerance"][0]["metrics"]["mean_material_path_mm"]
+    assert paired_path["mean_across_replicates"] is None
+    assert paired_path["paired_differences_by_seed"] == [None, None]
+    assert all(
+        row["odd_intersection_failures"] == row["attempted_rays"]
         for group in report["replicate_records"]
         for row in group["tolerance_results"]
         if row["dedup_tolerance_mm"] == 1e-5
