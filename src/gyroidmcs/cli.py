@@ -488,10 +488,23 @@ def main(argv: list[str] | None = None) -> int:
                     "schema": "gyroidmcs-stl-topology-audit-1.0",
                     "software_version": __version__,
                     "evidence_layer": "cad",
-                    "provenance": _cli_provenance(
-                        "binary-stl-boundary-topology-audit",
-                        {"geometry": args.stl},
-                        {"weld_tolerances_mm": list(args.tolerances_mm)},
+                    "provenance": build_provenance_record(
+                        analysis_name="binary-stl-boundary-topology-audit",
+                        inputs={
+                            "geometry": ProvenanceInput(
+                                args.stl,
+                                "cad",
+                                "Binary STL finite boundary surface audited over a coordinate-welding tolerance sweep.",
+                            )
+                        },
+                        configuration={
+                            "weld_tolerances_mm": list(args.tolerances_mm)
+                        },
+                        software_version=__version__,
+                        notes=(
+                            "Topology properties refer to the finite triangulated boundary surface.",
+                            "Genus is reported only for closed, connected and orientable components.",
+                        ),
                     ),
                 }
             )
