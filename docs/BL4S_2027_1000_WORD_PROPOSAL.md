@@ -1,6 +1,6 @@
 # Team Manifold — BL4S 2027 experiment proposal
 
-<text>Draft for student-team review. The proposal body is below 1,000 words, including headings; references are also included in the count for a conservative check. The team must review, understand and rewrite it together before submission.</text>
+> Draft for student-team review. The proposal body is below 1,000 words, including headings; references are also included in the count for a conservative check. The team must review, understand and rewrite it together before submission.
 
 ## Why we want to take part
 
