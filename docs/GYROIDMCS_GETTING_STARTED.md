@@ -1,6 +1,6 @@
 # GyroidMCS 0.1.0 — getting started
 
-GyroidMCS is an early-stage research library. Version 0.1.0 contains binary STL boundary auditing, deterministic beam sampling, optional VTK chord tracing, fixed-total-exposure view allocation, hit-only six-plane reconstruction, covariance maps and provenance records. It does not execute Geant4 transport or claim validated material classification.
+GyroidMCS is an early-stage research library. Version 0.1.0 contains binary STL boundary auditing, deterministic beam sampling, optional VTK chord tracing and convergence, fixed-total-exposure view allocation, matched multi-run hit-only reconstruction, covariance maps and provenance records. It does not execute Geant4 transport or claim validated material classification.
 
 ## Requirements
 
@@ -549,19 +549,23 @@ The versioned input-manifest schemas are available at:
 - `schemas/gyroidmcs-hit-run-manifest-1.0.schema.json`
 
 
-Output report schemas are also available for the primary batch workflows:
+Output report schemas are available for the CLI and primary analysis workflows:
 
 - `schemas/gyroidmcs-hit-run-batch-analysis-1.0.schema.json`
 - `schemas/gyroidmcs-ray-comparison-batch-1.0.schema.json`
 - `schemas/gyroidmcs-paired-ray-convergence-comparison-1.0.schema.json`
 - `schemas/gyroidmcs-ray-count-convergence-1.0.schema.json`
 - `schemas/gyroidmcs-ray-tolerance-sensitivity-1.0.schema.json`
+- `schemas/gyroidmcs-stl-topology-audit-1.0.schema.json`
+- `schemas/gyroidmcs-budgeted-view-selection-1.0.schema.json`
+- `schemas/gyroidmcs-hit-only-analysis-1.0.schema.json`
+- `schemas/gyroidmcs-straight-ray-beam-analysis-1.0.schema.json`
 
 CI validates real reports against the detector-batch, geometry-batch and
 tolerance-sensitivity output schemas. The versioning policy describes the
 remaining legacy report schemas still required before a stable release.
 
-The seven schema files are also shipped in the installed wheel as the
+All eleven schema files are also shipped in the installed wheel as the
 `gyroidmcs.schemas` package. Load them with `importlib.resources.files("gyroidmcs.schemas")`;
 do not depend on a repository-root `schemas/` path. The Python development
 extra installs `jsonschema` so the repository tests validate the schema
@@ -585,3 +589,5 @@ A complete generated-STL example is available in
 generates two closed binary boxes and checks their paired CAD path difference.
 
 See the [public API reference](./API_REFERENCE.md) for import paths, CLI commands, units and dependency boundaries.
+
+See the [CLI reference](./CLI_REFERENCE.md) for every data-producing command, its input format, report schema and provenance fields.
