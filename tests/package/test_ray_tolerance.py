@@ -82,6 +82,14 @@ def test_tolerance_sensitivity_counts_collapsed_thin_crossings(tmp_path):
         base_seed=900,
     )
 
+    root = Path(__file__).resolve().parents[2]
+    output_schema = json.loads(
+        (root / "schemas" / "gyroidmcs-ray-tolerance-sensitivity-1.0.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert list(Draft202012Validator(output_schema).iter_errors(report)) == []
+
     broad, fine = report["per_tolerance_summary"]
     assert broad["aggregate"]["odd_intersection_fraction"]["mean_across_replicates"] == pytest.approx(1.0)
     assert broad["aggregate"]["valid_fraction_of_attempted_rays"]["mean_across_replicates"] == pytest.approx(0.0)
