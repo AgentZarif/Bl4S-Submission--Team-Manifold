@@ -21,6 +21,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [BL4S facility feasibility and blockers](./docs/BL4S_2027_FACILITY_FEASIBILITY_AND_BLOCKERS.md)
 - [Formal project plan and release roadmap](./docs/GYROIDMCS_PROJECT_PLAN.md)
 - [Getting started](./docs/GYROIDMCS_GETTING_STARTED.md)
+- [Complete CLI reference](./docs/CLI_REFERENCE.md)
 - [Public API reference](./docs/API_REFERENCE.md)
 - [Detector nuisance-model specification](./docs/DETECTOR_NUISANCE_MODEL_SPEC.md)
 - [Manifest JSON Schemas](./schemas/)
@@ -32,7 +33,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 
 ### Current package foundation (0.1.0)
 
-The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, manifest-driven geometry comparison, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, matched target/empty detector-run manifests, run-level covariance maps and equal-seed bootstrap aggregation, evidence-layer provenance records, seven JSON Schemas shipped inside the wheel, and CLI workflows (compare-geometries, analyze-runs).
+The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, manifest-driven geometry comparison, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, matched target/empty detector-run manifests, run-level covariance maps and equal-seed bootstrap aggregation, evidence-layer provenance records, eleven JSON Schemas shipped inside the wheel, and CLI workflows (compare-geometries, analyze-runs).
 
 Install a development copy from the repository root:
 
