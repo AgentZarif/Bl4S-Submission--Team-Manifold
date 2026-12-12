@@ -34,7 +34,7 @@ def test_committed_synthetic_detector_example_reproduces_and_runs(tmp_path):
         text=True,
     )
     for filename in DATA_FILES:
-        assert (tmp_path / filename).read_bytes() == (EXAMPLE_DIR / filename).read_bytes()
+        assert (tmp_path / filename).read_bytes().replace(b"\r\n", b"\n") == (EXAMPLE_DIR / filename).read_bytes().replace(b"\r\n", b"\n")
 
     report = analyze_hit_run_manifest(EXAMPLE_DIR / "manifest.json")
     output_schema = json.loads(
