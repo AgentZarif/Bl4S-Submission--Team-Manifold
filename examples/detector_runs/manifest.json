@@ -1,0 +1,82 @@
+{
+  "schema": "gyroidmcs-hit-run-manifest-1.0",
+  "evidence_layer": "synthetic",
+  "analysis_configuration": {
+    "plane_z_mm": [
+      -75,
+      -50,
+      -25,
+      25,
+      50,
+      75
+    ],
+    "target_exit_z_mm": 8,
+    "x_half_width_mm": 8,
+    "y_half_width_mm": 4,
+    "target_offset_x_mm": 0,
+    "target_offset_y_mm": 0,
+    "duplicate_policy": "error",
+    "nx": 8,
+    "ny": 4,
+    "min_tracks_per_cell": 8,
+    "bootstrap_replicates": 500,
+    "confidence_level": 0.95,
+    "bootstrap_seed": 20261212
+  },
+  "runs": [
+    {
+      "run_id": "toy-target-seed-01",
+      "sample_id": "toy-target",
+      "seed_group": "seed-01",
+      "role": "target",
+      "hits_csv": "seed_01_target.csv",
+      "empty_reference_run_id": "toy-empty-seed-01",
+      "acquisition_configuration": {
+        "generator": "gyroidmcs-toy-hit-data-1.0",
+        "beam_seed": 4101,
+        "profile": "four-cell-uniform-toy",
+        "tracker_setup": "six-plane-idealized"
+      }
+    },
+    {
+      "run_id": "toy-empty-seed-01",
+      "sample_id": "empty-reference",
+      "seed_group": "seed-01",
+      "role": "empty_reference",
+      "hits_csv": "seed_01_empty.csv",
+      "acquisition_configuration": {
+        "generator": "gyroidmcs-toy-hit-data-1.0",
+        "beam_seed": 4101,
+        "profile": "four-cell-uniform-toy",
+        "tracker_setup": "six-plane-idealized"
+      }
+    },
+    {
+      "run_id": "toy-target-seed-02",
+      "sample_id": "toy-target",
+      "seed_group": "seed-02",
+      "role": "target",
+      "hits_csv": "seed_02_target.csv",
+      "empty_reference_run_id": "toy-empty-seed-02",
+      "acquisition_configuration": {
+        "generator": "gyroidmcs-toy-hit-data-1.0",
+        "beam_seed": 4102,
+        "profile": "four-cell-uniform-toy",
+        "tracker_setup": "six-plane-idealized"
+      }
+    },
+    {
+      "run_id": "toy-empty-seed-02",
+      "sample_id": "empty-reference",
+      "seed_group": "seed-02",
+      "role": "empty_reference",
+      "hits_csv": "seed_02_empty.csv",
+      "acquisition_configuration": {
+        "generator": "gyroidmcs-toy-hit-data-1.0",
+        "beam_seed": 4102,
+        "profile": "four-cell-uniform-toy",
+        "tracker_setup": "six-plane-idealized"
+      }
+    }
+  ]
+}
