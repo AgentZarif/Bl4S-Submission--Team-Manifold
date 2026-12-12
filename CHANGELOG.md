@@ -22,7 +22,7 @@ All notable GyroidMCS package changes are recorded here.
 - Added finite-value and tracker-order validation for beam configurations.
 - Added finite ray-segment membership checks for VTK intersection points.
 - Added global and cellwise beam path/chord summaries with zero-path preservation, occupancy thresholds and Monte Carlo sampling errors.
-- Added a trace-beam CLI for provenance-rich spatial CAD path/chord map generation.
+- Added a trace-beam CLI for provenance-rich spatial CAD path/chord map generation.\n- Added nested multi-seed ray-count convergence with independent replicate seeds, Student-t intervals and common-random-number support for paired geometry comparisons.
 - Added a reproducible 24-ray integration probe over each of the four actual benchmark STLs.
 - Added analytic synthetic-mesh and deterministic numerical regression tests.
 
