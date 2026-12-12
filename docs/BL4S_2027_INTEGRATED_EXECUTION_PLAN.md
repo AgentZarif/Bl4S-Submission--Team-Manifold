@@ -1,0 +1,155 @@
+# BL4S 2027 + GyroidMCS integrated completion plan
+
+**Created:** 12 December 2026  
+**Owner:** Team Manifold  
+**Status:** Active execution plan; not a claim that the proposal or library is complete.
+
+## Objective
+
+Deliver two coordinated outcomes from one evidence base:
+
+1. A scientifically defensible BL4S proposal whose claims match the evidence and whose experiment is feasible within a real beamline's constraints.
+2. A documented, tested GyroidMCS research-software release candidate that reproduces the geometry and hit-only analyses used in the proposal.
+
+The software is an enabling research contribution. It is not a substitute for a physics question or detector evidence.
+
+## Current starting point
+
+### Scientific evidence already in hand
+
+- Four finite gyroid STL classes exist: network 4 mm, network 8 mm, sheet 4 mm, sheet 8 mm.
+- The supplied meshes pass the documented finite-boundary integrity/topology audit across the tested welding-tolerance range.
+- CAD ray studies show similar mean total material paths (about 7.63–7.72 mm) but different mean disconnected chord counts. These are geometry-only descriptors, not detector observables.
+- Hit-only covariance maps have been extracted from archived Geant4 detector hits. Their associations with simple CAD descriptors are heterogeneous and descriptive; the sheet-4 mm response is especially poorly explained.
+- The Stage-B independent four-class fit/validation gate failed: 10/12 overall, with sheet-4 mm recall 1/3. The sealed ten-seed final test remains untouched and must stay closed.
+- The apparent 38.6% two-view improvement was invalid for equal-total-exposure comparison and has been withdrawn. The corrected fixed-budget CAD optimizer selected normal incidence only among the tested seven orientations.
+- No detector-level oblique-view validation has been performed. No physical coupon mass/areal-density matching, exact filament approval, sample-holder confirmation or facility operator confirmation is complete.
+- GyroidMCS 0.1.0 pre-alpha core exists; latest recorded package CI passed 87 tests on Python 3.10–3.12, six skipped per version, plus 13 optional-VTK tests and the benchmark-mesh reproduction job.
+
+### Non-negotiable scientific rules
+
+- Keep CAD, transport simulation and physical measurement as separate evidence layers.
+- Classifiers may use detector-hit-derived features only. Never use CAD path/chord truth, Geant4 target path, truth angles or labels as detector inputs.
+- Do not claim four-class identification has been demonstrated.
+- Do not present the withdrawn 38.6% two-view figure as an equal-budget gain.
+- Do not claim topology/genus is directly measured by the telescope.
+- Do not call samples mass-matched until each physical coupon is weighed and its dimensions/areal density are documented.
+- Do not describe simulation assumptions as confirmed facility specifications.
+- Preserve the sealed Stage-B final-test groups. No fresh Stage-C or new expensive Geant4 campaign without explicit owner approval.
+- Every proposal number must point to a report, data artifact, or reproducible script.
+
+## Workstream A — BL4S proposal
+
+### A1. Freeze the scientific question and scope
+
+Use a measurement-first question:
+
+> Under a fixed beam and tracker configuration, which distinctions among four finite, nominally material-matched gyroid templates are identifiable from position-resolved GeV-electron multiple-scattering measurements, and how do those distinctions compare with within-class and empty-reference variability?
+
+Primary outcome: quantify detector-hit-derived spatial scattering-map differences and their uncertainty for the predefined finite sample library.
+
+Secondary outcome: assess which architecture/pitch pairs can be separated under a predeclared, grouped validation protocol.
+
+Do not make 100% four-class classification the success criterion. The existing Stage-B failure makes that claim indefensible. A scientifically useful result may be that some pairs are distinguishable and others are not.
+
+### A2. Build the proposal document
+
+Required sections:
+1. Title and 150–250 word abstract.
+2. Motivation and concise prior-art boundary.
+3. Research question, primary/secondary hypotheses and explicit null result.
+4. Four-sample library, dimensions, CAD solid fractions and material-matching caveat.
+5. Beamline and tracker configuration, clearly marking confirmed facts versus assumptions.
+6. Run sequence: empty reference, coupon runs, repeats/controls and data-quality checks.
+7. Hit-only reconstruction and predeclared spatial observables.
+8. Statistics: independent run/seed grouping, uncertainty, pairwise separability, confusion matrix as secondary analysis.
+9. Systematic uncertainties and controls.
+10. Feasibility, safety, sample mounting, rate and beam-time estimate.
+11. Expected outcomes, including a negative result.
+12. References and reproducibility/data plan.
+
+### A3. Resolve facility and sample blockers
+
+- Obtain operator answers on beam profile/divergence at sample plane, momentum, six-plane geometry/material/resolution, usable track rate, trigger/DAQ/dead time and readout constraints.
+- Confirm sample mounting, translation/alignment, clearance and whether rotation is actually available. Primary plan remains normal incidence; no rotation-dependent promise.
+- Confirm material policy in writing using exact filament SDS/TDS and full list of additives, support materials, adhesives and coatings.
+- Print or otherwise obtain the actual four coupons, weigh each, measure dimensions, document print settings and estimate areal-density uncertainty.
+- Revise event budget from the confirmed usable rate; current estimates are simulation-only arithmetic.
+- Confirm current official application questions, word limits, deadline and submission format before final formatting.
+
+### A4. Proposal acceptance gate
+
+The proposal is ready for team review only when:
+- all scientific claims are traceable to evidence;
+- the Stage-B failure is represented honestly;
+- no unverified equipment or material assumption is presented as confirmed;
+- the run plan fits the confirmed facility constraints;
+- there is a predeclared primary observable and a meaningful null outcome;
+- the students can explain every equation, analysis step and limitation themselves.
+
+## Workstream B — GyroidMCS core library
+
+### B1. Finish the 0.1.x public release candidate
+
+1. Reconcile documentation with implemented APIs, especially nested ray-count convergence.
+2. Add or complete mesh-tolerance convergence analysis with explicit sensitivity outputs; do not silently choose a tolerance.
+3. Add reproducible multi-geometry comparison reports using common random numbers and matched beam configurations.
+4. Strengthen schema/input validation and error messages for provenance, geometry transforms and detector CSVs.
+5. Add end-to-end examples using synthetic or redistribution-cleared data only.
+6. Verify package build, wheel/sdist contents, clean installation, CLI entry points and optional VTK dependency behavior.
+7. Add a release checklist and known-limitations page.
+8. Run full CI; fix all failures; tag only after tests and docs agree.
+
+### B2. Explicitly out of scope for this release
+
+- A validated four-class detector classifier.
+- A Geant4 transport engine inside the package.
+- Volumetric phase-specific Betti-number computation.
+- A GUI or cloud service.
+- Automatic claims of detector accuracy from CAD distances.
+- Redistribution of benchmark STL/data assets without rights review.
+
+### B3. Library acceptance gate
+
+A 0.1.x release candidate is ready when a clean user can install it, run the documented synthetic examples, reproduce outputs from fixed seeds, inspect complete provenance, and understand which outputs are CAD-only versus hit-only detector analysis. The package must pass CI and have no known release-blocking defect.
+
+## Workstream C — evidence and integration
+
+- Maintain a claim-to-evidence ledger mapping each proposal claim to exact report, script, dataset and workflow.
+- Reproduce the CAD topology/path summaries and hit-only maps from committed inputs.
+- Audit all old proposal drafts for stale Stage-B-pending language and the withdrawn 38.6% two-view statement.
+- Keep the proposal's primary design aligned with the corrected fixed-budget result: normal incidence is the current CAD-screen baseline, not a proven physical optimum.
+- Keep detector-level classification status as failed/inconclusive at the four-class gate until a separately authorized, genuinely independent validation passes.
+- Package only synthetic or license-cleared examples in the public library distribution.
+
+## Execution order and time budget
+
+These are engineering estimates, not promises of calendar completion.
+
+| Priority | Deliverable | Estimated focused effort |
+|---|---|---:|
+| P0 | Proposal evidence freeze + claim ledger + draft | 2–4 days |
+| P0 | Facility/sample feasibility questions and unresolved-assumption table | 1–2 days, plus external response time |
+| P1 | GyroidMCS docs/API reconciliation and convergence examples | 1–2 days |
+| P1 | Mesh-tolerance convergence + tests | 2–3 days |
+| P1 | Multi-geometry reproducible comparison + tests | 2–3 days |
+| P1 | Package build/install/release audit | 1–2 days |
+| P2 | Proposal revision after facility answers and team review | depends on replies |
+
+The proposal can reach an internally reviewable draft before facility replies, but it cannot honestly be called final until the facility and material blockers are resolved. The library can reach a software release candidate independently of those replies.
+
+## Immediate next actions
+
+1. Replace the stale planning outline with a complete proposal draft based on the corrected evidence.
+2. Update GyroidMCS project plan, getting-started guide and changelog to include the implemented spatial statistics, trace-beam CLI and nested ray-count convergence.
+3. Implement mesh-tolerance convergence as the next library feature.
+4. Add a claim-to-evidence ledger and proposal review checklist.
+5. Run CI after code changes and report exact workflow status.
+
+## Definition of done
+
+**BL4S proposal:** complete, internally consistent, facility-aware and student-defensible; unresolved external confirmations are explicit rather than hidden.
+
+**GyroidMCS:** installable, documented, tested, reproducible 0.1.x release candidate with explicit scientific boundaries.
+
+**Integrated project:** every number in the proposal can be reproduced or traced to a committed artifact, and no software milestone is misrepresented as a physics result.
