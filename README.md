@@ -117,3 +117,10 @@ The Stage-B fit/validation simulations completed in [Actions run 46912760636](ht
 See the [full Stage-B fit/validation report](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_FIT_VALIDATION_RESULTS_2026-12-03.md) and [machine-readable summary](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_FIT_VALIDATION_SUMMARY_2026-12-03.json). The recovered artifact is available from the run page. The beam, tracker and PLA inputs are simulated scenarios, not confirmed facility settings or measured filament properties.
 
 The CAD solid fractions are also not identical: sheet-4 mm is 0.693% above the mean of the other three. The corresponding idealized mass calculations are not actual print measurements; physical coupon weights and dimensions are still needed before making a physical mass-matching claim.
+
+
+A small, reproducible synthetic detector-run example is checked in under
+[examples/detector_runs](./examples/detector_runs/README.md). It exercises
+matched target/empty files and seed-level aggregation without claiming a
+physical transport result. The detector currently uses ordinary least-squares
+fits and does not reject outliers; see the [nuisance-model specification](./docs/DETECTOR_NUISANCE_MODEL_SPEC.md).
