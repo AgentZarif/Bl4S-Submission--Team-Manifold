@@ -346,6 +346,9 @@ def run_ray_tolerance_sensitivity(
             }
         )
 
+    beam_configuration = asdict(beam_config)
+    beam_configuration["seed"] = seed
+
     return {
         "schema": "gyroidmcs-ray-tolerance-sensitivity-1.0",
         "geometry_sha256": tracer.source_sha256,
@@ -355,7 +358,7 @@ def run_ray_tolerance_sensitivity(
             "centre_mm": np.asarray(tracer.centre_mm, dtype=float).tolist(),
             "translation_mm": np.asarray(tracer.translation_mm, dtype=float).tolist(),
         },
-        "beam_configuration": asdict(beam_config),
+        "beam_configuration": beam_configuration,
         "ray_count_per_replicate": int(beam_config.n_rays),
         "replicate_seeds": list(replicate_seeds),
         "n_replicates": int(replicates),
