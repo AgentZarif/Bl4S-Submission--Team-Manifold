@@ -151,6 +151,66 @@ only. They do not include mesh discretization, material properties, detector
 response, alignment or Geant4 transport uncertainty. The result is a CAD
 geometric predictor, not a simulated MCS observable or measured detector map.
 
+## Compare multiple STL geometries from one manifest
+
+For a paired comparison, create a JSON manifest. All STL paths are resolved
+relative to the manifest file, so the manifest and its geometry files can be
+moved together:
+
+    {
+      "schema": "gyroidmcs-ray-comparison-manifest-1.0",
+      "beam_configuration": {
+        "profile": "uniform_disk",
+        "disk_radius_mm": 0.5,
+        "divergence_x_mrad": 0.0,
+        "divergence_y_mrad": 0.0
+      },
+      "ray_count_schedule": [5000, 10000, 20000],
+      "n_replicates": 5,
+      "base_seed": 202612801,
+      "accepted_only": true,
+      "locator_tolerance_mm": 1e-9,
+      "dedup_tolerance_mm": 1e-6,
+      "confidence_level": 0.95,
+      "geometries": [
+        {
+          "name": "network_4mm",
+          "stl": "../geometry/network_4mm.stl",
+          "centre_mm": [0.0, 0.0, 8.0]
+        },
+        {
+          "name": "sheet_4mm",
+          "stl": "../geometry/sheet_4mm.stl",
+          "centre_mm": [0.0, 0.0, 8.0]
+        }
+      ]
+    }
+
+The beam-configuration object accepts the fields of `BeamConfig`, except
+`n_rays` and `seed` are derived from the maximum requested ray count and
+`base_seed`. When supplied explicitly, those two fields must agree with the
+manifest-level values. Each geometry requires a unique name, an STL path and
+a three-coordinate `centre_mm`; optional `rotation` and `translation_mm`
+apply a rigid transform in memory without changing the source STL.
+
+Run the analysis with VTK installed:
+
+    gyroidmcs compare-geometries configs/comparison.json \
+      --output reports/paired-geometry-comparison.json
+
+The report contains a SHA-256 for the manifest and each STL, the exact beam
+configuration, seed schedule, per-geometry nested convergence curves, and
+all pairwise geometry-A-minus-geometry-B comparisons. Identical beam draws
+are reused for matching replicate seeds across geometries; the paired
+Student-t intervals quantify between-seed variability only.
+
+Before interpreting a result, check the recorded tolerance settings and
+confirm that each STL represents the intended geometry. The workflow is
+strictly straight-ray CAD analysis: it does not model multiple Coulomb
+scattering, detector response, or physical material identification. A
+confidence interval containing zero is not proof that two geometries are
+equivalent. It only reports uncertainty in the paired CAD summary difference.
+
 ## Python API
 
     from gyroidmcs import audit_stl
