@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
@@ -66,7 +67,7 @@ def test_trace_beam_cli_outputs_spatial_maps_and_provenance(tmp_path, capsys, as
     assert report["schema"] == "gyroidmcs-straight-ray-beam-analysis-1.0"
     assert report["software_version"]
     assert report["evidence_layer"] == "cad"
-    assert report["provenance"]["inputs"]["geometry"]["sha256"]
+    assert report["provenance"]["inputs"]["geometry"]["sha256"] == hashlib.sha256(stl.read_bytes()).hexdigest()
     assert report["global_summary"]["traced_rays"] == 1000
     assert report["global_summary"]["material_hit_rays"] == 1000
     assert report["global_summary"]["zero_material_rays"] == 0
