@@ -19,6 +19,10 @@ SCHEMA_NAMES = (
     "gyroidmcs-paired-ray-convergence-comparison-1.0.schema.json",
     "gyroidmcs-ray-count-convergence-1.0.schema.json",
     "gyroidmcs-ray-tolerance-sensitivity-1.0.schema.json",
+    "gyroidmcs-stl-topology-audit-1.0.schema.json",
+    "gyroidmcs-budgeted-view-selection-1.0.schema.json",
+    "gyroidmcs-hit-only-analysis-1.0.schema.json",
+    "gyroidmcs-straight-ray-beam-analysis-1.0.schema.json",
 )
 
 
