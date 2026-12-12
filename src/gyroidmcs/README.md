@@ -71,6 +71,8 @@ gyroidmcs analyze-runs examples/detector_runs/manifest.json \
   --output detector-analysis.json
 ```
 
+The full command-line reference documents all report IDs and provenance fields: [CLI reference](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/docs/CLI_REFERENCE.md).
+
 The repository includes deterministic examples and generators:
 [synthetic detector-run example](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/tree/main/examples/detector_runs)
 and
@@ -80,7 +82,7 @@ transport results.
 
 ## Load a shipped JSON Schema
 
-All seven Draft 2020-12 schemas are available from the installed package using
+All eleven Draft 2020-12 schemas are available from the installed package using
 `importlib.resources`:
 
 ```python
