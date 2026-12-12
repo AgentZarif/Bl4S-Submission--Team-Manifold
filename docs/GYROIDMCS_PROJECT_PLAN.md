@@ -133,21 +133,30 @@ The first version will not create empty placeholder modules for future capabilit
 - per-cell position/angle covariance maps and matched target-minus-empty subtraction;
 - equal-seed map aggregation with shared whole-seed bootstrap intervals;
 - input/configuration provenance with explicit CAD/simulation/measurement labels and hashes;
-- CLI workflows for STL audit, fixed-budget view selection, straight-ray beam path maps and hit-only target-minus-empty analysis;
-- synthetic regression tests and archived-data/actual-mesh reproduction workflows.
+- CLI workflows for STL audit, fixed-budget view selection, straight-ray beam path maps, manifest-backed multi-geometry comparison and matched detector-run analysis;
+- nested multi-seed ray-count convergence, paired geometry comparisons and locator/de-duplication tolerance sensitivity;
+- validated hit-run and geometry manifests, five primary report schemas, plus provenance-aware output schema versioning;
+- deterministic synthetic detector and STL examples with regeneration/end-to-end tests;
+- Linux and Windows CI, clean wheel smoke installs, optional VTK integration tests and archived-data/actual-mesh reproduction workflows.
 
 **Not included in 0.1.0:** Geant4 execution, detector classification, GUI, material inference or claims of validated detector performance. The detector API produces analysis observables; it does not claim the four gyroid classes are reliably distinguishable.
 
-### 0.2.0 — converged geometry ray and material-path analysis
+### 0.2.0 — geometry-analysis depth and scalable ray ensembles
 
-- nested, reproducible ray ensembles with independent scramble/seed replicates;
-- ray-count and mesh-tolerance convergence reports for global path/chord distributions;
-- common-random-number, paired geometry comparisons;
-- validated path-map exports with per-cell occupancy and uncertainty;
-- geometric moments and directional/chord-distribution descriptors;
-- robust handling and reporting of rays through mesh seams or degenerate intersections.
+The initial nested ray-count, paired-geometry and ray-intersection tolerance
+workflows are already present in 0.1.0. The next geometry milestone should
+focus on deeper validation and scale rather than duplicating those APIs:
 
-Acceptance: ray-path regression agrees with independent reference calculations within a declared numerical tolerance; odd intersections fail loudly.
+- independent analytic/reference ray benchmarks beyond axis-aligned boxes;
+- tolerance interaction studies across mesh scale, triangle quality and near-coincident surfaces;
+- memory-bounded/chunked beam tracing and deterministic large-ensemble execution;
+- richer directional and chord-distribution descriptors with explicit normalization;
+- comparative topology-signature stability reports kept distinct from ray-intersection tolerance scans.
+
+Acceptance: reference path/chord calculations agree within a declared
+numerical tolerance across multiple analytic geometries; chunked and
+unchunked runs agree under common seeds; malformed intersections fail loudly
+and their failures remain visible.
 
 ### 0.3.0 — experiment-design engine
 
@@ -160,16 +169,21 @@ Acceptance: ray-path regression agrees with independent reference calculations w
 
 Acceptance: design choice is frozen without using the held-out evaluation; equal-budget baseline is mandatory.
 
-### 0.4.0 — expanded detector analysis and uncertainty
+### 0.4.0 — calibrated detector analysis and uncertainty
 
-- robust batch import for multiple runs/seeds and explicit run manifests;
-- uncertainty-aware covariance-map aggregation and per-seed bootstrap summaries;
-- detector alignment/resolution nuisance handling;
-- configurable tracker-plane geometries and analysis windows;
-- stronger tests for missing planes, duplicates, outliers, efficiency and nonuniform acceptance;
-- reproducible map exports and comparison reports.
+Matched-run manifests, per-run covariance maps and whole-seed bootstrap
+aggregation are already present in 0.1.0. The future detector milestone is
+calibration-backed modelling:
 
-Acceptance: independent reproduction by a second implementation, synthetic detector-response tests, and uncertainty coverage checks. Existing 0.1.0 hit-only maps are a starting point, not a full detector-analysis framework.
+- per-plane alignment transforms and covariance;
+- calibrated hit-resolution and efficiency/acceptance maps;
+- predeclared outlier diagnostics and residual distributions;
+- correlated nuisance propagation shared by matched target/empty pairs;
+- explicit trigger/live-time exposure and detector-response metadata;
+- independent closure tests and uncertainty decomposition.
+
+Acceptance: independent reproduction by a second implementation, synthetic
+detector-response tests, and uncertainty coverage checks.
 
 ### 0.5.0 — identification and validation
 
@@ -278,6 +292,8 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 | Installable package foundation | In progress toward a 0.1.x release candidate; geometry, design, CLI, tolerance sensitivity, geometry manifests and matched detector-run batch analysis implemented; current CI green |
 | Optional VTK ray engine | Single-ray and BeamSample batch tracing, spatial path/chord maps, multi-seed convergence, paired geometry comparison, tolerance sensitivity and manifest-driven geometry batch reports implemented; 24 deterministic probes per actual mesh pass |
 | Matched detector-run manifest and batch hit analysis | Implemented; target/empty pair validation and seed-level bootstrap aggregation covered by synthetic tests |
+| Versioned JSON schemas | Two manifest schemas plus five primary output-report schemas; all seven packaged in the wheel and repository/package copies byte-compared |
+| Cross-platform packaging | Linux Python 3.10–3.12 matrix, optional VTK, Windows base-package suite/Ruff/CLI and clean wheel install all pass in CI |
 | Detector-level tilted-view Geant4 comparison | Not run |
 | Stage-B classifier gate | Failed: 10/12 overall; sheet-4 recall 1/3 |
 | Stage-C artifact recovery | Completed; paginated lookup finds and verifies pinned mirror 16076355246; training-only replay passes |
@@ -289,14 +305,23 @@ The first grant should fund a bounded 0.1–0.4 milestone and external reproduci
 
 ### Immediate build sequence
 
-1. Complete the public 0.1.x output-schema and compatibility policy, including versioned examples and stable error behavior.
-2. Add mathematically specified alignment, hit-resolution, efficiency and nonuniform-acceptance nuisance models.
-3. Extend synthetic detector tests for outliers, missing-plane patterns and realistic acceptance holes.
-4. Rework the weak sheet-geometry detector observables before proposing a classifier.
-5. Complete Windows clean-install testing, package-asset license review and external reproduction.
-5. Run the manual Stage-C preflight on the current frozen commit; it performs source/mesh/build/runtime checks but no detector transport. Do not dispatch fresh_validation without separately authorized confirmation, and do not access sealed final-test seeds.
-6. Prepare a detector-level protocol with fixed total track budgets and nuisance conditions; run new transport only after its size, seeds and compute budget are explicitly approved.
-7. Seek independent reproduction of the package workflow on a second geometry family or by an external group.
+1. Finish the release archive audit for both wheel and sdist; confirm metadata,
+   license files, schema assets and console entry points.
+2. Complete the remaining legacy CLI/provenance report schemas and add
+   versioned compatibility fixtures.
+3. Audit numerical assumptions and error paths in confidence intervals,
+   missing rays, zero-material paths, odd intersections and seed pairing.
+4. Add memory/performance checks for large STL and beam arrays while keeping
+   the core usable without VTK.
+5. Review dependency minimums, package metadata and external clean-machine
+   reproduction.
+6. Obtain the missing DESY guide and written facility answers on beam,
+   readout/rate, mounting and sample safety.
+7. Run manual Stage-C preflight only if the project owner still authorizes
+   that diagnostic; it performs no detector transport. Fresh validation and
+   sealed final-test access remain separately gated.
+8. Continue detector nuisance modelling only after independent calibration
+   inputs exist; do not insert guessed corrections.
 
 **Success standard:** a top-level competition project should combine a useful open-source tool, a clearly stated scientific hypothesis, a defensible experimental design, independently reproduced results and honest negative findings. A package alone does not guarantee an international win; the decisive requirement is validated scientific performance.
 
@@ -385,13 +410,39 @@ CSV files byte-for-byte, and the manifest executes through the same
 now treats `synthetic` as an evidence layer distinct from `simulation` and
 `measurement`.
 
-Draft 2020-12 JSON Schemas now describe both input-manifest formats. CI checks
-the schemas themselves and validates the checked-in detector and geometry
-manifest examples. The output-schema policy documents breaking versus
-compatible changes, units, null semantics and migration rules. Full JSON
-Schemas for output report payloads remain open.
+Draft 2020-12 JSON Schemas now cover both input manifests and the five
+primary output reports: detector batch, geometry batch, paired geometry
+comparison, nested ray-count convergence and tolerance sensitivity. All
+seven schemas are shipped inside the wheel as `gyroidmcs.schemas`. CI
+byte-compares repository/package copies, validates actual generated reports,
+and checks the resources in a clean install.
 
-Latest CI: [run 48984519215](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48984519215):
-137 package tests passed, 10 skipped on Python 3.12; 32 optional-VTK tests
-passed; benchmark mesh reproduction passed. Python 3.10 and 3.11 matrix jobs
-also passed.
+The package README used as wheel metadata now documents the current APIs,
+install extras, CLI workflows, packaged schemas and scientific limits. The
+repository README was cleaned of duplicate work-plan links.
+
+Latest fully green cross-platform CI:
+[run 48993191339](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993191339).
+Python 3.10 and 3.12 each reported 140 passed/11 skipped; Windows also
+reported 140 passed/11 skipped; optional VTK reported 33 passed; all four
+benchmark STL files passed their 24-probe ray checks. The archive-content
+audit for sdist and wheel is being added in the next CI run.
+
+
+## 16. Cross-platform package, documentation and wheel schema resources — 12 December 2026
+
+The Windows runner now executes the base test suite, Ruff, compile/CLI checks,
+a wheel build, a separate clean virtual environment, `pip check`, and
+schema-resource verification. The synthetic detector dataset test normalizes
+CRLF/LF line endings before comparing generated files, so the same dataset is
+verified on Windows and Linux without weakening value-level reproducibility.
+The Windows PowerShell steps use explicit exit-code checks to prevent an
+earlier failing native command from being masked by a later successful one.
+
+All seven Draft 2020-12 schema documents are packaged as
+`gyroidmcs.schemas`. The clean wheel check confirms they are present after
+installation, and tests byte-compare each package copy with its repository
+counterpart. A standard-library archive auditor checks the wheel and sdist for
+schema assets, distribution metadata, the console script and MIT license.
+Its first full CI run is pending; the sdist/wheel archive audit must not be
+marked complete until that run passes.
