@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+from importlib.resources import files as resource_files
 from pathlib import Path
 
 import pytest
@@ -79,3 +80,21 @@ def test_all_output_report_schemas_are_valid_json_schemas():
     for name in schema_names:
         schema = json.loads((SCHEMAS / name).read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
+
+
+def test_repository_schemas_match_packaged_resource_copies():
+    package_schemas = resource_files("gyroidmcs.schemas")
+    schema_names = (
+        "gyroidmcs-hit-run-manifest-1.0.schema.json",
+        "gyroidmcs-ray-comparison-manifest-1.0.schema.json",
+        "gyroidmcs-hit-run-batch-analysis-1.0.schema.json",
+        "gyroidmcs-ray-comparison-batch-1.0.schema.json",
+        "gyroidmcs-paired-ray-convergence-comparison-1.0.schema.json",
+        "gyroidmcs-ray-count-convergence-1.0.schema.json",
+        "gyroidmcs-ray-tolerance-sensitivity-1.0.schema.json",
+    )
+    for name in schema_names:
+        repository_copy = (SCHEMAS / name).read_bytes()
+        packaged_copy = package_schemas.joinpath(name).read_bytes()
+        assert packaged_copy == repository_copy, name
+        Draft202012Validator.check_schema(json.loads(packaged_copy))
