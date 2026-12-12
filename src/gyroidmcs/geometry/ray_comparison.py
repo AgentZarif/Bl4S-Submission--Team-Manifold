@@ -2,11 +2,195 @@
 
 from __future__ import annotations
 
+import re
+from collections.abc import Mapping
 from itertools import combinations
-from typing import Mapping
+from typing import Any
 
 import numpy as np
 from scipy.stats import t
+
+
+_SCHEMA = "gyroidmcs-ray-count-convergence-1.0"
+_REQUIRED_KEYS = (
+    "schema",
+    "geometry_sha256",
+    "base_beam_configuration",
+    "ray_count_schedule",
+    "replicate_seeds",
+    "accepted_only",
+    "locator_tolerance_mm",
+    "dedup_tolerance_mm",
+    "metrics",
+    "convergence_curve",
+)
+
+
+def _finite_number(value: Any, name: str) -> float:
+    if isinstance(value, (bool, np.bool_)) or not isinstance(
+        value, (int, float, np.integer, np.floating)
+    ):
+        raise ValueError(f"{name} must be a finite number")
+    number = float(value)
+    if not np.isfinite(number):
+        raise ValueError(f"{name} must be a finite number")
+    return number
+
+
+def _integer_sequence(value: Any, name: str, *, minimum: int, at_least: int) -> tuple[int, ...]:
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(f"{name} must be a list or tuple of integers")
+    if len(value) < at_least:
+        raise ValueError(f"{name} must contain at least {at_least} values")
+    values: list[int] = []
+    for index, item in enumerate(value):
+        if isinstance(item, (bool, np.bool_)) or not isinstance(item, (int, np.integer)):
+            raise ValueError(f"{name}[{index}] must be an integer")
+        integer = int(item)
+        if integer < minimum:
+            raise ValueError(f"{name}[{index}] must be at least {minimum}")
+        values.append(integer)
+    if len(set(values)) != len(values):
+        raise ValueError(f"{name} must not contain duplicates")
+    return tuple(values)
+
+
+def _freeze_json_value(value: Any, context: str) -> Any:
+    """Return a deterministic, comparable representation of JSON-like metadata."""
+    if isinstance(value, np.generic):
+        value = value.item()
+    if value is None or isinstance(value, (str, bool, int)):
+        return value
+    if isinstance(value, float):
+        if not np.isfinite(value):
+            raise ValueError(f"{context} must not contain non-finite numbers")
+        return value
+    if isinstance(value, Mapping):
+        frozen_items = []
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise ValueError(f"{context} keys must be strings")
+            frozen_items.append((key, _freeze_json_value(item, context)))
+        return tuple(sorted(frozen_items))
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze_json_value(item, context) for item in value)
+    raise ValueError(f"{context} must contain only JSON-compatible values")
+
+
+def _validate_result_record(record: Any, name: str) -> dict:
+    if not isinstance(record, Mapping):
+        raise ValueError(f"result for {name!r} must be a mapping")
+    missing = [key for key in _REQUIRED_KEYS if key not in record]
+    if missing:
+        raise ValueError(f"result for {name!r} is missing required keys: {', '.join(missing)}")
+    if record["schema"] != _SCHEMA:
+        raise ValueError(f"result for {name!r} uses unsupported schema {record['schema']!r}")
+
+    geometry_hash = record["geometry_sha256"]
+    if not isinstance(geometry_hash, str) or re.fullmatch(r"[0-9a-fA-F]{64}", geometry_hash) is None:
+        raise ValueError(f"result for {name!r} must contain a 64-character hexadecimal geometry SHA-256")
+
+    beam_configuration = record["base_beam_configuration"]
+    if not isinstance(beam_configuration, Mapping) or not beam_configuration:
+        raise ValueError(f"result for {name!r} must contain a non-empty base_beam_configuration mapping")
+    frozen_beam = _freeze_json_value(beam_configuration, "base_beam_configuration")
+
+    schedule = _integer_sequence(
+        record["ray_count_schedule"],
+        f"result for {name!r} ray_count_schedule",
+        minimum=1,
+        at_least=1,
+    )
+    if tuple(sorted(schedule)) != schedule:
+        raise ValueError(f"result for {name!r} ray_count_schedule must be strictly increasing")
+
+    seeds = _integer_sequence(
+        record["replicate_seeds"],
+        f"result for {name!r} replicate_seeds",
+        minimum=0,
+        at_least=2,
+    )
+
+    if "n_replicates" in record and record["n_replicates"] != len(seeds):
+        raise ValueError(f"result for {name!r} n_replicates does not match replicate_seeds")
+    if not isinstance(record["accepted_only"], bool):
+        raise ValueError(f"result for {name!r} accepted_only must be boolean")
+
+    locator_tolerance = _finite_number(
+        record["locator_tolerance_mm"], f"result for {name!r} locator_tolerance_mm"
+    )
+    dedup_tolerance = _finite_number(
+        record["dedup_tolerance_mm"], f"result for {name!r} dedup_tolerance_mm"
+    )
+    if locator_tolerance < 0:
+        raise ValueError(f"result for {name!r} locator_tolerance_mm must be non-negative")
+    if dedup_tolerance <= 0:
+        raise ValueError(f"result for {name!r} dedup_tolerance_mm must be positive")
+
+    raw_metrics = record["metrics"]
+    if not isinstance(raw_metrics, (list, tuple)) or not raw_metrics:
+        raise ValueError(f"result for {name!r} metrics must be a non-empty list")
+    if any(not isinstance(metric, str) or not metric.strip() for metric in raw_metrics):
+        raise ValueError(f"result for {name!r} metric names must be non-empty strings")
+    metrics = tuple(raw_metrics)
+    if len(set(metrics)) != len(metrics):
+        raise ValueError(f"result for {name!r} metrics must not contain duplicates")
+
+    curve = record["convergence_curve"]
+    if not isinstance(curve, (list, tuple)) or len(curve) != len(schedule):
+        raise ValueError(f"result for {name!r} convergence_curve length must match ray_count_schedule")
+
+    validated_curve = []
+    for curve_index, (ray_count, point) in enumerate(zip(schedule, curve)):
+        if not isinstance(point, Mapping):
+            raise ValueError(f"result for {name!r} convergence_curve[{curve_index}] must be a mapping")
+        if point.get("requested_rays_per_replicate") != ray_count:
+            raise ValueError(
+                f"result for {name!r} convergence_curve[{curve_index}] does not match "
+                "ray_count_schedule order"
+            )
+        rows = point.get("replicate_estimates")
+        if not isinstance(rows, (list, tuple)) or len(rows) != len(seeds):
+            raise ValueError(
+                f"result for {name!r} convergence_curve[{curve_index}] replicate_estimates "
+                "count does not match replicate_seeds"
+            )
+
+        validated_rows = []
+        for row_index, (expected_seed, row) in enumerate(zip(seeds, rows)):
+            if not isinstance(row, Mapping):
+                raise ValueError(
+                    f"result for {name!r} convergence_curve[{curve_index}] "
+                    f"replicate_estimates[{row_index}] must be a mapping"
+                )
+            if row.get("seed") != expected_seed:
+                raise ValueError(
+                    f"result for {name!r} replicate seed order mismatch at ray count {ray_count}: "
+                    f"expected {expected_seed}, found {row.get('seed')!r}"
+                )
+            values = {}
+            for metric in metrics:
+                if metric not in row:
+                    raise ValueError(
+                        f"result for {name!r} replicate row is missing metric {metric!r}"
+                    )
+                values[metric] = _finite_number(
+                    row[metric], f"result for {name!r} metric {metric!r}"
+                )
+            validated_rows.append(values)
+        validated_curve.append(validated_rows)
+
+    return {
+        "geometry_sha256": geometry_hash.lower(),
+        "beam_configuration": frozen_beam,
+        "ray_count_schedule": schedule,
+        "replicate_seeds": seeds,
+        "accepted_only": record["accepted_only"],
+        "locator_tolerance_mm": locator_tolerance,
+        "dedup_tolerance_mm": dedup_tolerance,
+        "metrics": metrics,
+        "curve": validated_curve,
+    }
 
 
 def compare_ray_count_convergence(
@@ -17,111 +201,91 @@ def compare_ray_count_convergence(
     """Compare geometry convergence results using paired replicate-seed deltas.
 
     Each input must be the output of :func:`run_ray_count_convergence`.
-    The function requires identical ray-count schedules, replicate seeds,
-    beam configurations, acceptance settings and ray tolerances. It then
-    computes paired geometry-A minus geometry-B differences for every metric
-    and ray count.
+    The function validates the full nested result structure, then computes
+    geometry-A minus geometry-B differences at each ray-count prefix.
 
     Pairing is appropriate only when the source runs were actually generated
     with common random numbers (same beam phase-space draws for matching
-    replicate seeds). Matching metadata is checked here, but the caller is
-    responsible for having used the same beam-generation implementation.
+    replicate seeds). Matching metadata is checked here, but the caller
+    remains responsible for using the same beam-generation implementation.
     """
     if not isinstance(results, Mapping) or len(results) < 2:
         raise ValueError("results must map at least two geometry names to convergence results")
-    if not np.isfinite(confidence_level) or not 0.0 < confidence_level < 1.0:
+    if (
+        isinstance(confidence_level, (bool, np.bool_))
+        or not isinstance(confidence_level, (int, float, np.integer, np.floating))
+        or not np.isfinite(confidence_level)
+        or not 0.0 < float(confidence_level) < 1.0
+    ):
         raise ValueError("confidence_level must lie strictly between 0 and 1")
 
     names = tuple(results)
     if any(not isinstance(name, str) or not name.strip() for name in names):
         raise ValueError("geometry names must be non-empty strings")
 
-    first = results[names[0]]
-    required = (
-        "schema",
-        "geometry_sha256",
-        "base_beam_configuration",
-        "ray_count_schedule",
-        "replicate_seeds",
-        "accepted_only",
-        "locator_tolerance_mm",
-        "dedup_tolerance_mm",
-        "metrics",
-        "convergence_curve",
+    validated = {
+        name: _validate_result_record(results[name], name)
+        for name in names
+    }
+    first = validated[names[0]]
+    signature = (
+        first["beam_configuration"],
+        first["ray_count_schedule"],
+        first["replicate_seeds"],
+        first["accepted_only"],
+        first["locator_tolerance_mm"],
+        first["dedup_tolerance_mm"],
+        first["metrics"],
     )
-    if not isinstance(first, dict) or any(key not in first for key in required):
-        raise ValueError("each result must be a complete ray-count convergence record")
-    if first["schema"] != "gyroidmcs-ray-count-convergence-1.0":
-        raise ValueError("unsupported ray-count convergence schema")
 
-    def _compatibility_signature(record: dict) -> tuple:
-        if not isinstance(record, dict) or any(key not in record for key in required):
-            raise ValueError("each result must be a complete ray-count convergence record")
-        if record["schema"] != first["schema"]:
-            raise ValueError("all results must use the same convergence schema")
-        return (
-            tuple(record["ray_count_schedule"]),
-            tuple(record["replicate_seeds"]),
-            tuple(sorted(record["base_beam_configuration"].items())),
-            bool(record["accepted_only"]),
-            float(record["locator_tolerance_mm"]),
-            float(record["dedup_tolerance_mm"]),
-            tuple(record["metrics"]),
-        )
-
-    reference_signature = _compatibility_signature(first)
-    if len(set(record.get("geometry_sha256") for record in results.values())) != len(results):
+    geometry_hashes = [record["geometry_sha256"] for record in validated.values()]
+    if len(set(geometry_hashes)) != len(geometry_hashes):
         raise ValueError("each geometry result must have a distinct geometry SHA-256")
 
-    for name, record in results.items():
-        if _compatibility_signature(record) != reference_signature:
+    for name, record in validated.items():
+        candidate_signature = (
+            record["beam_configuration"],
+            record["ray_count_schedule"],
+            record["replicate_seeds"],
+            record["accepted_only"],
+            record["locator_tolerance_mm"],
+            record["dedup_tolerance_mm"],
+            record["metrics"],
+        )
+        if candidate_signature != signature:
             raise ValueError(
                 f"result for {name!r} does not share the ray schedule, replicate seeds, "
                 "beam configuration, acceptance, tolerances and metrics"
             )
-        if len(record["convergence_curve"]) != len(first["convergence_curve"]):
-            raise ValueError(f"result for {name!r} has an inconsistent convergence curve")
 
-    metrics = tuple(first["metrics"])
-    schedule = tuple(first["ray_count_schedule"])
-    seeds = tuple(first["replicate_seeds"])
-    if len(seeds) < 2:
-        raise ValueError("paired comparisons require at least two independent replicate seeds")
+    metrics = first["metrics"]
+    schedule = first["ray_count_schedule"]
+    seeds = first["replicate_seeds"]
 
     geometry_pairs = []
     for name_a, name_b in combinations(names, 2):
-        record_a = results[name_a]
-        record_b = results[name_b]
+        record_a = validated[name_a]
+        record_b = validated[name_b]
         points = []
-        for index, ray_count in enumerate(schedule):
-            point_a = record_a["convergence_curve"][index]
-            point_b = record_b["convergence_curve"][index]
-            if point_a.get("requested_rays_per_replicate") != ray_count or point_b.get(
-                "requested_rays_per_replicate"
-            ) != ray_count:
-                raise ValueError("convergence curve order does not match ray_count_schedule")
-            rows_a = point_a.get("replicate_estimates", [])
-            rows_b = point_b.get("replicate_estimates", [])
-            if len(rows_a) != len(seeds) or len(rows_b) != len(seeds):
-                raise ValueError("replicate estimate count does not match replicate_seeds")
-
+        for count_index, ray_count in enumerate(schedule):
             metric_differences = {}
             for metric in metrics:
-                values = []
-                for expected_seed, row_a, row_b in zip(seeds, rows_a, rows_b):
-                    if row_a.get("seed") != expected_seed or row_b.get("seed") != expected_seed:
-                        raise ValueError("replicate rows are not aligned by the declared seed order")
-                    value_a = float(row_a[metric])
-                    value_b = float(row_b[metric])
-                    if not np.isfinite([value_a, value_b]).all():
-                        raise ValueError(f"metric {metric!r} contains a non-finite replicate value")
-                    values.append(value_a - value_b)
-
-                delta = np.asarray(values, dtype=float)
-                mean = float(np.mean(delta))
-                sd = float(np.std(delta, ddof=1))
-                sem = sd / np.sqrt(len(delta))
-                critical = float(t.ppf((1.0 + confidence_level) / 2.0, df=len(delta) - 1))
+                deltas = np.asarray(
+                    [
+                        row_a[metric] - row_b[metric]
+                        for row_a, row_b in zip(
+                            record_a["curve"][count_index],
+                            record_b["curve"][count_index],
+                        )
+                    ],
+                    dtype=float,
+                )
+                mean = float(np.mean(deltas))
+                sd = float(np.std(deltas, ddof=1))
+                sem = sd / np.sqrt(len(deltas))
+                critical = float(
+                    t.ppf((1.0 + float(confidence_level)) / 2.0, df=len(deltas) - 1)
+                )
                 half_width = critical * sem
                 metric_differences[metric] = {
                     "geometry_a_minus_geometry_b": mean,
@@ -130,7 +294,7 @@ def compare_ray_count_convergence(
                     "confidence_level": float(confidence_level),
                     "t_interval_lower": float(mean - half_width),
                     "t_interval_upper": float(mean + half_width),
-                    "paired_replicate_differences": delta.tolist(),
+                    "paired_replicate_differences": deltas.tolist(),
                 }
 
             points.append(
