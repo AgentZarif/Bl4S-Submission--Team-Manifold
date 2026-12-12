@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-hit-only-analysis-1.0.schema.json",
+  "title": "GyroidMCS single-pair hit-only covariance analysis report 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "software_version",
+    "evidence_layer",
+    "provenance",
+    "analysis_config",
+    "target_reconstruction_audit",
+    "empty_reconstruction_audit",
+    "target_track_count",
+    "empty_track_count",
+    "target_cell_counts",
+    "empty_cell_counts",
+    "target_covariance_maps",
+    "empty_covariance_maps",
+    "target_minus_empty_covariance_maps",
+    "difference_audit",
+    "interpretation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-hit-only-analysis-1.0"
+    },
+    "software_version": {
+      "type": "string"
+    },
+    "evidence_layer": {
+      "enum": [
+        "synthetic",
+        "simulation",
+        "measurement"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema",
+        "analysis_name",
+        "software",
+        "inputs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "gyroidmcs-provenance-1.0"
+        },
+        "analysis_name": {
+          "type": "string"
+        },
+        "software": {
+          "type": "object",
+          "required": [
+            "name",
+            "version"
+          ],
+          "properties": {
+            "name": {
+              "const": "gyroidmcs"
+            },
+            "version": {
+              "type": "string"
+            }
+          }
+        },
+        "evidence_layer": {
+          "enum": [
+            "cad",
+            "synthetic",
+            "simulation",
+            "measurement",
+            "mixed"
+          ]
+        },
+        "evidence_layers_used": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "cad",
+              "synthetic",
+              "simulation",
+              "measurement"
+            ]
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "file_name",
+              "bytes",
+              "sha256",
+              "evidence_layer"
+            ],
+            "properties": {
+              "file_name": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "evidence_layer": {
+                "enum": [
+                  "cad",
+                  "synthetic",
+                  "simulation",
+                  "measurement"
+                ]
+              }
+            }
+          }
+        },
+        "configuration": {
+          "type": "object"
+        },
+        "configuration_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "analysis_config": {
+      "type": "object"
+    },
+    "target_reconstruction_audit": {
+      "type": "object"
+    },
+    "empty_reconstruction_audit": {
+      "type": "object"
+    },
+    "target_track_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "empty_track_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "target_cell_counts": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "empty_cell_counts": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "target_covariance_maps": {
+      "type": "object"
+    },
+    "empty_covariance_maps": {
+      "type": "object"
+    },
+    "target_minus_empty_covariance_maps": {
+      "type": "object"
+    },
+    "difference_audit": {
+      "type": "object"
+    },
+    "interpretation_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
