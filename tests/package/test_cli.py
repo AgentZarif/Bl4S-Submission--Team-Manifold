@@ -43,13 +43,14 @@ def write_tetra_stl(path):
             handle.write(struct.pack("<12fH", 0, 0, 1, *tri.flatten().tolist(), 0))
 
 
-def test_cli_audit_stl_writes_json_output(tmp_path, capsys):
+def test_cli_audit_stl_writes_json_output(tmp_path, capsys, assert_report_matches_schema):
     mesh = tmp_path / "tetra.stl"
     output = tmp_path / "out" / "audit.json"
     write_tetra_stl(mesh)
 
     assert main(["audit-stl", str(mesh), "--output", str(output)]) == 0
     result = json.loads(output.read_text(encoding="utf-8"))
+    assert_report_matches_schema(result, "gyroidmcs-stl-topology-audit-1.0.schema.json")
     assert result["schema"] == "gyroidmcs-stl-topology-audit-1.0"
     assert result["software_version"]
     assert result["evidence_layer"] == "cad"
@@ -59,7 +60,7 @@ def test_cli_audit_stl_writes_json_output(tmp_path, capsys):
     assert "Wrote" in capsys.readouterr().out
 
 
-def test_cli_budgeted_view_selection_writes_json_output(tmp_path, capsys):
+def test_cli_budgeted_view_selection_writes_json_output(tmp_path, capsys, assert_report_matches_schema):
     scan = {
         "orientations": {
             "train": [
@@ -88,6 +89,7 @@ def test_cli_budgeted_view_selection_writes_json_output(tmp_path, capsys):
     ]) == 0
 
     result = json.loads(output.read_text(encoding="utf-8"))
+    assert_report_matches_schema(result, "gyroidmcs-budgeted-view-selection-1.0.schema.json")
     assert result["schema"] == "gyroidmcs-budgeted-view-selection-1.0"
     assert result["software_version"]
     assert result["provenance"]["schema"] == "gyroidmcs-cli-provenance-1.0"
