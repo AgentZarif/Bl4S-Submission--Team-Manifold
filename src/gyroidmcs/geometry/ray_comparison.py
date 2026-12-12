@@ -111,8 +111,15 @@ def _validate_result_record(record: Any, name: str) -> dict:
         at_least=2,
     )
 
-    if "n_replicates" in record and record["n_replicates"] != len(seeds):
-        raise ValueError(f"result for {name!r} n_replicates does not match replicate_seeds")
+    if "n_replicates" in record:
+        declared_replicates = _integer_sequence(
+            [record["n_replicates"]],
+            f"result for {name!r} n_replicates",
+            minimum=2,
+            at_least=1,
+        )[0]
+        if declared_replicates != len(seeds):
+            raise ValueError(f"result for {name!r} n_replicates does not match replicate_seeds")
     if not isinstance(record["accepted_only"], bool):
         raise ValueError(f"result for {name!r} accepted_only must be boolean")
 
@@ -144,7 +151,12 @@ def _validate_result_record(record: Any, name: str) -> dict:
     for curve_index, (ray_count, point) in enumerate(zip(schedule, curve)):
         if not isinstance(point, Mapping):
             raise ValueError(f"result for {name!r} convergence_curve[{curve_index}] must be a mapping")
-        if point.get("requested_rays_per_replicate") != ray_count:
+        point_count = point.get("requested_rays_per_replicate")
+        if (
+            isinstance(point_count, (bool, np.bool_))
+            or not isinstance(point_count, (int, np.integer))
+            or int(point_count) != ray_count
+        ):
             raise ValueError(
                 f"result for {name!r} convergence_curve[{curve_index}] does not match "
                 "ray_count_schedule order"
@@ -163,7 +175,12 @@ def _validate_result_record(record: Any, name: str) -> dict:
                     f"result for {name!r} convergence_curve[{curve_index}] "
                     f"replicate_estimates[{row_index}] must be a mapping"
                 )
-            if row.get("seed") != expected_seed:
+            row_seed = row.get("seed")
+            if (
+                isinstance(row_seed, (bool, np.bool_))
+                or not isinstance(row_seed, (int, np.integer))
+                or int(row_seed) != expected_seed
+            ):
                 raise ValueError(
                     f"result for {name!r} replicate seed order mismatch at ray count {ray_count}: "
                     f"expected {expected_seed}, found {row.get('seed')!r}"
