@@ -33,7 +33,7 @@ def _result(name_hash, offset=0.0):
     return {
         "schema": "gyroidmcs-ray-count-convergence-1.0",
         "geometry_sha256": name_hash,
-        "base_beam_configuration": {"profile": "uniform_disk", "nested": {"n_rays": 20}, "seed": 100},
+        "base_beam_configuration": {"profile": "uniform_disk", "n_rays": 20, "seed": 100},
         "ray_count_schedule": schedule,
         "replicate_seeds": seeds,
         "n_replicates": 3,
@@ -68,7 +68,8 @@ def test_paired_comparison_rejects_mismatched_seeds():
     a = _result("a" * 64)
     b = _result("b" * 64)
     b["replicate_seeds"] = [200, 201, 202]
-    with pytest.raises(ValueError, match="seed order mismatch"):
+    b["base_beam_configuration"]["seed"] = 200
+    with pytest.raises(ValueError, match="replicate seed order mismatch"):
         compare_ray_count_convergence({"a": a, "b": b})
 
 
@@ -97,6 +98,8 @@ def test_paired_comparison_rejects_non_finite_metrics():
         (lambda row: row["convergence_curve"][0]["replicate_estimates"][0].pop("mean_chord_count"), "missing metric"),
         (lambda row: row["convergence_curve"][0]["replicate_estimates"].reverse(), "seed order mismatch"),
         (lambda row: row.__setitem__("accepted_only", 1), "accepted_only must be boolean"),
+        (lambda row: row["base_beam_configuration"].__setitem__("n_rays", 10), "largest ray_count_schedule"),
+        (lambda row: row["base_beam_configuration"].__setitem__("seed", 101), "first replicate seed"),
         (lambda row: row["convergence_curve"][0]["replicate_estimates"][0].__setitem__("seed", True), "seed order mismatch"),
         (lambda row: row["convergence_curve"][0].__setitem__("requested_rays_per_replicate", True), "ray_count_schedule order"),
         (lambda row: row.__setitem__("base_beam_configuration", {"n_rays": float("nan")}), "non-finite"),
@@ -121,6 +124,6 @@ def test_paired_comparison_rejects_curve_schedule_mismatch():
 def test_paired_comparison_rejects_nested_beam_configuration_mismatch():
     a = _result("a" * 64)
     b = _result("b" * 64)
-    b["base_beam_configuration"]["nested"]["n_rays"] = 21
-    with pytest.raises(ValueError, match="beam configuration"):
+    b["base_beam_configuration"]["n_rays"] = 21
+    with pytest.raises(ValueError, match="largest ray_count_schedule"):
         compare_ray_count_convergence({"a": a, "b": b})
