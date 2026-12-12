@@ -85,7 +85,8 @@ jobs:
             tests/package/test_rays.py \
             tests/package/test_cli_ray_beam.py \
             tests/package/test_ray_batch.py \
-            tests/package/test_ray_tolerance.py -v
+            tests/package/test_ray_tolerance.py \
+            tests/package/test_geometry_example.py -v
 
       - name: Probe all four benchmark gyroid STLs with VTK
         run: |
