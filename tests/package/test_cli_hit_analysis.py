@@ -73,6 +73,8 @@ def test_cli_analyze_hits_writes_covariance_maps_and_provenance(tmp_path, capsys
 
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["schema"] == "gyroidmcs-hit-only-analysis-1.0"
+    assert report["software_version"]
+    assert report["provenance"]["software"]["name"] == "gyroidmcs"
     assert report["evidence_layer"] == "simulation"
     assert report["target_track_count"] == 24
     assert report["empty_track_count"] == 24
