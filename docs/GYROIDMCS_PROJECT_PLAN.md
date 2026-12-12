@@ -421,7 +421,7 @@ install extras, CLI workflows, packaged schemas and scientific limits. The
 repository README was cleaned of duplicate work-plan links.
 
 Latest fully green cross-platform, minimum-dependency and distribution CI:
-[run 48995551597](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48995551597).
+[run 48995963409](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48995963409).
 Python 3.12 and Windows each reported 140 passed/11 skipped; the minimum
 runtime job passed 140/11 with NumPy 1.24.0 and SciPy 1.10.0; optional VTK
 reported 33 passed; all four benchmark STL files passed their 24-probe ray
@@ -446,7 +446,7 @@ All eleven Draft 2020-12 schema documents are packaged as
 installation, and tests byte-compare each package copy with its repository
 counterpart. A standard-library archive auditor checks the wheel and sdist for
 schema assets, distribution metadata, the console script and MIT license.
-The archive audit passed in CI run [48995551597](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48995551597), verifying both wheel and sdist contents and required metadata/license assets.
+The archive audit passed in CI run [48995963409](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48995963409), verifying both wheel and sdist contents and required metadata/license assets.
 
 
 ## 17. CLI report provenance and complete output schema coverage — 12 December 2026
@@ -467,6 +467,7 @@ The four corresponding legacy report schemas—STL topology audit,
 budgeted-view selection, hit-only analysis and straight-ray beam analysis—
 bring the current schema set to eleven files (two manifest schemas and nine
 output report schemas). The tests validate actual generated reports against
-the packaged copies. The complete CI run
-[48995551597](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48995551597)
+the packaged copies and compare the target/empty and geometry input hashes to
+the exact source bytes. The complete CI run
+[48995963409](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48995963409)
 passes all Python, Windows, VTK, benchmark and minimum-runtime jobs.
