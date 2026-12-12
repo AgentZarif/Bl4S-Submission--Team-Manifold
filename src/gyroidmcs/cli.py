@@ -12,6 +12,7 @@ import numpy as np
 from gyroidmcs import __version__
 from gyroidmcs.beam.profiles import BeamConfig, generate_beam
 from gyroidmcs.design.budget import select_budgeted_views
+from gyroidmcs.detector.batch import analyze_hit_run_manifest
 from gyroidmcs.detector.observables import (
     COVARIANCE_METRICS,
     covariance_maps,
@@ -190,6 +191,13 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     compare.add_argument("manifest", type=Path, help="JSON geometry-comparison manifest")
     _add_output_argument(compare)
+
+    run_analysis = subparsers.add_parser(
+        "analyze-runs",
+        help="analyse matched target/empty hit runs from a validated JSON manifest",
+    )
+    run_analysis.add_argument("manifest", type=Path, help="JSON hit-run manifest")
+    _add_output_argument(run_analysis)
 
     return parser
 
@@ -468,6 +476,10 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.command == "compare-geometries":
             _write_json(run_ray_comparison_manifest(args.manifest), args.output)
+            return 0
+
+        if args.command == "analyze-runs":
+            _write_json(analyze_hit_run_manifest(args.manifest), args.output)
             return 0
 
     except (OSError, RuntimeError, ValueError, KeyError, json.JSONDecodeError) as exc:
