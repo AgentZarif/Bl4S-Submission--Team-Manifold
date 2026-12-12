@@ -153,3 +153,22 @@ The proposal can reach an internally reviewable draft before facility replies, b
 **GyroidMCS:** installable, documented, tested, reproducible 0.1.x release candidate with explicit scientific boundaries.
 
 **Integrated project:** every number in the proposal can be reproduced or traced to a committed artifact, and no software milestone is misrepresented as a physics result.
+
+
+## Official BL4S 2027 submission requirements checked on 12 December 2026
+
+The current official requirements have now been checked and recorded in `docs/BL4S_2027_OFFICIAL_SUBMISSION_CHECKLIST.md`:
+
+- written experiment proposal up to 1,000 words; the submission form accepts at most 1,100 words;
+- PDF upload and an approximately 50-word form summary;
+- optional outreach proposal up to 200 words and optional one-minute video;
+- deadline 12 March 2027 at 23:59 CET;
+- at least five team members to be invited as a winning team, with up to nine students and one or two adult supervisors;
+- BL4S 2027 uses CERN CLEAR, DESY and ELSA; the organizers assign the facility that best matches the proposal, so the proposal must not assume a particular site or unconfirmed equipment;
+- students under 16 on submission day may participate anonymously or with parental consent for data processing; only students aged 16 or older at the September 2027 visit can travel.
+
+The concise proposal draft and its form summary are:
+- `docs/BL4S_2027_1000_WORD_PROPOSAL.md` (961 whitespace-separated words including headings/references at drafting time);
+- `docs/BL4S_2027_FORM_SUMMARY_50_WORDS.md`.
+
+The longer `docs/BL4S_2027_SUBMISSION_DRAFT.md` remains the technical master draft, not the upload-ready proposal. The concise draft still requires collective student review, facility-document review and final PDF formatting.
