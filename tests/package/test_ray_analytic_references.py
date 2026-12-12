@@ -1,0 +1,76 @@
+from __future__ import annotations
+
+import math
+
+import pytest
+
+from gyroidmcs.geometry.rays import STLRayTracer
+
+
+def write_cylinder(path, *, radius=1.0, height=20.0, resolution=256):
+    vtk = pytest.importorskip("vtk")
+    cylinder = vtk.vtkCylinderSource()
+    cylinder.SetCenter(0.0, 0.0, 0.0)
+    cylinder.SetRadius(radius)
+    cylinder.SetHeight(height)
+    cylinder.SetResolution(resolution)
+    cylinder.CappingOn()
+    cylinder.Update()
+
+    triangles = vtk.vtkTriangleFilter()
+    triangles.SetInputConnection(cylinder.GetOutputPort())
+    triangles.Update()
+
+    writer = vtk.vtkSTLWriter()
+    writer.SetFileName(str(path))
+    writer.SetFileTypeToBinary()
+    writer.SetInputConnection(triangles.GetOutputPort())
+    assert writer.Write() == 1
+
+
+def test_cylinder_chord_matches_exact_perpendicular_reference(tmp_path):
+    pytest.importorskip("vtk")
+    stl = tmp_path / "analytic-cylinder.stl"
+    write_cylinder(stl)
+    tracer = STLRayTracer.from_stl(stl, centre_mm=(0.0, 0.0, 0.0))
+
+    impact_parameter_mm = 0.2
+    expected = 2.0 * math.sqrt(1.0 - impact_parameter_mm**2)
+    path = tracer.trace_segment(
+        (-3.0, 0.0, impact_parameter_mm),
+        (3.0, 0.0, impact_parameter_mm),
+        locator_tolerance_mm=1e-9,
+        dedup_tolerance_mm=1e-6,
+    )
+
+    assert path.chord_count == 1
+    assert path.total_path_mm == pytest.approx(expected, abs=2.0e-3)
+
+
+def test_cylinder_chord_matches_exact_oblique_reference(tmp_path):
+    pytest.importorskip("vtk")
+    stl = tmp_path / "analytic-cylinder-oblique.stl"
+    write_cylinder(stl)
+    tracer = STLRayTracer.from_stl(stl, centre_mm=(0.0, 0.0, 0.0))
+
+    # Cylinder axis is y. The ray's radial component is 0.8, so the
+    # analytic chord is the transverse circular chord divided by 0.8.
+    impact_parameter_mm = 0.2
+    radial_fraction = 0.8
+    expected = 2.0 * math.sqrt(1.0 - impact_parameter_mm**2) / radial_fraction
+    direction = (0.8, 0.6, 0.0)
+    extent = 5.0
+    start = tuple(-extent * value for value in direction)
+    end = tuple(extent * value for value in direction)
+    start = (start[0], start[1], impact_parameter_mm)
+    end = (end[0], end[1], impact_parameter_mm)
+
+    path = tracer.trace_segment(
+        start,
+        end,
+        locator_tolerance_mm=1e-9,
+        dedup_tolerance_mm=1e-6,
+    )
+
+    assert path.chord_count == 1
+    assert path.total_path_mm == pytest.approx(expected, abs=2.0e-3)
