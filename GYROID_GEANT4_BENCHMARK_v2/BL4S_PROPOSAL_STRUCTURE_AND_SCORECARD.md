@@ -1,5 +1,8 @@
 # BL4S 2027 proposal structure and scorecard
 
+> **Superseded planning outline:** the status and open-item text below predates the completed Stage-B validation and corrected fixed-total-exposure view analysis. Use `docs/BL4S_2027_SUBMISSION_DRAFT.md` and `docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md` as the current working documents. Stage-B failed (10/12 overall; sheet-4 recall 1/3), and the earlier unbudgeted 38.6% two-view figure is withdrawn. Do not rely on any statement below that says Stage-B is pending or proposes running it.
+
+
 **Status:** planning outline, not a submission-ready proposal. Stage-A and the first ELSA-style Gaussian-beam simulation pilot are complete; independent Stage-B validation and all physical/facility confirmations remain open. The student team must write and understand the submitted text.
 
 ## Working title
