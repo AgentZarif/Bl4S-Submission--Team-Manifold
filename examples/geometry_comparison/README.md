@@ -19,4 +19,5 @@ energy loss, a physical material or a BL4S beamline. It must not be presented
 as a detector or material-identification result.
 
 The generator prints the SHA-256 of each binary STL. The analysis report also
-records per-geometry hashes and the comparison manifest hash.
+records per-geometry hashes and the comparison manifest hash. The manifest is
+validated by `schemas/gyroidmcs-ray-comparison-manifest-1.0.schema.json`.
