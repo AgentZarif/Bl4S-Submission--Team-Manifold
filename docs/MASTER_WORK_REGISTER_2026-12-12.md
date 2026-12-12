@@ -1,6 +1,6 @@
 # MASTER WORK REGISTER — BL4S 2027 + GyroidMCS
 
-**Last audited:** 12 December 2026 (updated after CI runs 48982948228 and 48983428900)  
+**Last audited:** 12 December 2026 (updated after CI run 48984519215)  
 **Branch:** `main`  
 **Purpose:** single authoritative inventory of remaining work. This file supersedes scattered "next steps" in older project notes.  
 **Working rule:** every item has an owner, dependency and a completion test. A task is not complete because a plan or code stub exists.
@@ -176,19 +176,22 @@
 - [x] **F15 — Paired multi-geometry ray-convergence comparison API.**
 - [x] **F16 — API documentation for ray-count convergence and paired geometry comparison.**
 - [x] **F17 — CI across Python 3.10, 3.11 and 3.12; optional VTK tests and actual benchmark STL probes.**
-- [x] **F18 — Build source/wheel distributions and smoke-install wheel in a clean virtual environment.** Latest verified package workflow: [48954972383](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48954972383).
+- [x] **F18 — Build source/wheel distributions and smoke-install wheel in a clean virtual environment.** Latest verified package workflow: [48984519215](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48984519215).
 
 ### F2. Next library implementation and hardening
 
-- [x] **F19 — Implement ray-intersection tolerance sensitivity API.** `run_ray_tolerance_sensitivity` evaluates identical seeded rays across locator/deduplication tolerance pairs. It reports odd-intersection and valid-ray fractions, path/chord summaries and paired seed uncertainty. All-failed conditions are retained with undefined path statistics represented as `null`. Synthetic cube/thin-box tests pass in VTK CI (32 optional-VTK tests passed in run 48983428900).
+- [x] **F19 — Implement ray-intersection tolerance sensitivity API.** `run_ray_tolerance_sensitivity` evaluates identical seeded rays across locator/deduplication tolerance pairs. It reports odd-intersection and valid-ray fractions, path/chord summaries and paired seed uncertainty. All-failed conditions are retained with undefined path statistics represented as `null`. The current CI run 48984519215 passes the VTK suite (32 tests).
 - [x] **F20 — Implement paired multi-geometry batch report/export.** Added `run_ray_comparison_manifest` and the `gyroidmcs compare-geometries` command: relative STL paths, per-geometry transforms/hashes, shared beam draws, nested ray-count curves, paired geometry comparisons and JSON report export. Synthetic VTK integration test passes.
 - [x] **F21 — Harden comparison input schemas.** Paired-comparison validation checks required keys, 64-character SHA-256 format, seed/count integer types and order, finite metric values, metric completeness, schedule monotonicity, and nested beam-configuration compatibility. Malformed records fail with actionable `ValueError` messages.
 - [x] **F22 — Add metadata/data manifests for multi-run detector input.** Added `gyroidmcs-hit-run-manifest-1.0` with explicit run IDs, sample IDs, seed groups, target/empty roles, one-to-one empty-reference IDs, evidence layer, acquisition-configuration hashes and raw-file SHA-256. Pair compatibility and unique-file requirements are validated before reconstruction.
 - [x] **F23 — Add batch hit ingestion and run-level aggregation.** Added `analyze_hit_run_manifest` and the `gyroidmcs analyze-runs` command. Every target/empty pair is reconstructed separately; per-seed covariance differences are kept distinct and aggregated with equal seed weight and whole-seed bootstrap intervals. Truth/CAD columns remain excluded from reconstruction.
-- [ ] **F24 — Add detector nuisance/registration tools only after explicit mathematical spec.** Alignment shifts, hit resolution, efficiency, nonuniform acceptance; do not hide corrections in black-box preprocessing.
-- [ ] **F25 — Add explicit missing-plane, duplicate-hit, outlier and low-occupancy synthetic tests.**
-- [ ] **F26 — Add end-to-end synthetic example.** Use generated synthetic cube/STL and synthetic hit data; avoid shipping benchmark data unless redistribution rights are clear.
-- [ ] **F27 — Add a machine-readable output schema and compatibility/version policy.**
+- [x] **F24 — Freeze the detector nuisance/registration mathematical specification.** `docs/DETECTOR_NUISANCE_MODEL_SPEC.md` defines the transverse alignment transform, per-plane resolution covariance, efficiency/missing-hit model, outlier policy, occupancy handling, correlated nuisance propagation and closure tests. No correction is implemented without calibration inputs.
+- [ ] **F24b — Implement calibrated nuisance corrections only when inputs exist.** Require independently measured per-plane alignment, resolution, efficiency/acceptance maps and calibration covariance; never insert guessed defaults.
+- [x] **F25 — Add explicit missing-plane, duplicate-hit, outlier and low-occupancy synthetic tests.** Incomplete middle-plane events are audited/skipped; duplicate event/plane rows and malformed hits are rejected or explicitly handled; low-occupancy map cells remain invalid; an injected end-plane outlier is shown to bias ordinary least-squares fits and is not silently removed. Latest package tests include these cases.
+- [x] **F26 — Add end-to-end synthetic detector hit-run example.** `examples/detector_runs/` contains a deterministic standard-library generator, four toy six-plane CSVs, a matched-run manifest and data card. CI regenerates the CSVs byte-for-byte and executes `analyze-runs`; evidence is labelled `synthetic`, not simulation.
+- [ ] **F26b — Add a standalone synthetic STL geometry example.** The VTK tests build analytic cubes in temporary directories, but a checked-in generator/data card for `compare-geometries` remains to be added.
+- [x] **F27 — Add input manifest schemas and compatibility/version policy.** Draft 2020-12 JSON Schemas cover hit-run and multi-geometry manifests; CI validates both schemas and repository examples. `docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md` defines additive versus breaking changes, units, null semantics and migrations.
+- [ ] **F27b — Formalize JSON Schemas for output report payloads.** Cover detector batch, paired geometry comparison, ray-convergence and tolerance-sensitivity reports with versioned fixtures and compatibility tests.
 - [ ] **F28 — Add complete CLI help/examples and provenance fields for every command.**
 - [x] **F29 — Run static lint and style checks.** CI now runs Ruff with an explicit correctness-focused baseline (`E4`, `E7`, `E9`, `F`) and passes. Broader stylistic rule families remain a separate gradual-cleanup task rather than an unreviewed all-at-once gate.
 - [ ] **F30 — Review public API for units, naming, optional-dependency boundaries and error messages.**
@@ -203,7 +206,7 @@
 
 - [ ] **F37 — Complete source/wheel/sdist audit.** Inspect built archive contents, metadata, license and package data.
 - [ ] **F38 — Audit license/provenance for every example asset.** MIT package license does not relicense supplied STL meshes, Geant4 outputs, BL4S documents or papers.
-- [ ] **F39 — Create a synthetic example dataset card.** Define schema, units, generator, hashes, license and evidence layer.
+- [x] **F39 — Create a synthetic example dataset card.** `examples/detector_runs/README.md` documents the standard-library generator, six-plane geometry/units, schema, deterministic regeneration, MIT license and `synthetic` evidence label; analysis output records SHA-256 hashes.
 - [ ] **F40 — Write release notes and known limitations.**
 - [ ] **F41 — Create a reproducible install/test guide and troubleshooting section.**
 - [ ] **F42 — External clean-machine reproduction.** A second person should install from a clean environment and run the synthetic tutorial.
@@ -215,7 +218,7 @@
 
 - [ ] **G01 — Make every BL4S proposal evidence statement traceable to GyroidMCS or benchmark scripts/reports.**
 - [ ] **G02 — Create a one-command reproduction bundle for the safe, license-cleared synthetic pipeline.**
-- [ ] **G03 — Ensure package output distinguishes CAD geometry from simulated/physical detector data.**
+- [x] **G03 — Ensure package output distinguishes CAD, synthetic, simulated and measured detector data.** Geometry and detector batch reports carry explicit evidence-layer fields; synthetic toy inputs are not labelled as Geant4 or measurement data.
 - [ ] **G04 — Compare CAD descriptors with detector-only hit observables using run-level uncertainty and no truth leakage.**
 - [ ] **G05 — Do not present CAD-only separation as detector accuracy or physical MCS performance.**
 - [ ] **G06 — Review whether the library itself is a credible standalone open-source contribution independent of the BL4S classifier outcome.**
@@ -260,10 +263,10 @@
 
 ## I. Immediate execution queue
 
-1. Add explicit detector nuisance/registration models only after their mathematical specification is frozen.
-2. Extend synthetic tests for outliers, missing-plane patterns and nonuniform acceptance; preserve run identity in every result.
-3. Add a standalone synthetic example dataset and machine-readable output-schema/compatibility policy.
-4. Complete Windows clean-install testing, dependency-minimum review, package-asset license audit and external reproduction.
+1. Add a checked-in synthetic STL generator/data card and complete the geometry-comparison tutorial.
+2. Formalize JSON Schemas for output reports, not just input manifests, and add compatibility fixtures.
+3. Review public API units, optional-dependency boundaries, numerical assumptions and error behavior.
+4. Add memory/performance checks for large STL/beam arrays and test Windows clean installs.
 5. Request the missing DESY technical guide and written facility answers on ELSA rate/readout, beam profile, mounting and sample safety.
 6. Keep the BL4S proposal student-authored; provide technical fact-checking and critique only, not proposal prose.
 
