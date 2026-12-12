@@ -316,3 +316,26 @@ Each replicate generates and traces one beam at the maximum requested size. Smal
 For paired comparisons across multiple geometries, call the function for each geometry using the same beam configuration, ray-count schedule, replicate count and base seed. This reuses common beam phase-space draws across geometries.
 
 The intervals quantify between-seed Monte Carlo variability only. They do not include mesh discretization, material, beam-model, detector-response or Geant4 uncertainty. This is straight-ray CAD analysis, not MCS transport. No universal convergence threshold is imposed: select and justify a tolerance for the observable and scientific purpose.
+
+
+## Paired comparison across geometries
+
+When you run `run_ray_count_convergence` separately for several STL files with identical beam settings, ray-count schedules, replicate counts and base seeds, compare them with paired seed-level differences:
+
+```python
+from gyroidmcs import compare_ray_count_convergence
+
+comparison = compare_ray_count_convergence(
+    {
+        "network_4mm": network4_convergence,
+        "sheet_4mm": sheet4_convergence,
+        "network_8mm": network8_convergence,
+        "sheet_8mm": sheet8_convergence,
+    },
+    confidence_level=0.95,
+)
+```
+
+For every geometry pair, ray count and metric, the output reports the mean paired difference, between-seed standard deviation, standard error and Student-t interval. The sign convention is geometry A minus geometry B.
+
+The function checks that the input reports share their ray-count schedule, replicate seeds, beam configuration, acceptance setting and ray tolerances. It cannot prove that the original calls used identical beam phase-space draws; the researcher must ensure common random numbers were actually used. Intervals describe between-seed variability of paired CAD differences, not detector performance or physical-model uncertainty.
