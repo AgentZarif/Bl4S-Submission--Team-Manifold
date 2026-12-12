@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-ray-comparison-batch-1.0.schema.json",
+  "title": "GyroidMCS multi-geometry ray comparison batch report 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "evidence_layer",
+    "manifest_path",
+    "manifest_sha256",
+    "beam_configuration",
+    "ray_count_schedule",
+    "n_replicates",
+    "replicate_seeds",
+    "accepted_only",
+    "locator_tolerance_mm",
+    "dedup_tolerance_mm",
+    "geometries",
+    "geometry_results",
+    "paired_comparison",
+    "interpretation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-ray-comparison-batch-1.0"
+    },
+    "evidence_layer": {
+      "const": "cad"
+    },
+    "manifest_path": {
+      "type": "string"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "beam_configuration": {
+      "type": "object"
+    },
+    "ray_count_schedule": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "n_replicates": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "replicate_seeds": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "accepted_only": {
+      "type": "boolean"
+    },
+    "locator_tolerance_mm": {
+      "type": "number",
+      "minimum": 0
+    },
+    "dedup_tolerance_mm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "geometries": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "stl",
+          "geometry_sha256",
+          "centre_mm",
+          "translation_mm",
+          "rotation"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "stl": {
+            "type": "string"
+          },
+          "geometry_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "centre_mm": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "translation_mm": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "rotation": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "geometry_results": {
+      "type": "object",
+      "minProperties": 2,
+      "additionalProperties": {
+        "$ref": "#/$defs/ray_convergence_result"
+      }
+    },
+    "paired_comparison": {
+      "$ref": "#/$defs/paired_comparison"
+    },
+    "interpretation_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "ray_convergence_result": {
+      "type": "object",
+      "required": [
+        "schema",
+        "geometry_sha256",
+        "ray_counts_nested",
+        "same_max_size_beam_prefixes_within_replicate",
+        "base_beam_configuration",
+        "ray_count_schedule",
+        "replicate_seeds",
+        "n_replicates",
+        "accepted_only",
+        "convergence_curve"
+      ],
+      "properties": {
+        "schema": {
+          "const": "gyroidmcs-ray-count-convergence-1.0"
+        },
+        "geometry_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ray_counts_nested": {
+          "const": true
+        },
+        "same_max_size_beam_prefixes_within_replicate": {
+          "const": true
+        },
+        "base_beam_configuration": {
+          "type": "object"
+        },
+        "ray_count_schedule": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "replicate_seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "n_replicates": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "accepted_only": {
+          "type": "boolean"
+        },
+        "convergence_curve": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "paired_comparison": {
+      "type": "object",
+      "required": [
+        "schema",
+        "geometry_names",
+        "ray_count_schedule",
+        "replicate_seeds",
+        "n_replicates",
+        "confidence_level",
+        "pairing",
+        "uncertainty_scope",
+        "interpretation_limits",
+        "geometry_pairs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "gyroidmcs-paired-ray-convergence-comparison-1.0"
+        },
+        "geometry_names": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string"
+          }
+        },
+        "ray_count_schedule": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "replicate_seeds": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "n_replicates": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "confidence_level": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "pairing": {
+          "type": "string"
+        },
+        "uncertainty_scope": {
+          "type": "string"
+        },
+        "interpretation_limits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "geometry_pairs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}
