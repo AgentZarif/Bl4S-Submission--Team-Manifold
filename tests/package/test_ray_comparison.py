@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import copy
 
 import numpy as np
@@ -32,9 +34,10 @@ def _result(name_hash, offset=0.0):
     return {
         "schema": "gyroidmcs-ray-count-convergence-1.0",
         "geometry_sha256": name_hash,
-        "base_beam_configuration": {"profile": "uniform_disk", "n_rays": 20, "seed": 100},
+        "base_beam_configuration": {"profile": "uniform_disk", "nested": {"n_rays": 20}, "seed": 100},
         "ray_count_schedule": schedule,
         "replicate_seeds": seeds,
+        "n_replicates": 3,
         "accepted_only": True,
         "locator_tolerance_mm": 1e-9,
         "dedup_tolerance_mm": 1e-6,
@@ -81,5 +84,42 @@ def test_paired_comparison_rejects_non_finite_metrics():
     a = _result("a" * 64)
     b = _result("b" * 64)
     b["convergence_curve"][0]["replicate_estimates"][0]["mean_chord_count"] = np.nan
-    with pytest.raises(ValueError, match="non-finite"):
+    with pytest.raises(ValueError, match="finite number"):
+        compare_ray_count_convergence({"a": a, "b": b})
+
+
+@pytest.mark.parametrize(
+    "mutate, message",
+    [
+        (lambda row: row.pop("geometry_sha256"), "missing required keys"),
+        (lambda row: row.__setitem__("geometry_sha256", "not-a-hash"), "64-character"),
+        (lambda row: row.__setitem__("replicate_seeds", [100, 100]), "duplicates"),
+        (lambda row: row.__setitem__("ray_count_schedule", [20, 10]), "strictly increasing"),
+        (lambda row: row["convergence_curve"][0]["replicate_estimates"][0].pop("mean_chord_count"), "missing metric"),
+        (lambda row: row["convergence_curve"][0]["replicate_estimates"].reverse(), "seed order mismatch"),
+        (lambda row: row.__setitem__("accepted_only", 1), "accepted_only must be boolean"),
+        (lambda row: row.__setitem__("base_beam_configuration", {"n_rays": float("nan")}), "non-finite"),
+    ],
+)
+def test_paired_comparison_rejects_malformed_records(mutate, message):
+    a = _result("a" * 64)
+    b = _result("b" * 64)
+    mutate(b)
+    with pytest.raises(ValueError, match=message):
+        compare_ray_count_convergence({"a": a, "b": b})
+
+
+def test_paired_comparison_rejects_curve_schedule_mismatch():
+    a = _result("a" * 64)
+    b = _result("b" * 64)
+    b["convergence_curve"][1]["requested_rays_per_replicate"] = 21
+    with pytest.raises(ValueError, match="ray_count_schedule order"):
+        compare_ray_count_convergence({"a": a, "b": b})
+
+
+def test_paired_comparison_rejects_nested_beam_configuration_mismatch():
+    a = _result("a" * 64)
+    b = _result("b" * 64)
+    b["base_beam_configuration"]["nested"]["n_rays"] = 21
+    with pytest.raises(ValueError, match="beam configuration"):
         compare_ray_count_convergence({"a": a, "b": b})
