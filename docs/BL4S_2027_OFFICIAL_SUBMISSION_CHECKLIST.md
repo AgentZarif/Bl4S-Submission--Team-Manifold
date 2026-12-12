@@ -45,3 +45,45 @@ BL4S 2027 uses CERN CLEAR, DESY and ELSA. Teams do not select the final laborato
 - [ ] Prepare a PDF and check the word count.
 - [ ] Enter the approximately 50-word summary in the form.
 - [ ] Back up the final PDF and submission confirmation.
+
+
+## Explicit AI-use rule (critical)
+
+The official 2027 Experiment Feasibility page now states:
+
+- AI tools may be used as a sounding board for feasibility questions.
+- AI must **not** write or generate the proposal.
+- Students must verify AI answers against the published technical documents.
+- The proposal must reflect the students' own understanding, original ideas and scientific reasoning.
+
+Therefore, the previous AI-generated proposal prose and form summary in this repository have been withdrawn and replaced with warnings. **Do not submit those old texts or copy their wording.** Students must write the experiment proposal and summary themselves. AI support is limited to factual checking, feasibility Q&A, calculation checks and critique of student-authored material without rewriting it.
+
+Official source: https://beamlineforschools.cern/experiment-feasibility/
+
+## Team form details to check
+
+- The form asks for a coach contact and a student fallback contact who is at least 16 years old.
+- The form separately records students aged 16+ and students under 16, including whether each under-16 participant is anonymous or has parental consent.
+- All student-count and gender-count fields must sum correctly.
+- The team name appears on certificates exactly as entered; confirm spelling before saving.
+- Keep a saved copy of the final PDF and form confirmation.
+
+## 2027 facility feasibility snapshot
+
+This is a technical comparison, not a facility assignment. BL4S selects the host facility that best matches the proposal.
+
+| Facility | Published guide snapshot | Implication for current MCS design |
+|---|---|---|
+| ELSA | 0.8–3.2 GeV electron beam; six Mimosa26 ANEMONE planes; few-µm tracking; 2 × 1 cm² active area; 115 µs rolling shutter; guidance to avoid very high rates and limit beam rate to 100 kHz | Closest fit to the existing 3.2 GeV, six-plane simulation. The 115 µs shutter, coincidence/track rate, beam phase space, footprint and material approval are unresolved. |
+| CLEAR (CERN) | 60–220 MeV/c electron beam; 0.8–10 Hz repetition; listed detectors include scintillators, lead-glass calorimeters, YAG screens/cameras and TimePix3; DAQ up to 2,000 events/s | The existing 3.2 GeV/ANEMONE simulation cannot be transferred unchanged. A lower-energy, different-detector experiment would need separate physics and simulation validation. |
+| DESY | The current feasibility webpage lists a DESY guide, but the link returned a work-in-progress image during this audit | Do not make DESY-specific feasibility claims until a readable current technical guide is obtained from BL4S/DESY. |
+
+Primary sources:
+- ELSA feasibility guide: https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf
+- CLEAR feasibility guide: https://beamlineforschools.cern/wp-content/uploads/2026/12/Feasibility_Prompt_CLEAR-CERN.pdf
+- Facility guide landing page: https://beamlineforschools.cern/experiment-feasibility/
+- Useful documents: https://beamlineforschools.cern/useful-documents/
+
+## Facility-specific questions still outstanding
+
+Ask BL4S/ELSA (and DESY if its current guide becomes available) to confirm usable six-plane tracks per second, rolling-shutter/trigger matching, sample footprint/holder clearance, exact tracker plane geometry and material, beam profile/divergence at the sample, sample alignment procedure, polymer safety approval, and realistic beam-time allocation. The listed 100 kHz is not an assurance that 100 kHz of unique usable six-plane tracks can be reconstructed.
