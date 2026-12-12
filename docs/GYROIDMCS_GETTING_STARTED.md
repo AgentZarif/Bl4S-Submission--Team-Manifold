@@ -518,8 +518,8 @@ A minimal manifest has this structure:
     }
 
 All hit-file paths are resolved relative to the manifest. The evidence layer
-must be declared as `simulation` or `measurement`; it is recorded, not
-inferred. Every run needs a unique ID, file and raw-file hash. Every target
+must be declared as `synthetic`, `simulation` or `measurement`; it is recorded,
+not inferred. Every run needs a unique ID, file and raw-file hash. Every target
 must have its own empty reference, and each sample needs at least two
 independent seed groups before aggregation.
 
@@ -540,3 +540,18 @@ those settings. Likewise, declaring `measurement` does not independently
 establish that a file contains physical measurements. Preserve run logs,
 calibration records and facility metadata alongside the CSV files.
 
+
+## Manifest JSON Schemas and compatibility
+
+The versioned input-manifest schemas are available at:
+
+- `schemas/gyroidmcs-ray-comparison-manifest-1.0.schema.json`
+- `schemas/gyroidmcs-hit-run-manifest-1.0.schema.json`
+
+The Python development extra installs `jsonschema` so the repository tests
+validate the schema documents and checked-in examples. The runtime CLI also
+performs additional cross-record checks (unique IDs and hashes, strictly
+increasing ray schedules, one-to-one target/empty pairing and matching seed
+groups) that cannot be expressed by these schemas alone. Read
+[the output-schema versioning policy](./OUTPUT_SCHEMA_VERSIONING_POLICY.md)
+before consuming reports in downstream automation.
