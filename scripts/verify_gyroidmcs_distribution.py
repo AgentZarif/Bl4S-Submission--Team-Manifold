@@ -8,7 +8,7 @@ import re
 import sys
 import tarfile
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 
 SCHEMA_NAMES = (
@@ -40,7 +40,7 @@ def _require(condition: bool, message: str) -> None:
         raise DistributionAuditError(message)
 
 
-def verify_wheel(path: Path, expected_version: str) -> list[str]:
+def verify_wheel(path: Path, expected_version: str) -> None:
     with ZipFile(path) as archive:
         names = set(archive.namelist())
         missing = [
@@ -82,10 +82,9 @@ def verify_wheel(path: Path, expected_version: str) -> list[str]:
             "wheel is missing the gyroidmcs console-script entry point",
         )
         _require("MIT License" in license_text, "wheel license file does not identify MIT")
-    return [f"gyroidmcs/schemas/{name}" for name in SCHEMA_NAMES]
 
 
-def verify_sdist(path: Path) -> list[str]:
+def verify_sdist(path: Path) -> None:
     with tarfile.open(path, mode="r:gz") as archive:
         names = {member.name.replace("\\", "/") for member in archive.getmembers()}
         schemas = [
@@ -109,7 +108,6 @@ def verify_sdist(path: Path) -> list[str]:
             any(name.endswith("/src/gyroidmcs/README.md") for name in names),
             "sdist is missing the package README",
         )
-    return schemas
 
 
 def main() -> int:
@@ -121,9 +119,9 @@ def main() -> int:
     try:
         wheel = _one_archive(args.dist_dir, "*.whl")
         sdist = _one_archive(args.dist_dir, "*.tar.gz")
-        wheel_assets = verify_wheel(wheel, args.expected_version)
-        sdist_assets = verify_sdist(sdist)
-    except (OSError, DistributionAuditError) as exc:
+        verify_wheel(wheel, args.expected_version)
+        verify_sdist(sdist)
+    except (OSError, ValueError, BadZipFile, tarfile.TarError, DistributionAuditError) as exc:
         print(f"distribution audit failed: {exc}", file=sys.stderr)
         return 1
 
