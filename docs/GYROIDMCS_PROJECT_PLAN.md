@@ -311,7 +311,7 @@ The following items previously listed as future work are now implemented in the 
 - synthetic-cube integration coverage for the ray-count workflow;
 - paired multi-geometry ray-convergence comparison API with seed-matched differences, uncertainty intervals and input-compatibility checks.
 
-The latest verified package CI run for the detector batch implementation (run 48983428900) passed on Python 3.10, 3.11 and 3.12. The Python 3.12 package suite reported 128 passed and 10 skipped; the optional-VTK job reported 32 passed; benchmark-mesh reproduction passed.
+The latest verified package CI run (run 48984519215) passed on Python 3.10, 3.11 and 3.12. The Python 3.12 package suite reported 137 passed and 10 skipped; the optional-VTK job reported 32 passed; benchmark-mesh reproduction passed.
 
 **Completed since the earlier roadmap update:** ray-intersection tolerance sensitivity, paired multi-geometry manifest/CLI reports, strict paired-comparison schema validation, matched detector-run manifests and seed-level batch hit aggregation. Do not describe these as still missing.
 
@@ -364,3 +364,34 @@ passed, and benchmark-mesh reproduction passed.
 This is a run-ingestion and descriptive covariance workflow, not a classifier.
 It does not prove that declared acquisition metadata matches the physical
 hardware, and simulation evidence is not measurement evidence.
+
+
+## 15. Detector baseline, synthetic example and manifest schemas — 12 December 2026
+
+A dedicated nuisance-model specification now freezes the equations and
+implementation gates for plane alignment, hit resolution, efficiency,
+acceptance, outliers and correlated calibration uncertainty. It is a
+specification, not a correction pipeline: the current reconstruction remains
+ordinary least squares, requires six hits, and does not reject outliers.
+The reconstruction audit records `fit_method: ordinary_least_squares` and
+`outlier_rejection_applied: false`. Synthetic tests demonstrate that an
+injected end-plane outlier changes the fit and is retained.
+
+The repository includes a checked-in synthetic hit-run dataset in
+`examples/detector_runs/`. Its standard-library generator reproduces four
+CSV files byte-for-byte, and the manifest executes through the same
+`analyze-runs` CLI used for external data. It declares its evidence as
+`synthetic`; it is not Geant4 output or a physical measurement. The package
+now treats `synthetic` as an evidence layer distinct from `simulation` and
+`measurement`.
+
+Draft 2020-12 JSON Schemas now describe both input-manifest formats. CI checks
+the schemas themselves and validates the checked-in detector and geometry
+manifest examples. The output-schema policy documents breaking versus
+compatible changes, units, null semantics and migration rules. Full JSON
+Schemas for output report payloads remain open.
+
+Latest CI: [run 48984519215](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48984519215):
+137 package tests passed, 10 skipped on Python 3.12; 32 optional-VTK tests
+passed; benchmark mesh reproduction passed. Python 3.10 and 3.11 matrix jobs
+also passed.
