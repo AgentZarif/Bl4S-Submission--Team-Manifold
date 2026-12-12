@@ -196,7 +196,7 @@ def test_analyze_runs_cli_exports_manifest_report(tmp_path, capsys):
         (lambda value: value.__setitem__("evidence_layer", "cad"), "evidence_layer"),
         (lambda value: value["runs"][1]["acquisition_configuration"].__setitem__("beam_energy_GeV", 2.9), "mismatched acquisition configuration"),
         (lambda value: value["runs"][1].__setitem__("seed_group", "wrong"), "mismatched seed_group"),
-        (lambda value: (value["runs"][2].__setitem__("empty_reference_run_id", "empty-g1"), value["runs"][2].__setitem__("seed_group", "g1")), "exactly one target"),
+        (lambda value: (value["runs"][2].__setitem__("empty_reference_run_id", "empty-g1"), value["runs"][2].__setitem__("seed_group", "g1"), value["runs"][2].__setitem__("sample_id", "second-sample")), "exactly one target"),
         (lambda value: value["runs"][2].__setitem__("sample_id", "second-sample"), "at least two independent seed groups"),
         (lambda value: value.__setitem__("analysis_configuration", {"nx": 0}), "analysis_configuration.nx"),
     ],
