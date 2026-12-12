@@ -1,5 +1,14 @@
 # Bl4S-Submission--Team-Manifold
 
+## Current BL4S 2027 submission status — 12 December 2026
+
+The current working proposal is [docs/BL4S_2027_SUBMISSION_DRAFT.md](./docs/BL4S_2027_SUBMISSION_DRAFT.md), supported by the [integrated completion plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md) and [claim-to-evidence ledger](./docs/BL4S_CLAIM_EVIDENCE_LEDGER.md).
+
+**Scientific status:** the Stage-B four-class validation gate failed (10/12 overall; sheet-4 recall 1/3). The sealed final-test groups remain untouched. The proposal therefore asks which pairwise distinctions are identifiable and with what uncertainty; it does not claim successful four-class classification. The earlier unbudgeted 38.6% two-view improvement has been withdrawn. The corrected equal-total-exposure CAD screen selects normal incidence only among the seven tested views.
+
+The physical experiment is not yet fully feasibility-confirmed: facility beam/telescope/rate details, sample mounting, exact polymer approval, and physical coupon mass/dimensions remain open. Read the proposal draft and evidence ledger before using any older pilot summary below.
+
+
 ## GyroidMCS — open-source research software
 
 This repository now hosts **GyroidMCS**, an early-stage scientific Python library for geometry-aware analysis and experimental design in particle multiple-scattering studies of architected materials.
