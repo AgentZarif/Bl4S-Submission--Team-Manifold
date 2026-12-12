@@ -103,7 +103,7 @@
 - [x] **D02 — Review current CLEAR feasibility guide.** It lists 60–220 MeV/c electron beam and a different detector set; the current 3.2 GeV/c six-plane ANEMONE setup cannot be transferred unchanged.
 - [x] **D03 — Check DESY feasibility guide link.** The current BL4S page's DESY-document link did not return a usable technical PDF in this audit; detailed DESY feasibility remains unverified.
 - [ ] **D04 — Re-read the current BL4S Beam & Detectors guide.** Obtain a readable current copy, including DESY parameters, before final facility-neutral claims.
-- [ ] **D05 — Compare all three facility options fairly.** Identify which facility can support a useful electron MCS measurement and what redesign is needed for each. Do not assume ELSA selection.
+- [x] **D05 — Compare current facility evidence.** Added ELSA/CLEAR/DESY status comparison. ELSA is closest to the existing 3.2 GeV/six-plane model; CLEAR requires a different design; DESY's linked technical guide was unavailable during this audit. Follow-up confirmation remains open.
 - [ ] **D06 — Ask BL4S technical contacts which facility matches this proposal.** Send concise, student-owned feasibility questions; record the response in the repository.
 
 ### D2. ELSA/beamline questions
@@ -180,7 +180,7 @@
 
 ### F2. Next library implementation and hardening
 
-- [ ] **F19 — Implement ray-intersection tolerance sensitivity API.** Sweep locator/deduplication tolerances on identical seeded rays; report odd-intersection/failure fractions, valid-ray fractions, path/chord statistic changes and paired uncertainty. Do not treat a smaller tolerance as automatically correct.
+- [x] **F19 — Implement ray-intersection tolerance sensitivity API.** Implemented `run_ray_tolerance_sensitivity` with same seeded rays across locator/deduplication tolerance pairs, odd-intersection/failure fractions, valid-ray fractions, path/chord summaries and paired seed uncertainty. Synthetic cube and thin-box regression tests added; CI verification is pending.
 - [ ] **F20 — Implement paired multi-geometry batch report/export.** Current pairwise comparison API exists; add documented serialization/CLI/manifest flow for a set of STL geometries.
 - [ ] **F21 — Harden comparison input schemas.** Validate missing keys, metric rows, replicate ordering, hash format, and configuration compatibility; ensure malformed reports fail with actionable errors.
 - [ ] **F22 — Add metadata/data manifests for multi-run detector input.** Explicit run ID, seed/group, sample ID, empty-reference association, evidence layer, configuration hash, and raw-file SHA-256.
@@ -260,13 +260,12 @@
 
 ## I. Immediate execution queue
 
-1. Update all AI-generated proposal scaffold files with a clear **NOT FOR SUBMISSION** warning.
-2. Complete this master register and link it from README.
-3. Implement and test the ray-intersection tolerance sensitivity API.
-4. Add Ruff to the package CI and fix the first reported issues.
-5. Expand the facility comparison from current official feasibility documents; request/obtain the DESY guide and BL4S technical feedback.
-6. Have the student team re-author its own 1,000-word proposal using the evidence/feasibility checklist; the assistant only fact-checks and critiques.
-7. Continue the library release-candidate audit after the new API and CI checks pass.
+1. Run CI on the new ray-intersection tolerance sensitivity API and fix any failures.
+2. Add Ruff to package CI, then fix the first lint/type-quality issues.
+3. Expand the package's multi-geometry run-manifest and batch hit-analysis APIs.
+4. Request/obtain the missing DESY guide and written BL4S/ELSA feasibility answers.
+5. Have the student team author its own proposal; assistant support is limited to fact-checking, calculation checks and critique.
+6. Continue the GyroidMCS release-candidate audit after the new API and CI checks pass.
 
 ## J. External blockers and non-authorized work
 
