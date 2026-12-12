@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-budgeted-view-selection-1.0.schema.json",
+  "title": "GyroidMCS fixed-budget view-selection report 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "software_version",
+    "provenance",
+    "objective",
+    "allocation_assumption",
+    "selection_seed_groups",
+    "heldout_seed_groups",
+    "candidate_view_count",
+    "selected_views",
+    "active_view_count",
+    "training_minimum_pairwise_distance",
+    "heldout_minimum_pairwise_distance",
+    "heldout_mean_pairwise_distance",
+    "heldout_bottleneck_pair",
+    "heldout_normal_only_minimum_pairwise_distance",
+    "heldout_gain_over_normal_only",
+    "heldout_per_pair",
+    "interpretation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-budgeted-view-selection-1.0"
+    },
+    "software_version": {
+      "type": "string"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema",
+        "analysis_name",
+        "software",
+        "inputs",
+        "configuration"
+      ],
+      "properties": {
+        "schema": {
+          "const": "gyroidmcs-cli-provenance-1.0"
+        },
+        "analysis_name": {
+          "type": "string"
+        },
+        "software": {
+          "type": "object",
+          "required": [
+            "name",
+            "version"
+          ],
+          "properties": {
+            "name": {
+              "const": "gyroidmcs"
+            },
+            "version": {
+              "type": "string"
+            }
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "required": [
+            "angle_scan"
+          ],
+          "properties": {
+            "angle_scan": {
+              "type": "object",
+              "required": [
+                "file_name",
+                "bytes",
+                "sha256"
+              ],
+              "properties": {
+                "file_name": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        },
+        "configuration": {
+          "type": "object",
+          "required": [
+            "candidate_view_count"
+          ],
+          "properties": {
+            "candidate_view_count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "objective": {
+      "type": "string"
+    },
+    "allocation_assumption": {
+      "type": "string"
+    },
+    "selection_seed_groups": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "heldout_seed_groups": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "candidate_view_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "selected_views": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "tilt_x_deg",
+          "tilt_y_deg",
+          "track_fraction",
+          "active"
+        ],
+        "properties": {
+          "tilt_x_deg": {
+            "type": "number"
+          },
+          "tilt_y_deg": {
+            "type": "number"
+          },
+          "track_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "active_view_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "training_minimum_pairwise_distance": {
+      "type": "number",
+      "minimum": 0
+    },
+    "heldout_minimum_pairwise_distance": {
+      "type": "number",
+      "minimum": 0
+    },
+    "heldout_mean_pairwise_distance": {
+      "type": "number",
+      "minimum": 0
+    },
+    "heldout_bottleneck_pair": {
+      "type": "string"
+    },
+    "heldout_normal_only_minimum_pairwise_distance": {
+      "type": "number",
+      "minimum": 0
+    },
+    "heldout_gain_over_normal_only": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "heldout_per_pair": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "normal_only_distance",
+          "selected_budgeted_distance",
+          "ratio"
+        ],
+        "properties": {
+          "normal_only_distance": {
+            "type": "number",
+            "minimum": 0
+          },
+          "selected_budgeted_distance": {
+            "type": "number",
+            "minimum": 0
+          },
+          "ratio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "interpretation_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
