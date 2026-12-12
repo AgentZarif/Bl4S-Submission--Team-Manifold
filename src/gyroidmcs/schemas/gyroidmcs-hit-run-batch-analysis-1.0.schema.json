@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-hit-run-batch-analysis-1.0.schema.json",
+  "title": "GyroidMCS matched detector hit-run batch analysis report 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "evidence_layer",
+    "manifest_path",
+    "manifest_sha256",
+    "analysis_configuration",
+    "run_count",
+    "target_run_count",
+    "empty_reference_run_count",
+    "run_pairs",
+    "sample_aggregates",
+    "provenance",
+    "interpretation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-hit-run-batch-analysis-1.0"
+    },
+    "evidence_layer": {
+      "enum": [
+        "synthetic",
+        "simulation",
+        "measurement"
+      ]
+    },
+    "manifest_path": {
+      "type": "string"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "analysis_configuration": {
+      "type": "object"
+    },
+    "run_count": {
+      "type": "integer",
+      "minimum": 4
+    },
+    "target_run_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "empty_reference_run_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "run_pairs": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "sample_id",
+          "seed_group",
+          "target_run_id",
+          "empty_reference_run_id",
+          "target_hits_csv",
+          "empty_hits_csv",
+          "target_hits_sha256",
+          "empty_hits_sha256",
+          "acquisition_configuration_sha256",
+          "target_track_count",
+          "empty_track_count",
+          "target_reconstruction_audit",
+          "empty_reconstruction_audit",
+          "difference"
+        ],
+        "properties": {
+          "sample_id": {
+            "type": "string"
+          },
+          "seed_group": {
+            "type": "string"
+          },
+          "target_run_id": {
+            "type": "string"
+          },
+          "empty_reference_run_id": {
+            "type": "string"
+          },
+          "target_hits_csv": {
+            "type": "string"
+          },
+          "empty_hits_csv": {
+            "type": "string"
+          },
+          "target_hits_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "empty_hits_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "acquisition_configuration_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "target_track_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "empty_track_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "target_reconstruction_audit": {
+            "type": "object"
+          },
+          "empty_reconstruction_audit": {
+            "type": "object"
+          },
+          "difference": {
+            "type": "object",
+            "required": [
+              "maps",
+              "valid_mask",
+              "target_counts",
+              "empty_counts",
+              "audit"
+            ],
+            "properties": {
+              "maps": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "valid_mask": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "target_counts": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "empty_counts": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "audit": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sample_aggregates": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "mean_maps",
+          "median_maps",
+          "ci_lower_maps",
+          "ci_upper_maps",
+          "seed_counts",
+          "seed_labels",
+          "confidence_level",
+          "bootstrap_replicates",
+          "bootstrap_seed",
+          "audit"
+        ],
+        "properties": {
+          "mean_maps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "median_maps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "ci_lower_maps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "ci_upper_maps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "seed_counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "seed_labels": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence_level": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1
+          },
+          "bootstrap_replicates": {
+            "type": "integer",
+            "minimum": 100
+          },
+          "bootstrap_seed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "audit": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "run_inputs",
+        "run_pairing",
+        "reconstruction_columns_used",
+        "truth_and_cad_columns_used"
+      ],
+      "properties": {
+        "run_inputs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "run_pairing": {
+          "type": "string"
+        },
+        "reconstruction_columns_used": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "truth_and_cad_columns_used": {
+          "const": false
+        }
+      }
+    },
+    "interpretation_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
