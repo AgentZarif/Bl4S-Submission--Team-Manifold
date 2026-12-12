@@ -242,3 +242,57 @@ def test_target_registration_changes_spatial_coordinates_not_angles(tmp_path):
     )
     np.testing.assert_allclose(batch.features[0, :2], [1.5, -0.75], atol=1.0e-9)
     np.testing.assert_allclose(batch.features[0, 2:], [0.1, 0.2, 0.4, -0.2], atol=1.0e-9)
+
+def test_incomplete_event_with_missing_middle_plane_is_explicitly_skipped(tmp_path):
+    rows = event_rows(
+        7,
+        x0=0.0,
+        y0=0.0,
+        tx_up=0.0,
+        ty_up=0.0,
+        dtx_mrad=0.2,
+        dty_mrad=-0.1,
+        dx_exit=0.0,
+        dy_exit=0.0,
+        missing_plane=2,
+    )
+    path = tmp_path / "missing-middle-plane.csv"
+    write_csv(path, rows)
+
+    batch = reconstruct_hit_only_csv(path)
+
+    assert batch.features.shape == (0, 6)
+    assert batch.audit["complete_six_plane_tracks"] == 0
+    assert batch.audit["incomplete_events_skipped"] == 1
+    assert batch.audit["tracks_retained_in_analysis_window"] == 0
+
+
+def test_single_hit_outlier_is_retained_and_not_silently_corrected(tmp_path):
+    rows = event_rows(
+        8,
+        x0=0.0,
+        y0=0.0,
+        tx_up=0.0,
+        ty_up=0.0,
+        dtx_mrad=0.0,
+        dty_mrad=0.0,
+        dx_exit=0.0,
+        dy_exit=0.0,
+    )
+    rows[1]["x_mm"] = f"{float(rows[1]['x_mm']) + 0.6:.12g}"
+    path = tmp_path / "one-hit-outlier.csv"
+    write_csv(path, rows)
+
+    batch = reconstruct_hit_only_csv(path)
+
+    upstream_z = np.asarray(PLANE_Z[:3], dtype=float)
+    upstream_x = np.asarray([float(rows[index]["x_mm"]) for index in range(3)])
+    expected_slope, expected_intercept = np.polyfit(upstream_z, upstream_x, 1)
+
+    assert batch.features.shape == (1, 6)
+    assert batch.audit["fit_method"] == "ordinary_least_squares"
+    assert batch.audit["outlier_rejection_applied"] is False
+    assert batch.audit["tracks_retained_in_analysis_window"] == 1
+    assert batch.features[0, 0] == pytest.approx(expected_intercept)
+    assert batch.features[0, 4] == pytest.approx(-expected_slope * 1000.0)
+    assert abs(batch.features[0, 4]) > 0.0
