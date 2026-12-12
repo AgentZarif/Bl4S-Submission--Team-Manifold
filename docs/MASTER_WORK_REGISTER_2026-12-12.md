@@ -1,6 +1,6 @@
 # MASTER WORK REGISTER — BL4S 2027 + GyroidMCS
 
-**Last audited:** 12 December 2026 (updated after fully green cross-platform CI run 48993191339; archive audit is in progress)  
+**Last audited:** 12 December 2026 (fully green cross-platform and distribution audit: CI run 48993389125)  
 **Branch:** `main`  
 **Purpose:** single authoritative inventory of remaining work. This file supersedes scattered "next steps" in older project notes.  
 **Working rule:** every item has an owner, dependency and a completion test. A task is not complete because a plan or code stub exists.
@@ -175,12 +175,12 @@
 - [x] **F14 — Nested multi-seed ray-count convergence API.**
 - [x] **F15 — Paired multi-geometry ray-convergence comparison API.**
 - [x] **F16 — API documentation for ray-count convergence and paired geometry comparison.**
-- [x] **F17 — CI across Python 3.10, 3.11 and 3.12, Windows, optional VTK and actual benchmark STL probes.** Latest fully green cross-platform workflow: [48993191339](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993191339).
-- [x] **F18 — Build source/wheel distributions and smoke-install wheel in clean Linux and Windows environments.** The wheel includes all seven JSON schemas, CLI entry point, project metadata and MIT license. Clean wheel checks and `pip check` pass in [run 48993191339](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993191339).
+- [x] **F17 — CI across Python 3.10, 3.11 and 3.12, Windows, optional VTK and actual benchmark STL probes.** Latest fully green cross-platform workflow: [48993389125](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993389125).
+- [x] **F18 — Build source/wheel distributions and smoke-install wheel in clean Linux and Windows environments.** The wheel includes all seven JSON schemas, CLI entry point, project metadata and MIT license. Clean wheel checks and `pip check` pass in [run 48993389125](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993389125).
 
 ### F2. Next library implementation and hardening
 
-- [x] **F19 — Implement ray-intersection tolerance sensitivity API.** `run_ray_tolerance_sensitivity` evaluates identical seeded rays across locator/deduplication tolerance pairs. It reports odd-intersection and valid-ray fractions, path/chord summaries and paired seed uncertainty. All-failed conditions are retained with undefined path statistics represented as `null`. VTK integration and analytic geometry example tests pass (33 tests in run 48993191339).
+- [x] **F19 — Implement ray-intersection tolerance sensitivity API.** `run_ray_tolerance_sensitivity` evaluates identical seeded rays across locator/deduplication tolerance pairs. It reports odd-intersection and valid-ray fractions, path/chord summaries and paired seed uncertainty. All-failed conditions are retained with undefined path statistics represented as `null`. VTK integration and analytic geometry example tests pass (33 tests in run 48993389125).
 - [x] **F20 — Implement paired multi-geometry batch report/export.** Added `run_ray_comparison_manifest` and the `gyroidmcs compare-geometries` command: relative STL paths, per-geometry transforms/hashes, shared beam draws, nested ray-count curves, paired geometry comparisons and JSON report export. Synthetic VTK integration test passes.
 - [x] **F21 — Harden comparison input schemas.** Paired-comparison validation checks required keys, 64-character SHA-256 format, seed/count integer types and order, finite metric values, metric completeness, schedule monotonicity, and nested beam-configuration compatibility. Malformed records fail with actionable `ValueError` messages.
 - [x] **F22 — Add metadata/data manifests for multi-run detector input.** Added `gyroidmcs-hit-run-manifest-1.0` with explicit run IDs, sample IDs, seed groups, target/empty roles, one-to-one empty-reference IDs, evidence layer, acquisition-configuration hashes and raw-file SHA-256. Pair compatibility and unique-file requirements are validated before reconstruction.
@@ -194,17 +194,17 @@
 - [x] **F27b — Formalize JSON Schemas for primary output report payloads.** Draft 2020-12 schemas cover detector batch, geometry batch, paired geometry comparison, nested ray-count convergence and tolerance sensitivity. CI validates the actual detector, geometry, paired, convergence and tolerance reports. Legacy CLI/provenance report schemas remain tracked separately.
 - [ ] **F28 — Add complete CLI help/examples and provenance fields for every command.**
 - [x] **F29 — Run static lint and style checks.** CI now runs Ruff with an explicit correctness-focused baseline (`E4`, `E7`, `E9`, `F`) and passes. Broader stylistic rule families remain a separate gradual-cleanup task rather than an unreviewed all-at-once gate.
-- [x] **F30 — Review and document the public API surface.** `docs/API_REFERENCE.md` documents root imports, CLI commands, units, optional VTK boundaries and evidence layers. A base-environment test checks root exports without VTK.**
+- [x] **F30 — Review and document the public API surface.** `docs/API_REFERENCE.md` documents root imports, CLI commands, units, optional VTK boundaries and evidence layers. A base-environment test checks root exports without VTK.
 - [ ] **F31 — Audit numerical assumptions.** Confidence intervals, independent replicate definitions, zero paths, untraced rays, odd intersections, near-duplicate crossings, and tolerance stability.
 - [x] **F32 — Audit reproducibility.** The manifest runner uses the same validated BeamConfig and seed schedule for every geometry; synthetic VTK tests verify the paired thin-versus-thick path difference remains exactly 2 mm at every nested ray count.
 - [ ] **F33 — Add memory/performance checks for large STL and beam arrays.** Keep core usable on low-resource machines; VTK remains optional.
-- [x] **F34 — Test on Windows as well as Ubuntu.** The Windows job runs the full base package suite, Ruff, CLI checks, wheel build, clean install, `pip check` and schema-resource verification. Synthetic CSV reproduction normalizes platform newline conventions. Verified in run [48993191339](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993191339).
+- [x] **F34 — Test on Windows as well as Ubuntu.** The Windows job runs the full base package suite, Ruff, CLI checks, wheel build, clean install, `pip check` and schema-resource verification. Synthetic CSV reproduction normalizes platform newline conventions. Verified in run [48993389125](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993389125).
 - [ ] **F35 — Check dependency minimum versions and clean base install.** Verify base import/CLI without VTK and optional VTK extra separately.
-- [x] **F36 — Review package README vs root README and remove duplicate/stale instructions.** The wheel README now describes current matched-run and multi-geometry workflows, packaged schemas, install options and scientific limits; duplicate root README links were removed.**
+- [x] **F36 — Review package README vs root README and remove duplicate/stale instructions.** The wheel README now describes current matched-run and multi-geometry workflows, packaged schemas, install options and scientific limits; duplicate root README links were removed.
 
 ### F3. Release and sustainability
 
-- [ ] **F37 — Complete source/wheel/sdist audit.** Inspect built archive contents, metadata, license and package data.
+- [x] **F37 — Complete source/wheel/sdist audit.** The standard-library verifier inspects both built archives. CI run [48993389125](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993389125) confirms seven schemas in both wheel and sdist, wheel project metadata and CLI entry point, MIT license in both archives, and sdist `pyproject.toml` plus package README.
 - [ ] **F38 — Audit license/provenance for every example asset.** MIT package license does not relicense supplied STL meshes, Geant4 outputs, BL4S documents or papers.
 - [x] **F39 — Create a synthetic example dataset card.** `examples/detector_runs/README.md` documents the standard-library generator, six-plane geometry/units, schema, deterministic regeneration, MIT license and `synthetic` evidence label; analysis output records SHA-256 hashes.
 - [ ] **F40 — Write release notes and known limitations.**
