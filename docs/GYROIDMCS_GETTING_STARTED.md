@@ -548,6 +548,19 @@ The versioned input-manifest schemas are available at:
 - `schemas/gyroidmcs-ray-comparison-manifest-1.0.schema.json`
 - `schemas/gyroidmcs-hit-run-manifest-1.0.schema.json`
 
+
+Output report schemas are also available for the primary batch workflows:
+
+- `schemas/gyroidmcs-hit-run-batch-analysis-1.0.schema.json`
+- `schemas/gyroidmcs-ray-comparison-batch-1.0.schema.json`
+- `schemas/gyroidmcs-paired-ray-convergence-comparison-1.0.schema.json`
+- `schemas/gyroidmcs-ray-count-convergence-1.0.schema.json`
+- `schemas/gyroidmcs-ray-tolerance-sensitivity-1.0.schema.json`
+
+CI validates real reports against the detector-batch, geometry-batch and
+tolerance-sensitivity output schemas. The versioning policy describes the
+remaining legacy report schemas still required before a stable release.
+
 The Python development extra installs `jsonschema` so the repository tests
 validate the schema documents and checked-in examples. The runtime CLI also
 performs additional cross-record checks (unique IDs and hashes, strictly
