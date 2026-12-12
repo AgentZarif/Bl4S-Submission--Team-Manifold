@@ -54,7 +54,7 @@ def _aggregate_replicates(values: list[float], confidence_level: float) -> dict:
         "mean_across_replicates": mean,
         "between_seed_standard_deviation": standard_deviation,
         "standard_error_of_mean": float(standard_error),
-        "confidence_level": confidence,
+        "confidence_level": float(confidence_level),
         "t_interval_lower": float(mean - half_width),
         "t_interval_upper": float(mean + half_width),
         "replicate_count": int(len(array)),
@@ -227,7 +227,7 @@ def run_ray_count_convergence(
         "accepted_only": bool(accepted_only),
         "locator_tolerance_mm": locator_tolerance,
         "dedup_tolerance_mm": dedup_tolerance,
-        "confidence_level": float(confidence_level),
+        "confidence_level": confidence,
         "metrics": list(_METRICS),
         "convergence_curve": per_count,
         "interpretation_limits": [
