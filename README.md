@@ -26,6 +26,8 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Output schema/versioning policy](./docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md)
 - [Synthetic detector-run example dataset](./examples/detector_runs/README.md)
 - [Synthetic STL comparison example](./examples/geometry_comparison/README.md)
+- [Master work register — BL4S proposal and GyroidMCS task inventory](./docs/MASTER_WORK_REGISTER_2026-12-12.md)
+- [Integrated BL4S 2027 execution plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md)
 - [Package changelog](./CHANGELOG.md)
 - [Scientific benchmark status](./GYROID_GEANT4_BENCHMARK_v2/BENCHMARK_STATUS.md)
 
