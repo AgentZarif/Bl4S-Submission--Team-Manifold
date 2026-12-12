@@ -421,12 +421,14 @@ The package README used as wheel metadata now documents the current APIs,
 install extras, CLI workflows, packaged schemas and scientific limits. The
 repository README was cleaned of duplicate work-plan links.
 
-Latest fully green cross-platform CI:
-[run 48993191339](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993191339).
+Latest fully green cross-platform and distribution CI:
+[run 48993389125](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993389125).
 Python 3.10 and 3.12 each reported 140 passed/11 skipped; Windows also
 reported 140 passed/11 skipped; optional VTK reported 33 passed; all four
-benchmark STL files passed their 24-probe ray checks. The archive-content
-audit for sdist and wheel is being added in the next CI run.
+benchmark STL files passed their 24-probe ray checks. The standard-library archive auditor passed in the same run: both the wheel
+and sdist contain all seven schemas; the wheel contains project metadata,
+CLI entry point and MIT license; the sdist contains its project metadata,
+package README and MIT license.
 
 
 ## 16. Cross-platform package, documentation and wheel schema resources — 12 December 2026
@@ -444,5 +446,4 @@ All seven Draft 2020-12 schema documents are packaged as
 installation, and tests byte-compare each package copy with its repository
 counterpart. A standard-library archive auditor checks the wheel and sdist for
 schema assets, distribution metadata, the console script and MIT license.
-Its first full CI run is pending; the sdist/wheel archive audit must not be
-marked complete until that run passes.
+The archive audit passed in CI run [48993389125](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48993389125), verifying both wheel and sdist contents and required metadata/license assets.
