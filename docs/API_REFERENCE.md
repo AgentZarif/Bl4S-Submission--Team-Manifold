@@ -44,6 +44,8 @@ in the base (no-VTK) package environment.
 The current command set includes:
 
 - `gyroidmcs --help`: command index and argument help.
+- `gyroidmcs audit-stl`: boundary-topology tolerance-sweep report.
+- `gyroidmcs select-budgeted-views`: fixed-total-exposure view allocation from training/held-out separation scans.
 - `gyroidmcs trace-beam`: trace a declared beam sample through one STL.
 - `gyroidmcs analyze-hits`: reconstruct a target and matched empty hit CSV.
 - `gyroidmcs compare-geometries`: run the manifest-backed multi-STL comparison.
@@ -94,7 +96,7 @@ correction algorithms.
 
 ## Versioning
 
-Input manifests and primary batch reports have versioned JSON Schemas. They
+Input manifests, all six CLI report types and primary paired/convergence reports have versioned JSON Schemas. They
 are shipped inside the wheel and can be loaded without relying on repository
 paths:
 
@@ -108,7 +110,8 @@ hit_run_schema = schema_dir.joinpath(
 ```
 
 The returned resource is a Traversable; use its `read_text(encoding="utf-8")`
-method to load JSON. See `docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md` for
-compatibility rules. The API is
+method to load JSON. All eleven schema files are shipped in the wheel. See
+`docs/CLI_REFERENCE.md` for command/report details and
+`docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md` for compatibility rules. The API is
 pre-alpha; do not assume an unversioned output or undocumented function is a
 stable public contract.
