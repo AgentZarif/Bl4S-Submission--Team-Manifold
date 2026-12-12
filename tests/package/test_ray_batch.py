@@ -114,6 +114,9 @@ def test_compare_geometries_cli_writes_json_report(tmp_path, capsys):
 
     report = json.loads(output_path.read_text(encoding="utf-8"))
     assert report["schema"] == "gyroidmcs-ray-comparison-batch-1.0"
+    assert report["software_version"]
+    assert report["provenance"]["software"]["name"] == "gyroidmcs"
+    assert report["provenance"]["inputs"]["manifest"]["sha256"] == report["manifest_sha256"]
     assert report["paired_comparison"]["n_replicates"] == 3
     assert "Wrote" in capsys.readouterr().out
 
