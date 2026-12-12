@@ -306,7 +306,8 @@ The following items previously listed as future work are now implemented in the 
 - global and spatial beam-path/chord statistics with explicit zero-path and untraced-ray handling;
 - the `gyroidmcs trace-beam` CLI, including spatial maps, occupancy and provenance;
 - nested multi-seed ray-count convergence through `run_ray_count_convergence`, with independent seed replicates, Student-t intervals, nested ray prefixes and common-random-number support across geometries;
-- synthetic-cube integration coverage for the ray-count workflow.
+- synthetic-cube integration coverage for the ray-count workflow;
+- paired multi-geometry ray-convergence comparison API with seed-matched differences, uncertainty intervals and input-compatibility checks.
 
 The package CI recorded for the latest implementation passed: 87 tests on each of Python 3.10, 3.11 and 3.12 (six skipped per version), 13 optional-VTK tests, and the benchmark-mesh reproduction job.
 
