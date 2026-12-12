@@ -24,7 +24,28 @@ The following Draft 2020-12 JSON Schemas describe the public manifest structures
 
 The runtime validators remain authoritative for relational constraints that ordinary JSON Schema does not conveniently express, including unique run IDs, unique raw-file hashes, monotonic ray-count schedules, one-to-one target/empty matching, seed-group compatibility, and per-sample replicate counts. A document passing JSON Schema validation is not automatically a scientifically valid experiment.
 
-## 3. Versioning rules
+## 3. Current output report schemas
+
+The following reports have versioned Draft 2020-12 JSON Schemas:
+
+- `gyroidmcs-hit-run-batch-analysis-1.0`
+- `gyroidmcs-ray-comparison-batch-1.0`
+- `gyroidmcs-paired-ray-convergence-comparison-1.0`
+- `gyroidmcs-ray-count-convergence-1.0`
+- `gyroidmcs-ray-tolerance-sensitivity-1.0`
+
+These cover the central run-preserving detector workflow and the nested
+ray-comparison/convergence workflows. CI validates the actual detector,
+geometry-batch and tolerance-sensitivity reports produced by synthetic test
+fixtures, and validates the standalone paired/convergence schema documents.
+Some nested diagnostic/audit objects intentionally permit additive fields;
+their core units, estimator semantics, hashes, pairing and report identifiers
+remain constrained.
+
+Other legacy CLI/provenance report payloads still need formal output schemas
+before a stable release.
+
+## 4. Versioning rules
 
 Schema identifiers use `<report-name>-<major>.<minor>`.
 
@@ -44,7 +65,7 @@ A numerical bug fix that changes existing output values must be documented in re
 
 Input manifests are validated against an explicit schema identifier. New validators must not silently reinterpret an older manifest version. Add a migration function or a clearly versioned new schema when semantics change.
 
-## 4. Compatibility and migration
+## 5. Compatibility and migration
 
 - Keep a small fixture for every released schema version.
 - Test that each fixture is accepted by the versioned reader and that output preserves its declared schema ID.
@@ -53,6 +74,6 @@ Input manifests are validated against an explicit schema identifier. New validat
 - When a field is deprecated, retain it for at least one minor cycle, emit a warning, and document the replacement before removal in a major version.
 - Keep unit-bearing field names explicit (for example, `mean_material_path_mm` and `mean_chord_count`).
 
-## 5. Current limitations
+## 6. Current limitations
 
-The 0.1.0 package is pre-alpha. Public field names and report semantics can still evolve before 0.1.x. The two schemas above cover input manifests; output schemas are currently specified through versioned report IDs and tests, and will be formalized before a release candidate. Do not tag a stable release or publish to PyPI until that work and external clean-environment reproduction are complete.
+The 0.1.0 package is pre-alpha. Public field names and report semantics can still evolve before 0.1.x. The schemas listed above cover the primary manifest and batch-analysis workflows; remaining legacy CLI and provenance outputs need schemas plus compatibility fixtures. Do not tag a stable release or publish to PyPI until that work and external clean-environment reproduction are complete.
