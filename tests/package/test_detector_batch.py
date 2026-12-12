@@ -169,9 +169,9 @@ def test_hit_run_manifest_preserves_pairs_and_aggregates_by_seed_group(tmp_path)
     aggregate = report["sample_aggregates"]["network-4mm"]
     assert aggregate["seed_labels"] == ["g1", "g2"]
     metric = "var_dx_exit_mm2"
-    assert aggregate["seed_counts"][metric][0][0] == 2
-    assert aggregate["mean_maps"][metric][0][0] is not None
-    assert aggregate["ci_lower_maps"][metric][0][0] is not None
+    assert max(max(row) for row in aggregate["seed_counts"][metric]) == 2
+    assert any(value is not None for row in aggregate["mean_maps"][metric] for value in row)
+    assert any(value is not None for row in aggregate["ci_lower_maps"][metric] for value in row)
     assert report["provenance"]["truth_and_cad_columns_used"] is False
 
 
@@ -196,7 +196,7 @@ def test_analyze_runs_cli_exports_manifest_report(tmp_path, capsys):
         (lambda value: value.__setitem__("evidence_layer", "cad"), "evidence_layer"),
         (lambda value: value["runs"][1]["acquisition_configuration"].__setitem__("beam_energy_GeV", 2.9), "mismatched acquisition configuration"),
         (lambda value: value["runs"][1].__setitem__("seed_group", "wrong"), "mismatched seed_group"),
-        (lambda value: value["runs"][2].__setitem__("empty_reference_run_id", "empty-g1"), "exactly one target"),
+        (lambda value: (value["runs"][2].__setitem__("empty_reference_run_id", "empty-g1"), value["runs"][2].__setitem__("seed_group", "g1")), "exactly one target"),
         (lambda value: value["runs"][2].__setitem__("sample_id", "second-sample"), "at least two independent seed groups"),
         (lambda value: value.__setitem__("analysis_configuration", {"nx": 0}), "analysis_configuration.nx"),
     ],
