@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-ray-tolerance-sensitivity-1.0.schema.json",
+  "title": "GyroidMCS ray-intersection tolerance sensitivity report 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "geometry_sha256",
+    "beam_configuration",
+    "replicate_seeds",
+    "n_replicates",
+    "tolerance_pairs",
+    "metrics",
+    "per_tolerance_summary",
+    "paired_comparisons_to_first_tolerance",
+    "replicate_records",
+    "interpretation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-ray-tolerance-sensitivity-1.0"
+    },
+    "geometry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "beam_configuration": {
+      "type": "object"
+    },
+    "replicate_seeds": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "n_replicates": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "tolerance_pairs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "per_tolerance_summary": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "paired_comparisons_to_first_tolerance": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "replicate_records": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object"
+      }
+    },
+    "interpretation_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
