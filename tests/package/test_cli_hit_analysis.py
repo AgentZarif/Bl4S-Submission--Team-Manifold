@@ -1,7 +1,6 @@
 import csv
 import json
 
-import numpy as np
 
 from gyroidmcs.cli import main
 
