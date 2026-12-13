@@ -10,6 +10,8 @@ The package root exports the core configuration, tracer and comparison APIs:
 - `BeamConfig`: beam sampling and tracker-plane configuration.
 - `STLRayTracer`: optional-VTK STL ray tracer.
 - `analyze_hit_run_manifest`: hit-only matched target/empty run analysis.
+- `scattering_width_summary`: whole-run central-68% projected scattering-width summary from hit-reconstructed tracks.
+- `analyze_architecture_pitch_blocks`: blocked 2×2 network/sheet × 4/8 mm analysis using pre/post empty references and block-level Student-t intervals.
 - `compare_ray_count_convergence`: paired comparison of already-computed
   per-geometry convergence reports.
 - `run_ray_count_convergence`: nested multi-seed ray-count convergence.
@@ -37,7 +39,59 @@ in the base (no-VTK) package environment.
 | Build covariance maps | `covariance_maps` | No | Reconstructed hit features |
 | Aggregate independent runs | `aggregate_seed_covariance_differences` | No | One target-minus-empty difference per seed group |
 | Analyse matched hit runs | `analyze_hit_run_manifest` | No | Versioned hit-run manifest and raw CSV files |
+| Summarize run scattering widths | `scattering_width_summary` | No | Reconstructed hit-only `TrackBatch` or `(n, 6)` feature array |
+| Analyse blocked 2×2 factors | `analyze_architecture_pitch_blocks` | No | Independent blocks with pre/post empty and four target `TrackBatch` inputs |
 | Pair geometry reports | `compare_ray_count_convergence` | No | Per-geometry convergence result objects |
+
+## Blocked architecture/pitch analysis
+
+The factorial analysis is a Python API, not a separate CLI command. Each
+independent block contains an empty-reference run before and after the four
+coupon runs, plus one hit-only reconstruction for each geometry:
+
+```python
+from gyroidmcs import analyze_architecture_pitch_blocks, reconstruct_hit_only_csv
+
+def reconstruct(path):
+    return reconstruct_hit_only_csv(
+        path,
+        plane_z_mm=(-75, -50, -25, 25, 50, 75),
+        target_exit_z_mm=8.0,
+        x_half_width_mm=8.0,
+        y_half_width_mm=4.0,
+    )
+
+blocks = {
+    "block_01": {
+        "empty_pre": reconstruct("block_01/empty_pre.csv"),
+        "empty_post": reconstruct("block_01/empty_post.csv"),
+        "targets": {
+            "network4": reconstruct("block_01/network4.csv"),
+            "network8": reconstruct("block_01/network8.csv"),
+            "sheet4": reconstruct("block_01/sheet4.csv"),
+            "sheet8": reconstruct("block_01/sheet8.csv"),
+        },
+    },
+    # Add at least one more independent block.
+}
+
+report = analyze_architecture_pitch_blocks(blocks, confidence_level=0.95)
+```
+
+The report calculates whole-run central-68% half-widths of reconstructed
+`delta_theta_x` and `delta_theta_y`, the matched target-minus-empty
+contrasts, and the architecture, pitch and interaction contrasts. Confidence
+intervals use independent blocks—not individual tracks—as the statistical
+unit. The same pre/post-averaged empty reference is applied to all four
+coupon runs in a block and therefore cancels from the balanced factor
+contrasts. Raw reconstruction audit records, including SHA-256 hashes when
+`TrackBatch` objects are supplied, are retained in the report.
+
+This output is a measured/simulated hit-domain summary depending on the
+declared input evidence. It does not deconvolve intrinsic sample variance,
+correct alignment/resolution/efficiency, or establish a validated classifier.
+The report schema is
+`gyroidmcs-factorial-hit-only-analysis-1.0.schema.json`.
 
 ## CLI commands
 
@@ -71,8 +125,8 @@ outputs are JSON; use the schema identifiers and schemas in `schemas/`.
 
 ## Dependency boundaries
 
-NumPy and the Python standard library support the base hit-reconstruction,
-manifest, covariance, provenance and paired-statistics workflows. VTK is
+NumPy and SciPy support hit reconstruction, covariance maps, spatial-map
+repeatability and the blocked factorial Student-t analysis. VTK is
 optional and is required for STL ray tracing and geometry-convergence jobs.
 The development extra adds pytest, build, Ruff and JSON Schema validation;
 none of those development dependencies are runtime requirements of the
@@ -110,7 +164,7 @@ hit_run_schema = schema_dir.joinpath(
 ```
 
 The returned resource is a Traversable; use its `read_text(encoding="utf-8")`
-method to load JSON. All eleven schema files are shipped in the wheel. See
+method to load JSON. All twelve schema files are shipped in the wheel. See
 `docs/CLI_REFERENCE.md` for command/report details and
 `docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md` for compatibility rules. The API is
 pre-alpha; do not assume an unversioned output or undocumented function is a
