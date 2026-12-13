@@ -31,6 +31,8 @@ The Stage-B workflow's overall run was marked failed after the analysis JSON had
 
 The separate Geant4 truth-level path diagnostic suggests path-occupancy differences between sheet-4 and network-8 in simulation. It is **not** a detector feature and does not demonstrate that a real telescope can resolve the difference.
 
+A new training-only audit of the five Stage-B development seeds found that the frozen seven-map template classifier identifies sheet-4 mm in only 1/5 leave-one-seed-group-out folds. Mean within-class cross-seed map correlation across the seven features was 0.186 for sheet-4, versus 0.622 for network-4 and 0.686 for network-8; all classes had complete 128/128 cell coverage. This shows that the sheet-4 map-repeatability problem is already present in the development bank, rather than arising only in the three-seed validation result. It does not identify the physical cause. The reproducible training-only audit and its limitations are recorded in the [Stage-B training repeatability report](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_REPEATABILITY_AUDIT_2026-12-13.md).
+
 ### Fixed-budget view selection
 
 The earlier reported 38.6% two-view gain was invalid because the comparison did not hold total exposure fixed; it has been withdrawn. The corrected CAD-only screen selected normal incidence alone among the seven tested orientations under its declared objective. This does not prove normal incidence is physically optimal, and no detector-level oblique-view gain has been demonstrated.
