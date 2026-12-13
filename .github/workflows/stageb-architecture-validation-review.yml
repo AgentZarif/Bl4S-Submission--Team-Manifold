@@ -1,0 +1,65 @@
+name: Stage-B architecture effect validation review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/stageb-architecture-validation-review.yml"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_validation_factor_effects.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  evaluate-fixed-factor-contrasts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact repository commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install GyroidMCS and scientific dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Download immutable Stage-B validation artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: stageb-fit-validation
+          repository: ${{ github.repository }}
+          run-id: 46912760636
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: data/stageb
+
+      - name: Restrict inputs to the three validation seed groups
+        run: |
+          test -d data/stageb/validation
+          rm -rf data/stageb/training
+          test ! -e data/stageb/training
+          test -d data/stageb/validation/empty
+          test -d data/stageb/validation/targets
+          test "$(find data/stageb/validation -name '*.csv' | wc -l)" -eq 15
+          echo "Only the 15 validation-bank hit CSV files are exposed to this fixed contrast analysis."
+
+      - name: Evaluate fixed architecture, pitch and interaction contrasts
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_validation_factor_effects.py \
+            --validation-dir data/stageb/validation \
+            --output artifacts/stageb_validation_factor_effects.json
+
+      - name: Upload validation review output
+        uses: actions/upload-artifact@v4
+        with:
+          name: stageb-validation-factor-effects-review
+          path: artifacts/stageb_validation_factor_effects.json
+          if-no-files-found: error
+          retention-days: 180
