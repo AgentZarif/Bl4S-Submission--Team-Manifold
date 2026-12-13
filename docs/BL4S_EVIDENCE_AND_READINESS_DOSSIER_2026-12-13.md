@@ -1,0 +1,120 @@
+# BL4S 2027 evidence and readiness dossier
+
+**Snapshot date:** 13 December 2026  
+**Repository branch:** `main`  
+**Purpose:** a technical evidence pack for Team Manifold. This is not proposal prose and must not be submitted as a substitute for the students' own application.
+
+## Executive assessment
+
+The project has a credible, technically substantial simulation and software foundation. It does **not** yet establish reliable four-class experimental identification, and physical/facility feasibility remains conditional.
+
+The strongest defensible scientific framing is a measurement study of which pairwise distinctions among four finite gyroid samples are observable in position-resolved multiple-scattering data, with uncertainty and negative results treated as valid outcomes. Four-class classification should remain a secondary, currently unsuccessful validation objective.
+
+## 1. Evidence already available
+
+### Geometry and CAD
+
+- Four finite STL geometries are available: network 4 mm, network 8 mm, sheet 4 mm and sheet 8 mm.
+- The documented finite-boundary mesh integrity/topology audit passed across its tested welding-tolerance range.
+- CAD straight-ray calculations show similar mean total material paths (approximately 7.63–7.72 mm) but different disconnected-chord statistics.
+- These are properties of the supplied CAD meshes. They are not direct detector observables, physical sample measurements, or proof that the telescope measures genus/topology.
+
+### Geant4 transport and detector-only analysis
+
+The Stage-B campaign used Geant4 11.4.3 with EM Option 4, a 3.2 GeV/c electron scenario, a Gaussian beam assumption, a six-plane silicon tracker model, and a fixed 16 × 8 mm analysis window. It requested 40 runs × 20,000 primaries = 800,000 primaries.
+
+The classifier input was restricted to six-plane tracker hits. Geant4 truth path and target identity were not used as classifier features.
+
+**Stage-B result: 10/12 correct (83.3%) overall, but the predeclared validation gate failed.** Sheet-4 mm recall was 1/3 (33.3%), below the 70% per-class threshold. Both sheet-4 errors were assigned to network-8 mm. The ten-seed final-test phase was not launched and must remain sealed.
+
+The Stage-B workflow's overall run was marked failed after the analysis JSON had been written, due to a console-summary dictionary-path bug. The archived report documents the recovery audit: all 40 run metadata records were consistent, but the archive lacks a per-file campaign manifest because the post-analysis step did not complete. The ZIP digest is recorded in the Stage-B report.
+
+The separate Geant4 truth-level path diagnostic suggests path-occupancy differences between sheet-4 and network-8 in simulation. It is **not** a detector feature and does not demonstrate that a real telescope can resolve the difference.
+
+### Fixed-budget view selection
+
+The earlier reported 38.6% two-view gain was invalid because the comparison did not hold total exposure fixed; it has been withdrawn. The corrected CAD-only screen selected normal incidence alone among the seven tested orientations under its declared objective. This does not prove normal incidence is physically optimal, and no detector-level oblique-view gain has been demonstrated.
+
+## 2. Verified software and packaging evidence
+
+Latest verified GyroidMCS package CI for the current main-head commit:
+
+- Commit: [`ba4fef4c2de8d1a39ca8b45ee521859cd6c2e733`](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/commit/ba4fef4c2de8d1a39ca8b45ee521859cd6c2e733)
+- Workflow run: [48997739476 — GyroidMCS package CI](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48997739476)
+- Result: all eight jobs completed successfully.
+
+Verified jobs include Python 3.10, 3.11 and 3.12 package tests; Windows package smoke; minimum NumPy/SciPy; minimum VTK; optional VTK integration; and reproduction of topology audits on the four benchmark STL meshes.
+
+Detailed log checks on that run:
+
+- Python 3.12 base suite: **156 passed, 15 skipped**. The skips are VTK-dependent tests in the base environment, where VTK is intentionally not installed.
+- Optional VTK suite: **36 passed**, including exact perpendicular and oblique cylinder chord references.
+- Wheel and source distribution both built and passed the distribution audit.
+- Both archives contained all **11 JSON schema resources**.
+- A clean virtual environment installed the wheel and ran the `gyroidmcs --version` and `gyroidmcs --help` smoke tests.
+- Windows wheel installation, dependency check, CLI smoke and test suite all passed.
+- All four actual benchmark meshes passed the automated GyroidMCS topology-audit reproduction job; VTK beam probes also completed.
+
+The CI run succeeded, but its logs exposed deprecated project license metadata. This snapshot updates `pyproject.toml` to SPDX-style MIT metadata and raises the build backend floor accordingly. The metadata change itself requires a fresh CI run before it can be called verified.
+
+The package remains **0.1.0 pre-alpha**. It is not a Geant4 engine, not a validated material classifier, and not yet a stable 1.0 research release.
+
+## 3. What is still missing before the BL4S submission is genuinely strong
+
+### Scientific validation
+
+- Explain the sheet-4/network-8 confusion without tuning against the Stage-B holdout.
+- Develop any revised representation or classifier using training/development data only.
+- Freeze the revised method and protocol before using a genuinely fresh validation set.
+- Preserve the Stage-B final-test seeds; do not relabel them as independent after inspecting the Stage-B outcomes.
+- Report pairwise distinguishability and uncertainty, not only a headline accuracy.
+- Keep CAD, Geant4 truth, detector-hit-derived observables and physical measurements visibly separated.
+
+### Physical samples
+
+- Print or obtain all four final coupons.
+- Measure and record each coupon's mass and dimensions.
+- Record exact filament manufacturer/type, SDS/TDS, additives, support material, adhesives/coatings and print settings.
+- Quantify actual areal-density variation; CAD-derived ideal masses are not measurements.
+- Document mounting, alignment and sample-holder geometry.
+
+### Facility feasibility
+
+Obtain operator confirmation of the actual beam profile/divergence at the sample, momentum, tracker geometry/material/resolution, usable six-plane track rate, trigger/DAQ/dead time, readout limits, sample clearance and whether rotation is possible. Do not convert simulation inputs into facility facts.
+
+### Reproducibility and release
+
+- Preserve raw run outputs and checksums for any new campaign.
+- Generate a complete per-file campaign manifest before evaluation.
+- Publish a clean, independently installable release candidate with a versioned example workflow and explicit evidence labels.
+- Obtain independent reproduction by a teammate who did not write the analysis.
+- Re-run package CI after the packaging metadata update.
+
+## 4. Submission claim guardrails
+
+| Topic | Defensible statement | Do not claim |
+|---|---|---|
+| Geometry | The four supplied finite STL meshes passed the documented mesh audit. | The mesh genus is a measured detector observable. |
+| CAD transport | Straight-ray CAD calculations show geometry-dependent path/chord distributions. | CAD chord counts are measured by the telescope. |
+| Stage-B | 10/12 overall; sheet-4 recall 1/3; predeclared gate failed. | Four-class identification is validated. |
+| View selection | Normal incidence won the tested equal-budget CAD screen. | A two-view gain or physical optimum has been demonstrated. |
+| Material matching | CAD designs have similar nominal solid fractions, with a known sheet-4 offset. | Physical coupons are mass/areal-density matched before weighing. |
+| Facility | A simulation scenario has been constructed around a candidate facility envelope. | Unconfirmed beam, rate, tracker or material settings are guaranteed. |
+| GyroidMCS | The 0.1.0 pre-alpha package passes the recorded cross-platform and optional-backend CI. | The software proves the experiment works or provides a validated classifier. |
+
+## 5. Immediate critical path
+
+1. Complete physical sample and facility fact collection. These cannot be solved by more code.
+2. Have a teammate independently reproduce the Stage-B analysis and the package example.
+3. Diagnose the sheet-4/network-8 failure on development data and decide whether the project should emphasize pairwise observability rather than four-way classification.
+4. Only after the revised method and fresh-validation protocol are frozen, seek explicit approval for a new Geant4 campaign.
+5. Use this dossier, the claim-evidence ledger and the official checklist as references while the students write and review their own BL4S application.
+
+## Primary source files
+
+- [Stage-B full result report](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_FIT_VALIDATION_RESULTS_2026-12-03.md)
+- [Stage-B machine-readable summary](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_FIT_VALIDATION_SUMMARY_2026-12-03.json)
+- [Claim-to-evidence ledger](BL4S_CLAIM_EVIDENCE_LEDGER.md)
+- [Facility feasibility blockers](BL4S_2027_FACILITY_FEASIBILITY_AND_BLOCKERS.md)
+- [Integrated execution plan](BL4S_2027_INTEGRATED_EXECUTION_PLAN.md)
+- [GyroidMCS project plan](GYROIDMCS_PROJECT_PLAN.md)
