@@ -1,10 +1,10 @@
 # Bl4S-Submission--Team-Manifold
 
-## Current BL4S 2027 submission status — 12 December 2026
+## Current BL4S 2027 submission status — 13 December 2026
 
 The earlier AI-generated proposal text has been withdrawn and is **not for submission**. BL4S explicitly says AI must not write or generate the proposal; students must author it themselves. Use the [master work register](./docs/MASTER_WORK_REGISTER_2026-12-12.md), [official submission checklist](./docs/BL4S_2027_OFFICIAL_SUBMISSION_CHECKLIST.md), [facility comparison](./docs/BL4S_2027_FACILITY_COMPARISON.md), and [claim-to-evidence ledger](./docs/BL4S_CLAIM_EVIDENCE_LEDGER.md) as technical reference only.
 
-**Scientific status:** the Stage-B four-class validation gate failed (10/12 overall; sheet-4 recall 1/3). The sealed final-test groups remain untouched. The proposal therefore asks which pairwise distinctions are identifiable and with what uncertainty; it does not claim successful four-class classification. The earlier unbudgeted 38.6% two-view improvement has been withdrawn. The corrected equal-total-exposure CAD screen selects normal incidence only among the seven tested views.
+**Scientific status:** the Stage-B four-class validation gate failed (10/12 overall; sheet-4 recall 1/3). The sealed final-test groups remain untouched. The current candidate question is whether network-versus-sheet architecture produces a reproducible scattering-width effect, and whether pitch adds a detectable effect; four-class identification is not validated. The earlier unbudgeted 38.6% two-view improvement has been withdrawn. The corrected equal-total-exposure CAD screen selects normal incidence only among the seven tested views.
 
 The physical experiment is not yet fully feasibility-confirmed: facility beam/telescope/rate details, sample mounting, exact polymer approval, and physical coupon mass/dimensions remain open. Read the proposal draft and evidence ledger before using any older pilot summary below.
 
@@ -36,10 +36,11 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Package changelog](./CHANGELOG.md)
 - [Scientific benchmark status](./GYROID_GEANT4_BENCHMARK_v2/BENCHMARK_STATUS.md)
 - [Stage-B training-bank repeatability audit](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_REPEATABILITY_AUDIT_2026-12-13.md)
+- [Stage-B architecture/pitch factor-effects audit](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_FACTOR_EFFECTS_AUDIT_2026-12-13.md)
 
 ### Current package foundation (0.1.0)
 
-The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, manifest-driven geometry comparison, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, matched target/empty detector-run manifests, run-level covariance maps equal-seed bootstrap aggregation, per-feature cross-seed spatial-map repeatability diagnostics, and evidence-layer provenance records, eleven JSON Schemas shipped inside the wheel, and CLI workflows (compare-geometries, analyze-runs).
+The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, manifest-driven geometry comparison, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, matched target/empty detector-run manifests, run-level covariance maps, equal-seed bootstrap aggregation, per-feature cross-seed spatial-map repeatability diagnostics, and evidence-layer provenance records, eleven JSON Schemas shipped inside the wheel, and CLI workflows (compare-geometries, analyze-runs).
 
 Install a development copy from the repository root:
 
