@@ -39,17 +39,17 @@ The earlier reported 38.6% two-view gain was invalid because the comparison did 
 
 ## 2. Verified software and packaging evidence
 
-Latest verified GyroidMCS package CI for the current main-head commit:
+Latest verified GyroidMCS package CI for the package-code snapshot (subsequent commits since this tested SHA contain documentation updates):
 
-- Commit: [`ba4fef4c2de8d1a39ca8b45ee521859cd6c2e733`](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/commit/ba4fef4c2de8d1a39ca8b45ee521859cd6c2e733)
-- Workflow run: [48997739476 — GyroidMCS package CI](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48997739476)
+- Commit: [`e733d47957641b55be1e7b3aa5bd009d072a5b8a`](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/commit/e733d47957641b55be1e7b3aa5bd009d072a5b8a)
+- Workflow run: [49075472411 — GyroidMCS package CI](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49075472411)
 - Result: all eight jobs completed successfully.
 
 Verified jobs include Python 3.10, 3.11 and 3.12 package tests; Windows package smoke; minimum NumPy/SciPy; minimum VTK; optional VTK integration; and reproduction of topology audits on the four benchmark STL meshes.
 
 Detailed log checks on that run:
 
-- Python 3.12 base suite: **156 passed, 15 skipped**. The skips are VTK-dependent tests in the base environment, where VTK is intentionally not installed.
+- Python 3.11 base suite: **160 passed, 15 skipped**. (The repeatability API and its four new tests are included in this run.) The skips are VTK-dependent tests in the base environment, where VTK is intentionally not installed.
 - Optional VTK suite: **36 passed**, including exact perpendicular and oblique cylinder chord references.
 - Wheel and source distribution both built and passed the distribution audit.
 - Both archives contained all **11 JSON schema resources**.
@@ -57,7 +57,7 @@ Detailed log checks on that run:
 - Windows wheel installation, dependency check, CLI smoke and test suite all passed.
 - All four actual benchmark meshes passed the automated GyroidMCS topology-audit reproduction job; VTK beam probes also completed.
 
-The CI run succeeded, but its logs exposed deprecated project license metadata. This snapshot updates `pyproject.toml` to SPDX-style MIT metadata and raises the build backend floor accordingly. The metadata change itself requires a fresh CI run before it can be called verified.
+The CI run succeeded, but its logs exposed deprecated project license metadata. This snapshot updates `pyproject.toml` to SPDX-style MIT metadata and raises the build backend floor accordingly. The SPDX metadata change and the new map-repeatability API were included in successful package CI run 49075472411.
 
 The package remains **0.1.0 pre-alpha**. It is not a Geant4 engine, not a validated material classifier, and not yet a stable 1.0 research release.
 
