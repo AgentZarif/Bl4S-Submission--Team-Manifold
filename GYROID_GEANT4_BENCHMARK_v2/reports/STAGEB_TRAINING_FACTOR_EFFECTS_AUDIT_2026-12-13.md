@@ -74,7 +74,7 @@ This framing still uses all four physical samples but separates the main archite
 
 ## Reproduction
 
-The companion script is `diagnose_stageB_training_factor_effects.py`. It imports the frozen Stage-B hit-only reconstruction and global-summary routines, reads only the training bank, and explicitly does not load validation or sealed final-test data.
+The companion script is `diagnose_stageB_training_factor_effects.py`. It imports the frozen Stage-B hit-only reconstruction and global-summary routines, reads only the training bank, and explicitly does not load validation or sealed final-test data. It was executed end-to-end from the exact repository checkout in CI workflow [49078602470](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49078602470); the validation folder was deleted before any training diagnostic ran. The same workflow also ran the separate truth-path mechanism check, keeping Geant4 truth out of the factor classifier.
 
 ```bash
 python GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_factor_effects.py \
@@ -84,4 +84,4 @@ python GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_factor_effect
 
 Input artifact: Stage-B workflow run [46912760636](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46912760636), artifact ZIP SHA-256 `48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c`.
 
-Frozen evaluator: [evaluate_stageB_fixed_window.py](./evaluate_stageB_fixed_window.py). This is a development diagnostic, not proposal text and not independent validation. The metrics were calculated by a separate local reprocessing of the recovered artifact. The companion script has been committed but has **not yet been executed end-to-end from a clean checkout**; run that reproduction before treating the script itself as verified.
+Frozen evaluator: [evaluate_stageB_fixed_window.py](./evaluate_stageB_fixed_window.py). This is a development diagnostic, not proposal text and not independent validation. Its committed script and the associated training-only repeatability and truth-path scripts all passed end-to-end reproduction in workflow [49078602470](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49078602470). The metrics were calculated by a separate local reprocessing of the recovered artifact. The companion script has been committed but has **not yet been executed end-to-end from a clean checkout**; run that reproduction before treating the script itself as verified.
