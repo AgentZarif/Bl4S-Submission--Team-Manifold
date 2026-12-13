@@ -12,9 +12,9 @@ Treat the four coupons as a 2 × 2 design:
 | Architecture | Network gyroid | Sheet gyroid |
 | Nominal pitch | 4 mm | 8 mm |
 
-The candidate primary comparison is the network-versus-sheet architecture effect. Pitch is a secondary factor. The architecture × pitch interaction is exploratory unless the physical sample set and run budget support it.
+The candidate primary contrast is the network-labelled versus sheet-labelled specimen response; pitch is secondary and the interaction exploratory. **This is not yet an isolated causal architecture effect:** the four supplied CAD meshes have systematically different solid fractions, including a sheet/network difference and a sheet-specific pitch imbalance. Repeated beam runs do not remove this design-level confounding.
 
-This is a study of the four actual printed coupons. If only one coupon exists per design, repeated beam runs quantify measurement repeatability, not coupon-to-coupon manufacturing variability. Do not generalize to all network or sheet gyroids.
+This is a study of the four actual printed coupons. If only one coupon exists per design, repeated beam runs quantify measurement repeatability, not coupon-to-coupon manufacturing variability. Do not generalize to all network or sheet gyroids. Unless the CAD and physical material budgets are rematched, interpret the factor contrasts as differences among these four specified specimens, not pure topology effects.
 
 ## 2. Beam and detector baseline
 
@@ -39,7 +39,9 @@ For each physical coupon, record:
 - supports, adhesives, coatings and any other material;
 - sample ID, STL hash and print-batch provenance.
 
-The current idealized CAD solid fractions differ slightly: sheet-4 is about 0.693% above the mean of the other three. This is small but important enough that physical mass and dimensions must be measured. If actual areal densities differ, report the difference and treat it as a confound; do not call the coupons material-matched by assumption.
+The current idealized CAD solid fractions are 0.499399 (network-4), 0.499422 (network-8), 0.503133 (sheet-4) and 0.500190 (sheet-8). Averaged over pitch, the sheet designs have +0.4508% solid fraction relative to network; at 4 mm the difference is +0.7478%, while at 8 mm it is +0.1538%. Within the sheet family, 4 mm is +0.5884% relative to 8 mm; the network pitch difference is negligible by comparison. The full factorial confound is documented in the [CAD solid-fraction audit](../GYROID_GEANT4_BENCHMARK_v2/reports/CAD_SOLID_FRACTION_FACTOR_CONFOUND_AUDIT_2026-12-13.md).
+
+These are CAD estimates, not physical masses. Weigh and measure every printed coupon. If actual areal densities differ, report the difference and treat it as a confound. **Do not call the specimens mass-matched or attribute the network/sheet contrast purely to architecture without a control.** With one four-cell design set, the solid-fraction covariate cannot be separated statistically from all three 2×2 factorial effects.
 
 Confirm holder material, sample clearance, beam interception, alignment and safety approval with the assigned facility before printing or shipping the final coupons.
 
@@ -149,6 +151,6 @@ A valid outcome is that architecture is distinguishable but pitch is not, or tha
 
 ## 10. Current decision
 
-This is the simplest measurement design consistent with the present evidence: one normal-incidence view, four coupons in a 2 × 2 factor design, matched empty references, repeated run blocks, a robust global scattering-width endpoint, and spatial maps as secondary analysis.
+This is the simplest measurement design consistent with the present evidence: one normal-incidence view, four coupons in a 2 × 2 labelled design, matched empty references, repeated run blocks, a robust global scattering-width endpoint, and spatial maps as secondary analysis. The result is a finite-specimen comparison unless the CAD and physical material budgets are rematched or independently controlled.
 
 The protocol is not ready to be called facility-feasible until the sample and telescope details above are confirmed. It is not a proposal draft.
