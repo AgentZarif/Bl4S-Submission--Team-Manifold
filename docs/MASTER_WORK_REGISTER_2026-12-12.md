@@ -196,7 +196,7 @@ Facility comparison now confirms that both ELSA and DESY have high-energy electr
 - [x] **F17 — CI across Python 3.10, 3.11 and 3.12, Windows, optional VTK and actual benchmark STL probes.** Latest fully green cross-platform workflow including the repeatability API: [49075472411](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49075472411); all eight jobs passed.
 - [x] **F18 — Build source/wheel distributions and smoke-install wheel in clean Linux and Windows environments.** The wheel includes all eleven JSON schemas, CLI entry point, project metadata and MIT license. Clean wheel checks and `pip check` pass on Linux and Windows; both wheel and sdist archives pass the content audit in [run 48995963409](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48995963409).
 - [x] **F46 — Add public spatial-map repeatability diagnostics.** summarize_map_repeatability reports within-class and between-class map correlations with explicit descriptive-only limitations; four tests are included.
-- [x] **F47 — Add training-only Stage-B repeatability and architecture/pitch audit scripts.** Both scripts import the frozen evaluator routines and explicitly avoid validation and sealed final-test data.
+- [x] **F47 — Add training-only Stage-B repeatability and architecture/pitch audit scripts.** Both scripts import the frozen evaluator routines and explicitly avoid validation and sealed final-test data; end-to-end execution from a clean checkout remains open.
 
 ### F2. Next library implementation and hardening
 
