@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/stageb-training-diagnostics-repro.yml"
       - "src/gyroidmcs/detector/repeatability.py"
+      - "src/gyroidmcs/detector/factorial.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/reproduce_stageB_training_with_gyroidmcs_factorial.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_repeatability.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_factor_effects.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_truth_path.py"
@@ -78,6 +80,12 @@ jobs:
             --train-dir data/stageb/training \
             --output artifacts/stageb_training_event_budget.json
 
+      - name: Reproduce the proposed 2x2 hit-only analysis with GyroidMCS public API
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/reports/reproduce_stageB_training_with_gyroidmcs_factorial.py \
+            --train-dir data/stageb/training \
+            --output artifacts/stageb_gyroidmcs_factorial.json
+
       - name: Summarize reproducible results
         run: |
           python - <<'PY'
@@ -88,6 +96,7 @@ jobs:
           factor = json.loads(Path("artifacts/stageb_training_factor_effects.json").read_text())
           truth = json.loads(Path("artifacts/stageb_training_truth_path.json").read_text())
           budget = json.loads(Path("artifacts/stageb_training_event_budget.json").read_text())
+          factorial = json.loads(Path("artifacts/stageb_gyroidmcs_factorial.json").read_text())
 
           print("Within-class repeatability:")
           for label, result in repeatability["repeatability"]["classes"].items():
@@ -107,6 +116,12 @@ jobs:
                   value = result[method]
                   print(f"pitch/{architecture}/{method}: {value['correct']}/{value['total']}; recall={value['per_class_recall']}")
           print("Geant4 truth-path diagnostics (not classifier inputs):")
+          print("GyroidMCS public factorial API on Stage-B training cohort:")
+          analysis = factorial["factorial_analysis"]
+          for effect in ("architecture", "pitch", "architecture_by_pitch"):
+              for axis in ("x", "y"):
+                  value = analysis["across_block_contrasts"][effect][axis]
+                  print(f"  {effect}/{axis}: mean={value['mean_mrad']:.6f}, t-CI={value['t_interval_mrad']}")
           print("Track-count sampling precision (simulation-only):")
           for count, values in budget["track_sampling_precision_curve"].items():
               print(f"  {count}/coupon: sampling SD x={values['mean_sampling_sd_x_mrad']:.5f}, y={values['mean_sampling_sd_y_mrad']:.5f} mrad")
