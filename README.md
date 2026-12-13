@@ -114,7 +114,7 @@ The Stage-A pilot is also sensitive to detector and map-registration assumptions
 
 ## Prior-art boundary
 
-The core GeV-electron track-based multiple-scattering map technique is prior art (Jansen & Schütze, 2018). X-ray CT has also been used for printed gyroid/TPMS characterization. The potential contribution here is the narrower fixed-view classification of a predefined nominally material-matched gyroid library, not invention of MCS tomography or superiority to CT. See GYROID_GEANT4_BENCHMARK_v2/reports/PRIOR_ART_AND_NOVELTY_BOUNDARY_2026-12-02.md.
+The core GeV-electron track-based multiple-scattering map technique is prior art (Jansen & Schütze, 2018). X-ray CT has also been used for printed gyroid/TPMS characterization. The current candidate contribution is a constrained, detector-observable comparison of four specified finite gyroid specimens. Their CAD solid fractions are not fully matched (mean sheet fraction is 0.4508% above mean network fraction), so the project must not claim a pure architecture/topology effect without additional material-budget controls. This is not invention of MCS tomography or a claim of superiority to CT. See GYROID_GEANT4_BENCHMARK_v2/reports/PRIOR_ART_AND_NOVELTY_BOUNDARY_2026-12-02.md.
 
 
 ## ELSA feasibility work
