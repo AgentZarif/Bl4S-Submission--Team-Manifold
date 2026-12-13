@@ -4,6 +4,9 @@ All notable GyroidMCS package changes are recorded here.
 
 ## Unreleased
 
+- Add a public hit-only blocked factorial analysis for central-68% scattering widths, matched pre/post empty references, and network/sheet × 4/8 mm contrasts with uncertainty across independent blocks.
+- Add a versioned factorial analysis output schema and regression tests for factor contrasts, validation, and schema compliance.
+
 - Add a public detector spatial-map repeatability diagnostic that reports within-class seed-to-seed and between-class feature-map correlations, with explicit limitations against treating pairwise correlations as independent inference.
 - Add a reproducible Stage-B training-only audit showing the low repeatability of sheet-4 mm maps; no validation or sealed final-test data are loaded by the diagnostic script.
 
