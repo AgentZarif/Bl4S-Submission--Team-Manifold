@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/stageb-architecture-validation-review.yml"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_validation_factor_effects.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/reproduce_stageB_validation_with_gyroidmcs_factorial.py"
   workflow_dispatch:
 
 permissions:
@@ -56,10 +57,16 @@ jobs:
             --validation-dir data/stageb/validation \
             --output artifacts/stageb_validation_factor_effects.json
 
+      - name: Reproduce the same validation contrasts through GyroidMCS public API
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/reports/reproduce_stageB_validation_with_gyroidmcs_factorial.py \
+            --validation-dir data/stageb/validation \
+            --output artifacts/stageb_validation_gyroidmcs_factorial.json
+
       - name: Upload validation review output
         uses: actions/upload-artifact@v4
         with:
           name: stageb-validation-factor-effects-review
-          path: artifacts/stageb_validation_factor_effects.json
+          path: artifacts/*.json
           if-no-files-found: error
           retention-days: 180
