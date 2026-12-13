@@ -132,6 +132,7 @@ The first version will not create empty placeholder modules for future capabilit
 - six-plane hit-only track reconstruction using only event, plane, x_mm and y_mm;
 - per-cell position/angle covariance maps and matched target-minus-empty subtraction;
 - equal-seed map aggregation with shared whole-seed bootstrap intervals;
+- per-feature spatial-map repeatability summaries across independent seed groups, with explicit descriptive-only interpretation;
 - input/configuration provenance with explicit CAD/simulation/measurement labels and hashes;
 - CLI workflows for STL audit, fixed-budget view selection, straight-ray beam path maps, manifest-backed multi-geometry comparison and matched detector-run analysis;
 - nested multi-seed ray-count convergence, paired geometry comparisons and locator/de-duplication tolerance sensitivity;
