@@ -40,6 +40,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Stage-B architecture/pitch factor-effects audit](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_FACTOR_EFFECTS_AUDIT_2026-12-13.md)
 - [Stage-B validation architecture/pitch review](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_VALIDATION_ARCHITECTURE_PITCH_REVIEW_2026-12-13.md)
 - [Stage-B truth-path mechanism diagnostic](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_TRUTH_PATH_MECHANISM_2026-12-13.md)
+- [Stage-B track-count event-budget audit](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_EVENT_BUDGET_AUDIT_2026-12-13.md)
 
 ### Current package foundation (0.1.0)
 
