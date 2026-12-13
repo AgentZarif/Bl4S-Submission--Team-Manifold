@@ -9,6 +9,10 @@ The earlier AI-generated proposal text has been withdrawn and is **not for submi
 The physical experiment is not yet fully feasibility-confirmed: facility beam/telescope/rate details, sample mounting, exact polymer approval, and physical coupon mass/dimensions remain open. Read the proposal draft and evidence ledger before using any older pilot summary below.
 
 
+## BL4S evidence pack
+
+See the [BL4S 2027 evidence and readiness dossier](./docs/BL4S_EVIDENCE_AND_READINESS_DOSSIER_2026-12-13.md) for the current scientific result boundaries, verified package CI, physical/facility blockers and submission acceptance gates. This is technical reference material, not proposal text.
+
 ## GyroidMCS — open-source research software
 
 This repository now hosts **GyroidMCS**, an early-stage scientific Python library for geometry-aware analysis and experimental design in particle multiple-scattering studies of architected materials.
