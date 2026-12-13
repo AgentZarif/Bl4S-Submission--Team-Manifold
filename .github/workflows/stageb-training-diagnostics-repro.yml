@@ -9,6 +9,7 @@ on:
       - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_repeatability.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_factor_effects.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_truth_path.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/estimate_stageB_training_event_budget.py"
   workflow_dispatch:
 
 permissions:
@@ -71,6 +72,12 @@ jobs:
             --train-dir data/stageb/training \
             --output artifacts/stageb_training_truth_path.json
 
+      - name: Estimate track-count sampling precision curve
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/reports/estimate_stageB_training_event_budget.py \
+            --train-dir data/stageb/training \
+            --output artifacts/stageb_training_event_budget.json
+
       - name: Summarize reproducible results
         run: |
           python - <<'PY'
@@ -80,6 +87,7 @@ jobs:
           repeatability = json.loads(Path("artifacts/stageb_training_repeatability.json").read_text())
           factor = json.loads(Path("artifacts/stageb_training_factor_effects.json").read_text())
           truth = json.loads(Path("artifacts/stageb_training_truth_path.json").read_text())
+          budget = json.loads(Path("artifacts/stageb_training_event_budget.json").read_text())
 
           print("Within-class repeatability:")
           for label, result in repeatability["repeatability"]["classes"].items():
@@ -99,6 +107,9 @@ jobs:
                   value = result[method]
                   print(f"pitch/{architecture}/{method}: {value['correct']}/{value['total']}; recall={value['per_class_recall']}")
           print("Geant4 truth-path diagnostics (not classifier inputs):")
+          print("Track-count sampling precision (simulation-only):")
+          for count, values in budget["track_sampling_precision_curve"].items():
+              print(f"  {count}/coupon: sampling SD x={values['mean_sampling_sd_x_mrad']:.5f}, y={values['mean_sampling_sd_y_mrad']:.5f} mrad")
           for geometry, values in truth["mean_across_training_seeds"].items():
               print(f"  {geometry}: zero-path={values['zero_path_fraction']:.4%}, median-path={values['median_target_path_mm']:.3f} mm")
           PY
