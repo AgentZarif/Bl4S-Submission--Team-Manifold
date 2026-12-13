@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-factorial-hit-only-analysis-1.0.schema.json",
+  "title": "GyroidMCS blocked factorial hit-only analysis report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "analysis_name",
+    "confidence_level",
+    "n_independent_blocks",
+    "geometry_order",
+    "primary_observable",
+    "matched_empty_reference",
+    "contrast_definitions",
+    "blocks",
+    "across_block_contrasts",
+    "interpretation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-factorial-hit-only-analysis-1.0"
+    },
+    "analysis_name": {
+      "const": "blocked-network-sheet-by-4mm-8mm-scattering-width-contrasts"
+    },
+    "confidence_level": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "n_independent_blocks": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "geometry_order": {
+      "const": [
+        "network4",
+        "network8",
+        "sheet4",
+        "sheet8"
+      ]
+    },
+    "primary_observable": {
+      "type": "string",
+      "minLength": 1
+    },
+    "matched_empty_reference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contrast_definitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "architecture",
+        "pitch",
+        "architecture_by_pitch"
+      ],
+      "properties": {
+        "architecture": {
+          "type": "string"
+        },
+        "pitch": {
+          "type": "string"
+        },
+        "architecture_by_pitch": {
+          "type": "string"
+        }
+      }
+    },
+    "blocks": {
+      "type": "object",
+      "minProperties": 2,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "empty_pre",
+          "empty_post",
+          "empty_pre_minus_post_width_mrad",
+          "empty_reference_width_mrad",
+          "targets",
+          "target_minus_empty_widths_mrad",
+          "contrasts_mrad"
+        ],
+        "properties": {
+          "empty_pre": {
+            "$ref": "#/$defs/runSummary"
+          },
+          "empty_post": {
+            "$ref": "#/$defs/runSummary"
+          },
+          "empty_pre_minus_post_width_mrad": {
+            "$ref": "#/$defs/axisPair"
+          },
+          "empty_reference_width_mrad": {
+            "$ref": "#/$defs/axisPair"
+          },
+          "targets": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "network4",
+              "network8",
+              "sheet4",
+              "sheet8"
+            ],
+            "properties": {
+              "network4": {
+                "$ref": "#/$defs/runSummary"
+              },
+              "network8": {
+                "$ref": "#/$defs/runSummary"
+              },
+              "sheet4": {
+                "$ref": "#/$defs/runSummary"
+              },
+              "sheet8": {
+                "$ref": "#/$defs/runSummary"
+              }
+            }
+          },
+          "target_minus_empty_widths_mrad": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "network4",
+              "network8",
+              "sheet4",
+              "sheet8"
+            ],
+            "properties": {
+              "network4": {
+                "$ref": "#/$defs/axisPair"
+              },
+              "network8": {
+                "$ref": "#/$defs/axisPair"
+              },
+              "sheet4": {
+                "$ref": "#/$defs/axisPair"
+              },
+              "sheet8": {
+                "$ref": "#/$defs/axisPair"
+              }
+            }
+          },
+          "contrasts_mrad": {
+            "$ref": "#/$defs/contrastSet"
+          }
+        }
+      }
+    },
+    "across_block_contrasts": {
+      "$ref": "#/$defs/contrastSet"
+    },
+    "interpretation_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "axisPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "runSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n_tracks",
+        "central68_halfwidth_x_mrad",
+        "central68_halfwidth_y_mrad",
+        "median_delta_theta_x_mrad",
+        "median_delta_theta_y_mrad",
+        "mad_scale_x_mrad",
+        "mad_scale_y_mrad",
+        "median_radial_mrad",
+        "reconstruction_audit"
+      ],
+      "properties": {
+        "n_tracks": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "central68_halfwidth_x_mrad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "central68_halfwidth_y_mrad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "median_delta_theta_x_mrad": {
+          "type": "number"
+        },
+        "median_delta_theta_y_mrad": {
+          "type": "number"
+        },
+        "mad_scale_x_mrad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mad_scale_y_mrad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "median_radial_mrad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reconstruction_audit": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n_independent_blocks",
+        "mean_mrad",
+        "sample_sd_mrad",
+        "standard_error_mrad",
+        "confidence_level",
+        "t_interval_mrad"
+      ],
+      "properties": {
+        "n_independent_blocks": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "mean_mrad": {
+          "type": "number"
+        },
+        "sample_sd_mrad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "standard_error_mrad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "confidence_level": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "t_interval_mrad": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "contrastSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "architecture",
+        "pitch",
+        "architecture_by_pitch"
+      ],
+      "properties": {
+        "architecture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/ci"
+            },
+            "y": {
+              "$ref": "#/$defs/ci"
+            }
+          }
+        },
+        "pitch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/ci"
+            },
+            "y": {
+              "$ref": "#/$defs/ci"
+            }
+          }
+        },
+        "architecture_by_pitch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/ci"
+            },
+            "y": {
+              "$ref": "#/$defs/ci"
+            }
+          }
+        }
+      }
+    }
+  }
+}
