@@ -64,6 +64,28 @@ The intervals are nominal Student-t intervals from only three seed groups (two d
 - The original Stage-B four-class gate remains failed: 10/12 overall and sheet-4 recall 1/3. This analysis does not change that result.
 - Results are from the 3.2 GeV/c Geant4 scenario with idealized PLA and assumed beam/detector settings. They are not measurements of physical coupons.
 
+## Reproduction through the public GyroidMCS API
+
+The same three validation seed groups were independently reprocessed through the public `reconstruct_hit_only_csv` and `analyze_architecture_pitch_blocks` APIs. The API reproduces the fixed-contrast script's values to rounding:
+
+| Contrast | Public API mean (mrad) | 95% t interval (mrad) |
+|---|---:|---:|
+| Architecture x | +0.031888 | [+0.015400, +0.048377] |
+| Architecture y | +0.030386 | [+0.022212, +0.038561] |
+| Pitch x | −0.006849 | [−0.017540, +0.003843] |
+| Pitch y | +0.003273 | [−0.007454, +0.014000] |
+| Architecture × pitch x | −0.004470 | [−0.017738, +0.008799] |
+| Architecture × pitch y | +0.005776 | [−0.030204, +0.041756] |
+
+All 15 validation hit CSV files were hashed and reconstructed. The training directory was deleted before this validation-only workflow ran; no training bank or sealed final-test data was read by the API reproduction job. The separate no-refit factor script and the GyroidMCS API therefore agree on the fixed main effects and pitch contrasts for this cohort.
+
+The same single historical empty-control run per seed was supplied as both the API's `empty_pre` and `empty_post` arguments solely to match the API input structure. It is not two independent empty measurements and provides no drift estimate. The balanced contrasts cancel the shared reference algebraically. This is a post-hoc software reproduction of an already-used Stage-B validation cohort, **not** a new or prospective validation.
+
+- Exact repository commit: `6c56ce69d9999b440583bd735a005a6e8f641534`.
+- Workflow: [49082739032](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49082739032).
+- Output artifact: [16662614465 — validation factor effects review](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49082739032).
+- Artifact SHA-256: `444d1f6370e99d96ede0ec8d62ee16b3f28bcb7328755648035fe2c809c9c814`.
+
 ## Decision for the proposal's scientific scope
 
 The present simulation evidence is now more consistent with this hierarchy:
