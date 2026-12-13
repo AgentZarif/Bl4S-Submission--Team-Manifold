@@ -108,6 +108,8 @@ The architecture-by-pitch interaction is a further secondary quantity: `(sheet4 
 
 This is a **measured target-versus-empty width contrast**, not a deconvolved sample-only variance. Widths do not generally add linearly under convolution. Do not subtract variances or widths and call the result intrinsic sample scattering without a validated detector-response model.
 
+The new GyroidMCS blocked-factorial API has been run against the actual Stage-B training cohort and reproduces the development-bank architecture effect (x +0.026314 mrad; y +0.029523 mrad). Because the old artifact has only one empty run per seed, that same reference was duplicated into the API's pre/post inputs only for this reproduction. It is not a pre/post stability test; the proposed beam experiment still requires independent pre- and post-block empty runs. See the [API reproduction report](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_GYROIDMCS_FACTORIAL_API_REPRODUCTION_2026-12-13.md).
+
 The archived Stage-B Geant4 study provides a hypothesis-generating result: the central-68 sheet-minus-network architecture contrast was positive in both axes in all three archived validation seed groups (mean +0.0319 mrad in x and +0.0304 mrad in y). The secondary pitch contrast was not clear; its nominal three-seed intervals included zero. This was a post-hoc secondary analysis, not a prospectively preregistered physical measurement. The original four-class classifier gate remains failed. See the [validation-bank architecture/pitch review](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_VALIDATION_ARCHITECTURE_PITCH_REVIEW_2026-12-13.md).
 
 Secondary experimental analysis:
