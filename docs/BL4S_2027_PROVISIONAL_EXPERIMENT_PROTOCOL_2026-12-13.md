@@ -53,7 +53,7 @@ A practical starting design is **five independent measurement blocks**. Each blo
 2. One run for each of the four coupons, with sample order randomized/balanced across blocks.
 3. Empty-holder reference run after the sample sequence.
 
-This gives 5 repeated runs per coupon and 10 empty-reference runs, for 30 acquisition runs total. The two empty references bracket each block. For analysis, define that block's empty reference as the average of the pre- and post-block empty-run width estimates; this assumes drift between them is sufficiently smooth and must be checked from the two references. The four coupon runs are randomized/balanced within each block.
+This gives 5 repeated runs per coupon and 10 empty-reference runs, for 30 acquisition runs total. The two empty references bracket each block. For analysis, define that block's empty reference as the average of the pre- and post-block empty-run width estimates; this assumes drift between them is sufficiently smooth and must be checked from the two references. Generate the specimen order before acquisition with the checked-in script `scripts/generate_bl4s_balanced_run_schedule.py`. Its seeded cyclic Latin-square schedule places every specimen once in each acquisition position during each complete four-block cycle; archive the generated JSON and its SHA-256. Do not change the order after viewing sample responses. Record actual timestamps and any operational deviations. The empty pre/post runs do not establish that all within-block drift is linear, so this order balancing is a control for acquisition-position effects, not a drift correction. See `docs/BL4S_2027_ANALYSIS_PREREGISTRATION_DRAFT_2026-12-13.md` for the internal decision rules.
 
 Before accepting a block:
 - verify beam position/profile and momentum are stable;
@@ -130,7 +130,7 @@ A separate Geant4 truth diagnostic shows a likely geometric pathway: the fractio
 
 ## 8. Success criteria and null outcome
 
-The team should set numerical success thresholds only after the development analysis and facility-rate information are available. The criteria should cover:
+The primary decision rule is now defined in the internal analysis preregistration: both 95% block-level Student-t intervals for the x and y architecture contrasts must exclude zero before claiming a two-axis specimen-response difference. The two axes must both be reported; selecting the stronger one after seeing data is not allowed. Pitch remains secondary and the interaction/classifier remain exploratory. The team must still confirm the practical block count and event budget from facility-rate information. The criteria should cover:
 
 - reproducibility of each coupon's response across independent blocks;
 - a network-versus-sheet effect that exceeds the run-to-run and empty-reference variability;
