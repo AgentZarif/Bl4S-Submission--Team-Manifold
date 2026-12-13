@@ -15,6 +15,9 @@ New scientific evidence:
 - A separate exploratory training-only factor check classified network versus sheet architecture in 20/20 run records using two central-68 width features, while pitch checks were 4/10 for network and 5/10 for sheet. These features were selected after inspecting the development bank; this is hypothesis-generating only, not independent validation.
 - Candidate proposal scope: network-versus-sheet architecture as the primary comparison, pitch as secondary, with matched-reference robust scattering-width contrasts and run-level uncertainty. Four-class classification remains unvalidated.
 
+- A separate Geant4 truth-path mechanism diagnostic (not a classifier input) shows the sheet designs have 0.45–0.81% zero-path tracks versus 7.6–9.3% for network designs, despite similar mean path lengths; report and exact training-only script are committed.
+- A post-hoc, no-refit review of the three archived Stage-B validation seeds finds the training-selected architecture width contrast positive in both x and y; this is not preregistered or physical validation.
+
 New working assets:
 - docs/BL4S_2027_PROPOSAL_TECHNICAL_EVIDENCE_BRIEF_2026-12-13.md
 - docs/BL4S_2027_PROVISIONAL_EXPERIMENT_PROTOCOL_2026-12-13.md
