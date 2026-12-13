@@ -38,6 +38,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Scientific benchmark status](./GYROID_GEANT4_BENCHMARK_v2/BENCHMARK_STATUS.md)
 - [Stage-B training-bank repeatability audit](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_REPEATABILITY_AUDIT_2026-12-13.md)
 - [Stage-B architecture/pitch factor-effects audit](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_FACTOR_EFFECTS_AUDIT_2026-12-13.md)
+- [Stage-B validation architecture/pitch review](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_VALIDATION_ARCHITECTURE_PITCH_REVIEW_2026-12-13.md)
 
 ### Current package foundation (0.1.0)
 
