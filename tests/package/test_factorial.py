@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import json
+from importlib.resources import files
+
 import numpy as np
 import pytest
+from jsonschema import Draft202012Validator
 
 from gyroidmcs.detector.factorial import (
     analyze_architecture_pitch_blocks,
@@ -94,3 +98,19 @@ def test_scattering_width_summary_rejects_invalid_inputs():
         scattering_width_summary(np.zeros((10, 5)))
     with pytest.raises(ValueError, match="at least two"):
         scattering_width_summary(np.zeros((1, 6)))
+
+
+
+def test_factorial_report_validates_against_packaged_schema():
+    blocks = {
+        "block-1": make_block(0.0),
+        "block-2": make_block(0.02),
+    }
+    report = analyze_architecture_pitch_blocks(blocks)
+    schema_text = files("gyroidmcs.schemas").joinpath(
+        "gyroidmcs-factorial-hit-only-analysis-1.0.schema.json"
+    ).read_text(encoding="utf-8")
+    schema = json.loads(schema_text)
+    Draft202012Validator.check_schema(schema)
+    errors = list(Draft202012Validator(schema).iter_errors(report))
+    assert errors == []
