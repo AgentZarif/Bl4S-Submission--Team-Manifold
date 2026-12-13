@@ -61,7 +61,7 @@ Candidate primary outcome: quantify the matched-reference whole-window central-6
 
 Secondary outcome: test whether pitch (4 mm versus 8 mm) adds a detectable effect; use position-resolved maps to examine spatial structure, but do not make four-way classification the success criterion.
 
-The training-only factor audit is hypothesis-generating: it suggests architecture may be more separable than pitch, but it is not independent validation. The matched-reference width contrast is not a material-only variance; robust-width and covariance/variance observables must be compared on fresh data. The Stage-B held-out four-class gate remains failed.
+The training-only factor audit is hypothesis-generating. A later fixed, no-refit secondary analysis of the three archived Stage-B validation groups also found the sheet-minus-network central-68 width contrast positive in both axes in all three groups. This is post-hoc, not prospectively preregistered or physical validation. The matched-reference width contrast is not a material-only variance; compare predeclared robust-width and covariance/variance observables on fresh physical data. The Stage-B held-out four-class gate remains failed.
 
 Do not make 100% four-class classification the success criterion. The existing Stage-B failure makes that claim indefensible. A scientifically useful result may be that some pairs are distinguishable and others are not.
 
