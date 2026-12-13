@@ -6,6 +6,8 @@ from gyroidmcs.design.distances import empirical_wasserstein_1d, pair_separation
 from gyroidmcs.design.view_selection import select_minimax_views
 from gyroidmcs.detector import (
     analyze_hit_run_manifest,
+    analyze_architecture_pitch_blocks,
+    scattering_width_summary,
     COVARIANCE_METRICS,
     CovarianceDifference,
     CovarianceMapSet,
@@ -43,6 +45,8 @@ __version__ = "0.1.0"
 __all__ = [
     "BeamConfig",
     "analyze_hit_run_manifest",
+    "analyze_architecture_pitch_blocks",
+    "scattering_width_summary",
     "COVARIANCE_METRICS",
     "CovarianceDifference",
     "CovarianceMapSet",
