@@ -23,6 +23,7 @@ SCHEMA_NAMES = (
     "gyroidmcs-budgeted-view-selection-1.0.schema.json",
     "gyroidmcs-hit-only-analysis-1.0.schema.json",
     "gyroidmcs-straight-ray-beam-analysis-1.0.schema.json",
+    "gyroidmcs-factorial-hit-only-analysis-1.0.schema.json",
 )
 
 
