@@ -62,6 +62,15 @@ def scattering_width_summary(
     }
 
 
+def _summary_with_provenance(value: Any, context: str) -> dict[str, Any]:
+    tracks = _validated_tracks(value, context)
+    summary = scattering_width_summary(tracks)
+    summary["reconstruction_audit"] = (
+        dict(value.audit) if isinstance(value, TrackBatch) else None
+    )
+    return summary
+
+
 def _validated_tracks(value: Any, context: str) -> np.ndarray:
     features = value.features if isinstance(value, TrackBatch) else value
     try:
@@ -143,12 +152,8 @@ def analyze_architecture_pitch_blocks(
                 f"block {block_id!r} targets must contain exactly {list(_GEOMETRIES)}"
             )
 
-        empty_pre = scattering_width_summary(
-            _validated_tracks(block["empty_pre"], f"{block_id}.empty_pre")
-        )
-        empty_post = scattering_width_summary(
-            _validated_tracks(block["empty_post"], f"{block_id}.empty_post")
-        )
+        empty_pre = _summary_with_provenance(block["empty_pre"], f"{block_id}.empty_pre")
+        empty_post = _summary_with_provenance(block["empty_post"], f"{block_id}.empty_post")
         empty_reference = {
             "x": (
                 empty_pre["central68_halfwidth_x_mrad"]
@@ -163,8 +168,8 @@ def analyze_architecture_pitch_blocks(
         target_summaries: dict[str, Any] = {}
         delta_widths: dict[str, dict[str, float]] = {}
         for geometry in _GEOMETRIES:
-            summary = scattering_width_summary(
-                _validated_tracks(targets[geometry], f"{block_id}.targets.{geometry}")
+            summary = _summary_with_provenance(
+                targets[geometry], f"{block_id}.targets.{geometry}"
             )
             target_summaries[geometry] = summary
             delta_widths[geometry] = {
