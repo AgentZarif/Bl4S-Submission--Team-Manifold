@@ -8,7 +8,7 @@
 
 The project has a credible, technically substantial simulation and software foundation. It does **not** yet establish reliable four-class experimental identification, and physical/facility feasibility remains conditional.
 
-A stronger candidate framing is a two-factor measurement study: test a possible network-versus-sheet architecture effect as the primary comparison, then assess whether 4 mm versus 8 mm pitch adds a detectable effect. This remains a hypothesis, not a validated result; uncertainty and negative outcomes must be explicit. Four-class classification should remain a secondary, currently unsuccessful validation objective.
+A candidate framing is a finite-specimen 2×2 measurement study: compare the four supplied gyroid designs using network/sheet and pitch labels, with the network-versus-sheet contrast primary and pitch secondary. But their CAD solid fractions are not fully matched, so the main effect is not yet a pure causal architecture estimate. The physical coupons must be weighed and dimensionally measured; either match the CAD/physical material budgets or state that the result applies to these four particular specimens. Uncertainty and negative outcomes must be explicit. Four-class classification remains a secondary, currently unsuccessful validation objective.
 
 ## 1. Evidence already available
 
@@ -17,6 +17,8 @@ A stronger candidate framing is a two-factor measurement study: test a possible 
 - Four finite STL geometries are available: network 4 mm, network 8 mm, sheet 4 mm and sheet 8 mm.
 - The documented finite-boundary mesh integrity/topology audit passed across its tested welding-tolerance range.
 - CAD straight-ray calculations show similar mean total material paths (approximately 7.63–7.72 mm) but different disconnected-chord statistics.
+- The CAD solid fractions are 0.499399 (network-4), 0.499422 (network-8), 0.503133 (sheet-4) and 0.500190 (sheet-8). The mean sheet fraction is +0.4508% relative to network; the sheet-4/network-4 mismatch is +0.7478%, while the sheet-8/network-8 mismatch is +0.1538%. The solid-fraction effect therefore follows architecture and pitch labels; the four-cell 2×2 design cannot estimate a separate mass covariate in addition to all factorial terms.
+- The idealized masses (about 2.536–2.555 g for a 16 mm cube at assumed 1.24 g/cm³) are CAD-derived estimates only. Actual coupon masses and areal densities are unknown. See the [CAD solid-fraction confound audit](../GYROID_GEANT4_BENCHMARK_v2/reports/CAD_SOLID_FRACTION_FACTOR_CONFOUND_AUDIT_2026-12-13.md).
 - These are properties of the supplied CAD meshes. They are not direct detector observables, physical sample measurements, or proof that the telescope measures genus/topology.
 
 ### Geant4 transport and detector-only analysis
@@ -112,7 +114,7 @@ Obtain operator confirmation of the actual beam profile/divergence at the sample
 | CAD transport | Straight-ray CAD calculations show geometry-dependent path/chord distributions. | CAD chord counts are measured by the telescope. |
 | Stage-B | 10/12 overall; sheet-4 recall 1/3; predeclared gate failed. | Four-class identification is validated. |
 | View selection | Normal incidence won the tested equal-budget CAD screen. | A two-view gain or physical optimum has been demonstrated. |
-| Material matching | CAD designs have similar nominal solid fractions, with a known sheet-4 offset. | Physical coupons are mass/areal-density matched before weighing. |
+| Material matching | CAD solid fractions differ systematically: mean sheet is +0.4508% relative to mean network; physical masses remain unmeasured. | A pure causal architecture effect is isolated, or coupons are mass-matched before weighing. |
 | Facility | A simulation scenario has been constructed around a candidate facility envelope. | Unconfirmed beam, rate, tracker or material settings are guaranteed. |
 | GyroidMCS | The 0.1.0 pre-alpha package passes the recorded cross-platform and optional-backend CI. | The software proves the experiment works or provides a validated classifier. |
 
