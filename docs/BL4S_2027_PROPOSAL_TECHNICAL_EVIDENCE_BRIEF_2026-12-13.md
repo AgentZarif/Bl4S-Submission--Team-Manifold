@@ -6,7 +6,7 @@
 
 ## 1. Working scientific question
 
-**Which pairwise structural distinctions among four finite printed gyroid samples are identifiable from position-resolved multiple-scattering measurements of GeV electrons, and how do those distinctions compare with run-to-run and empty-reference variability at a realistic beam-time budget?**
+**Can a position-resolved GeV-electron multiple-scattering measurement distinguish network from sheet gyroid architecture, and does changing the nominal pitch from 4 mm to 8 mm add a detectable effect beyond run-to-run variability?**
 
 The four predefined designs are network 4 mm, network 8 mm, sheet 4 mm and sheet 8 mm.
 
@@ -37,7 +37,7 @@ Candidate position-resolved observables from detector hits:
 - Median radial deflection `sqrt(Δθx² + Δθy²)`.
 - Supporting covariance quantities from reconstructed track displacements and angles.
 
-Students should select and predeclare a primary observable (or a small, physically justified primary set) before any new validation. The other metrics should be explicitly secondary or diagnostic. Avoid choosing a binning or feature after inspecting the final validation labels.
+A candidate primary response to discuss with the team is the target-minus-empty central-68% half-width of the projected scattering-angle distribution, analysed as a two-factor comparison (architecture and pitch). Position-resolved maps can remain a secondary spatial-structure analysis. Students must select and predeclare the primary observable before any new validation. The other metrics should be explicitly secondary or diagnostic. Avoid choosing a binning or feature after inspecting the final validation labels.
 
 **Independent run blocks are the unit for uncertainty and validation.** Tracks within one run share beam, alignment, detector and simulation conditions; they are not independent experimental replicates. Use matched empty references, repeated sample runs, and run-level or seed-group-level uncertainty. Report pairwise differences and uncertainty, not only a single four-class accuracy.
 
@@ -62,6 +62,8 @@ The classifier was restricted to six-plane tracker hits. It did not use Geant4 t
 
 The new five-seed training-only audit found that the frozen seven-feature template method identifies sheet-4 mm in only 1/5 leave-one-seed-group-out folds. Mean cross-seed spatial-map correlation across features was 0.186 for sheet-4, compared with 0.622 for network-4 and 0.686 for network-8. All five maps per geometry had complete 128/128 cell coverage. This indicates poor repeatability of the current sheet-4 map representation in the development bank; it does not establish the physical cause or prove that the printed sample is intrinsically indistinguishable.
 
+A separate training-only factor-effects audit found a potentially useful, but still exploratory, signal in whole-window target-minus-empty scattering widths. Grouped leave-one-seed-out checks classified network versus sheet architecture in 20/20 run records using the two central-68% projected-width features; pitch classification within network was 4/10 and within sheet was 5/10. The paired sheet-minus-network central-68 width difference was positive in both projections for all five seed groups (mean +0.0263 mrad in x and +0.0295 mrad in y). The feature sets were selected after inspecting the development bank, so these results are hypothesis-generating only—not independent validation. The corresponding [training factor-effects audit](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_FACTOR_EFFECTS_AUDIT_2026-12-13.md) records the method and limitations.
+
 The Stage-B run was marked failed after its analysis JSON had been written because a console-summary step used the wrong dictionary path. The recovered artifact has been audited post hoc; its original in-campaign manifest was not produced. Future campaigns must write manifests and hashes during the campaign, before evaluation.
 
 ### View selection
@@ -80,7 +82,7 @@ Therefore do not claim:
 - full 3D reconstruction from one projection;
 - validated four-class identification.
 
-The preliminary novelty scope is narrower: a finite-template, constrained-view measurement study asking which architecture/pitch distinctions are detectable from tracker observables under realistic beam-time and run-to-run constraints. This is a candidate distinction, not proof of a first-ever result.
+The preliminary novelty scope is narrower: a constrained-view measurement study testing whether architecture produces a reproducible scattering-width effect, and whether pitch adds a resolvable effect, under realistic beam-time and run-to-run constraints. This is a candidate distinction, not proof of a first-ever result.
 
 Key references:
 1. H. Jansen and P. Schütze, “Feasibility of track-based multiple scattering tomography,” Applied Physics Letters 112, 144101 (2018), DOI: 10.1063/1.5005503; arXiv:1709.01009.
