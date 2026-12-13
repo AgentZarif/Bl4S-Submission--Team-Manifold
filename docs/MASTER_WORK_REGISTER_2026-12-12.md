@@ -1,9 +1,27 @@
 # MASTER WORK REGISTER — BL4S 2027 + GyroidMCS
 
-****Last audited:** 12 December 2026 (numerical-integrity and cross-platform CI run 48996988786)
+**Last audited:** 13 December 2026 (GyroidMCS repeatability API CI run 49075472411)
 **Branch:** `main`  
 **Purpose:** single authoritative inventory of remaining work. This file supersedes scattered "next steps" in older project notes.  
 **Working rule:** every item has an owner, dependency and a completion test. A task is not complete because a plan or code stub exists.
+
+
+## 13 December 2026 execution update
+
+The minimum useful GyroidMCS research-tool increment is now implemented: public spatial-map repeatability analysis, tests, training-only Stage-B diagnostics and updated documentation. Package CI run [49075472411](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49075472411) passed all eight jobs; the Python 3.11 suite reports 160 passed and 15 skipped. Keep the package at 0.1.0 pre-alpha and freeze feature expansion unless a specific proposal blocker requires a change.
+
+New scientific evidence:
+- The frozen seven-map Stage-B classifier identifies sheet-4 mm in only 1/5 leave-one-training-seed-group-out folds; its cross-seed map repeatability is much lower than for the network classes.
+- A separate exploratory training-only factor check classified network versus sheet architecture in 20/20 run records using two central-68 width features, while pitch checks were 4/10 for network and 5/10 for sheet. These features were selected after inspecting the development bank; this is hypothesis-generating only, not independent validation.
+- Candidate proposal scope: network-versus-sheet architecture as the primary comparison, pitch as secondary, with matched-reference robust scattering-width contrasts and run-level uncertainty. Four-class classification remains unvalidated.
+
+New working assets:
+- docs/BL4S_2027_PROPOSAL_TECHNICAL_EVIDENCE_BRIEF_2026-12-13.md
+- docs/BL4S_2027_PROVISIONAL_EXPERIMENT_PROTOCOL_2026-12-13.md
+- GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_REPEATABILITY_AUDIT_2026-12-13.md
+- GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_FACTOR_EFFECTS_AUDIT_2026-12-13.md
+
+Facility comparison now confirms that both ELSA and DESY have high-energy electron beams and beam-telescope availability in the main BL4S 2027 guide. ELSA remains the closest match to the current ANEMONE-like simulation; CLEAR would require a different design. No facility has approved the exact configuration yet.
 
 ## Status vocabulary
 
@@ -37,7 +55,7 @@
 - [x] **B03 — Verify optional components.** Optional one-minute team/proposal video; optional outreach proposal up to 200 words. Only the written experiment proposal is used to select winning experiment teams. Source: official proposal guidelines and invitation.
 - [x] **B04 — Verify team size/supervision.** At least 5 students for a winning-team invitation; up to 9 students and 1–2 adult supervisors. Source: official terms.
 - [x] **B05 — Verify under-16 privacy and travel rules.** Under-16 participants at submission must be anonymous or have parental consent for data processing; only students aged 16+ at the September 2027 visit may travel. The submission form also asks for an at-least-16 student contact in addition to coach contacts. Source: official [terms](https://beamlineforschools.cern/terms-and-conditions/) and [submission form](https://beamlineforschools.cern/registration-2027/).
-- [x] **B06 — Verify AI-authorship restriction.** The current official feasibility page says AI may be used as a sounding board, but must not write or generate the proposal. Students must write and understand the submission themselves. Source: [official experiment-feasibility guidance](https://beamlineforschools.cern/experiment-feasibility/).
+- [x] **B06 — Verify AI-authorship restriction.** Official guidance permits transparent AI use for brainstorming and feasibility checking, but says AI must not write or generate the proposal; any AI assistance must be disclosed as required. Students must write and understand the submission themselves. Sources: [official experiment-feasibility guidance](https://beamlineforschools.cern/experiment-feasibility/) and [FAQs](https://beamlineforschools.cern/faqs/).
 - [x] **B07 — Verify logo/copyright restrictions.** Do not use CERN, DESY, ELSA or University of Bonn logos without permission; BL4S logo is allowed. Third-party images/media require permission. Source: official proposal guidelines and terms.
 - [x] **B08 — Verify facility assignment model.** BL4S assigns the facility that best matches the proposal; teams do not select the final site. 2027 facilities are CERN CLEAR, DESY and ELSA. Source: official invitation/submission information.
 - [ ] **B09 — Verify all current official rules once more before submission.** Recheck deadline, form fields, exact PDF/parental-consent requirements, and any changes after this audit.
@@ -54,7 +72,7 @@
 
 ### B3. Proposal authorship and packaging
 
-- [ ] **B17 — Student-authored proposal.** Students must write the actual proposal together in their own words. AI must not generate or rewrite the proposal. AI support is limited to technical fact-checking, feasibility questions, independent critique and checking calculations against official documents.
+- [ ] **B17 — Student-authored proposal.** Students must write the actual proposal together in their own words. AI may support transparent brainstorming, feasibility questions, technical fact-checking, independent critique and calculation checks, but must not write or generate proposal text. Disclose AI assistance as required.
 - [ ] **B18 — Re-author from scratch.** The existing AI-generated draft files are internal scaffolds only. Do not submit them or copy their prose. Students should use the task checklist and technical evidence, then author an original proposal themselves.
 - [ ] **B19 — Review the student-authored proposal for scientific correctness.** Provide critique and flag unsupported claims without replacing the students' writing.
 - [ ] **B20 — Check proposal sections.** Ensure motivation, experimental idea/how the beam is used, and what students hope to take away are present.
@@ -83,15 +101,15 @@
 
 ### C2. Research tasks still needed
 
-- [ ] **C11 — Freeze the exact primary scientific endpoint.** Prefer pairwise detector-domain identifiability/repeatability under fixed configuration; classifier accuracy remains secondary and must not be assumed.
-- [ ] **C12 — Define the primary pairwise hypotheses.** Specify architecture contrasts and pitch contrasts separately, with one declared primary pair or contrast and a valid negative outcome.
-- [ ] **C13 — Re-check the prior-art boundary.** Track-based electron MCS, spatial scattering maps, MCS tomography, Fermi–Eyges covariance, XCT and optimal view selection are prior art. Limit any novelty statement to a genuinely supported application-specific contribution.
+- [ ] **C11 — Freeze the exact primary scientific endpoint.** Candidate: matched-reference whole-window central-68% scattering-width contrast in x/y; position-resolved maps secondary. The team must approve the endpoint and it must be frozen before fresh validation.
+- [ ] **C12 — Define the primary pairwise hypotheses.** Candidate: network-versus-sheet architecture primary; 4 mm versus 8 mm pitch secondary; include a valid negative outcome. Team approval and independent validation remain outstanding.
+- [ ] **C13 — Re-check the prior-art boundary.** Targeted searches found established electron MCS tomography and gyroid SAXS/micro-CT work, but no direct MCS gyroid study surfaced. This is not a systematic review and does not establish a first-ever claim. Limit novelty to the application-specific question and verify with a domain expert.
 - [ ] **C14 — Quantify expected MCS scale.** Independently calculate expected angular broadening using material radiation length, effective path, beam energy and the stated approximation; compare with tracker resolution and beam divergence. Check against Geant4 outputs and state validity range.
 - [ ] **C15 — Audit all physical model inputs.** Material composition/density, PLA additives, support material, solid fraction, sample dimensions, surface/mesh representation, beam spread, detector material and hit response.
-- [ ] **C16 — Explain the Stage-B failure.** Investigate why sheet-4 was confused with network-8, whether this is intrinsic projection ambiguity, material budget, map variation, acceptance or detector noise. Do not tune against the spent Stage-B validation seeds.
-- [ ] **C17 — Audit global vs spatial observables.** Keep the global-summary baseline and map-based approach comparable on the same run groups and input feature restrictions.
-- [ ] **C18 — Predeclare a repeatability/pairwise analysis protocol.** Define maps, binning, low-occupancy mask, empty subtraction, normalization, pairwise metric, run-level resampling and acceptance thresholds before new labels are inspected.
-- [ ] **C19 — Determine whether the finite four-class question is still the right experiment.** If one or more classes are not physically identifiable, consider an honestly narrower architecture-only question, subject to independent evidence and student understanding.
+- [ ] **C16 — Explain the Stage-B failure.** Development-bank analysis shows sheet-4 map repeatability is poor (1/5 leave-one-training-seed-group-out correct; 0.186 mean cross-seed map correlation). The physical cause—weak spatial modulation, finite statistics, alignment, material budget or model mismatch—remains unresolved. Do not tune against spent Stage-B validation seeds.
+- [x] **C17 — Audit global vs spatial observables on the Stage-B training bank.** Global central-68 width contrasts suggest an exploratory architecture-level effect (20/20 grouped LOO); pitch separation remains weak (network 4/10, sheet 5/10). The Stage-B held-out four-class gate still failed, so this is not independent validation.
+- [ ] **C18 — Freeze a repeatability/pairwise analysis protocol.** A provisional five-block, normal-incidence protocol and run-level uncertainty plan now exist in docs/BL4S_2027_PROVISIONAL_EXPERIMENT_PROTOCOL_2026-12-13.md; thresholds and exposure still require facility/rate confirmation and fresh validation.
+- [ ] **C19 — Decide the final scientific scope with the students.** Candidate narrowed scope: architecture effect primary, pitch effect secondary. Do not claim either is experimentally validated until fresh independent evidence exists.
 - [ ] **C20 — Remove the withdrawn 38.6% two-view claim everywhere current-facing.**
 - [ ] **C21 — Write a scientific methods/limitations report for the final chosen endpoint.** Include assumptions, negative findings, and all known confounders.
 
@@ -102,7 +120,7 @@
 - [x] **D01 — Review current ELSA feasibility guide.** It lists 0.8–3.2 GeV electron beam; six Mimosa26 planes; ANEMONE few-µm tracking, 2 × 1 cm² active area and 115 μs rolling-shutter readout; high-rate guidance capped/recommended at 100 kHz. This aligns most closely with the current ELSA-like simulation but does not verify actual run conditions.
 - [x] **D02 — Review current CLEAR feasibility guide.** It lists 60–220 MeV/c electron beam and a different detector set; the current 3.2 GeV/c six-plane ANEMONE setup cannot be transferred unchanged.
 - [x] **D03 — Check DESY feasibility guide link.** The current BL4S page's DESY-document link did not return a usable technical PDF in this audit; detailed DESY feasibility remains unverified.
-- [ ] **D04 — Re-read the current BL4S Beam & Detectors guide.** Obtain a readable current copy, including DESY parameters, before final facility-neutral claims.
+- [x] **D04 — Re-read the current BL4S Beam & Detectors guide.** It confirms DESY 1–6 GeV/c electron/positron beam and beam-telescope availability, with general six-plane telescope information.
 - [x] **D05 — Compare current facility evidence.** Added ELSA/CLEAR/DESY status comparison. ELSA is closest to the existing 3.2 GeV/six-plane model; CLEAR requires a different design; DESY's linked technical guide was unavailable during this audit. Follow-up confirmation remains open.
 - [ ] **D06 — Ask BL4S technical contacts which facility matches this proposal.** Send concise, student-owned feasibility questions; record the response in the repository.
 
@@ -133,7 +151,7 @@
 ### D4. Run-plan and statistics
 
 - [ ] **D25 — Choose the primary sample position and incidence.** Current CAD fixed-budget baseline is normal incidence only within the seven tested orientations.
-- [ ] **D26 — Design empty-reference and repeat runs.** Match beam settings; randomize sample order where practical; define drift checks.
+- [ ] **D26 — Finalize empty-reference and repeat runs.** A provisional five-block plan uses randomized/balanced sample order and bracketing empty references; confirm run count with facility rate/time and team.
 - [ ] **D27 — Calculate event requirements from real cell occupancy and repeatability.** Replace current simulation-only arithmetic after facility rate confirmation.
 - [ ] **D28 — Set map window/grid and occupancy thresholds.** Ensure the window lies within the usable beam/telescope overlap.
 - [ ] **D29 — Freeze analysis and exclusion criteria before looking at class labels.**
@@ -175,8 +193,10 @@
 - [x] **F14 — Nested multi-seed ray-count convergence API.**
 - [x] **F15 — Paired multi-geometry ray-convergence comparison API.**
 - [x] **F16 — API documentation for ray-count convergence and paired geometry comparison.**
-- [x] **F17 — CI across Python 3.10, 3.11 and 3.12, Windows, optional VTK and actual benchmark STL probes.** Latest fully green cross-platform workflow: [48995963409](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48995963409).
+- [x] **F17 — CI across Python 3.10, 3.11 and 3.12, Windows, optional VTK and actual benchmark STL probes.** Latest fully green cross-platform workflow including the repeatability API: [49075472411](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49075472411); all eight jobs passed.
 - [x] **F18 — Build source/wheel distributions and smoke-install wheel in clean Linux and Windows environments.** The wheel includes all eleven JSON schemas, CLI entry point, project metadata and MIT license. Clean wheel checks and `pip check` pass on Linux and Windows; both wheel and sdist archives pass the content audit in [run 48995963409](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/48995963409).
+- [x] **F46 — Add public spatial-map repeatability diagnostics.** summarize_map_repeatability reports within-class and between-class map correlations with explicit descriptive-only limitations; four tests are included.
+- [x] **F47 — Add training-only Stage-B repeatability and architecture/pitch audit scripts.** Both scripts import the frozen evaluator routines and explicitly avoid validation and sealed final-test data.
 
 ### F2. Next library implementation and hardening
 
@@ -187,7 +207,7 @@
 - [x] **F23 — Add batch hit ingestion and run-level aggregation.** Added `analyze_hit_run_manifest` and the `gyroidmcs analyze-runs` command. Every target/empty pair is reconstructed separately; per-seed covariance differences are kept distinct and aggregated with equal seed weight and whole-seed bootstrap intervals. Truth/CAD columns remain excluded from reconstruction.
 - [x] **F24 — Freeze the detector nuisance/registration mathematical specification.** `docs/DETECTOR_NUISANCE_MODEL_SPEC.md` defines the transverse alignment transform, per-plane resolution covariance, efficiency/missing-hit model, outlier policy, occupancy handling, correlated nuisance propagation and closure tests. No correction is implemented without calibration inputs.
 - [ ] **F24b — Implement calibrated nuisance corrections only when inputs exist.** Require independently measured per-plane alignment, resolution, efficiency/acceptance maps and calibration covariance; never insert guessed defaults.
-- [x] **F25 — Add explicit missing-plane, duplicate-hit, outlier and low-occupancy synthetic tests.** Incomplete middle-plane events are audited/skipped; duplicate event/plane rows and malformed hits are rejected or explicitly handled; low-occupancy map cells remain invalid; an injected end-plane outlier is shown to bias ordinary least-squares fits and is not silently removed. Latest package tests include these cases.
+- [x] **F25 — Add explicit missing-plane, duplicate-hit, outlier and low-occupancy synthetic tests.** Incomplete middle-plane events are audited/skipped; duplicate event/plane rows and malformed hits are rejected or explicitly handled; low-occupancy map cells remain invalid; an injected end-plane outlier is shown to bias ordinary least-squares fits and is not silently removed. Latest package tests include these cases; the Python 3.11 suite reports 160 passed and 15 skipped in run [49075472411](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49075472411).
 - [x] **F26 — Add end-to-end synthetic detector hit-run example.** `examples/detector_runs/` contains a deterministic standard-library generator, four toy six-plane CSVs, a matched-run manifest and data card. CI regenerates the CSVs byte-for-byte and executes `analyze-runs`; evidence is labelled `synthetic`, not simulation.
 - [x] **F26b — Add a standalone synthetic STL geometry example.** `examples/geometry_comparison/` contains a standard-library binary-STL generator, versioned manifest and data card. The optional-VTK end-to-end test runs `compare-geometries` and checks the paired CAD path difference against the analytic 1 mm thickness difference.
 - [x] **F27 — Add input manifest schemas and compatibility/version policy.** Draft 2020-12 JSON Schemas cover hit-run and multi-geometry manifests; CI validates both schemas and repository examples. `docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md` defines additive versus breaking changes, units, null semantics and migrations.
