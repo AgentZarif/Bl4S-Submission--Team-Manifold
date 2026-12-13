@@ -156,13 +156,14 @@ These are engineering estimates, not promises of calendar completion.
 
 The proposal can reach an internally reviewable draft before facility replies, but it cannot honestly be called final until the facility and material blockers are resolved. The library can reach a software release candidate independently of those replies.
 
-## Immediate next actions
+## Immediate next actions — refreshed 13 December 2026
 
-1. Replace the stale planning outline with a complete proposal draft based on the corrected evidence.
-2. Update GyroidMCS project plan, getting-started guide and changelog to include the implemented spatial statistics, trace-beam CLI and nested ray-count convergence.
-3. Implement mesh-tolerance convergence as the next library feature.
-4. Add a claim-to-evidence ledger and proposal review checklist.
-5. Run CI after code changes and report exact workflow status.
+1. **Student scope decision:** the team must choose whether to proceed with the four supplied finite specimens (and explicitly limit the claim) or pursue additional independently designed/material-budget-matched coupons. Do not modify the supplied STL files without a versioned redesign, complete geometry audit and renewed transport validation.
+2. **Freeze the acquisition plan for review:** generate the seeded run-order JSON from `scripts/generate_bl4s_balanced_run_schedule.py`, archive its SHA-256, and have the students/facility review `docs/BL4S_2027_ANALYSIS_PREREGISTRATION_DRAFT_2026-12-13.md`. It is a technical decision record, not application prose.
+3. **Resolve physical sample blockers:** identify the exact filament grade and all additives/support materials; obtain current safety documentation and written facility acceptance; print/obtain all coupons, weigh them and measure their dimensions with stated precision.
+4. **Resolve facility blockers:** request the assigned facility's beam momentum/profile/divergence, usable complete six-plane track rate, plane positions/resolution/efficiency, trigger/readout/dead-time details, sample holder clearance and alignment procedure. Recompute the number of blocks/event budget from those answers.
+5. **Student-authored application:** students write the proposal and form summary themselves using the official requirements. Assistant support is limited to feasibility fact-checking, calculation checks and critique of text the students have already written; do not generate or rewrite submission prose.
+6. **Keep GyroidMCS frozen unless a named blocker appears:** the balanced-order utility and its CLI tests pass the full 8-job CI workflow [49135167725](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49135167725). Resume mesh-tolerance or other optional library work only after the BL4S experiment design and physical/facility feasibility questions are resolved.
 
 ## Definition of done
 
