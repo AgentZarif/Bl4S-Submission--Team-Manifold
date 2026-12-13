@@ -12,6 +12,7 @@ The position-resolved classifier correctly assigned 10 of 12 held-out target map
 - Simulation source commit: `1fd9bc3f7bbd8f2122d065580e2cbee0a3caec68`
 - Artifact: `stageb-fit-validation`, ID `15634677038`, 150,894,069 bytes
 - Artifact ZIP SHA-256: `48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c` (matches the digest reported by GitHub)
+- Post-hoc per-file integrity audit: [Stage-B artifact integrity audit](./STAGEB_ARTIFACT_INTEGRITY_AUDIT_2026-12-13.md); it hashes all 121 archived files and validates all 40 run metadata records. The full sidecar manifest is retained separately from the original artifact.
 - Analysis JSON inside artifact: `validation_analysis.json`
 - Evaluator source hash embedded in that JSON: `bd47968546a5aff3516ca8b0c1de7be19c4a3ca9a0385c5960c2f517d4a3b15d`
 
@@ -19,7 +20,7 @@ All 40 simulation runs completed and produced 40 hit CSVs, 40 run logs and 40 ru
 
 The job was marked failed **after** writing `validation_analysis.json`. The final console-summary code looked up `results.target_minus_empty`, although the actual schema stores this result at `results.position_resolved_maps.target_minus_empty`. The resulting `KeyError` interrupted the later metadata-manifest step; it did not interrupt Geant4 transport or the classifier analysis.
 
-A recovery audit of the archived files found 40/40 metadata records with the expected configuration, geometry/seed folder identity and consistent beam/tracker/material settings. Because the post-analysis manifest step did not run, the artifact has no campaign manifest with individual file hashes. The archive digest above protects the recovered ZIP as a whole.
+A recovery audit of the archived files found 40/40 metadata records with the expected configuration, geometry/seed folder identity and consistent beam/tracker/material settings. Because the post-analysis manifest step did not run, the original artifact has no in-archive campaign manifest. A post-hoc sidecar manifest was generated on 13 December 2026 by hashing all 121 archived files; the original ZIP was not modified. This improves traceability of the recovered files but does not replace a campaign manifest created at simulation time.
 
 ## Frozen simulation and analysis configuration
 
