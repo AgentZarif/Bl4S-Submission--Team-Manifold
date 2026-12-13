@@ -57,7 +57,7 @@ Use a measurement-first question:
 
 > Under a fixed beam and tracker configuration, can position-resolved GeV-electron multiple-scattering measurements distinguish network from sheet gyroid architecture, and does changing nominal pitch from 4 mm to 8 mm add a detectable effect beyond run-to-run variability?
 
-Candidate primary outcome: quantify the matched-reference whole-window central-68% scattering-width contrast for network versus sheet architecture, with run-level uncertainty. Treat it as a target-versus-empty width contrast, not a deconvolved sample-only variance.
+Candidate primary outcome: quantify the matched-reference whole-window central-68% scattering-width contrast for network versus sheet architecture, with run-level uncertainty. A five-seed track-resampling audit supports 10,000 accepted tracks per coupon run as a provisional simulation-based starting point, with 18,000 as a higher-statistics option; physical facility rate and systematics remain open. Treat it as a target-versus-empty width contrast, not a deconvolved sample-only variance.
 
 Secondary outcome: test whether pitch (4 mm versus 8 mm) adds a detectable effect; use position-resolved maps to examine spatial structure, but do not make four-way classification the success criterion.
 
