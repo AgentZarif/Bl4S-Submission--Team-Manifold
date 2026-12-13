@@ -51,7 +51,7 @@ A practical starting design is **five independent measurement blocks**. Each blo
 2. One run for each of the four coupons, with sample order randomized/balanced across blocks.
 3. Empty-holder reference run after the sample sequence.
 
-This gives 5 repeated runs per coupon and 10 empty-reference runs, for 30 run blocks total. The two empty references bracket the sample sequence and help expose beam or detector drift.
+This gives 5 repeated runs per coupon and 10 empty-reference runs, for 30 acquisition runs total. The two empty references bracket each block. For analysis, define that block's empty reference as the average of the pre- and post-block empty-run width estimates; this assumes drift between them is sufficiently smooth and must be checked from the two references. The four coupon runs are randomized/balanced within each block.
 
 Before accepting a block:
 - verify beam position/profile and momentum are stable;
@@ -70,7 +70,7 @@ For planning, a provisional target of 20,000 complete accepted tracks per run ca
 
 The minimum beam-time calculation is:
 
-`T_{{beam}} = N_{{complete tracks}} / R_{{usable}}`
+`T_beam = N_complete_tracks / R_usable`
 
 where `R_usable` is the measured rate of unique, complete, accepted six-plane tracks after trigger, shutter, readout and dead-time constraints. It is not the nominal beam extraction rate.
 
@@ -86,21 +86,35 @@ For each complete event:
 4. Apply a fixed fiducial cut on the reconstructed incident intercept.
 5. Apply the same analysis definition to coupon and empty-holder runs.
 
-Candidate primary response:
-- central-68% half-width of the projected `Δθx` and `Δθy` distributions;
-- calculate a matched-reference contrast against the bracketing empty runs;
-- report x and y separately, with a predeclared combined summary only if the team justifies it.
+Candidate primary response: the two-component matched-reference central-68% width contrast.
 
-This is a **measured target-versus-empty width contrast**, not a deconvolved sample-only variance. Widths do not generally add linearly under convolution. Compare robust-width and covariance/variance observables during development, then freeze the primary endpoint before independent validation.
+For each run calculate:
+- `W68_x = [Q84(Δθx) − Q16(Δθx)] / 2`
+- `W68_y = [Q84(Δθy) − Q16(Δθy)] / 2`
 
-Secondary analysis:
+For sample run `g` in block `b`, define `δW68_{g,b}` as the sample width minus the block's bracketing empty-reference width. Report x and y separately; do not combine them after seeing which axis looks best.
+
+The primary 2 × 2 architecture contrasts are:
+- `A_x = [(δW_sheet4,x + δW_sheet8,x) − (δW_network4,x + δW_network8,x)] / 2`
+- `A_y` defined identically for y.
+
+Secondary pitch contrasts:
+- `P_x = [(δW_network4,x + δW_sheet4,x) − (δW_network8,x + δW_sheet8,x)] / 2`
+- `P_y` defined identically for y.
+
+The architecture-by-pitch interaction is a further secondary quantity: `(sheet4 − sheet8) − (network4 − network8)`, calculated separately for x and y. Since all four sample contrasts in a block share the same empty reference, preserve their covariance when calculating the architecture and pitch contrasts.
+
+This is a **measured target-versus-empty width contrast**, not a deconvolved sample-only variance. Widths do not generally add linearly under convolution. Do not subtract variances or widths and call the result intrinsic sample scattering without a validated detector-response model.
+
+The archived Stage-B Geant4 study provides a hypothesis-generating result: the central-68 sheet-minus-network architecture contrast was positive in both axes in all three archived validation seed groups (mean +0.0319 mrad in x and +0.0304 mrad in y). The secondary pitch contrast was not clear; its nominal three-seed intervals included zero. This was a post-hoc secondary analysis, not a prospectively preregistered physical measurement. The original four-class classifier gate remains failed. See the [validation-bank architecture/pitch review](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_VALIDATION_ARCHITECTURE_PITCH_REVIEW_2026-12-13.md).
+
+Secondary experimental analysis:
 - position-resolved central-68% and MAD maps;
 - map repeatability across independent run blocks;
 - pairwise distances between the four sample responses;
-- a 2 × 2 architecture/pitch effect analysis;
-- classifier confusion matrix only as a secondary summary, never the sole success criterion.
+- a classifier confusion matrix only as a secondary summary, never the sole success criterion.
 
-Use run blocks as the unit for uncertainty. The 30 acquisition runs are not interchangeable with individual tracks. With one coupon per design, the results are conditional on those specimens.
+Use the complete measurement block as the unit for uncertainty. The 30 acquisition runs are not 30 independent factor blocks, and individual tracks are not independent experimental replicates. With one coupon per design, the results are conditional on those four specimens.
 
 ## 7. Success criteria and null outcome
 
