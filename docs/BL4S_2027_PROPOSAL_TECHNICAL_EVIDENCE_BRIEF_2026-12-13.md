@@ -154,12 +154,12 @@ The team should send the facility/BL4S contact a short, technically specific enq
 ## 9. BL4S submission requirements and authorship
 
 - Written experiment proposal: up to 1,000 words. The form accepts a 10% margin (up to 1,100), but the team should target the stated 1,000-word limit.
-- The 2027 invitation describes an approximate structure: 100 words on motivation to participate and choose the topic, 800 words on the experiment and use of the beam, and 100 words on what the team hopes to take away.
+- The written proposal must cover motivation to participate and choose the topic, the experiment idea and how the beam will be used, and what the team hopes to take away. The official guidelines do not prescribe a word allocation among these elements.
 - The submission form requests a separate short summary of about 50 words.
-- Optional: a science-education/outreach activity (up to 200 words) and a one-minute video. The written proposal is the basis for winner selection; the video is optional.
+- Optional: a science-education/outreach activity (up to 200 words), describing something the team has already organised or plans to organise in its community, and a one-minute video. The written proposal alone is judged for the beam-time invitation.
 - Evaluation criteria: feasibility, scientific method, experiment motivation, motivation to participate, and creativity.
 - A team needs at least five students and an adult coach to be eligible to win the beam-time invitation; the organisers assign the facility.
-- BL4S permits transparent AI use for brainstorming and feasibility checking, but explicitly says not to use AI to write or generate the proposal. Any AI assistance must be disclosed as required; students must understand and author the submission themselves.
+- BL4S permits transparent AI use for brainstorming and feasibility checking, but explicitly says not to use AI to write or generate the proposal. The current FAQ says AI use must be clearly indicated in the submission. Students must understand and author the submission themselves.
 
 Official sources:
 - Proposal guidelines: https://beamlineforschools.cern/proposal-submission/
