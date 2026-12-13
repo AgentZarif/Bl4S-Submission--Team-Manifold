@@ -10,6 +10,7 @@ from gyroidmcs.detector.observables import (
     covariance_maps,
     subtract_empty_covariance_maps,
 )
+from gyroidmcs.detector.repeatability import summarize_map_repeatability
 from gyroidmcs.detector.reconstruction import (
     EXCLUDED_COLUMNS,
     RECONSTRUCTION_COLUMNS,
@@ -25,6 +26,7 @@ __all__ = [
     "CovarianceMapSet",
     "SeedCovarianceAggregate",
     "aggregate_seed_covariance_differences",
+    "summarize_map_repeatability",
     "EXCLUDED_COLUMNS",
     "RECONSTRUCTION_COLUMNS",
     "HitSchemaError",
