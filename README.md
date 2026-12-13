@@ -41,6 +41,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Stage-B validation architecture/pitch review](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_VALIDATION_ARCHITECTURE_PITCH_REVIEW_2026-12-13.md)
 - [Stage-B truth-path mechanism diagnostic](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_TRUTH_PATH_MECHANISM_2026-12-13.md)
 - [Stage-B track-count event-budget audit](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_EVENT_BUDGET_AUDIT_2026-12-13.md)
+- [CAD solid-fraction factor confound audit](./GYROID_GEANT4_BENCHMARK_v2/reports/CAD_SOLID_FRACTION_FACTOR_CONFOUND_AUDIT_2026-12-13.md)
 - [Stage-B training reproduction through the public GyroidMCS factorial API](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_GYROIDMCS_FACTORIAL_API_REPRODUCTION_2026-12-13.md)
 - [Stage-B validation architecture/pitch review and API reproduction](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_VALIDATION_ARCHITECTURE_PITCH_REVIEW_2026-12-13.md)
 
