@@ -4,6 +4,10 @@ All notable GyroidMCS package changes are recorded here.
 
 ## Unreleased
 
+- Add a public detector spatial-map repeatability diagnostic that reports within-class seed-to-seed and between-class feature-map correlations, with explicit limitations against treating pairwise correlations as independent inference.
+- Add a reproducible Stage-B training-only audit showing the low repeatability of sheet-4 mm maps; no validation or sealed final-test data are loaded by the diagnostic script.
+
+
 - Added deterministic matched detector-run and analytic STL examples, each
   with end-to-end tests and explicit synthetic/CAD evidence labels.
 - Added versioned Draft 2020-12 schemas for both input manifests and five
