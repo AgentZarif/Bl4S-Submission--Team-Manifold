@@ -8,16 +8,18 @@
 
 The weak sheet-4 mm result is not confined to the three Stage-B validation seed groups. A leave-one-seed-group-out diagnostic on the five training seeds reproduces the problem: the frozen seven-feature Pearson-template classifier identifies sheet-4 mm correctly in only **1 of 5** held-out training folds. The other four sheet-4 mm folds are assigned to network-4 mm (three) or sheet-8 mm (one).
 
-The training-bank spatial maps also show markedly lower within-class repeatability for sheet-4 mm than for the two network classes.
+The training-bank spatial maps show markedly lower within-class repeatability for sheet-4 mm than for the network classes: the API's mean pair-level correlation is slightly negative for sheet-4, versus about 0.53 and 0.61 for the two network designs.
 
 | Geometry | Mean cross-seed, cross-feature Pearson correlation | Median | Valid cells per seed |
 |---|---:|---:|---:|
-| Network 4 mm | 0.622 | 0.753 | 128/128 |
-| Network 8 mm | 0.686 | 0.830 | 128/128 |
-| Sheet 4 mm | 0.186 | 0.040 | 128/128 |
-| Sheet 8 mm | 0.334 | 0.217 | 128/128 |
+| Network 4 mm | 0.527 | 0.524 | 128/128 |
+| Network 8 mm | 0.607 | 0.609 | 128/128 |
+| Sheet 4 mm | -0.017 | -0.033 | 128/128 |
+| Sheet 8 mm | 0.168 | 0.165 | 128/128 |
 
-These are descriptive averages over ten seed pairs and seven spatial features. Pairwise correlations share maps and are not independent replicates; the values are not confidence intervals.
+These are descriptive averages over ten seed pairs. For each seed pair, the API calculates Pearson correlation separately for each of the seven feature maps over common valid cells, averages the valid feature correlations, then reports the mean and median across the ten pair-level averages. Pairwise correlations share maps and are not independent replicates; these are not confidence intervals.
+
+**Correction to the first version of this report:** its headline mean/median row did not match the committed repeatability API's aggregation. Those summary numbers have been replaced with the values reproduced by the committed script and CI workflow. The feature-level correlation table below was independently reproduced and is unchanged.
 
 ## Feature-level pattern
 
