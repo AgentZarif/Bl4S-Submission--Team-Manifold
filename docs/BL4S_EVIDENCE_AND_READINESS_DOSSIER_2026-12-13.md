@@ -27,7 +27,7 @@ The classifier input was restricted to six-plane tracker hits. Geant4 truth path
 
 **Stage-B result: 10/12 correct (83.3%) overall, but the predeclared validation gate failed.** Sheet-4 mm recall was 1/3 (33.3%), below the 70% per-class threshold. Both sheet-4 errors were assigned to network-8 mm. The ten-seed final-test phase was not launched and must remain sealed.
 
-The Stage-B workflow's overall run was marked failed after the analysis JSON had been written, due to a console-summary dictionary-path bug. The archived report documents the recovery audit: all 40 run metadata records were consistent, but the archive lacks a per-file campaign manifest because the post-analysis step did not complete. The ZIP digest is recorded in the Stage-B report.
+The Stage-B workflow's overall run was marked failed after the analysis JSON had been written, due to a console-summary dictionary-path bug. The recovered ZIP's GitHub digest was verified, and a post-hoc sidecar manifest now hashes all 121 archived files. All 40 run metadata records match their expected geometry/seed identity and configuration; see the [integrity audit](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_ARTIFACT_INTEGRITY_AUDIT_2026-12-13.md). The original artifact still lacks an in-campaign manifest because its post-analysis step did not complete.
 
 The separate Geant4 truth-level path diagnostic suggests path-occupancy differences between sheet-4 and network-8 in simulation. It is **not** a detector feature and does not demonstrate that a real telescope can resolve the difference.
 
@@ -85,7 +85,7 @@ Obtain operator confirmation of the actual beam profile/divergence at the sample
 ### Reproducibility and release
 
 - Preserve raw run outputs and checksums for any new campaign.
-- Generate a complete per-file campaign manifest before evaluation.
+- Generate a complete per-file campaign manifest during the campaign, before evaluation. The recovered Stage-B artifact now has a post-hoc sidecar integrity manifest, but future campaigns should write provenance before analysis.
 - Publish a clean, independently installable release candidate with a versioned example workflow and explicit evidence labels.
 - Obtain independent reproduction by a teammate who did not write the analysis.
 - Re-run package CI after the packaging metadata update.
