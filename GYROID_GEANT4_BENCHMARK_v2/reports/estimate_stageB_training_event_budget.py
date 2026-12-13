@@ -8,6 +8,7 @@ existing Geant4 samples; it does not estimate physical run-to-run systematics.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,14 @@ from evaluate_stageB_fixed_window import GEOMETRIES, load_tracks
 
 DEFAULT_SEEDS = (202612301, 202612302, 202612303, 202612304, 202612305)
 DEFAULT_COUNTS = (1000, 2000, 4000, 6000, 10000, 14000, 18000)
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def central68_widths(deflections: np.ndarray) -> np.ndarray:
@@ -82,6 +91,7 @@ def main() -> int:
 
     bank: dict[int, dict[str, np.ndarray]] = {}
     input_tracks: dict[str, int] = {}
+    input_sha256: dict[str, str] = {}
     for seed in seeds:
         bank[seed] = {}
         for geometry in GEOMETRIES:
@@ -95,6 +105,7 @@ def main() -> int:
             tracks, _ = load_tracks(path)
             bank[seed][geometry] = tracks
             input_tracks[f"{seed}:{geometry}"] = int(len(tracks))
+            input_sha256[str(path.relative_to(args.train_dir))] = sha256_file(path)
 
     observed_contrasts = []
     for seed in seeds:
@@ -156,7 +167,10 @@ def main() -> int:
         "validation_bank_loaded": False,
         "sealed_final_test_data_loaded": False,
         "input_columns_used": ["event", "plane", "x_mm", "y_mm"],
+        "empty_reference_loaded": False,
+        "empty_reference_note": "The common within-block empty width cancels algebraically from the balanced sheet-minus-network architecture contrast when the same block baseline is applied to all four coupon runs.",
         "n_tracks_by_seed_and_geometry": input_tracks,
+        "input_sha256": input_sha256,
         "track_counts_tested": counts,
         "replicates_per_seed_per_track_count": int(args.replicates),
         "sampling_method": (
