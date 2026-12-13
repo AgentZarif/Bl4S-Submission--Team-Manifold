@@ -64,9 +64,11 @@ The five-block design is provisional. If facility time or usable rate is limited
 
 ## 5. Event budget
 
-The Stage-B Geant4 pilot requested 20,000 primary electrons per run and produced roughly 18,000 complete six-plane tracks within its analysis window. That is a simulation benchmark, **not** a demonstrated physical exposure requirement.
+The Stage-B Geant4 pilot requested 20,000 primary electrons per run and produced 18,125–18,272 complete six-plane tracks in the fixed 16 × 8 mm² window in the five training seed groups. This is a simulation benchmark, **not** a facility rate.
 
-For planning, a provisional target of 20,000 complete accepted tracks per run can be evaluated. Under the 30-run sequence this would be 600,000 complete tracks. The actual number should be set by a precision/power study using run-level variability and the facility's sustainable rate.
+A new training-only track-resampling analysis tested 1,000–18,000 accepted tracks per coupon run. At 10,000 tracks, the bootstrap sampling SD of the balanced network-versus-sheet architecture contrast was 0.00676 mrad in x and 0.00644 mrad in y; at 18,000 tracks it was 0.00480 and 0.00514 mrad. The mean training contrast was about +0.0263 mrad (x) and +0.0295 mrad (y). These numbers estimate finite-track sampling noise only, conditional on the Geant4 model; they exclude actual beam/detector systematics, print variability and physical material differences. The five training seeds are a small development sample, and the architecture feature was selected exploratorily.
+
+**Provisional planning target:** 10,000 accepted complete six-plane tracks per acquisition run, with 18,000 as a higher-statistics option if time permits. For the 30-run, five-block sequence, these correspond to 300,000 or 540,000 accepted tracks total (including empty references). This is a starting point for facility discussion, not a validated power requirement or physical beam-time commitment. See the [reproducible Stage-B event-budget audit](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_EVENT_BUDGET_AUDIT_2026-12-13.md).
 
 The minimum beam-time calculation is:
 
@@ -92,7 +94,7 @@ For each run calculate:
 - `W68_x = [Q84(Δθx) − Q16(Δθx)] / 2`
 - `W68_y = [Q84(Δθy) − Q16(Δθy)] / 2`
 
-For sample run `g` in block `b`, define `δW68_{g,b}` as the sample width minus the block's bracketing empty-reference width. Report x and y separately; do not combine them after seeing which axis looks best.
+For sample run `g` in block `b`, define the block empty-reference width as `W_empty,b = (W_empty,pre + W_empty,post)/2`, then `δW68_{g,b} = W68_{g,b} − W_empty,b`. Use the same block reference for all four coupon runs. Record timestamps and compare the two empty widths to flag drift; do not introduce an unplanned correction after seeing the sample labels. Report x and y separately; do not combine them after seeing which axis looks best.
 
 The primary 2 × 2 architecture contrasts are:
 - `A_x = [(δW_sheet4,x + δW_sheet8,x) − (δW_network4,x + δW_network8,x)] / 2`
@@ -102,7 +104,7 @@ Secondary pitch contrasts:
 - `P_x = [(δW_network4,x + δW_sheet4,x) − (δW_network8,x + δW_sheet8,x)] / 2`
 - `P_y` defined identically for y.
 
-The architecture-by-pitch interaction is a further secondary quantity: `(sheet4 − sheet8) − (network4 − network8)`, calculated separately for x and y. Since all four sample contrasts in a block share the same empty reference, preserve their covariance when calculating the architecture and pitch contrasts.
+The architecture-by-pitch interaction is a further secondary quantity: `(sheet4 − sheet8) − (network4 − network8)`, calculated separately for x and y. Because the same block empty reference is subtracted from all four coupons, it cancels algebraically from the balanced architecture and pitch contrasts; this is why the event-budget bootstrap can resample the four coupon runs without re-sampling the common empty term. Preserve covariance among the four sample-run measurements when calculating contrasts.
 
 This is a **measured target-versus-empty width contrast**, not a deconvolved sample-only variance. Widths do not generally add linearly under convolution. Do not subtract variances or widths and call the result intrinsic sample scattering without a validated detector-response model.
 
