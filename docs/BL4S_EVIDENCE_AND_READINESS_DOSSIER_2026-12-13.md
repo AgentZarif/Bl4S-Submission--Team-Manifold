@@ -45,6 +45,8 @@ A training-only track-resampling audit tested 1,000–18,000 accepted tracks per
 
 The earlier reported 38.6% two-view gain was invalid because the comparison did not hold total exposure fixed; it has been withdrawn. The corrected CAD-only screen selected normal incidence alone among the seven tested orientations under its declared objective. This does not prove normal incidence is physically optimal, and no detector-level oblique-view gain has been demonstrated.
 
+The public factorial API was exercised on both Stage-B data partitions without cross-contamination: training-only workflow [49082023076](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49082023076) removed validation before reading the five development seeds; validation-only workflow [49082739032](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49082739032) removed training before reading the three historical validation seeds. The validation API output reproduces the separately fixed contrast values to rounding. Both jobs hash their raw hit CSV inputs. The validation check is post-hoc and not a new independent validation; both workflows leave the ten sealed final-test seed groups untouched.
+
 ## 2. Verified software and packaging evidence
 
 Latest verified GyroidMCS package CI for the factorial API and schema snapshot:
