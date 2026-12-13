@@ -13,6 +13,17 @@ Deliver two coordinated outcomes from one evidence base:
 
 The software is an enabling research contribution. It is not a substitute for a physics question or detector evidence.
 
+## Execution priority (13 December 2026)
+
+The active order is deliberately sequential:
+
+1. **Close the minimum useful GyroidMCS 0.1.x research-tool release candidate.** The package must install cleanly, expose reproducible geometry and hit-only workflows, quantify run-to-run map repeatability, preserve provenance and limitations, and pass cross-platform CI. Do not expand it into a Geant4 engine or GUI for this submission.
+2. **Freeze package feature development.** Use the released tool to reproduce and audit the evidence; add no feature unless it resolves a named scientific or proposal blocker.
+3. **Make the BL4S experiment the main workstream.** Diagnose repeatability and pairwise observability, resolve sample/facility feasibility, and build a traceable evidence base. Students author the application themselves; AI support is limited to technical fact-checking and critique.
+4. **Only after the proposal is scientifically complete**, resume optional library extensions.
+
+The new training-bank audit found sheet-4 mm map repeatability is poor even before the held-out validation bank (1/5 correct in training leave-one-seed-group-out checks). This result is now part of the evidence base and must influence the proposal's claims and experimental design.
+
 ## Current starting point
 
 ### Scientific evidence already in hand
