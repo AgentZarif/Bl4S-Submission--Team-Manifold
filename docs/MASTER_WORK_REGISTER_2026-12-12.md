@@ -21,6 +21,8 @@ New working assets:
 - GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_REPEATABILITY_AUDIT_2026-12-13.md
 - GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_FACTOR_EFFECTS_AUDIT_2026-12-13.md
 
+A separate three-seed post-hoc Stage-B validation review found the training-selected sheet-minus-network central-68% width contrast positive in both axes in every validation seed group; pitch contrasts remained unclear. This does not repair the failed four-class gate or count as physical confirmation.
+
 Facility comparison now confirms that both ELSA and DESY have high-energy electron beams and beam-telescope availability in the main BL4S 2027 guide. ELSA remains the closest match to the current ANEMONE-like simulation; CLEAR would require a different design. No facility has approved the exact configuration yet.
 
 ## Status vocabulary
