@@ -21,6 +21,7 @@ New scientific evidence:
 - GYROID_GEANT4_BENCHMARK_v2/reports/estimate_stageB_training_event_budget.py and GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_EVENT_BUDGET_AUDIT_2026-12-13.md; exact training-only reproduction passed in workflow 49080008014. The resulting 10k accepted-track starting point remains simulation-only.
 - GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_GYROIDMCS_FACTORIAL_API_REPRODUCTION_2026-12-13.md; the public API reconstructed all 25 training hit files and reproduced the five-seed architecture contrasts in workflow 49082023076. Historical single-empty input duplication is explicitly caveated.
 - The public factorial API was also reproduced on the previously used Stage-B validation cohort (15 hit CSVs, training directory deleted) in workflow 49082739032; it reproduces the prior post-hoc architecture/pitch contrasts to rounding and does not access sealed final-test inputs.
+- GYROID_GEANT4_BENCHMARK_v2/reports/CAD_SOLID_FRACTION_FACTOR_CONFOUND_AUDIT_2026-12-13.md; complete 2×2 solid-fraction decomposition shows the four CAD specimens are not fully material-matched, and a pure architecture effect cannot be separated from the material fraction using only these four design cells.
 New working assets:
 - docs/BL4S_2027_PROPOSAL_TECHNICAL_EVIDENCE_BRIEF_2026-12-13.md
 - docs/BL4S_2027_PROVISIONAL_EXPERIMENT_PROTOCOL_2026-12-13.md
@@ -117,7 +118,7 @@ Facility comparison now confirms that both ELSA and DESY have high-energy electr
 - [ ] **C16 — Explain the Stage-B failure.** Development-bank analysis shows sheet-4 map repeatability is poor (1/5 leave-one-training-seed-group-out correct; -0.017 mean pair-level cross-seed map correlation). The physical cause—weak spatial modulation, finite statistics, alignment, material budget or model mismatch—remains unresolved. Do not tune against spent Stage-B validation seeds.
 - [x] **C17 — Audit global vs spatial observables on the Stage-B training bank.** Global central-68 width contrasts suggest an exploratory architecture-level effect (20/20 grouped LOO); pitch separation remains weak (network 4/10, sheet 5/10). The Stage-B held-out four-class gate still failed, so this is not independent validation.
 - [ ] **C18 — Freeze a repeatability/pairwise analysis protocol.** A provisional five-block, normal-incidence protocol and run-level uncertainty plan now exist in docs/BL4S_2027_PROVISIONAL_EXPERIMENT_PROTOCOL_2026-12-13.md; thresholds and exposure still require facility/rate confirmation and fresh validation.
-- [ ] **C19 — Decide the final scientific scope with the students.** Candidate narrowed scope: architecture effect primary, pitch effect secondary. Do not claim either is experimentally validated until fresh independent evidence exists.
+- [ ] **C19 — Decide the final scientific scope with the students.** Candidate: specimen-level network/sheet contrast primary, pitch secondary. The CAD solid fractions are not matched (+0.4508% mean sheet vs network), so either redesign/match the CAD samples or explicitly avoid a pure architecture-causality claim.
 - [ ] **C20 — Remove the withdrawn 38.6% two-view claim everywhere current-facing.**
 - [ ] **C21 — Write a scientific methods/limitations report for the final chosen endpoint.** Include assumptions, negative findings, and all known confounders.
 
