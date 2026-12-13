@@ -67,14 +67,22 @@ Do not make 100% four-class classification the success criterion. The existing S
 
 ### A2. Student-authored submission structure
 
-Follow the official 2027 invitation rather than inventing a longer abstract-led format:
+Follow the live 2027 proposal guidelines and form:
 
-1. Approximately 100 words: why the team wants to participate and why it chose this topic.
-2. Approximately 800 words: the experiment, physical question, how the beam and detectors will be used, measurement sequence, analysis, controls, uncertainty, feasibility and possible outcomes.
-3. Approximately 100 words: what the team hopes to learn or take away.
-4. Enter the separate approximately 50-word summary in the online form.
+- The written experiment proposal is a PDF of up to **1,000 words**. The online form accepts a 10% margin up to 1,100 words, but the team should target 1,000 rather than rely on the tolerance.
+- The written proposal must cover three required elements: (1) the team's motivation to participate and choose the topic, (2) the experiment idea and how the beam will be used, and (3) what the team hopes to take away. The official guidelines do **not** prescribe a 100/800/100 allocation among those elements.
+- A separate approximately **50-word summary** is entered in the online form.
+- Diagrams/pictures may support the proposal. Acknowledgements, references, formulas and a reasonable amount of words inside figures are excluded from the word count.
+- Optional: a science-education/outreach activity of up to 200 words, describing an activity the team has already organised or plans to organise in its community; and an optional one-minute video.
+- Only the written experiment proposal is judged when selecting the winning beam-time teams.
 
-The written proposal limit is 1,000 words. The form accepts a 10% margin up to 1,100, but do not plan to use the margin. An outreach activity (up to 200 words) and one-minute video are optional; the written proposal is the basis for winner selection. AI may be used transparently for brainstorming and feasibility checks, but must not write or generate the proposal. Students must write it themselves and disclose AI assistance as required.
+Official AI guidance permits transparent AI assistance for brainstorming and feasibility checking, but says AI must not write or generate the proposal. The FAQ also requires the team to clearly indicate AI use in its submission. Students must create and understand the proposal themselves.
+
+Official 2027 sources:
+- Proposal guidelines: https://beamlineforschools.cern/proposal-submission/
+- Live submission form (word limit, summary field, team fields, PDF upload): https://beamlineforschools.cern/registration-2027/
+- Responsible AI and eligibility FAQs: https://beamlineforschools.cern/faqs/
+- Experiment feasibility and AI guidance: https://beamlineforschools.cern/experiment-feasibility/
 
 ### A3. Resolve facility and sample blockers
 
