@@ -12,6 +12,8 @@ def test_public_root_exports_are_importable_without_vtk():
         "run_ray_count_convergence",
         "run_ray_tolerance_sensitivity",
         "summarize_map_repeatability",
+        "analyze_architecture_pitch_blocks",
+        "scattering_width_summary",
     )
     for name in required:
         assert hasattr(gyroidmcs, name), name
@@ -19,3 +21,5 @@ def test_public_root_exports_are_importable_without_vtk():
     assert callable(gyroidmcs.analyze_hit_run_manifest)
     assert callable(gyroidmcs.compare_ray_count_convergence)
     assert callable(gyroidmcs.summarize_map_repeatability)
+    assert callable(gyroidmcs.analyze_architecture_pitch_blocks)
+    assert callable(gyroidmcs.scattering_width_summary)
