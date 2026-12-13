@@ -40,7 +40,7 @@ Candidate position-resolved observables from detector hits:
 The candidate primary response is the two-component matched-reference contrast in whole-window central-68% half-widths:
 - `W68_x = [Q84(Δθx) − Q16(Δθx)]/2`;
 - `W68_y = [Q84(Δθy) − Q16(Δθy)]/2`;
-- for each coupon run, subtract the block's bracketing empty-reference width to obtain `δW68_x` and `δW68_y`.
+- for each coupon run, subtract the mean of the pre- and post-block empty-reference widths to obtain `δW68_x` and `δW68_y`, using the same block reference for all four coupons.
 
 Estimate the network-versus-sheet architecture contrast by averaging sheet-minus-network differences over both pitches, separately in x and y. Treat the 4 mm-versus-8 mm pitch contrast as secondary and the architecture-by-pitch interaction as exploratory. This is a directly measured target-versus-empty width contrast, not a deconvolved material-only variance. Position-resolved maps remain secondary because sheet-4 map repeatability is weak. The exact contrast definitions are in the [provisional measurement protocol](BL4S_2027_PROVISIONAL_EXPERIMENT_PROTOCOL_2026-12-13.md).
 
@@ -65,7 +65,9 @@ The Stage-B scenario used Geant4 11.4.3, EM Option 4, 3.2 GeV/c electrons, a Gau
 
 The classifier was restricted to six-plane tracker hits. It did not use Geant4 truth path or target identity as features.
 
-**The Stage-B validation gate failed:** 10/12 overall, but sheet-4 mm recall was 1/3. Both sheet-4 errors were assigned to network-8 mm. The ten-seed final-test phase was not run and must remain sealed.
+**A training-only event-budget audit resampled the detector-hit-derived tracks within each of the five development seed groups. It estimates the finite-track sampling SD of the balanced architecture contrast at 0.00676 mrad (x) and 0.00644 mrad (y) for 10,000 accepted tracks per coupon run, falling to 0.00480 and 0.00514 mrad at 18,000 tracks. This supports 10,000 as a provisional initial planning target, with 18,000 as a higher-statistics option, but does not include real beam/detector/print systematics. See the [event-budget audit](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_EVENT_BUDGET_AUDIT_2026-12-13.md).
+
+The Stage-B validation gate failed:** 10/12 overall, but sheet-4 mm recall was 1/3. Both sheet-4 errors were assigned to network-8 mm. The ten-seed final-test phase was not run and must remain sealed.
 
 The new five-seed training-only audit found that the frozen seven-feature template method identifies sheet-4 mm in only 1/5 leave-one-seed-group-out folds. The public API's mean pair-level cross-seed spatial-map correlation across seven features was -0.017 for sheet-4, compared with 0.527 for network-4 and 0.607 for network-8. All five maps per geometry had complete 128/128 cell coverage. This indicates poor repeatability of the current sheet-4 map representation in the development bank; it does not establish the physical cause or prove that the printed sample is intrinsically indistinguishable.
 
