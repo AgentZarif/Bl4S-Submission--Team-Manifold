@@ -5,6 +5,7 @@ This script deliberately reads only the training bank. It does not load the
 Stage-B validation bank or the sealed final-test seed groups.
 Run from the repository root:
 
+python -m pip install -e .
 python GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_repeatability.py \
   --train-dir /path/to/stageb-artifact/training \
   --output stageb_training_repeatability.json
@@ -18,6 +19,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from gyroidmcs.detector import summarize_map_repeatability
 
 from evaluate_stageB_fixed_window import (
     FEATURES,
@@ -62,58 +65,30 @@ def main() -> int:
 
     bank = {seed: load_seed_group(args.train_dir, seed)[0] for seed in seeds}
 
-    repeatability: dict[str, Any] = {}
+    repeatability_samples = {}
     coverage: dict[str, dict[str, int]] = {}
     for geometry in GEOMETRIES:
-        pair_results: list[dict[str, float | None]] = []
-        feature_values = {feature: [] for feature in FEATURES}
+        repeatability_samples[geometry] = []
         coverage[geometry] = {}
         for seed in seeds:
-            _, mask = feature_view(
+            metrics, mask = feature_view(
                 bank[seed]["targets"][geometry],
                 bank[seed]["empty"],
                 "target_minus_empty",
             )
             coverage[geometry][str(seed)] = int(mask.sum())
-
-        for left_seed, right_seed in combinations(seeds, 2):
-            left, left_mask = feature_view(
-                bank[left_seed]["targets"][geometry],
-                bank[left_seed]["empty"],
-                "target_minus_empty",
+            repeatability_samples[geometry].append(
+                {
+                    feature: np.where(mask, metrics[feature], np.nan)
+                    for feature in FEATURES
+                }
             )
-            right, right_mask = feature_view(
-                bank[right_seed]["targets"][geometry],
-                bank[right_seed]["empty"],
-                "target_minus_empty",
-            )
-            pair = {
-                feature: correlation(
-                    left[feature],
-                    right[feature],
-                    left_mask & right_mask,
-                )
-                for feature in FEATURES
-            }
-            pair_results.append(pair)
-            for feature, value in pair.items():
-                if value is not None:
-                    feature_values[feature].append(value)
 
-        pair_means = [
-            float(np.mean(valid))
-            for pair in pair_results
-            if (valid := [value for value in pair.values() if value is not None])
-        ]
-        repeatability[geometry] = {
-            "n_maps": len(seeds),
-            "n_seed_pairs": len(pair_results),
-            "mean_across_features_per_seed_pair": summarize(pair_means),
-            "by_feature": {
-                feature: summarize(values)
-                for feature, values in feature_values.items()
-            },
-        }
+    # Use the public GyroidMCS API on the actual Stage-B training maps.
+    repeatability = summarize_map_repeatability(
+        repeatability_samples,
+        min_common_cells=8,
+    )
 
     loo_rows = []
     for held_out_seed in seeds:
@@ -184,7 +159,7 @@ def main() -> int:
         "loo_total": result["leave_one_seed_group_out"]["total"],
         "per_class_recall": recalls,
         "mean_repeatability": {
-            geometry: repeatability[geometry]["mean_across_features_per_seed_pair"]["mean"]
+            geometry: repeatability["classes"][geometry]["within_class_mean_across_features"]["mean"]
             for geometry in GEOMETRIES
         },
     }, indent=2))
