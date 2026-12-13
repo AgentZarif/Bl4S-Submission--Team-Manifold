@@ -22,7 +22,7 @@ The active order is deliberately sequential:
 3. **Make the BL4S experiment the main workstream.** Diagnose repeatability and pairwise observability, resolve sample/facility feasibility, and build a traceable evidence base. Students author the application themselves; AI support is limited to technical fact-checking and critique.
 4. **Only after the proposal is scientifically complete**, resume optional library extensions.
 
-The new training-bank audit found sheet-4 mm map repeatability is poor even before the held-out validation bank (1/5 correct in training leave-one-seed-group-out checks). This result is now part of the evidence base and must influence the proposal's claims and experimental design.
+The training-bank map audit found sheet-4 mm map repeatability is poor (1/5 correct in grouped leave-one-seed-out checks). A separate truth-path diagnostic suggests a possible mechanism: network designs have 7.6–9.3% zero-path events versus 0.45–0.81% for sheet designs, while the mean path lengths are similar. This is simulation truth only, not a telescope observable. A fixed post-hoc analysis of the archived Stage-B validation cohort also found the training-selected architecture width contrast positive in both axes across all three groups; this remains a small, non-preregistered simulation check.
 
 ## Current starting point
 
