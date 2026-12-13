@@ -21,6 +21,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 
 - [Master BL4S + GyroidMCS work register](./docs/MASTER_WORK_REGISTER_2026-12-12.md)
 - [BL4S facility comparison](./docs/BL4S_2027_FACILITY_COMPARISON.md)
+- [BL4S proposal technical evidence brief](./docs/BL4S_2027_PROPOSAL_TECHNICAL_EVIDENCE_BRIEF_2026-12-13.md)
 - [Integrated BL4S/GyroidMCS plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md)
 - [BL4S facility feasibility and blockers](./docs/BL4S_2027_FACILITY_FEASIBILITY_AND_BLOCKERS.md)
 - [Formal project plan and release roadmap](./docs/GYROIDMCS_PROJECT_PLAN.md)
