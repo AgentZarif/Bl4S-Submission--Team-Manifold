@@ -34,10 +34,11 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Synthetic STL comparison example](./examples/geometry_comparison/README.md)
 - [Package changelog](./CHANGELOG.md)
 - [Scientific benchmark status](./GYROID_GEANT4_BENCHMARK_v2/BENCHMARK_STATUS.md)
+- [Stage-B training-bank repeatability audit](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_REPEATABILITY_AUDIT_2026-12-13.md)
 
 ### Current package foundation (0.1.0)
 
-The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, manifest-driven geometry comparison, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, matched target/empty detector-run manifests, run-level covariance maps and equal-seed bootstrap aggregation, evidence-layer provenance records, eleven JSON Schemas shipped inside the wheel, and CLI workflows (compare-geometries, analyze-runs).
+The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, manifest-driven geometry comparison, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, matched target/empty detector-run manifests, run-level covariance maps equal-seed bootstrap aggregation, per-feature cross-seed spatial-map repeatability diagnostics, and evidence-layer provenance records, eleven JSON Schemas shipped inside the wheel, and CLI workflows (compare-geometries, analyze-runs).
 
 Install a development copy from the repository root:
 
