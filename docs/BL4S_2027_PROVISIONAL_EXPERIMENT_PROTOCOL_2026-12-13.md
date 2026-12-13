@@ -116,7 +116,13 @@ Secondary experimental analysis:
 
 Use the complete measurement block as the unit for uncertainty. The 30 acquisition runs are not 30 independent factor blocks, and individual tracks are not independent experimental replicates. With one coupon per design, the results are conditional on those four specimens.
 
-## 7. Success criteria and null outcome
+## 7. Simulation evidence and mechanism caveat
+
+The five-seed Stage-B training bank suggests a network-versus-sheet architecture effect in the matched-reference global central-68% width contrasts. A fixed, post-hoc review of the three archived validation seed groups found the sheet-minus-network contrast positive in both axes in all three groups. This is not a prospectively preregistered physical result, and it does not change the failed four-class classifier gate.
+
+A separate Geant4 truth diagnostic shows a likely geometric pathway: the fraction of complete in-window tracks with zero simulated material path is about 7.6–9.3% for network samples and 0.45–0.81% for sheet samples, despite similar mean path lengths. This is **simulation truth only**; the detector does not output a target path field. It must never be used as a classifier input. The experimental observable remains reconstructed track deflection and its distribution.
+
+## 8. Success criteria and null outcome
 
 The team should set numerical success thresholds only after the development analysis and facility-rate information are available. The criteria should cover:
 
@@ -127,7 +133,7 @@ The team should set numerical success thresholds only after the development anal
 
 A valid outcome is that architecture is distinguishable but pitch is not, or that neither effect exceeds systematic/run-level variability at the available exposure. Do not force a four-class classifier to produce a positive result.
 
-## 8. Facility questions that gate the final run budget
+## 9. Facility questions that gate the final run budget
 
 1. Exact telescope plane positions, active area, resolution, efficiency and readout.
 2. Sustainable rate of unique complete six-plane tracks.
@@ -137,7 +143,7 @@ A valid outcome is that architecture is distinguishable but pitch is not, or tha
 6. Written material/safety approval for the exact printed polymer and all supports/additives.
 7. Available time for calibration, empty references, sample runs and student analysis.
 
-## 9. Current decision
+## 10. Current decision
 
 This is the simplest measurement design consistent with the present evidence: one normal-incidence view, four coupons in a 2 × 2 factor design, matched empty references, repeated run blocks, a robust global scattering-width endpoint, and spatial maps as secondary analysis.
 
