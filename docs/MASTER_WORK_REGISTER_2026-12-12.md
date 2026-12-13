@@ -19,6 +19,7 @@ New scientific evidence:
 - A post-hoc, no-refit review of the three archived Stage-B validation seeds finds the training-selected architecture width contrast positive in both x and y; this is not preregistered or physical validation.
 
 - GYROID_GEANT4_BENCHMARK_v2/reports/estimate_stageB_training_event_budget.py and GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_EVENT_BUDGET_AUDIT_2026-12-13.md; exact training-only reproduction passed in workflow 49080008014. The resulting 10k accepted-track starting point remains simulation-only.
+- GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_GYROIDMCS_FACTORIAL_API_REPRODUCTION_2026-12-13.md; the public API reconstructed all 25 training hit files and reproduced the five-seed architecture contrasts in workflow 49082023076. Historical single-empty input duplication is explicitly caveated.
 New working assets:
 - docs/BL4S_2027_PROPOSAL_TECHNICAL_EVIDENCE_BRIEF_2026-12-13.md
 - docs/BL4S_2027_PROVISIONAL_EXPERIMENT_PROTOCOL_2026-12-13.md
