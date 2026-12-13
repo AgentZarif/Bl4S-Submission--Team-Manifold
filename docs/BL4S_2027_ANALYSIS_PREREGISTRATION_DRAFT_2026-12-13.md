@@ -130,7 +130,7 @@ Do not change the primary observable, fiducial, quantiles, axis definitions or c
 
 ## 5. Uncertainty and decision rule
 
-The independent measurement block is the unit of replication. Tracks within a run are not independent experimental blocks; the four specimen runs within a block must remain paired when constructing the contrasts.
+The measurement block is the unit of replication. Block independence is an assumption to examine, not something guaranteed by assigning block IDs: record timestamps, intervening resets/calibrations and beam conditions; inspect temporal trends; and show leave-one-block-out sensitivity. If strong serial dependence is evident, ordinary Student-t intervals over blocks are not reliable and the result must be described as exploratory or analysed with a justified dependence model. Tracks within a run are not independent experimental blocks; the four specimen runs within a block must remain paired when constructing the contrasts.
 
 For each contrast and axis, report:
 - every block-level contrast;
