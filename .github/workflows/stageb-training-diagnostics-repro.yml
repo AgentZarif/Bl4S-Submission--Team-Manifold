@@ -1,0 +1,101 @@
+name: Stage-B training diagnostics reproduction
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/stageb-training-diagnostics-repro.yml"
+      - "src/gyroidmcs/detector/repeatability.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_repeatability.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_factor_effects.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  reproduce-training-only-audits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the exact repository commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install GyroidMCS from the checked-out source
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Download the immutable Stage-B artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: stageb-fit-validation
+          repository: ${{ github.repository }}
+          run-id: 46912760636
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: data/stageb
+
+      - name: Restrict analysis inputs to the training bank
+        run: |
+          test -d data/stageb/training
+          rm -rf data/stageb/validation
+          test ! -e data/stageb/validation
+          test -d data/stageb/training/empty
+          test -d data/stageb/training/targets
+          test "$(find data/stageb/training -name '*.csv' | wc -l)" -eq 25
+          echo "Only the 25 training-bank hit CSV files are exposed to the diagnostics."
+
+      - name: Reproduce map repeatability and grouped map LOO
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_repeatability.py \
+            --train-dir data/stageb/training \
+            --output artifacts/stageb_training_repeatability.json
+
+      - name: Reproduce architecture and pitch factor checks
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_factor_effects.py \
+            --train-dir data/stageb/training \
+            --output artifacts/stageb_training_factor_effects.json
+
+      - name: Summarize reproducible results
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          repeatability = json.loads(Path("artifacts/stageb_training_repeatability.json").read_text())
+          factor = json.loads(Path("artifacts/stageb_training_factor_effects.json").read_text())
+
+          print("Within-class repeatability:")
+          for label, result in repeatability["repeatability"]["classes"].items():
+              summary = result["within_class_mean_across_features"]
+              print(f"  {label}: mean={summary['mean']:.6f}, median={summary['median']:.6f}, valid_pairs={summary['n_valid_pairs']}")
+
+          loo = repeatability["leave_one_seed_group_out"]
+          print(f"Map LOO: {loo['correct']}/{loo['total']}")
+          print("Map LOO recall:", loo["per_class_recall"])
+
+          checks = factor["grouped_leave_one_seed_out_factor_checks"]
+          for name in ("architecture_central68", "architecture_robust_spread"):
+              result = checks[name]
+              print(f"{name}: {result['correct']}/{result['total']}; recall={result['per_class_recall']}")
+          for architecture, result in checks["pitch_within_architecture"].items():
+              for method in ("central68", "robust_spread"):
+                  value = result[method]
+                  print(f"pitch/{architecture}/{method}: {value['correct']}/{value['total']}; recall={value['per_class_recall']}")
+          PY
+
+      - name: Upload reproducibility outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: stageb-training-diagnostics-reproduction
+          path: artifacts/*.json
+          if-no-files-found: error
+          retention-days: 180
