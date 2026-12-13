@@ -48,6 +48,9 @@ require VTK or Geant4. Geant4 execution is not included in this Python package.
   hit coordinates.
 - Position/angle covariance maps, matched target-minus-empty subtraction,
   per-run identity and equal-seed bootstrap aggregation.
+- Whole-run central-68% scattering-width summaries and blocked 2×2
+  architecture/pitch contrasts using matched pre/post empty references and
+  uncertainty across independent measurement blocks.
 - Versioned manifest and report schemas shipped in the installed wheel.
 - Explicit evidence-layer and input-hash provenance.
 
@@ -82,7 +85,7 @@ transport results.
 
 ## Load a shipped JSON Schema
 
-All eleven Draft 2020-12 schemas are available from the installed package using
+All twelve Draft 2020-12 schemas are available from the installed package using
 `importlib.resources`:
 
 ```python
