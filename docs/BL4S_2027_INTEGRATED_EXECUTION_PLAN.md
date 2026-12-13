@@ -55,11 +55,13 @@ The new training-bank audit found sheet-4 mm map repeatability is poor even befo
 
 Use a measurement-first question:
 
-> Under a fixed beam and tracker configuration, which distinctions among four finite, nominally material-matched gyroid templates are identifiable from position-resolved GeV-electron multiple-scattering measurements, and how do those distinctions compare with within-class and empty-reference variability?
+> Under a fixed beam and tracker configuration, can position-resolved GeV-electron multiple-scattering measurements distinguish network from sheet gyroid architecture, and does changing nominal pitch from 4 mm to 8 mm add a detectable effect beyond run-to-run variability?
 
-Primary outcome: quantify detector-hit-derived spatial scattering-map differences and their uncertainty for the predefined finite sample library.
+Candidate primary outcome: quantify the target-minus-empty global scattering-width effect of architecture (network versus sheet) with run-level uncertainty.
 
-Secondary outcome: assess which architecture/pitch pairs can be separated under a predeclared, grouped validation protocol.
+Secondary outcome: test whether pitch (4 mm versus 8 mm) adds a detectable effect; use position-resolved maps to examine spatial structure, but do not make four-way classification the success criterion.
+
+The training-only factor audit is hypothesis-generating: it suggests architecture may be more separable than pitch, but it is not independent validation. The Stage-B held-out four-class gate remains failed.
 
 Do not make 100% four-class classification the success criterion. The existing Stage-B failure makes that claim indefensible. A scientifically useful result may be that some pairs are distinguishable and others are not.
 
