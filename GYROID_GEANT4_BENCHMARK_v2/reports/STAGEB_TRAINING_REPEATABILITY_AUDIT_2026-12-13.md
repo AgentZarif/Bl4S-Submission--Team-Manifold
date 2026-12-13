@@ -80,7 +80,7 @@ The most defensible proposal question is therefore about **which pairwise struct
 
 ## Reproduction
 
-The companion script is `diagnose_stageB_training_repeatability.py`. It imports the frozen Stage-B hit-only reconstruction and feature-map routines, then applies the public GyroidMCS `summarize_map_repeatability` API to the actual training maps. It reads only the training bank and explicitly does not load validation or final-test directories.
+The companion script is `diagnose_stageB_training_repeatability.py`. It imports the frozen Stage-B hit-only reconstruction and feature-map routines, then applies the public GyroidMCS `summarize_map_repeatability` API to the actual training maps. It reads only the training bank and explicitly does not load validation or final-test directories. It was reproduced end-to-end in workflow [49078602470](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49078602470), which also ran the training-only factor and separate truth-path diagnostics.
 
 Example:
 
