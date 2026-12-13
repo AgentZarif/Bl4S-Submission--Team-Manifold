@@ -18,6 +18,7 @@ New scientific evidence:
 - A separate Geant4 truth-path mechanism diagnostic (not a classifier input) shows the sheet designs have 0.45–0.81% zero-path tracks versus 7.6–9.3% for network designs, despite similar mean path lengths; report and exact training-only script are committed.
 - A post-hoc, no-refit review of the three archived Stage-B validation seeds finds the training-selected architecture width contrast positive in both x and y; this is not preregistered or physical validation.
 
+- GYROID_GEANT4_BENCHMARK_v2/reports/estimate_stageB_training_event_budget.py and GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_EVENT_BUDGET_AUDIT_2026-12-13.md; exact training-only reproduction passed in workflow 49080008014. The resulting 10k accepted-track starting point remains simulation-only.
 New working assets:
 - docs/BL4S_2027_PROPOSAL_TECHNICAL_EVIDENCE_BRIEF_2026-12-13.md
 - docs/BL4S_2027_PROVISIONAL_EXPERIMENT_PROTOCOL_2026-12-13.md
