@@ -65,21 +65,16 @@ The training-only factor audit is hypothesis-generating: it suggests architectur
 
 Do not make 100% four-class classification the success criterion. The existing Stage-B failure makes that claim indefensible. A scientifically useful result may be that some pairs are distinguishable and others are not.
 
-### A2. Build the proposal document
+### A2. Student-authored submission structure
 
-Required sections:
-1. Title and 150–250 word abstract.
-2. Motivation and concise prior-art boundary.
-3. Research question, primary/secondary hypotheses and explicit null result.
-4. Four-sample library, dimensions, CAD solid fractions and material-matching caveat.
-5. Beamline and tracker configuration, clearly marking confirmed facts versus assumptions.
-6. Run sequence: empty reference, coupon runs, repeats/controls and data-quality checks.
-7. Hit-only reconstruction and predeclared spatial observables.
-8. Statistics: independent run/seed grouping, uncertainty, pairwise separability, confusion matrix as secondary analysis.
-9. Systematic uncertainties and controls.
-10. Feasibility, safety, sample mounting, rate and beam-time estimate.
-11. Expected outcomes, including a negative result.
-12. References and reproducibility/data plan.
+Follow the official 2027 invitation rather than inventing a longer abstract-led format:
+
+1. Approximately 100 words: why the team wants to participate and why it chose this topic.
+2. Approximately 800 words: the experiment, physical question, how the beam and detectors will be used, measurement sequence, analysis, controls, uncertainty, feasibility and possible outcomes.
+3. Approximately 100 words: what the team hopes to learn or take away.
+4. Enter the separate approximately 50-word summary in the online form.
+
+The written proposal limit is 1,000 words. The form accepts a 10% margin up to 1,100, but do not plan to use the margin. An outreach activity (up to 200 words) and one-minute video are optional; the written proposal is the basis for winner selection. AI may be used transparently for brainstorming and feasibility checks, but must not write or generate the proposal. Students must write it themselves and disclose AI assistance as required.
 
 ### A3. Resolve facility and sample blockers
 
