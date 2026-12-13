@@ -6,9 +6,9 @@
 
 ## 1. Working scientific question
 
-**Can a position-resolved GeV-electron multiple-scattering measurement distinguish network from sheet gyroid architecture, and does changing the nominal pitch from 4 mm to 8 mm add a detectable effect beyond run-to-run variability?**
+**Can a position-resolved GeV-electron multiple-scattering measurement reproducibly distinguish the four supplied gyroid specimens? In particular, are network-labelled versus sheet-labelled response differences, and any 4 mm versus 8 mm pitch effect, larger than run-to-run variability and robust to measured specimen mass/areal-density differences?**
 
-The four predefined designs are network 4 mm, network 8 mm, sheet 4 mm and sheet 8 mm.
+The four predefined designs are network 4 mm, network 8 mm, sheet 4 mm and sheet 8 mm. The 2×2 labels define the specimens being compared; they do not by themselves isolate a pure architecture effect because the supplied CAD solid fractions are not fully matched.
 
 Do not frame the work as a new invention of multiple-scattering tomography, unrestricted 3D reconstruction from one view, or a demonstrated four-class classifier. The current evidence does not support those claims.
 
@@ -57,7 +57,9 @@ A scientifically valid null result is that one or more sample pairs cannot be se
 - Four finite STL meshes are available and passed the documented mesh-integrity/topology audit over the tested tolerance range.
 - Straight-ray CAD calculations report similar mean material path lengths (about 7.63–7.72 mm) but different disconnected-chord statistics.
 - These are properties of the supplied CAD models, not detector observables and not physical coupon measurements.
-- The idealized CAD solid fractions are approximately 0.4994 (network-4), 0.4994 (network-8), 0.5031 (sheet-4) and 0.5002 (sheet-8), under the documented model. The sheet-4 design has about 0.693% more idealized solid fraction than the mean of the other three. This is not a measured mass difference.
+- The idealized CAD solid fractions are 0.499399 (network-4), 0.499422 (network-8), 0.503133 (sheet-4) and 0.500190 (sheet-8), under the documented model. Averaged across pitches, sheet is +0.4508% relative to network; at 4 mm the sheet/network difference is +0.7478%, while at 8 mm it is +0.1538%. The pitch difference is also asymmetric: sheet-4 is +0.5884% relative to sheet-8, while the network pitch values differ by only −0.0047%. These are CAD estimates, not measured physical masses.
+
+This creates a material-volume confound aligned with the architecture, pitch and interaction factors. With only four design cells, the saturated 2×2 factorial has no independent design-level degrees of freedom left to separate an additional solid-fraction covariate from the factor contrasts. Repeated beam runs quantify measurement variability but do not create new independent geometries. The safest current interpretation is therefore a finite-specimen response contrast, not a causal pure-architecture effect. See the [CAD solid-fraction confound audit](../GYROID_GEANT4_BENCHMARK_v2/reports/CAD_SOLID_FRACTION_FACTOR_CONFOUND_AUDIT_2026-12-13.md).
 
 ### Geant4 Stage-B detector-only study
 
@@ -130,6 +132,7 @@ BL4S organisers allocate winning teams to the facility that best matches their p
 Before calling the samples material-matched:
 
 - Obtain the actual four printed coupons.
+- Decide whether the scientific aim is a finite-specimen comparison using the supplied designs or a causal architecture test requiring mass-matched CAD designs. The existing four solid fractions are not fully matched; see the CAD confound audit.
 - Measure mass and external dimensions for each coupon.
 - Record filament manufacturer/type, SDS/TDS, additives, support material, adhesives/coatings and print settings.
 - Record print orientation and any post-processing.
