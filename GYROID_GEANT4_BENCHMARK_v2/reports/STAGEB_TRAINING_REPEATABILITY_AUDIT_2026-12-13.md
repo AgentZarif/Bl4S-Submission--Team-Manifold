@@ -78,11 +78,12 @@ The most defensible proposal question is therefore about **which pairwise struct
 
 ## Reproduction
 
-The companion script is `diagnose_stageB_training_repeatability.py`. It imports the frozen Stage-B hit-only reconstruction, feature-map construction and Pearson-template routines. It reads only the training bank and explicitly does not load validation or final-test directories.
+The companion script is `diagnose_stageB_training_repeatability.py`. It imports the frozen Stage-B hit-only reconstruction and feature-map routines, then applies the public GyroidMCS `summarize_map_repeatability` API to the actual training maps. It reads only the training bank and explicitly does not load validation or final-test directories.
 
 Example:
 
 ```bash
+python -m pip install -e .
 python GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_repeatability.py \
   --train-dir /path/to/stageb-artifact/training \
   --output stageb_training_repeatability.json
