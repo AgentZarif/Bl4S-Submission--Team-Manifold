@@ -142,11 +142,13 @@ The team should send the facility/BL4S contact a short, technically specific enq
 
 ## 9. BL4S submission requirements and authorship
 
-- Written experiment proposal: up to 1,000 words; the submission form accepts a 10% margin up to 1,100 words.
-- The form requests a short summary of about 50 words.
+- Written experiment proposal: up to 1,000 words. The form accepts a 10% margin (up to 1,100), but the team should target the stated 1,000-word limit.
+- The 2027 invitation describes an approximate structure: 100 words on motivation to participate and choose the topic, 800 words on the experiment and use of the beam, and 100 words on what the team hopes to take away.
+- The submission form requests a separate short summary of about 50 words.
+- Optional: a science-education/outreach activity (up to 200 words) and a one-minute video. The written proposal is the basis for winner selection; the video is optional.
 - Evaluation criteria: feasibility, scientific method, experiment motivation, motivation to participate, and creativity.
-- The organisers assign the facility; the proposal must be feasible against the available facility options.
-- The official BL4S guidance explicitly says AI may be used as a sounding board for feasibility checks but must not write or generate the proposal. Students must understand and author the submission themselves.
+- A team needs at least five students and an adult coach to be eligible to win the beam-time invitation; the organisers assign the facility.
+- BL4S permits transparent AI use for brainstorming and feasibility checking, but explicitly says not to use AI to write or generate the proposal. Any AI assistance must be disclosed as required; students must understand and author the submission themselves.
 
 Official sources:
 - Proposal guidelines: https://beamlineforschools.cern/proposal-submission/
