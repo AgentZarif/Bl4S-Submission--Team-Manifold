@@ -1,0 +1,169 @@
+# BL4S 2027 gyroid experiment — proposal technical evidence brief
+
+**Snapshot:** 13 December 2026  
+**Audience:** Team Manifold students and coaches  
+**Status:** technical reference and decision aid only. This is not proposal prose. Students must independently formulate and write the actual BL4S submission.
+
+## 1. Working scientific question
+
+**Which pairwise structural distinctions among four finite printed gyroid samples are identifiable from position-resolved multiple-scattering measurements of GeV electrons, and how do those distinctions compare with run-to-run and empty-reference variability at a realistic beam-time budget?**
+
+The four predefined designs are network 4 mm, network 8 mm, sheet 4 mm and sheet 8 mm.
+
+Do not frame the work as a new invention of multiple-scattering tomography, unrestricted 3D reconstruction from one view, or a demonstrated four-class classifier. The current evidence does not support those claims.
+
+## 2. Physical measurement chain
+
+1. Reconstruct an incoming track from the upstream telescope planes and an outgoing track from the downstream planes.
+2. Calculate projected scattering deflections, for example
+   `Δθx = θx,out − θx,in` and `Δθy = θy,out − θy,in`.
+3. Bin tracks by their reconstructed incident position at the sample.
+4. In each spatial cell, summarize the scattering-angle distribution with robust statistics.
+5. Compare each sample run with matched empty-holder/reference runs.
+6. Compare the resulting sample maps across independent run blocks and predefined sample pairs.
+
+The physical basis is multiple Coulomb scattering: the angular spread depends on the material traversed, including its radiation-length fraction. A gyroid changes the spatial distribution of material encountered by incident tracks. The telescope measures track positions and directions; it does **not** directly measure CAD chord counts, genus, Betti numbers, or internal topology.
+
+The Highland expression is a useful first-order scale estimate for multiple scattering,
+`θ₀ ≈ (13.6 MeV)/(βpc) √(x/X₀) [1 + 0.038 ln(x/X₀)]`,
+but the detailed electron transport and detector response must be simulated with an appropriate transport model. Do not use the expression as a substitute for Geant4 or facility confirmation.
+
+## 3. Candidate observables and statistical unit
+
+Candidate position-resolved observables from detector hits:
+
+- Central-68% half-width of `Δθx` and `Δθy` in each cell.
+- Robust MAD-based scale of the projected deflections.
+- Median radial deflection `sqrt(Δθx² + Δθy²)`.
+- Supporting covariance quantities from reconstructed track displacements and angles.
+
+Students should select and predeclare a primary observable (or a small, physically justified primary set) before any new validation. The other metrics should be explicitly secondary or diagnostic. Avoid choosing a binning or feature after inspecting the final validation labels.
+
+**Independent run blocks are the unit for uncertainty and validation.** Tracks within one run share beam, alignment, detector and simulation conditions; they are not independent experimental replicates. Use matched empty references, repeated sample runs, and run-level or seed-group-level uncertainty. Report pairwise differences and uncertainty, not only a single four-class accuracy.
+
+A scientifically valid null result is that one or more sample pairs cannot be separated beyond run-to-run variability at the available exposure.
+
+## 4. What the current evidence actually establishes
+
+### Geometry and CAD
+
+- Four finite STL meshes are available and passed the documented mesh-integrity/topology audit over the tested tolerance range.
+- Straight-ray CAD calculations report similar mean material path lengths (about 7.63–7.72 mm) but different disconnected-chord statistics.
+- These are properties of the supplied CAD models, not detector observables and not physical coupon measurements.
+- The idealized CAD solid fractions are approximately 0.4994 (network-4), 0.4994 (network-8), 0.5031 (sheet-4) and 0.5002 (sheet-8), under the documented model. The sheet-4 design has about 0.693% more idealized solid fraction than the mean of the other three. This is not a measured mass difference.
+
+### Geant4 Stage-B detector-only study
+
+The Stage-B scenario used Geant4 11.4.3, EM Option 4, 3.2 GeV/c electrons, a Gaussian beam assumption, six 50 μm silicon planes at z = −75, −50, −25, +25, +50 and +75 mm, 20 × 10 mm² active area, 3 μm hit smearing, a fixed 16 × 8 mm² analysis window and 1 mm cells. It requested 40 runs × 20,000 primaries = 800,000 primaries.
+
+The classifier was restricted to six-plane tracker hits. It did not use Geant4 truth path or target identity as features.
+
+**The Stage-B validation gate failed:** 10/12 overall, but sheet-4 mm recall was 1/3. Both sheet-4 errors were assigned to network-8 mm. The ten-seed final-test phase was not run and must remain sealed.
+
+The new five-seed training-only audit found that the frozen seven-feature template method identifies sheet-4 mm in only 1/5 leave-one-seed-group-out folds. Mean cross-seed spatial-map correlation across features was 0.186 for sheet-4, compared with 0.622 for network-4 and 0.686 for network-8. All five maps per geometry had complete 128/128 cell coverage. This indicates poor repeatability of the current sheet-4 map representation in the development bank; it does not establish the physical cause or prove that the printed sample is intrinsically indistinguishable.
+
+The Stage-B run was marked failed after its analysis JSON had been written because a console-summary step used the wrong dictionary path. The recovered artifact has been audited post hoc; its original in-campaign manifest was not produced. Future campaigns must write manifests and hashes during the campaign, before evaluation.
+
+### View selection
+
+The earlier reported 38.6% two-view improvement was withdrawn because the comparison did not hold total exposure fixed. The corrected equal-total-exposure CAD screen selected normal incidence alone among the seven tested views. No detector-level oblique-view gain has been demonstrated. Keep the primary proposal simple: normal incidence, unless a facility-approved rotation plan is independently validated.
+
+## 5. Literature boundary and defensible novelty scope
+
+The general use of GeV-electron multiple scattering and tracking telescopes for material imaging is established prior art. Jansen and Schütze (2018) demonstrated track-based multiple-scattering tomography with a six-plane pixel telescope and multiple angular projections. Schütze et al. (2024) describe electronCT using very-high-energy electrons and projection/tomographic imaging. X-ray CT and micro-CT have also been used to characterize additively manufactured TPMS and gyroid structures.
+
+Therefore do not claim:
+- invention of electron multiple-scattering tomography;
+- first use of position-resolved MCS maps;
+- that XCT cannot inspect gyroid internals;
+- higher resolution or accuracy than XCT;
+- full 3D reconstruction from one projection;
+- validated four-class identification.
+
+The preliminary novelty scope is narrower: a finite-template, constrained-view measurement study asking which architecture/pitch distinctions are detectable from tracker observables under realistic beam-time and run-to-run constraints. This is a candidate distinction, not proof of a first-ever result.
+
+Key references:
+1. H. Jansen and P. Schütze, “Feasibility of track-based multiple scattering tomography,” Applied Physics Letters 112, 144101 (2018), DOI: 10.1063/1.5005503; arXiv:1709.01009.
+2. P. Schütze et al., “electronCT — An Imaging Technique Using Very-high Energy Electrons,” arXiv:2409.20091 (2024).
+3. S. Evsevleev et al., “X-ray Computed Tomography Procedures to Quantitatively Characterize the Morphological Features of Triply Periodic Minimal Surface Structures,” Materials 14(11), 3002 (2021), DOI: 10.3390/ma14113002.
+4. S. Seehanam, S. Chanchareon and P. Promoppatum, “Assessing the effect of manufacturing defects and non-Newtonian blood model on flow behaviors of additively manufactured Gyroid TPMS structures,” Heliyon 9(5), e15711 (2023), DOI: 10.1016/j.heliyon.2023.e15711.
+
+## 6. Facility fit and non-transferable assumptions
+
+### ELSA — closest match to the current model
+
+The official 2027 guide lists a 0.8–3.2 GeV electron beam and the six-plane ANEMONE telescope (six Mimosa26 planes, 18.4 μm pitch, few-μm tracking resolution, 2 × 1 cm² active area). The 3.2 GeV/c six-plane simulation is therefore closest to ELSA.
+
+Open constraints: 115 μs rolling shutter, unique usable six-plane track rate, trigger association, beam profile/divergence at the sample, exact plane positions, 16 × 16 × 16 mm³ coupon mounting versus 20 × 10 mm² telescope active area, material approval and sample-holder clearance.
+
+### DESY — also a high-energy telescope candidate
+
+The main 2027 Beams & Detectors guide lists 1–6 GeV/c electron or positron beams and confirms beam-telescope availability. It describes silicon pixel planes with few-μm tracking resolution and a typical six-plane arrangement. DESY is a plausible alternative, but the exact telescope configuration, beam profile, event rate and readout constraints for this experiment must be confirmed. The separate simplified DESY feasibility-prompt link has rendered a work-in-progress image; use the main official Beams & Detectors guide for the general published parameters.
+
+### CLEAR — requires a redesign
+
+CLEAR provides 60–220 MeV/c electrons. Its listed detector set includes TimePix3, scintillators, lead-glass calorimeters and YAG/cameras, not the ELSA ANEMONE telescope. The present six-plane GeV analysis cannot be transferred unchanged. A CLEAR assignment would require a new measurement concept and new low-energy transport/validation.
+
+BL4S organisers allocate winning teams to the facility that best matches their proposal. Do not claim that the team can choose ELSA or DESY.
+
+## 7. Physical samples and controls still required
+
+Before calling the samples material-matched:
+
+- Obtain the actual four printed coupons.
+- Measure mass and external dimensions for each coupon.
+- Record filament manufacturer/type, SDS/TDS, additives, support material, adhesives/coatings and print settings.
+- Record print orientation and any post-processing.
+- Document the sample holder and the actual illuminated/analysed region.
+- Estimate the uncertainty in areal density and explain how residual mass differences enter the analysis.
+
+Recommended controls to discuss with the facility:
+- empty holder / empty beam reference before and after sample groups;
+- repeated runs per sample;
+- interleaved or randomized sample order to expose beam drift;
+- alignment and beam-position monitoring;
+- track efficiency, trigger rate, dead time and data-quality checks.
+
+Do not propose multiple angles or sample rotation as a requirement until the relevant facility confirms a suitable rotation and alignment method. The current evidence supports normal incidence as the simplest baseline.
+
+## 8. Critical facility questions
+
+The team should send the facility/BL4S contact a short, technically specific enquiry covering:
+
+1. Which assigned-site telescope configuration is available, including exact plane positions, active area, resolution, efficiency and readout?
+2. What is the sustainable rate of unique complete tracks after trigger, shutter and DAQ constraints?
+3. What beam momentum, momentum spread, transverse profile and divergence should be assumed at the sample?
+4. Can the actual coupon be mounted while measuring the proposed central region?
+5. What sample holder, alignment method, translation precision and clearance are available?
+6. Is the exact polymer formulation, including all additives and support materials, acceptable?
+7. Which data formats and analysis tools will be available to students during beam time?
+
+## 9. BL4S submission requirements and authorship
+
+- Written experiment proposal: up to 1,000 words; the submission form accepts a 10% margin up to 1,100 words.
+- The form requests a short summary of about 50 words.
+- Evaluation criteria: feasibility, scientific method, experiment motivation, motivation to participate, and creativity.
+- The organisers assign the facility; the proposal must be feasible against the available facility options.
+- The official BL4S guidance explicitly says AI may be used as a sounding board for feasibility checks but must not write or generate the proposal. Students must understand and author the submission themselves.
+
+Official sources:
+- Proposal guidelines: https://beamlineforschools.cern/proposal-submission/
+- 2027 submission form: https://beamlineforschools.cern/registration-2027/
+- Experiment feasibility guides: https://beamlineforschools.cern/experiment-feasibility/
+- 2027 Beams & Detectors: https://beamlineforschools.cern/wp-content/uploads/2026/10/Beams_Detectors__BL4S_2027.pdf
+- FAQs: https://beamlineforschools.cern/faqs/
+
+## 10. Internal decision gate before the students draft
+
+The team should be able to answer, in their own words:
+
+- What physical quantity does the telescope measure?
+- Why should gyroid architecture affect the measured scattering distribution?
+- Which pairwise distinction is the most important scientific target?
+- What is the predeclared primary observable?
+- What constitutes a successful measurement, and what would a meaningful null result be?
+- How many complete tracks are needed, based on run-level precision rather than a guessed beam rate?
+- Which facility configuration is actually compatible?
+- What physical sample and material facts remain unverified?
+
+This brief is a technical evidence pack. It is not a draft, template, or substitute for the students' own proposal.
