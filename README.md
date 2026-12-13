@@ -2,7 +2,7 @@
 
 ## Current BL4S 2027 submission status — 13 December 2026
 
-The earlier AI-generated proposal text has been withdrawn and is **not for submission**. BL4S explicitly says AI must not write or generate the proposal; students must author it themselves. Use the [master work register](./docs/MASTER_WORK_REGISTER_2026-12-12.md), [official submission checklist](./docs/BL4S_2027_OFFICIAL_SUBMISSION_CHECKLIST.md), [facility comparison](./docs/BL4S_2027_FACILITY_COMPARISON.md), and [claim-to-evidence ledger](./docs/BL4S_CLAIM_EVIDENCE_LEDGER.md) as technical reference only.
+The earlier AI-generated proposal text has been withdrawn and is **not for submission**. BL4S permits transparent AI use for brainstorming and feasibility checks, but explicitly prohibits AI-written/generated proposal text; students must author the submission and disclose AI assistance as required. Use the [master work register](./docs/MASTER_WORK_REGISTER_2026-12-12.md), [official submission checklist](./docs/BL4S_2027_OFFICIAL_SUBMISSION_CHECKLIST.md), [facility comparison](./docs/BL4S_2027_FACILITY_COMPARISON.md), and [claim-to-evidence ledger](./docs/BL4S_CLAIM_EVIDENCE_LEDGER.md) as technical reference only.
 
 **Scientific status:** the Stage-B four-class validation gate failed (10/12 overall; sheet-4 recall 1/3). The sealed final-test groups remain untouched. The current candidate question is whether network-versus-sheet architecture produces a reproducible matched-reference scattering-width contrast, and whether pitch adds a detectable effect; four-class identification is not validated. The earlier unbudgeted 38.6% two-view improvement has been withdrawn. The corrected equal-total-exposure CAD screen selects normal incidence only among the seven tested views.
 
