@@ -84,4 +84,4 @@ python GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_factor_effect
 
 Input artifact: Stage-B workflow run [46912760636](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/46912760636), artifact ZIP SHA-256 `48514872a6c203529560519decd7c8429923d5669c74d4b53367e0cf12e22f2c`.
 
-Frozen evaluator: [evaluate_stageB_fixed_window.py](./evaluate_stageB_fixed_window.py). This is a development diagnostic, not proposal text and not independent validation.
+Frozen evaluator: [evaluate_stageB_fixed_window.py](./evaluate_stageB_fixed_window.py). This is a development diagnostic, not proposal text and not independent validation. The metrics were calculated by a separate local reprocessing of the recovered artifact. The companion script has been committed but has **not yet been executed end-to-end from a clean checkout**; run that reproduction before treating the script itself as verified.
