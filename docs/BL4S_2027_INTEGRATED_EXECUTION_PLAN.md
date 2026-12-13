@@ -53,11 +53,13 @@ The training-bank map audit found sheet-4 mm map repeatability is poor (1/5 corr
 
 ### A1. Freeze the scientific question and scope
 
-Use a measurement-first question:
+Use a finite-specimen, measurement-first question:
 
-> Under a fixed beam and tracker configuration, can position-resolved GeV-electron multiple-scattering measurements distinguish network from sheet gyroid architecture, and does changing nominal pitch from 4 mm to 8 mm add a detectable effect beyond run-to-run variability?
+> Under a fixed beam and tracker configuration, can position-resolved GeV-electron multiple-scattering measurements reproducibly distinguish the four supplied gyroid specimens, and are the network/sheet and pitch-labelled response contrasts larger than run-to-run variability and robust to measured mass/areal-density differences?
 
-Candidate primary outcome: quantify the matched-reference whole-window central-68% scattering-width contrast for network versus sheet architecture, with run-level uncertainty. A five-seed track-resampling audit supports 10,000 accepted tracks per coupon run as a provisional simulation-based starting point, with 18,000 as a higher-statistics option; physical facility rate and systematics remain open. Treat it as a target-versus-empty width contrast, not a deconvolved sample-only variance.
+The supplied CAD solid fractions are not fully matched: mean sheet is +0.4508% relative to mean network, and the sheet family has a larger 4/8 mm fraction difference than the network family. Therefore the current 2×2 contrasts are specimen-level effects, not an isolated causal architecture effect. The team must decide between mass-matching/re-engineering the CAD designs and explicitly limiting the conclusion to the four specific specimens.
+
+Candidate primary outcome: quantify the matched-reference whole-window central-68% scattering-width contrast between the network-labelled and sheet-labelled specimens, with run-level uncertainty; interpret it as a specimen-level contrast until material-budget matching is established. A five-seed track-resampling audit supports 10,000 accepted tracks per coupon run as a provisional simulation-based starting point, with 18,000 as a higher-statistics option; physical facility rate and systematics remain open. Treat it as a target-versus-empty width contrast, not a deconvolved sample-only variance.
 
 Secondary outcome: test whether pitch (4 mm versus 8 mm) adds a detectable effect; use position-resolved maps to examine spatial structure, but do not make four-way classification the success criterion.
 
@@ -89,7 +91,7 @@ Official 2027 sources:
 - Obtain operator answers on beam profile/divergence at sample plane, momentum, six-plane geometry/material/resolution, usable track rate, trigger/DAQ/dead time and readout constraints.
 - Confirm sample mounting, translation/alignment, clearance and whether rotation is actually available. Primary plan remains normal incidence; no rotation-dependent promise.
 - Confirm material policy in writing using exact filament SDS/TDS and full list of additives, support materials, adhesives and coatings.
-- Print or otherwise obtain the actual four coupons, weigh each, measure dimensions, document print settings and estimate areal-density uncertainty.
+- Print or otherwise obtain the actual four coupons, weigh each, measure dimensions, document print settings and estimate areal-density uncertainty. Decide whether to re-engineer the four CAD designs to match solid fraction or to restrict the causal claim to a finite-specimen comparison.
 - Revise event budget from the confirmed usable rate; current estimates are simulation-only arithmetic.
 - Confirm current official application questions, word limits, deadline and submission format before final formatting.
 
