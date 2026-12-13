@@ -120,6 +120,8 @@ The first version will not create empty placeholder modules for future capabilit
 ## 6. Release roadmap
 
 ### 0.1.0 — reproducible geometry, design and hit-only analysis
+The package also now includes a blocked 2×2 architecture/pitch endpoint: whole-run central-68% projected scattering widths, matched pre/post empty references and independent-block confidence intervals. See `analyze_architecture_pitch_blocks` and the factorial report schema. This is analysis infrastructure, not a classifier or a physical validation claim.
+
 
 **Current development release foundation.** The package is still pre-alpha and should not be described as a stable 1.0 library.
 
