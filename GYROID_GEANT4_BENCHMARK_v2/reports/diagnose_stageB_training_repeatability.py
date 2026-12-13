@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -27,22 +26,9 @@ from evaluate_stageB_fixed_window import (
     GEOMETRIES,
     build_templates,
     classify_one,
-    correlation,
     feature_view,
     load_seed_group,
 )
-
-
-def summarize(values: list[float]) -> dict[str, Any]:
-    array = np.asarray(values, dtype=float)
-    if array.size == 0:
-        return {"n": 0, "mean": None, "median": None, "sd": None}
-    return {
-        "n": int(array.size),
-        "mean": float(np.mean(array)),
-        "median": float(np.median(array)),
-        "sd": float(np.std(array, ddof=0)),
-    }
 
 
 def main() -> int:
