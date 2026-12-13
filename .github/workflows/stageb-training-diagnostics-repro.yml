@@ -8,6 +8,7 @@ on:
       - "src/gyroidmcs/detector/repeatability.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_repeatability.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_factor_effects.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_truth_path.py"
   workflow_dispatch:
 
 permissions:
@@ -64,6 +65,12 @@ jobs:
             --train-dir data/stageb/training \
             --output artifacts/stageb_training_factor_effects.json
 
+      - name: Reproduce separate Geant4 truth-path mechanism diagnostic
+        run: |
+          python GYROID_GEANT4_BENCHMARK_v2/reports/diagnose_stageB_training_truth_path.py \
+            --train-dir data/stageb/training \
+            --output artifacts/stageb_training_truth_path.json
+
       - name: Summarize reproducible results
         run: |
           python - <<'PY'
@@ -72,6 +79,7 @@ jobs:
 
           repeatability = json.loads(Path("artifacts/stageb_training_repeatability.json").read_text())
           factor = json.loads(Path("artifacts/stageb_training_factor_effects.json").read_text())
+          truth = json.loads(Path("artifacts/stageb_training_truth_path.json").read_text())
 
           print("Within-class repeatability:")
           for label, result in repeatability["repeatability"]["classes"].items():
@@ -90,6 +98,9 @@ jobs:
               for method in ("central68", "robust_spread"):
                   value = result[method]
                   print(f"pitch/{architecture}/{method}: {value['correct']}/{value['total']}; recall={value['per_class_recall']}")
+          print("Geant4 truth-path diagnostics (not classifier inputs):")
+          for geometry, values in truth["mean_across_training_seeds"].items():
+              print(f"  {geometry}: zero-path={values['zero_path_fraction']:.4%}, median-path={values['median_target_path_mm']:.3f} mm")
           PY
 
       - name: Upload reproducibility outputs
