@@ -37,6 +37,12 @@ For each of the five training seed groups, the paired sheet-minus-network differ
 
 By contrast, paired 4 mm-minus-8 mm differences changed sign across seeds and projections. The training bank therefore suggests that the architecture factor has a more stable global scattering-width signature than the pitch factor.
 
+## Observable interpretation and robustness
+
+The target-minus-empty central-68% values in this report are **matched-reference width contrasts**, not a deconvolved estimate of the sample's intrinsic scattering variance. Widths do not generally add linearly under convolution, so these contrasts must not be described as a direct material-only scattering width.
+
+A training-only check of ordinary sample-variance subtraction showed substantially larger seed-to-seed spread than the robust central-68% width contrasts (for example, the network-8 x-projection variance difference had a sample SD of about 1.02 mrad² across five seeds). This is consistent with sensitivity to distribution tails and makes the robust width a more promising candidate summary for the current dataset. It does not prove the robust width is universally superior. A future protocol should compare predeclared robust-width and covariance/variance observables on a fresh independent validation bank.
+
 ## How this relates to the Stage-B failure
 
 The four-class position-map validation gate remains failed: 10/12 overall, sheet-4 mm recall 1/3, with both sheet-4 errors assigned to network-8 mm. The new result does **not** override that failure.
