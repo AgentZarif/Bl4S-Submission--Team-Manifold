@@ -22,7 +22,8 @@ A GUI and an embedded Geant4 installation are not required for 1.0.0. The distin
 - [x] Standard provenance records contain software identity, input labels, byte counts, SHA-256, evidence-layer labels and a canonical configuration hash.
 - [x] A public verifier distinguishes full input-byte verification from partial metadata-only checks; missing or tampered inputs do not pass.
 - [x] Migrate `analyze-runs` to a standard provenance record covering its manifest and every raw hit CSV; preserve run-pairing context as additional report metadata.
-- [ ] Migrate the remaining legacy `select-budgeted-views` and `compare-geometries` provenance formats to the standard contract.
+- [x] Migrate `compare-geometries` to a standard provenance record covering its manifest and every STL input.
+- [ ] Migrate the remaining legacy `select-budgeted-views` provenance format to the standard contract without inventing an evidence-layer label when the source scan does not declare one.
 - [ ] Test complete, partial, missing, changed, malformed and unknown-label cases across every report family.
 
 ### G3 — Numerical and scientific validation
