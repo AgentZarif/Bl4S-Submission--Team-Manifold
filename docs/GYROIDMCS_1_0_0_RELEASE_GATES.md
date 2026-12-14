@@ -31,7 +31,8 @@ A GUI and an embedded Geant4 installation are not required for 1.0.0. The distin
 - [x] Add initial independent analytic ray/path references for an axis-aligned box, a cylinder at perpendicular and oblique incidence, and a triangulated sphere chord.
 - [x] Add VTK regression references for near-grazing sphere chords and two disconnected closed components.
 - [x] Test near-coincident separate crossings on both sides of the de-duplication threshold: gaps above tolerance remain distinct; gaps below tolerance raise `OddIntersectionError` rather than silently producing a false path.
-- [ ] Test ray-tracing stability across mesh scales and mesh resolutions using appropriately scaled tolerances.
+- [x] Test sphere chord scale-equivariance at 0.1×, 1×, and 10× geometry scale with proportionally scaled locator/de-duplication tolerances.
+- [ ] Test sensitivity to mesh resolution; scale-equivariance alone does not establish convergence with finer triangulation.
 - [ ] Quantify full VTK locator/de-duplication tolerance interactions across actual mesh scales; the current exact-coordinate tests establish the pairing threshold, not the complete locator behavior.
 - [x] Add an ordered streaming ray-result iterator with bounded additional path memory and regression tests against the materialized API on a synthetic cube.
 - [ ] Profile peak memory and benchmark chunked/unchunked throughput on representative gyroid meshes and larger ray ensembles.
