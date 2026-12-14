@@ -43,3 +43,26 @@ All code and data in this example are newly generated for this repository and
 are covered by the repository MIT license. Re-run the generator to recover
 the four CSV inputs and obtain their SHA-256 hashes. Output reports are
 regenerable and are not committed as results.
+
+## Verify the complete batch report
+
+The batch CLI now writes a standard `gyroidmcs-provenance-1.0` record covering
+the manifest and every raw hit CSV. Generate and verify the report:
+
+```bash
+gyroidmcs analyze-runs examples/detector_runs/manifest.json \
+  --output reports/detector-runs.json
+
+gyroidmcs verify-provenance reports/detector-runs.json \
+  --input manifest=examples/detector_runs/manifest.json \
+  --input run:toy-target-seed-01=examples/detector_runs/seed_01_target.csv \
+  --input run:toy-empty-seed-01=examples/detector_runs/seed_01_empty.csv \
+  --input run:toy-target-seed-02=examples/detector_runs/seed_02_target.csv \
+  --input run:toy-empty-seed-02=examples/detector_runs/seed_02_empty.csv \
+  --output reports/detector-runs-provenance-check.json
+```
+
+The verification result should be `passed` with five verified inputs (one
+manifest plus four hit files). This confirms byte identity and configuration
+metadata, not physical validity: the underlying dataset remains synthetic
+toy data as described above.

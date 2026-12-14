@@ -25,6 +25,7 @@ This checks metadata/configuration consistency and byte identity. It does not
 prove that the mesh is manufacturable, a physical simulation is correct, or a
 scientific interpretation is valid.
 
-The command currently accepts standard `gyroidmcs-provenance-1.0` records.
-The `analyze-runs` report still uses legacy custom `run_inputs` metadata;
-unifying it is an explicit 1.0.0 release gate.
+The `analyze-runs` batch workflow also emits this standard record and can
+verify its manifest plus every raw hit CSV using labels `manifest` and
+`run:<run_id>`. See [the detector-run example](../detector_runs/README.md)
+for a complete five-input verification.

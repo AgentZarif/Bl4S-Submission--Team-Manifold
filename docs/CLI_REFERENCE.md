@@ -174,6 +174,10 @@ gyroidmcs verify-provenance reports/hit-analysis.json \
 ```
 
 The labels after `--input` must match keys in the provenance record. A full pass requires every recorded input to be supplied and match both byte count and SHA-256. Missing files, changed files, unknown labels or inconsistent metadata produce a non-zero exit status. If files are not supplied, the result is `partial`, never a full pass.
+For `analyze-runs` reports, supply `manifest=PATH` and one
+`run:<run_id>=PATH` argument for every raw hit CSV. The older
+`select-budgeted-views` and `compare-geometries` commands still emit a
+legacy CLI-provenance format and are not yet accepted by this verifier.
 
 **Report:** `gyroidmcs-provenance-verification-1.0`. The report separates metadata errors from input-integrity errors. A passing hash check does not validate the scientific model or interpretation.
 

@@ -129,7 +129,7 @@ result = verify_provenance_record(
 assert result["fully_verified"]
 ```
 
-The function checks the canonical configuration hash, input byte counts, input SHA-256 digests and evidence-layer metadata. Hash agreement establishes byte identity, not scientific validity.
+The function checks the canonical configuration hash, input byte counts, input SHA-256 digests and evidence-layer metadata. This works with standard provenance records from geometry audits, hit-only analyses and matched `analyze-runs` batch reports. Hash agreement establishes byte identity, not scientific validity.
 
 ## Units and numerical conventions
 

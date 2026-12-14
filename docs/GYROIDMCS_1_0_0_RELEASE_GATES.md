@@ -21,9 +21,9 @@ A GUI and an embedded Geant4 installation are not required for 1.0.0. The distin
 ### G2 — Provenance consistency
 - [x] Standard provenance records contain software identity, input labels, byte counts, SHA-256, evidence-layer labels and a canonical configuration hash.
 - [x] A public verifier distinguishes full input-byte verification from partial metadata-only checks; missing or tampered inputs do not pass.
-- [ ] Migrate every report-producing workflow to the same provenance contract.
-- [ ] Specifically migrate the current `analyze-runs` custom `provenance.run_inputs` structure so it is supported by `verify-provenance`.
-- [ ] Test complete, partial, missing, changed, malformed and unknown-label cases across report families.
+- [x] Migrate `analyze-runs` to a standard provenance record covering its manifest and every raw hit CSV; preserve run-pairing context as additional report metadata.
+- [ ] Migrate the remaining legacy `select-budgeted-views` and `compare-geometries` provenance formats to the standard contract.
+- [ ] Test complete, partial, missing, changed, malformed and unknown-label cases across every report family.
 
 ### G3 — Numerical and scientific validation
 - [ ] Add independent analytic ray/path references for multiple shapes, not only axis-aligned boxes.
