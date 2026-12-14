@@ -70,6 +70,40 @@ def _validate_tolerance(value, name: str, *, allow_zero: bool) -> float:
     return tolerance
 
 
+def _validated_beam_sample_arrays(beam_sample: "BeamSample"):
+    """Validate the arrays and z planes shared by both beam-tracing APIs.
+
+    The acceptance mask is deliberately not coerced to bool: values such as
+    NaN, 2, or non-empty strings must not silently become accepted rays.
+    """
+    x = np.asarray(beam_sample.x_entry_mm, dtype=float)
+    y = np.asarray(beam_sample.y_entry_mm, dtype=float)
+    tx = np.asarray(beam_sample.tx, dtype=float)
+    ty = np.asarray(beam_sample.ty, dtype=float)
+    acceptance = np.asarray(beam_sample.nominal_tracker_acceptance)
+
+    if acceptance.dtype.kind != "b":
+        raise ValueError("nominal_tracker_acceptance must contain boolean values")
+    if not (x.ndim == y.ndim == tx.ndim == ty.ndim == acceptance.ndim == 1):
+        raise ValueError("beam arrays must all be one-dimensional")
+    if not (len(x) == len(y) == len(tx) == len(ty) == len(acceptance)):
+        raise ValueError("beam arrays must have equal lengths")
+    if not all(np.isfinite(array).all() for array in (x, y, tx, ty)):
+        raise ValueError("beam coordinates and slopes must be finite")
+
+    try:
+        z_entry = float(beam_sample.configuration["target_entry_z_mm"])
+        z_exit = float(beam_sample.configuration["target_exit_z_mm"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(
+            "beam configuration must include target_entry_z_mm and target_exit_z_mm"
+        ) from exc
+    if not np.isfinite([z_entry, z_exit]).all() or z_exit <= z_entry:
+        raise ValueError("beam target z planes must be finite and downstream ordered")
+
+    return x, y, tx, ty, acceptance, z_entry, z_exit
+
+
 def pair_surface_intersections(
     intersection_points_mm: npt.ArrayLike,
     start_mm: npt.ArrayLike,
@@ -286,29 +320,9 @@ class STLRayTracer:
             dedup_tolerance_mm, "dedup_tolerance_mm", allow_zero=False
         )
 
-        x = np.asarray(beam_sample.x_entry_mm, dtype=float)
-        y = np.asarray(beam_sample.y_entry_mm, dtype=float)
-        tx = np.asarray(beam_sample.tx, dtype=float)
-        ty = np.asarray(beam_sample.ty, dtype=float)
-        acceptance = np.asarray(
-            beam_sample.nominal_tracker_acceptance, dtype=bool
+        x, y, tx, ty, acceptance, z_entry, z_exit = (
+            _validated_beam_sample_arrays(beam_sample)
         )
-        if not (x.ndim == y.ndim == tx.ndim == ty.ndim == acceptance.ndim == 1):
-            raise ValueError("beam arrays must all be one-dimensional")
-        if not (len(x) == len(y) == len(tx) == len(ty) == len(acceptance)):
-            raise ValueError("beam arrays must have equal lengths")
-        if not all(np.isfinite(array).all() for array in (x, y, tx, ty)):
-            raise ValueError("beam coordinates and slopes must be finite")
-
-        try:
-            z_entry = float(beam_sample.configuration["target_entry_z_mm"])
-            z_exit = float(beam_sample.configuration["target_exit_z_mm"])
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError(
-                "beam configuration must include target_entry_z_mm and target_exit_z_mm"
-            ) from exc
-        if not np.isfinite([z_entry, z_exit]).all() or z_exit <= z_entry:
-            raise ValueError("beam target z planes must be finite and downstream ordered")
 
         traced_mask = acceptance.copy() if accepted_only else np.ones(len(x), dtype=bool)
         paths: list[RayPath | None] = [None] * len(x)
@@ -383,29 +397,9 @@ class STLRayTracer:
             dedup_tolerance_mm, "dedup_tolerance_mm", allow_zero=False
         )
 
-        x = np.asarray(beam_sample.x_entry_mm, dtype=float)
-        y = np.asarray(beam_sample.y_entry_mm, dtype=float)
-        tx = np.asarray(beam_sample.tx, dtype=float)
-        ty = np.asarray(beam_sample.ty, dtype=float)
-        acceptance = np.asarray(
-            beam_sample.nominal_tracker_acceptance, dtype=bool
+        x, y, tx, ty, acceptance, z_entry, z_exit = (
+            _validated_beam_sample_arrays(beam_sample)
         )
-        if not (x.ndim == y.ndim == tx.ndim == ty.ndim == acceptance.ndim == 1):
-            raise ValueError("beam arrays must all be one-dimensional")
-        if not (len(x) == len(y) == len(tx) == len(ty) == len(acceptance)):
-            raise ValueError("beam arrays must have equal lengths")
-        if not all(np.isfinite(array).all() for array in (x, y, tx, ty)):
-            raise ValueError("beam coordinates and slopes must be finite")
-
-        try:
-            z_entry = float(beam_sample.configuration["target_entry_z_mm"])
-            z_exit = float(beam_sample.configuration["target_exit_z_mm"])
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError(
-                "beam configuration must include target_entry_z_mm and target_exit_z_mm"
-            ) from exc
-        if not np.isfinite([z_entry, z_exit]).all() or z_exit <= z_entry:
-            raise ValueError("beam target z planes must be finite and downstream ordered")
 
         dz = z_exit - z_entry
         n_rays = len(x)
