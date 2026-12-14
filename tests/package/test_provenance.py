@@ -204,3 +204,24 @@ def test_verify_provenance_record_marks_corrupted_input_metadata_as_failed(tmp_p
     assert result["record_metadata_valid"] is False
     assert result["input_verification_status"] == "failed"
     assert result["inputs"]["hits"]["status"] == "not_supplied"
+
+
+def test_provenance_accepts_unspecified_evidence_layer_without_relabelling(tmp_path):
+    source = tmp_path / "scan.json"
+    source.write_text('{"orientations": {}}', encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="unspecified-source",
+        inputs={
+            "angle_scan": ProvenanceInput(
+                source,
+                "unspecified",
+                "Source did not declare whether it was CAD, simulation or measurement.",
+            )
+        },
+        configuration={"candidate_view_count": 2},
+        software_version="0.1.0",
+    )
+
+    assert record["evidence_layer"] == "unspecified"
+    assert record["evidence_layers_used"] == ["unspecified"]
+    assert record["inputs"]["angle_scan"]["evidence_layer"] == "unspecified"

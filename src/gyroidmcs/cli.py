@@ -81,22 +81,6 @@ def _file_provenance(path: Path) -> dict:
     }
 
 
-def _cli_provenance(
-    analysis_name: str,
-    inputs: dict[str, Path],
-    configuration: dict,
-) -> dict:
-    return {
-        "schema": "gyroidmcs-cli-provenance-1.0",
-        "analysis_name": analysis_name,
-        "software": {"name": "gyroidmcs", "version": __version__},
-        "inputs": {
-            label: _file_provenance(path)
-            for label, path in sorted(inputs.items())
-        },
-        "configuration": configuration,
-    }
-
 def _add_output_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--output",
@@ -558,18 +542,45 @@ def main(argv: list[str] | None = None) -> int:
                 orientations["held_out"],
                 n_candidate_views=args.candidate_views,
             )
+            declared_layer = document.get("evidence_layer")
+            if declared_layer is None:
+                provenance_layer = "unspecified"
+            elif declared_layer in {"cad", "synthetic", "simulation", "measurement"}:
+                provenance_layer = declared_layer
+            else:
+                raise ValueError(
+                    "angle-scan evidence_layer must be cad, synthetic, simulation or measurement"
+                )
+            provenance = build_provenance_record(
+                analysis_name="fixed-total-exposure-budgeted-view-selection",
+                inputs={
+                    "angle_scan": ProvenanceInput(
+                        args.input,
+                        provenance_layer,
+                        (
+                            "Input angle scan; evidence layer was not declared."
+                            if provenance_layer == "unspecified"
+                            else f"Input angle scan declared as {provenance_layer} evidence."
+                        ),
+                    )
+                },
+                configuration={
+                    "candidate_view_count": args.candidate_views,
+                    "declared_evidence_layer": declared_layer,
+                },
+                software_version=__version__,
+                notes=(
+                    "The view-selection result is conditional on the declared pairwise-separation input.",
+                    "Train/design rows select the views and allocation; held-out rows evaluate that frozen selection.",
+                    "An unspecified evidence layer means the input did not declare whether its source was CAD, simulation or measurement.",
+                ),
+            )
+            provenance["input_sha256"] = hashlib.sha256(raw_input).hexdigest()
             result.update(
                 {
                     "schema": "gyroidmcs-budgeted-view-selection-1.0",
                     "software_version": __version__,
-                    "provenance": {
-                        **_cli_provenance(
-                            "fixed-total-exposure-budgeted-view-selection",
-                            {"angle_scan": args.input},
-                            {"candidate_view_count": args.candidate_views},
-                        ),
-                        "input_sha256": hashlib.sha256(raw_input).hexdigest(),
-                    },
+                    "provenance": provenance,
                     "interpretation_limits": [
                         *result.get("interpretation_limits", []),
                         "The view-selection result is conditional on the declared pairwise-separation input; it is not detector performance.",

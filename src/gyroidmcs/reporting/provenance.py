@@ -10,7 +10,7 @@ from typing import Literal, Mapping
 
 from gyroidmcs.geometry.stl import sha256_file
 
-EvidenceLayer = Literal["cad", "synthetic", "simulation", "measurement"]
+EvidenceLayer = Literal["cad", "synthetic", "simulation", "measurement", "unspecified"]
 
 
 @dataclass(frozen=True)
@@ -62,9 +62,9 @@ def build_provenance_record(
     for label, asset in sorted(inputs.items()):
         if not isinstance(label, str) or not label.strip():
             raise ValueError("input labels must be non-empty strings")
-        if asset.evidence_layer not in {"cad", "synthetic", "simulation", "measurement"}:
+        if asset.evidence_layer not in {"cad", "synthetic", "simulation", "measurement", "unspecified"}:
             raise ValueError(
-                f"{label}: evidence_layer must be cad, synthetic, simulation or measurement"
+                f"{label}: evidence_layer must be cad, synthetic, simulation, measurement or unspecified"
             )
         path = Path(asset.path)
         if not path.is_file():
@@ -169,7 +169,7 @@ def verify_provenance_record(
         input_metadata_invalid = True
         input_records = {}
 
-    allowed_layers = {"cad", "synthetic", "simulation", "measurement"}
+    allowed_layers = {"cad", "synthetic", "simulation", "measurement", "unspecified"}
     layers_found: set[str] = set()
     normalized_records: dict[str, Mapping] = {}
     for raw_label, item in input_records.items():

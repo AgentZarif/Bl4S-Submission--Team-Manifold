@@ -92,8 +92,14 @@ def test_cli_budgeted_view_selection_writes_json_output(tmp_path, capsys, assert
     assert_report_matches_schema(result, "gyroidmcs-budgeted-view-selection-1.0.schema.json")
     assert result["schema"] == "gyroidmcs-budgeted-view-selection-1.0"
     assert result["software_version"]
-    assert result["provenance"]["schema"] == "gyroidmcs-cli-provenance-1.0"
+    assert result["provenance"]["schema"] == "gyroidmcs-provenance-1.0"
+    assert result["provenance"]["evidence_layer"] == "unspecified"
     assert result["provenance"]["inputs"]["angle_scan"]["sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
+    from gyroidmcs.reporting.provenance import verify_provenance_record
+    verification = verify_provenance_record(
+        result["provenance"], {"angle_scan": source}
+    )
+    assert verification["verification_status"] == "passed"
     assert result["active_view_count"] == 2
     assert [row["track_fraction"] for row in result["selected_views"]] == [0.5, 0.5]
     assert "Wrote" in capsys.readouterr().out
