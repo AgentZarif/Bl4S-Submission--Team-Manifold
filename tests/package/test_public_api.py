@@ -14,6 +14,7 @@ def test_public_root_exports_are_importable_without_vtk():
         "summarize_map_repeatability",
         "analyze_architecture_pitch_blocks",
         "scattering_width_summary",
+        "verify_provenance_record",
     )
     for name in required:
         assert hasattr(gyroidmcs, name), name
@@ -23,3 +24,4 @@ def test_public_root_exports_are_importable_without_vtk():
     assert callable(gyroidmcs.summarize_map_repeatability)
     assert callable(gyroidmcs.analyze_architecture_pitch_blocks)
     assert callable(gyroidmcs.scattering_width_summary)
+    assert callable(gyroidmcs.verify_provenance_record)

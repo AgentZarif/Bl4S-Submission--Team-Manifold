@@ -193,7 +193,7 @@ def verify_provenance_record(
             or any(character not in "0123456789abcdef" for character in digest)
         ):
             metadata_errors.append(f"{label}: sha256 must be a lowercase SHA-256 digest")
-        if layer not in allowed_layers:
+        if not isinstance(layer, str) or layer not in allowed_layers:
             metadata_errors.append(f"{label}: unsupported evidence_layer")
         else:
             layers_found.add(layer)

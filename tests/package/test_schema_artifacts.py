@@ -103,6 +103,7 @@ def test_repository_schemas_match_packaged_resource_copies():
         "gyroidmcs-hit-only-analysis-1.0.schema.json",
         "gyroidmcs-straight-ray-beam-analysis-1.0.schema.json",
         "gyroidmcs-factorial-hit-only-analysis-1.0.schema.json",
+        "gyroidmcs-provenance-verification-1.0.schema.json",
     )
     for name in schema_names:
         repository_copy = (SCHEMAS / name).read_bytes()
