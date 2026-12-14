@@ -185,3 +185,22 @@ def test_verify_provenance_record_rejects_unrecognised_input_labels(tmp_path):
 
     assert result["verification_status"] == "failed"
     assert result["input_errors"]
+
+
+def test_verify_provenance_record_marks_corrupted_input_metadata_as_failed(tmp_path):
+    source = tmp_path / "sample.csv"
+    source.write_text("data", encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="verification-test",
+        inputs={"hits": ProvenanceInput(source, "simulation")},
+        configuration={"seed": 23},
+        software_version="0.1.0",
+    )
+    record["inputs"]["hits"]["sha256"] = "tampered"
+
+    result = verify_provenance_record(record)
+
+    assert result["verification_status"] == "failed"
+    assert result["record_metadata_valid"] is False
+    assert result["input_verification_status"] == "failed"
+    assert result["inputs"]["hits"]["status"] == "not_supplied"

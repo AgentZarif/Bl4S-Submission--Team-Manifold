@@ -160,3 +160,42 @@ def test_cli_verify_provenance_returns_nonzero_when_original_input_is_missing(tm
         "--input",
         f"hits={tmp_path / 'missing.csv'}",
     ]) == 1
+
+
+def test_cli_verify_provenance_reports_tampered_input_metadata_as_failed(
+    tmp_path, assert_report_matches_schema
+):
+    from gyroidmcs.reporting.provenance import (
+        ProvenanceInput,
+        build_provenance_record,
+    )
+
+    source = tmp_path / "source.csv"
+    source.write_text("original", encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="cli-tamper-test",
+        inputs={"hits": ProvenanceInput(source, "simulation")},
+        configuration={"seed": 17},
+        software_version="0.1.0",
+    )
+    record["inputs"]["hits"]["sha256"] = "not-a-sha256"
+    report = tmp_path / "tampered.json"
+    report.write_text(json.dumps({"provenance": record}), encoding="utf-8")
+    output = tmp_path / "verification.json"
+
+    assert main([
+        "verify-provenance",
+        str(report),
+        "--input",
+        f"hits={source}",
+        "--output",
+        str(output),
+    ]) == 1
+
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert_report_matches_schema(
+        result,
+        "gyroidmcs-provenance-verification-1.0.schema.json",
+    )
+    assert result["verification_status"] == "failed"
+    assert result["input_verification_status"] == "failed"

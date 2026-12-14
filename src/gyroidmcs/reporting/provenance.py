@@ -165,11 +165,13 @@ def verify_provenance_record(
     input_records = record.get("inputs")
     if not isinstance(input_records, Mapping) or not input_records:
         metadata_errors.append("inputs must be a non-empty object")
+        input_metadata_invalid = True
         input_records = {}
 
     allowed_layers = {"cad", "synthetic", "simulation", "measurement"}
     layers_found: set[str] = set()
     normalized_records: dict[str, Mapping] = {}
+    input_metadata_invalid = False
     for raw_label, item in input_records.items():
         if not isinstance(raw_label, str) or not raw_label.strip():
             metadata_errors.append("input labels must be non-empty strings")
@@ -177,26 +179,33 @@ def verify_provenance_record(
         label = raw_label
         if not isinstance(item, Mapping):
             metadata_errors.append(f"{label}: input metadata must be an object")
+            input_metadata_invalid = True
             continue
         normalized_records[label] = item
         file_name = item.get("file_name")
+        item_metadata_invalid = False
         byte_count = item.get("bytes")
         digest = item.get("sha256")
         layer = item.get("evidence_layer")
         if not isinstance(file_name, str) or not file_name.strip():
             metadata_errors.append(f"{label}: file_name must be a non-empty string")
+            item_metadata_invalid = True
         if isinstance(byte_count, bool) or not isinstance(byte_count, int) or byte_count < 0:
             metadata_errors.append(f"{label}: bytes must be a non-negative integer")
+            item_metadata_invalid = True
         if (
             not isinstance(digest, str)
             or len(digest) != 64
             or any(character not in "0123456789abcdef" for character in digest)
         ):
             metadata_errors.append(f"{label}: sha256 must be a lowercase SHA-256 digest")
+            item_metadata_invalid = True
         if not isinstance(layer, str) or layer not in allowed_layers:
             metadata_errors.append(f"{label}: unsupported evidence_layer")
+            item_metadata_invalid = True
         else:
             layers_found.add(layer)
+        input_metadata_invalid = input_metadata_invalid or item_metadata_invalid
 
     expected_layers = sorted(layers_found)
     if record.get("evidence_layers_used") != expected_layers:
@@ -256,7 +265,7 @@ def verify_provenance_record(
 
     supplied_count = sum(1 for label in supplied_paths if label in normalized_records)
     expected_count = len(normalized_records)
-    if input_errors:
+    if input_errors or input_metadata_invalid:
         input_status = "failed"
     elif supplied_count == 0:
         input_status = "not_checked"
