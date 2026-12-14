@@ -27,6 +27,7 @@ from gyroidmcs.geometry.topology import DEFAULT_WELD_TOLERANCES_MM, audit_stl
 from gyroidmcs.reporting.provenance import (
     ProvenanceInput,
     build_provenance_record,
+    verify_provenance_record,
 )
 
 
@@ -226,6 +227,21 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     run_analysis.add_argument("manifest", type=Path, help="JSON hit-run manifest")
     _add_output_argument(run_analysis)
+
+
+    verify = subparsers.add_parser(
+        "verify-provenance",
+        help="verify a GyroidMCS provenance record and its original input files",
+    )
+    verify.add_argument("report", type=Path, help="analysis report or provenance JSON")
+    verify.add_argument(
+        "--input",
+        action="append",
+        default=[],
+        metavar="LABEL=PATH",
+        help="original input file for a provenance label; repeat for each input",
+    )
+    _add_output_argument(verify)
 
     return parser
 
@@ -476,6 +492,28 @@ def _run_beam_trace(args: argparse.Namespace) -> dict:
     }
 
 
+
+def _run_provenance_verification(args: argparse.Namespace) -> dict:
+    document = json.loads(args.report.read_text(encoding="utf-8"))
+    if not isinstance(document, dict):
+        raise ValueError("report must contain a JSON object")
+    record = document.get("provenance", document)
+    if not isinstance(record, dict):
+        raise ValueError("report must contain a provenance object")
+    input_paths: dict[str, Path] = {}
+    for specification in args.input:
+        label, separator, path_value = specification.partition("=")
+        label = label.strip()
+        path_value = path_value.strip()
+        if not separator or not label or not path_value:
+            raise ValueError("--input values must use LABEL=PATH")
+        if label in input_paths:
+            raise ValueError(f"duplicate --input label: {label}")
+        input_paths[label] = Path(path_value)
+    return verify_provenance_record(record, input_paths=input_paths)
+
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -569,6 +607,11 @@ def main(argv: list[str] | None = None) -> int:
             }
             _write_json(report, args.output)
             return 0
+
+        if args.command == "verify-provenance":
+            report = _run_provenance_verification(args)
+            _write_json(report, args.output)
+            return 0 if report["verification_status"] == "passed" else 1
 
         if args.command == "analyze-runs":
             report = analyze_hit_run_manifest(args.manifest)

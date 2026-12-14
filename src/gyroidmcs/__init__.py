@@ -38,6 +38,7 @@ from gyroidmcs.reporting.provenance import (
     ProvenanceInput,
     build_provenance_record,
     write_provenance_json,
+    verify_provenance_record,
 )
 
 __version__ = "0.1.0"
@@ -81,5 +82,6 @@ __all__ = [
     "compare_ray_count_convergence",
     "summarize_beam_paths",
     "write_provenance_json",
+    "verify_provenance_record",
     "__version__",
 ]
