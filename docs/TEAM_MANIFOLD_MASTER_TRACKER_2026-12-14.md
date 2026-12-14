@@ -37,6 +37,9 @@ These are CAD-derived values, not measured physical mass or manufactured density
 - Stage-B four-class classifier did not meet the predeclared per-class recall gate; it is not the primary success criterion.
 - Exploratory Stage-A map result is not a validated final performance claim.
 - A seeded balanced run-schedule generator and tests were added.
+- GyroidMCS gained a provenance-verification API and `verify-provenance` CLI; it verifies configuration hashes and original input byte counts/SHA-256, and reports partial rather than passing when original inputs are missing.
+- Added a versioned verification-report schema and packaged copy, tamper-detection tests, API/CLI documentation, and `CITATION.cff`.
+- GitHub Actions run 49212652629 passed all eight Linux/Windows, Python-version, minimum-dependency, optional-VTK and benchmark-mesh jobs at commit `f2b4b4eb47d77fbfd813f9a1391abd0d56884750`. A subsequent malformed-metadata hardening change is in follow-up CI run 49212971046.
 - Draft analysis preregistration defines central-68 widths in x/y, matched empty-reference subtraction, architecture contrasts as primary, pitch secondary, interaction exploratory.
 - Cross-platform CI previously passed all 8 jobs on commit 3a6fc132a7cc314ab334fab65ae3ebcf9c8fcb15; later changes were documentation-only at the time of that record.
 
@@ -88,6 +91,13 @@ Before any purchase:
 6. After proposal completion, make the optional one-minute video.
 7. Only after selection and written material/process approval, manufacture, inspect, weigh, and dimension the specimens.
 
-## 9. Decision log
+## 9. GyroidMCS reusable-library work
+- Current package version remains **0.1.0 pre-alpha**; no 1.0.0 release or stable API promise has been made.
+- The new `verify_provenance_record` API and CLI support standard `gyroidmcs-provenance-1.0` records in workflows such as `audit-stl`, `trace-beam`, and `analyze-hits`.
+- **Known gap:** `analyze-runs` currently emits a custom `provenance.run_inputs` structure rather than the standard provenance record. Unifying it and making it verifiable is a required 1.0.0 gate.
+- Next software priorities: unify provenance across reports; add independent analytic ray references beyond simple boxes; implement deterministic memory-bounded/chunked ray batches; obtain an external researcher reproduction of the public examples.
+- 1.0.0 remains blocked on the gates in `docs/GYROIDMCS_1_0_0_RELEASE_GATES.md`.
+
+## 10. Decision log
 - 2026-12-14: Team selected aluminium-alloy direction, deferred physical manufacture until selection and approval, and deferred video production until after the proposal.
 - 2026-12-14: BDT 5,000 set as a desired total ceiling, not a confirmed feasible cost.

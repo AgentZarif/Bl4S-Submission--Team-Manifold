@@ -6,7 +6,7 @@ The earlier AI-generated proposal text has been withdrawn and is **not for submi
 
 **Scientific status:** the Stage-B four-class validation gate failed (10/12 overall; sheet-4 recall 1/3). The sealed final-test groups remain untouched. The current candidate question is whether network-versus-sheet architecture produces a reproducible matched-reference scattering-width contrast, and whether pitch adds a detectable effect; four-class identification is not validated. The earlier unbudgeted 38.6% two-view improvement has been withdrawn. The corrected equal-total-exposure CAD screen selects normal incidence only among the seven tested views.
 
-The physical experiment is not yet fully feasibility-confirmed: facility beam/telescope/rate details, sample mounting, exact polymer approval, and physical coupon mass/dimensions remain open. Read the proposal draft and evidence ledger before using any older pilot summary below.
+The physical experiment is not yet fully feasibility-confirmed: facility beam/telescope/rate details, sample mounting, written approval of the provisional AlSi10Mg manufacturing candidate, and physical coupon mass/dimensions remain open. Read the proposal draft and evidence ledger before using any older pilot summary below.
 
 
 ## BL4S evidence pack
@@ -26,6 +26,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Integrated BL4S/GyroidMCS plan](./docs/BL4S_2027_INTEGRATED_EXECUTION_PLAN.md)
 - [BL4S facility feasibility and blockers](./docs/BL4S_2027_FACILITY_FEASIBILITY_AND_BLOCKERS.md)
 - [Formal project plan and release roadmap](./docs/GYROIDMCS_PROJECT_PLAN.md)
+- [GyroidMCS 1.0.0 release gates](./docs/GYROIDMCS_1_0_0_RELEASE_GATES.md)
 - [Getting started](./docs/GYROIDMCS_GETTING_STARTED.md)
 - [Complete CLI reference](./docs/CLI_REFERENCE.md)
 - [Public API reference](./docs/API_REFERENCE.md)
@@ -35,6 +36,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Output schema/versioning policy](./docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md)
 - [Synthetic detector-run example dataset](./examples/detector_runs/README.md)
 - [Synthetic STL comparison example](./examples/geometry_comparison/README.md)
+- [Provenance verification example](./examples/provenance_verification/README.md)
 - [Package changelog](./CHANGELOG.md)
 - [Scientific benchmark status](./GYROID_GEANT4_BENCHMARK_v2/BENCHMARK_STATUS.md)
 - [Stage-B training-bank repeatability audit](./GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_REPEATABILITY_AUDIT_2026-12-13.md)

@@ -136,9 +136,10 @@ The package also now includes a blocked 2×2 architecture/pitch endpoint: whole-
 - equal-seed map aggregation with shared whole-seed bootstrap intervals;
 - per-feature spatial-map repeatability summaries across independent seed groups, with explicit descriptive-only interpretation;
 - input/configuration provenance with explicit CAD/simulation/measurement labels and hashes;
-- CLI workflows for STL audit, fixed-budget view selection, straight-ray beam path maps, manifest-backed multi-geometry comparison and matched detector-run analysis;
+- a public provenance-verification API and CLI that distinguish full input-byte verification from partial metadata-only checks;
+- CLI workflows for STL audit, fixed-budget view selection, straight-ray beam path maps, manifest-backed multi-geometry comparison, matched detector-run analysis and provenance verification;
 - nested multi-seed ray-count convergence, paired geometry comparisons and locator/de-duplication tolerance sensitivity;
-- validated hit-run and geometry manifests, nine CLI/batch report schemas, plus provenance-aware output schema versioning;
+- validated hit-run and geometry manifests, eleven output-report schemas plus two input-manifest schemas, and provenance-aware output schema versioning;
 - deterministic synthetic detector and STL examples with regeneration/end-to-end tests;
 - Linux and Windows CI, clean wheel smoke installs, optional VTK integration tests and archived-data/actual-mesh reproduction workflows.
 
@@ -214,10 +215,12 @@ Acceptance: independent path checks, material/configuration audits and reproduci
 - versioned file formats;
 - end-to-end example on a benchmark geometry;
 - benchmark dataset card and license/provenance review;
+- one consistent, versioned provenance contract across all report-producing workflows (the current `analyze-runs` report still uses legacy custom `run_inputs` metadata and is not yet supported by `verify-provenance`);
 - reproducible CI and tagged release;
+- independent clean-environment reproduction of the public tutorials and at least one complete analysis by a researcher outside the core development team;
 - tutorial and methods paper.
 
-A 1.0 release is earned by verified interfaces and documented limitations, not by calendar date.
+A 1.0 release is earned by verified interfaces and documented limitations, not by calendar date. See `GYROIDMCS_1_0_0_RELEASE_GATES.md` for blocking acceptance criteria.
 
 ### 2.x and later — broader structured-material support
 
