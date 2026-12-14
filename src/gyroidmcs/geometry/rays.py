@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -354,7 +355,7 @@ class STLRayTracer:
         accepted_only: bool = True,
         locator_tolerance_mm: float = 1.0e-9,
         dedup_tolerance_mm: float = 1.0e-6,
-    ):
+    ) -> Iterator[BeamPathBatch]:
         """Yield beam-tracing results in deterministic, input-ordered chunks.
 
         Unlike trace_beam, this iterator does not retain the full collection

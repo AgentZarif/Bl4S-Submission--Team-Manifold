@@ -276,6 +276,8 @@ def test_chunked_beam_iterator_matches_full_trace_and_preserves_order(tmp_path):
 
 
 def test_chunked_beam_iterator_validates_chunk_size():
+    from gyroidmcs.geometry.rays import STLRayTracer
+
     for value in (0, -1, 1.5, True):
         with pytest.raises(ValueError, match="chunk_size"):
             STLRayTracer.iter_trace_beam(
