@@ -616,11 +616,59 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "analyze-runs":
             report = analyze_hit_run_manifest(args.manifest)
             report["software_version"] = __version__
-            report["provenance"]["software"] = {
-                "name": "gyroidmcs",
-                "version": __version__,
+            legacy_context = report["provenance"]
+            evidence_layer = report["evidence_layer"]
+            provenance_inputs = {
+                "manifest": ProvenanceInput(
+                    args.manifest,
+                    evidence_layer,
+                    "Run manifest declaring the evidence layer, pairing, and analysis configuration.",
+                )
             }
-            report["provenance"]["manifest"] = _file_provenance(args.manifest)
+            for run in legacy_context["run_inputs"]:
+                raw_path = Path(run["hits_csv"]).expanduser()
+                hit_path = (
+                    raw_path
+                    if raw_path.is_absolute()
+                    else args.manifest.expanduser().resolve().parent / raw_path
+                )
+                label = f"run:{run['run_id']}"
+                provenance_inputs[label] = ProvenanceInput(
+                    hit_path,
+                    evidence_layer,
+                    (
+                        f"{run['role']} hit input for sample {run['sample_id']}; "
+                        f"seed group {run['seed_group']}."
+                    ),
+                )
+
+            provenance_configuration = {
+                "analysis_configuration": report["analysis_configuration"],
+                "manifest_sha256": report["manifest_sha256"],
+                "run_inputs": legacy_context["run_inputs"],
+                "run_pairing": legacy_context["run_pairing"],
+                "reconstruction_columns_used": legacy_context[
+                    "reconstruction_columns_used"
+                ],
+                "truth_and_cad_columns_used": legacy_context[
+                    "truth_and_cad_columns_used"
+                ],
+            }
+            provenance = build_provenance_record(
+                analysis_name="matched-hit-run-batch-analysis",
+                inputs=provenance_inputs,
+                configuration=provenance_configuration,
+                software_version=__version__,
+                notes=(
+                    "Each run input is identified by its run ID.",
+                    "The manifest hash binds the declared analysis and acquisition configuration.",
+                    "Only event, plane, x_mm and y_mm enter hit reconstruction.",
+                    "Provenance verification confirms file identity, not physical-model validity.",
+                ),
+            )
+            provenance.update(legacy_context)
+            provenance["manifest"] = _file_provenance(args.manifest)
+            report["provenance"] = provenance
             _write_json(report, args.output)
             return 0
 

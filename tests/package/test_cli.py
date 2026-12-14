@@ -199,3 +199,61 @@ def test_cli_verify_provenance_reports_tampered_input_metadata_as_failed(
     )
     assert result["verification_status"] == "failed"
     assert result["input_verification_status"] == "failed"
+
+
+def test_analyze_runs_emits_verifiable_standard_provenance(tmp_path, assert_report_matches_schema):
+    from pathlib import Path
+
+    from gyroidmcs.reporting.provenance import verify_provenance_record
+
+    root = Path(__file__).resolve().parents[2]
+    example_dir = root / "examples" / "detector_runs"
+    manifest = example_dir / "manifest.json"
+    report_path = tmp_path / "batch-report.json"
+    verification_path = tmp_path / "verification.json"
+
+    assert main([
+        "analyze-runs",
+        str(manifest),
+        "--output",
+        str(report_path),
+    ]) == 0
+
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert_report_matches_schema(
+        report,
+        "gyroidmcs-hit-run-batch-analysis-1.0.schema.json",
+    )
+    record = report["provenance"]
+    assert record["schema"] == "gyroidmcs-provenance-1.0"
+    assert record["software"]["version"] == report["software_version"]
+
+    manifest_document = json.loads(manifest.read_text(encoding="utf-8"))
+    input_paths = {"manifest": manifest}
+    verify_args = [
+        "verify-provenance",
+        str(report_path),
+        "--output",
+        str(verification_path),
+    ]
+    for run in manifest_document["runs"]:
+        label = f"run:{run['run_id']}"
+        input_path = (manifest.parent / run["hits_csv"]).resolve()
+        input_paths[label] = input_path
+        verify_args.extend(["--input", f"{label}={input_path}"])
+    verify_args.extend(["--input", f"manifest={manifest}"])
+
+    assert main(verify_args) == 0
+
+    result = json.loads(verification_path.read_text(encoding="utf-8"))
+    assert_report_matches_schema(
+        result,
+        "gyroidmcs-provenance-verification-1.0.schema.json",
+    )
+    assert result["verification_status"] == "passed"
+    assert result["fully_verified"] is True
+    assert result["expected_input_count"] == 5
+    assert result["supplied_input_count"] == 5
+
+    direct_result = verify_provenance_record(record, input_paths)
+    assert direct_result["verification_status"] == "passed"
