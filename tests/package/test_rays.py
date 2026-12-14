@@ -343,3 +343,54 @@ def test_beam_input_validator_preserves_a_boolean_acceptance_mask():
     assert z_entry == -8.0
     assert z_exit == 8.0
 
+def test_near_coincident_separate_crossings_above_tolerance_remain_distinct():
+    from gyroidmcs.geometry.rays import pair_surface_intersections
+
+    gap_mm = 2.0e-6
+    tolerance_mm = 1.0e-6
+    points = np.array(
+        [
+            [3.0 + gap_mm, 0.0, 0.0],
+            [1.0 + gap_mm, 0.0, 0.0],
+            [-1.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0],
+        ]
+    )
+
+    path = pair_surface_intersections(
+        points,
+        start_mm=(-2.0, 0.0, 0.0),
+        end_mm=(5.0, 0.0, 0.0),
+        dedup_tolerance_mm=tolerance_mm,
+    )
+
+    assert path.chord_count == 2
+    assert path.total_path_mm == pytest.approx(4.0, abs=1.0e-12)
+    np.testing.assert_allclose(
+        path.chord_lengths_mm,
+        [2.0, 2.0],
+        atol=1.0e-12,
+    )
+
+
+def test_near_coincident_separate_crossings_below_tolerance_fail_loudly():
+    from gyroidmcs.geometry.rays import pair_surface_intersections
+
+    gap_mm = 0.5e-6
+    points = np.array(
+        [
+            [-1.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0],
+            [1.0 + gap_mm, 0.0, 0.0],
+            [3.0 + gap_mm, 0.0, 0.0],
+        ]
+    )
+
+    with pytest.raises(OddIntersectionError, match="odd number"):
+        pair_surface_intersections(
+            points,
+            start_mm=(-2.0, 0.0, 0.0),
+            end_mm=(5.0, 0.0, 0.0),
+            dedup_tolerance_mm=1.0e-6,
+        )
+
