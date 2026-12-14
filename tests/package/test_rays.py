@@ -288,6 +288,7 @@ def test_chunked_beam_iterator_validates_chunk_size():
                 )
             )
 
+
 @pytest.mark.parametrize("method_name", ["trace_beam", "iter_trace_beam"])
 @pytest.mark.parametrize(
     "acceptance",
