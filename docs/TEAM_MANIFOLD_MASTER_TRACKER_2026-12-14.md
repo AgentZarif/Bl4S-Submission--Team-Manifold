@@ -81,14 +81,24 @@ Before any purchase:
 - Check each member's age and eligibility separately. Official 2027 terms specify 16+ for entry to the experimental premises; under-16 submission participation options do not themselves grant onsite/travel eligibility.
 - Official BL4S 2027 deadline recorded: 12 March 2027, 23:59 CET. Re-check official rules before submission.
 
-## 8. Next actions (priority order)
-1. Identify intended host facility and send a concise feasibility question about AlSi10Mg gyroid specimens and safety documentation.
-2. Ask qualified metal-AM suppliers for feasibility-only quotes; do not order.
-3. Confirm the actual facility beam, detector, sample-holder, and measurement constraints before freezing the protocol.
-4. Re-run transport simulation with the approved material and facility beam configuration.
-5. Continue proposal drafting as a student-written document; use this tracker for technical fact-checking and critique.
-6. After proposal completion, make the optional one-minute video.
-7. Only after selection and written material/process approval, manufacture, inspect, weigh, and dimension the specimens.
+## 8. Official 2027 eligibility and submission rules — rechecked 2026-12-14
+- The official Terms and Conditions and FAQ confirm that a team needs at least five students to be eligible for the winning experimental-site invitation. A team with fewer than five may still submit and be shortlisted, but cannot win the invitation.
+- Students under 16 on proposal-submission day may participate anonymously or with parental/legal-guardian consent for data processing.
+- Only students who are at least 16 on the first day of the September 2027 stay may travel to the experimental site. The Terms and Conditions explicitly state there is no flexibility on this safety rule.
+- The FAQ describes remote participation/data analysis through data transmission and web link-ups for additional students. The team must confirm directly with BL4S whether and how this applies to a member who cannot travel because of the age rule.
+- Do not store individual dates of birth in this repository. The coach should verify each member's submission/privacy status and travel eligibility privately.
+- The proposal deadline is 12 March 2027 at 23:59 CET. The written proposal is up to 1,000 words; the video and outreach proposal are optional. AI assistance must be disclosed, and the students must write the proposal themselves.
+- Sources: [Terms and Conditions 2027](https://beamlineforschools.cern/terms-and-conditions/), [FAQs](https://beamlineforschools.cern/faqs/), [How to take part](https://beamlineforschools.cern/how-to-take-part).
+
+## 9. Next actions (priority order)
+1. Confirm the fifth student and adult coach; privately review under-16 consent and September travel eligibility. Ask BL4S about remote participation for any non-travelling member.
+2. Send the facility/material questions in [the proposal-readiness board](BL4S_2027_PROPOSAL_READINESS_BOARD_2026-12-14.md), especially the AlSi10Mg acceptance and detector configuration questions.
+3. Do not order material or manufacture samples before selection and written approval.
+4. Confirm the actual facility beam, detector, sample-holder, and measurement constraints before freezing the protocol.
+5. Re-run transport simulation with the approved material and facility beam configuration.
+6. Have the students write the proposal themselves; use this tracker and the readiness board for technical fact-checking and critique.
+7. After proposal completion, make the optional one-minute video.
+8. Only after selection and written material/process approval, manufacture, inspect, weigh, and dimension the specimens.
 
 ## 9. GyroidMCS reusable-library work
 - Current package version remains **0.1.0 pre-alpha**; no 1.0.0 release or stable API promise has been made.
