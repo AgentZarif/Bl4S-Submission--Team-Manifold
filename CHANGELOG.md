@@ -6,6 +6,7 @@ All notable GyroidMCS package changes are recorded here.
 
 - Reject non-Boolean `nominal_tracker_acceptance` arrays in both full and chunked ray tracing, preventing silent truthiness conversion of malformed masks such as NaN.
 - Add numerical regression tests for near-grazing sphere chords, disconnected closed components, and near-coincident crossings above/below the de-duplication threshold.
+- Add scale-equivariance checks for analytic sphere chords at 0.1×, 1×, and 10× geometry scale with proportionally scaled tolerances.
 
 - Add `STLRayTracer.iter_trace_beam`, an ordered chunk iterator that bounds additional per-ray path/result memory while preserving the materialized `trace_beam` outputs and acceptance-mask semantics. Add chunked-versus-materialized regression tests and usage documentation.
 - Standardize provenance for every data-producing CLI workflow, including matched detector-run analysis, manifest-backed geometry comparison and fixed-budget view selection. Add the standard provenance-record schema and preserve undeclared input evidence as `unspecified`.
