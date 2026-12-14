@@ -74,3 +74,39 @@ def test_cylinder_chord_matches_exact_oblique_reference(tmp_path):
 
     assert path.chord_count == 1
     assert path.total_path_mm == pytest.approx(expected, abs=2.0e-3)
+
+
+def test_sphere_chord_matches_exact_analytic_reference(tmp_path):
+    vtk = pytest.importorskip("vtk")
+    sphere = vtk.vtkSphereSource()
+    sphere.SetCenter(0.0, 0.0, 0.0)
+    sphere.SetRadius(3.0)
+    sphere.SetThetaResolution(160)
+    sphere.SetPhiResolution(160)
+    sphere.Update()
+
+    triangles = vtk.vtkTriangleFilter()
+    triangles.SetInputConnection(sphere.GetOutputPort())
+    triangles.Update()
+
+    stl = tmp_path / "analytic-sphere.stl"
+    writer = vtk.vtkSTLWriter()
+    writer.SetFileName(str(stl))
+    writer.SetFileTypeToBinary()
+    writer.SetInputConnection(triangles.GetOutputPort())
+    assert writer.Write() == 1
+
+    tracer = STLRayTracer.from_stl(stl, centre_mm=(0.0, 0.0, 0.0))
+    radius_mm = 3.0
+    for y_mm, z_mm in ((0.4, 0.7), (1.2, -0.8), (-1.5, 0.6)):
+        impact_parameter = math.hypot(y_mm, z_mm)
+        expected = 2.0 * math.sqrt(radius_mm**2 - impact_parameter**2)
+        path = tracer.trace_segment(
+            (-5.0, y_mm, z_mm),
+            (5.0, y_mm, z_mm),
+            locator_tolerance_mm=1e-9,
+            dedup_tolerance_mm=1e-6,
+        )
+
+        assert path.chord_count == 1
+        assert path.total_path_mm == pytest.approx(expected, abs=1.5e-2)
