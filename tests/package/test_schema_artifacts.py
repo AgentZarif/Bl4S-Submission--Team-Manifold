@@ -81,6 +81,7 @@ def test_all_output_report_schemas_are_valid_json_schemas():
         "gyroidmcs-hit-only-analysis-1.0.schema.json",
         "gyroidmcs-straight-ray-beam-analysis-1.0.schema.json",
         "gyroidmcs-factorial-hit-only-analysis-1.0.schema.json",
+        "gyroidmcs-provenance-verification-1.0.schema.json",
     )
     for name in schema_names:
         schema = json.loads((SCHEMAS / name).read_text(encoding="utf-8"))

@@ -7,6 +7,7 @@ from gyroidmcs.reporting.provenance import (
     ProvenanceInput,
     build_provenance_record,
     write_provenance_json,
+    verify_provenance_record,
 )
 
 
@@ -110,3 +111,77 @@ def test_provenance_accepts_synthetic_evidence_layer(tmp_path):
     )
     assert record["evidence_layer"] == "synthetic"
     assert record["evidence_layers_used"] == ["synthetic"]
+
+
+def test_verify_provenance_record_checks_metadata_and_original_input_bytes(tmp_path):
+    source = tmp_path / "sample.csv"
+    source.write_text("event,plane,x_mm,y_mm\\n0,0,1,2\\n", encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="verification-test",
+        inputs={"hits": ProvenanceInput(source, "simulation")},
+        configuration={"seed": 12, "momentum_GeV_c": 3.2},
+        software_version="0.1.0",
+    )
+
+    result = verify_provenance_record(record, {"hits": source})
+
+    assert result["verification_status"] == "passed"
+    assert result["fully_verified"] is True
+    assert result["record_metadata_valid"] is True
+    assert result["configuration_hash_valid"] is True
+    assert result["inputs"]["hits"]["status"] == "verified"
+
+
+def test_verify_provenance_record_detects_changed_input_and_configuration(tmp_path):
+    source = tmp_path / "sample.csv"
+    source.write_text("original", encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="verification-test",
+        inputs={"hits": ProvenanceInput(source, "measurement")},
+        configuration={"seed": 13},
+        software_version="0.1.0",
+    )
+
+    source.write_text("modified", encoding="utf-8")
+    changed_record = dict(record)
+    changed_record["configuration"] = {"seed": 14}
+    result = verify_provenance_record(changed_record, {"hits": source})
+
+    assert result["verification_status"] == "failed"
+    assert result["configuration_hash_valid"] is False
+    assert result["inputs"]["hits"]["status"] == "mismatch"
+    assert result["input_errors"]
+
+
+def test_verify_provenance_record_marks_unavailable_inputs_as_partial(tmp_path):
+    source = tmp_path / "sample.csv"
+    source.write_text("data", encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="verification-test",
+        inputs={"hits": ProvenanceInput(source, "synthetic")},
+        configuration={"seed": 1},
+        software_version="0.1.0",
+    )
+
+    result = verify_provenance_record(record)
+
+    assert result["verification_status"] == "partial"
+    assert result["input_verification_status"] == "not_checked"
+    assert result["fully_verified"] is False
+    assert result["record_metadata_valid"] is True
+
+
+def test_verify_provenance_record_rejects_unrecognised_input_labels(tmp_path):
+    source = tmp_path / "sample.csv"
+    source.write_text("data", encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="verification-test",
+        inputs={"hits": ProvenanceInput(source, "synthetic")},
+        configuration={"seed": 1},
+        software_version="0.1.0",
+    )
+
+    result = verify_provenance_record(record, {"unknown": source})
+
+    assert result["verification_status"] == "failed"
+    assert result["input_errors"]

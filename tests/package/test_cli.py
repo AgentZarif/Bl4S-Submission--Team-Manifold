@@ -97,3 +97,66 @@ def test_cli_budgeted_view_selection_writes_json_output(tmp_path, capsys, assert
     assert result["active_view_count"] == 2
     assert [row["track_fraction"] for row in result["selected_views"]] == [0.5, 0.5]
     assert "Wrote" in capsys.readouterr().out
+
+
+def test_cli_verify_provenance_passes_only_when_input_hashes_match(
+    tmp_path, assert_report_matches_schema
+):
+    from gyroidmcs.reporting.provenance import (
+        ProvenanceInput,
+        build_provenance_record,
+    )
+
+    source = tmp_path / "source.csv"
+    source.write_text("event,plane,x_mm,y_mm\\n0,0,0,0\\n", encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="cli-verification",
+        inputs={"hits": ProvenanceInput(source, "simulation")},
+        configuration={"seed": 42},
+        software_version="0.1.0",
+    )
+    report = tmp_path / "provenance.json"
+    report.write_text(json.dumps({"provenance": record}), encoding="utf-8")
+    output = tmp_path / "verification.json"
+
+    assert main([
+        "verify-provenance",
+        str(report),
+        "--input",
+        f"hits={source}",
+        "--output",
+        str(output),
+    ]) == 0
+
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert_report_matches_schema(
+        result,
+        "gyroidmcs-provenance-verification-1.0.schema.json",
+    )
+    assert result["verification_status"] == "passed"
+    assert result["fully_verified"] is True
+
+
+def test_cli_verify_provenance_returns_nonzero_when_original_input_is_missing(tmp_path):
+    from gyroidmcs.reporting.provenance import (
+        ProvenanceInput,
+        build_provenance_record,
+    )
+
+    source = tmp_path / "source.csv"
+    source.write_text("data", encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="cli-verification",
+        inputs={"hits": ProvenanceInput(source, "simulation")},
+        configuration={"seed": 42},
+        software_version="0.1.0",
+    )
+    report = tmp_path / "provenance.json"
+    report.write_text(json.dumps({"provenance": record}), encoding="utf-8")
+
+    assert main([
+        "verify-provenance",
+        str(report),
+        "--input",
+        f"hits={tmp_path / 'missing.csv'}",
+    ]) == 1
