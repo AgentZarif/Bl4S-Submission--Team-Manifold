@@ -163,6 +163,7 @@ def verify_provenance_record(
             metadata_errors.append("configuration is not finite JSON-serializable data")
 
     input_records = record.get("inputs")
+    input_metadata_invalid = False
     if not isinstance(input_records, Mapping) or not input_records:
         metadata_errors.append("inputs must be a non-empty object")
         input_metadata_invalid = True
@@ -171,7 +172,6 @@ def verify_provenance_record(
     allowed_layers = {"cad", "synthetic", "simulation", "measurement"}
     layers_found: set[str] = set()
     normalized_records: dict[str, Mapping] = {}
-    input_metadata_invalid = False
     for raw_label, item in input_records.items():
         if not isinstance(raw_label, str) or not raw_label.strip():
             metadata_errors.append("input labels must be non-empty strings")
