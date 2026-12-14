@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-provenance-verification-1.0.schema.json",
+  "title": "GyroidMCS provenance verification report 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "verification_status",
+    "fully_verified",
+    "record_metadata_valid",
+    "configuration_hash_valid",
+    "input_verification_status",
+    "expected_input_count",
+    "supplied_input_count",
+    "inputs",
+    "metadata_errors",
+    "input_errors",
+    "interpretation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-provenance-verification-1.0"
+    },
+    "verification_status": {
+      "enum": [
+        "passed",
+        "partial",
+        "failed"
+      ]
+    },
+    "fully_verified": {
+      "type": "boolean"
+    },
+    "record_metadata_valid": {
+      "type": "boolean"
+    },
+    "configuration_hash_valid": {
+      "type": "boolean"
+    },
+    "input_verification_status": {
+      "enum": [
+        "verified",
+        "partial",
+        "not_checked",
+        "failed"
+      ]
+    },
+    "expected_input_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "supplied_input_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "expected_file_name",
+          "expected_bytes",
+          "actual_bytes",
+          "expected_sha256",
+          "actual_sha256"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "verified",
+              "not_supplied",
+              "missing",
+              "mismatch",
+              "invalid_record"
+            ]
+          },
+          "expected_file_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expected_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "actual_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "expected_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "actual_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "metadata_errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "input_errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "interpretation_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

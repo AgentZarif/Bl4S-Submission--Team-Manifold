@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use GyroidMCS, please cite the exact version and repository state used in your work."
+type: software
+title: "GyroidMCS: Reproducible Geometry-Aware Analysis for Multiple-Scattering Studies of Architected Materials"
+version: 0.1.0
+authors:
+  - name: "Team Manifold"
+repository-code: "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold"
+license: MIT
+keywords:
+  - multiple Coulomb scattering
+  - architected materials
+  - computational geometry
+  - reproducible research
+abstract: "An early-stage Python library for provenance-aware geometry analysis, experimental design, and hit-only detector analysis in multiple-scattering studies of architected materials."
