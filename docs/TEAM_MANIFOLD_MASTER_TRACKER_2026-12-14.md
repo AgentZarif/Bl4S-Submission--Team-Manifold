@@ -39,9 +39,8 @@ These are CAD-derived values, not measured physical mass or manufactured density
 - A seeded balanced run-schedule generator and tests were added.
 - GyroidMCS gained a provenance-verification API and `verify-provenance` CLI; it verifies configuration hashes and original input byte counts/SHA-256, and reports partial rather than passing when original inputs are missing.
 - Added a versioned verification-report schema and packaged copy, tamper-detection tests, API/CLI documentation, and `CITATION.cff`.
-- GitHub Actions run 49212652629 passed all eight Linux/Windows, Python-version, minimum-dependency, optional-VTK and benchmark-mesh jobs at commit `f2b4b4eb47d77fbfd813f9a1391abd0d56884750`. A subsequent malformed-metadata hardening change is in follow-up CI run 49212971046.
+- GitHub Actions run [49212971046](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49212971046) passed all eight jobs at commit `d74b2ec59e94582d180b1c52491b47fa41498b7a`, including Windows wheel installation, Python 3.10–3.12 package tests, minimum dependencies, optional-VTK tests and reproduction of the four benchmark meshes. This run includes malformed-provenance-metadata hardening.
 - Draft analysis preregistration defines central-68 widths in x/y, matched empty-reference subtraction, architecture contrasts as primary, pitch secondary, interaction exploratory.
-- Cross-platform CI previously passed all 8 jobs on commit 3a6fc132a7cc314ab334fab65ae3ebcf9c8fcb15; later changes were documentation-only at the time of that record.
 
 ## 4. Material and manufacturing — open gates
 **No physical specimens have been manufactured or approved.**
