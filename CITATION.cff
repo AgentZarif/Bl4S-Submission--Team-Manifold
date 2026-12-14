@@ -4,6 +4,8 @@ type: software
 title: "GyroidMCS: Reproducible Geometry-Aware Analysis for Multiple-Scattering Studies of Architected Materials"
 version: 0.1.0
 authors:
+  - family-names: Zarif
+    given-names: Hasanul H.
   - name: "Team Manifold"
 repository-code: "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold"
 license: MIT
