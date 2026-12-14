@@ -162,14 +162,29 @@ configuration hashes, pair mappings and reconstruction column restrictions.
 Each run pair is reconstructed independently; only the per-seed differences
 are aggregated with equal seed weight and whole-seed bootstrap intervals.
 
-## 7. Provenance and schema access
+## 7. `verify-provenance`
+
+Verify a provenance block embedded in an analysis report, or a standalone provenance JSON file. Original input bytes are checked only when their paths are explicitly supplied:
+
+```bash
+gyroidmcs verify-provenance reports/hit-analysis.json \
+  --input target_hits=data/target.csv \
+  --input empty_hits=data/empty.csv \
+  --output reports/provenance-verification.json
+```
+
+The labels after `--input` must match keys in the provenance record. A full pass requires every recorded input to be supplied and match both byte count and SHA-256. Missing files, changed files, unknown labels or inconsistent metadata produce a non-zero exit status. If files are not supplied, the result is `partial`, never a full pass.
+
+**Report:** `gyroidmcs-provenance-verification-1.0`. The report separates metadata errors from input-integrity errors. A passing hash check does not validate the scientific model or interpretation.
+
+## 8. Provenance and schema access
 
 All report-producing commands expose a report schema identifier and
 `software_version`. Where relevant, provenance records input file names,
 byte counts, SHA-256 hashes, configurations, seed groups and evidence layers.
 Reports distinguish undefined values (`null`) from measured zeros.
 
-All eleven Draft 2020-12 schemas are shipped in the wheel under
+All thirteen Draft 2020-12 schemas are shipped in the wheel under
 `gyroidmcs.schemas`. Load a schema using the installed package resources:
 
 ```python

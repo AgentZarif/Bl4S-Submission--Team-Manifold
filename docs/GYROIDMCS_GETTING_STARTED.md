@@ -211,6 +211,19 @@ scattering, detector response, or physical material identification. A
 confidence interval containing zero is not proof that two geometries are
 equivalent. It only reports uncertainty in the paired CAD summary difference.
 
+## Verify an analysis provenance record
+
+A provenance block records input hashes without storing machine-specific absolute paths. Verify it later by mapping recorded input labels to local copies of the original files:
+
+```bash
+gyroidmcs verify-provenance reports/analysis.json \
+  --input geometry=geometry/sample.stl \
+  --input detector_hits=data/hits.csv \
+  --output reports/provenance-check.json
+```
+
+A full pass requires every recorded input. If some files are unavailable, the result is partial. Changed or missing files cause a non-zero exit status. This checks byte identity and metadata consistency; it does not establish that the physical model or scientific interpretation is correct.
+
 ## Python API
 
     from gyroidmcs import audit_stl

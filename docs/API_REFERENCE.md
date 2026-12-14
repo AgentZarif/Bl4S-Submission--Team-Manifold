@@ -16,6 +16,7 @@ The package root exports the core configuration, tracer and comparison APIs:
   per-geometry convergence reports.
 - `run_ray_count_convergence`: nested multi-seed ray-count convergence.
 - `run_ray_tolerance_sensitivity`: locator/deduplication tolerance sweep.
+- `verify_provenance_record`: verify provenance metadata and supplied original input files by byte count and SHA-256.
 
 Manifest-backed CLI runners are available from their submodules:
 
@@ -42,6 +43,7 @@ in the base (no-VTK) package environment.
 | Summarize run scattering widths | `scattering_width_summary` | No | Reconstructed hit-only `TrackBatch` or `(n, 6)` feature array |
 | Analyse blocked 2×2 factors | `analyze_architecture_pitch_blocks` | No | Independent blocks with pre/post empty and four target `TrackBatch` inputs |
 | Pair geometry reports | `compare_ray_count_convergence` | No | Per-geometry convergence result objects |
+| Verify provenance | `verify_provenance_record` | No | Provenance record plus label-to-file mapping |
 
 ## Blocked architecture/pitch analysis
 
@@ -104,10 +106,30 @@ The current command set includes:
 - `gyroidmcs analyze-hits`: reconstruct a target and matched empty hit CSV.
 - `gyroidmcs compare-geometries`: run the manifest-backed multi-STL comparison.
 - `gyroidmcs analyze-runs`: run matched detector hit analysis from a run manifest.
+- `gyroidmcs verify-provenance`: verify report provenance metadata and original input files.
 - `gyroidmcs --version`: installed package version.
 
 Check `gyroidmcs <command> --help` for the current exact arguments. CLI
 outputs are JSON; use the schema identifiers and schemas in `schemas/`.
+
+## Verify a provenance record
+
+The verifier separates metadata validation from complete input verification. Map every recorded input label to the original file you have; a result without all original files is reported as partial rather than passed:
+
+```python
+from gyroidmcs import verify_provenance_record
+
+result = verify_provenance_record(
+    provenance_record,
+    input_paths={
+        "target_hits": "data/target.csv",
+        "empty_hits": "data/empty.csv",
+    },
+)
+assert result["fully_verified"]
+```
+
+The function checks the canonical configuration hash, input byte counts, input SHA-256 digests and evidence-layer metadata. Hash agreement establishes byte identity, not scientific validity.
 
 ## Units and numerical conventions
 
