@@ -110,3 +110,78 @@ def test_sphere_chord_matches_exact_analytic_reference(tmp_path):
 
         assert path.chord_count == 1
         assert path.total_path_mm == pytest.approx(expected, abs=1.5e-2)
+
+def test_sphere_near_grazing_chords_match_analytic_reference(tmp_path):
+    vtk = pytest.importorskip("vtk")
+    sphere = vtk.vtkSphereSource()
+    sphere.SetCenter(0.0, 0.0, 0.0)
+    sphere.SetRadius(3.0)
+    sphere.SetThetaResolution(160)
+    sphere.SetPhiResolution(160)
+    sphere.Update()
+
+    triangles = vtk.vtkTriangleFilter()
+    triangles.SetInputConnection(sphere.GetOutputPort())
+    triangles.Update()
+
+    stl = tmp_path / "near-grazing-sphere.stl"
+    writer = vtk.vtkSTLWriter()
+    writer.SetFileName(str(stl))
+    writer.SetFileTypeToBinary()
+    writer.SetInputConnection(triangles.GetOutputPort())
+    assert writer.Write() == 1
+
+    tracer = STLRayTracer.from_stl(stl, centre_mm=(0.0, 0.0, 0.0))
+    measured_lengths = []
+    for impact_parameter_mm in (2.8, 2.9, 2.95):
+        expected = 2.0 * math.sqrt(3.0**2 - impact_parameter_mm**2)
+        path = tracer.trace_segment(
+            (-5.0, impact_parameter_mm, 0.0),
+            (5.0, impact_parameter_mm, 0.0),
+            locator_tolerance_mm=1e-9,
+            dedup_tolerance_mm=1e-6,
+        )
+        assert path.chord_count == 1
+        assert path.total_path_mm == pytest.approx(expected, abs=3.0e-2)
+        measured_lengths.append(path.total_path_mm)
+
+    assert measured_lengths[0] > measured_lengths[1] > measured_lengths[2] > 0.0
+
+
+def test_disconnected_closed_components_produce_separate_chords(tmp_path):
+    vtk = pytest.importorskip("vtk")
+    append = vtk.vtkAppendPolyData()
+    for centre_x in (-1.25, 1.25):
+        sphere = vtk.vtkSphereSource()
+        sphere.SetCenter(centre_x, 0.0, 0.0)
+        sphere.SetRadius(1.0)
+        sphere.SetThetaResolution(96)
+        sphere.SetPhiResolution(96)
+        sphere.Update()
+        append.AddInputConnection(sphere.GetOutputPort())
+    append.Update()
+
+    triangles = vtk.vtkTriangleFilter()
+    triangles.SetInputConnection(append.GetOutputPort())
+    triangles.Update()
+
+    stl = tmp_path / "disconnected-spheres.stl"
+    writer = vtk.vtkSTLWriter()
+    writer.SetFileName(str(stl))
+    writer.SetFileTypeToBinary()
+    writer.SetInputConnection(triangles.GetOutputPort())
+    assert writer.Write() == 1
+
+    tracer = STLRayTracer.from_stl(stl, centre_mm=(0.0, 0.0, 0.0))
+    impact_parameter_mm = math.hypot(0.2, 0.3)
+    one_chord = 2.0 * math.sqrt(1.0 - impact_parameter_mm**2)
+    path = tracer.trace_segment(
+        (-4.0, 0.2, 0.3),
+        (4.0, 0.2, 0.3),
+        locator_tolerance_mm=1e-9,
+        dedup_tolerance_mm=1e-6,
+    )
+
+    assert path.chord_count == 2
+    assert path.total_path_mm == pytest.approx(2.0 * one_chord, abs=2.0e-2)
+
