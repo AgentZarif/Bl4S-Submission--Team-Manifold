@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/schemas/gyroidmcs-provenance-1.0.schema.json",
+  "title": "GyroidMCS standard provenance record 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "analysis_name",
+    "software",
+    "evidence_layer",
+    "evidence_layers_used",
+    "inputs",
+    "configuration",
+    "configuration_sha256",
+    "notes",
+    "interpretation_warning"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gyroidmcs-provenance-1.0"
+    },
+    "analysis_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "software": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "gyroidmcs"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidence_layer": {
+      "enum": [
+        "cad",
+        "synthetic",
+        "simulation",
+        "measurement",
+        "mixed",
+        "unspecified"
+      ]
+    },
+    "evidence_layers_used": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "cad",
+          "synthetic",
+          "simulation",
+          "measurement",
+          "unspecified"
+        ]
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file_name",
+          "bytes",
+          "sha256",
+          "evidence_layer",
+          "description"
+        ],
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "evidence_layer": {
+            "enum": [
+              "cad",
+              "synthetic",
+              "simulation",
+              "measurement",
+              "unspecified"
+            ]
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "interpretation_warning": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

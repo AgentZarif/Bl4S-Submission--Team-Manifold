@@ -82,6 +82,7 @@ def test_all_output_report_schemas_are_valid_json_schemas():
         "gyroidmcs-straight-ray-beam-analysis-1.0.schema.json",
         "gyroidmcs-factorial-hit-only-analysis-1.0.schema.json",
         "gyroidmcs-provenance-verification-1.0.schema.json",
+        "gyroidmcs-provenance-1.0.schema.json",
     )
     for name in schema_names:
         schema = json.loads((SCHEMAS / name).read_text(encoding="utf-8"))
@@ -104,9 +105,31 @@ def test_repository_schemas_match_packaged_resource_copies():
         "gyroidmcs-straight-ray-beam-analysis-1.0.schema.json",
         "gyroidmcs-factorial-hit-only-analysis-1.0.schema.json",
         "gyroidmcs-provenance-verification-1.0.schema.json",
+        "gyroidmcs-provenance-1.0.schema.json",
     )
     for name in schema_names:
         repository_copy = (SCHEMAS / name).read_bytes()
         packaged_copy = package_schemas.joinpath(name).read_bytes()
         assert packaged_copy == repository_copy, name
         Draft202012Validator.check_schema(json.loads(packaged_copy))
+
+
+def test_provenance_record_schema_validates_standard_and_unspecified_records(tmp_path):
+    from gyroidmcs.reporting.provenance import (
+        ProvenanceInput,
+        build_provenance_record,
+    )
+
+    source = tmp_path / "angle_scan.json"
+    source.write_text('{"orientations": {"train": [], "held_out": []}}', encoding="utf-8")
+    record = build_provenance_record(
+        analysis_name="schema-validation",
+        inputs={"angle_scan": ProvenanceInput(source, "unspecified")},
+        configuration={"candidate_view_count": 2},
+        software_version="0.1.0",
+    )
+    schema = json.loads(
+        (SCHEMAS / "gyroidmcs-provenance-1.0.schema.json").read_text(encoding="utf-8")
+    )
+    Draft202012Validator.check_schema(schema)
+    assert list(Draft202012Validator(schema).iter_errors(record)) == []

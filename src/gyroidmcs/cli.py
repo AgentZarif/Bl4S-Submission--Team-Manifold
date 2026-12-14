@@ -545,7 +545,7 @@ def main(argv: list[str] | None = None) -> int:
             declared_layer = document.get("evidence_layer")
             if declared_layer is None:
                 provenance_layer = "unspecified"
-            elif declared_layer in {"cad", "synthetic", "simulation", "measurement"}:
+            elif isinstance(declared_layer, str) and declared_layer in {"cad", "synthetic", "simulation", "measurement"}:
                 provenance_layer = declared_layer
             else:
                 raise ValueError(
