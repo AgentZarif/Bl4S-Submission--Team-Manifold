@@ -320,3 +320,26 @@ def test_beam_tracing_rejects_non_boolean_acceptance_masks(method_name, acceptan
         if method_name == "iter_trace_beam":
             list(result)
 
+def test_beam_input_validator_preserves_a_boolean_acceptance_mask():
+    from gyroidmcs.beam.profiles import BeamSample
+    from gyroidmcs.geometry.rays import _validated_beam_sample_arrays
+
+    acceptance = np.array([True, False, True], dtype=bool)
+    beam = BeamSample(
+        x_entry_mm=np.array([0.0, 1.0, 2.0]),
+        y_entry_mm=np.zeros(3),
+        tx=np.zeros(3),
+        ty=np.zeros(3),
+        nominal_tracker_acceptance=acceptance,
+        configuration={
+            "target_entry_z_mm": -8.0,
+            "target_exit_z_mm": 8.0,
+        },
+    )
+
+    *_, validated_acceptance, z_entry, z_exit = _validated_beam_sample_arrays(beam)
+    assert validated_acceptance.dtype == np.bool_
+    np.testing.assert_array_equal(validated_acceptance, acceptance)
+    assert z_entry == -8.0
+    assert z_exit == 8.0
+
