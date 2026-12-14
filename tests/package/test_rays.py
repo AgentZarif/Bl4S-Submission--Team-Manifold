@@ -280,8 +280,10 @@ def test_chunked_beam_iterator_validates_chunk_size():
 
     for value in (0, -1, 1.5, True):
         with pytest.raises(ValueError, match="chunk_size"):
-            STLRayTracer.iter_trace_beam(
-                object(),
-                beam_sample=None,
-                chunk_size=value,
+            list(
+                STLRayTracer.iter_trace_beam(
+                    object(),
+                    beam_sample=None,
+                    chunk_size=value,
+                )
             )
