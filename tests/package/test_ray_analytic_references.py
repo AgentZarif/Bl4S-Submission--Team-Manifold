@@ -186,3 +186,39 @@ def test_disconnected_closed_components_produce_separate_chords(tmp_path):
     assert path.chord_count == 2
     assert path.total_path_mm == pytest.approx(2.0 * one_chord, abs=2.0e-2)
 
+
+@pytest.mark.parametrize("scale", [0.1, 1.0, 10.0])
+def test_sphere_chord_is_equivariant_under_mesh_scaling(tmp_path, scale):
+    vtk = pytest.importorskip("vtk")
+    radius_mm = 3.0 * scale
+    sphere = vtk.vtkSphereSource()
+    sphere.SetCenter(0.0, 0.0, 0.0)
+    sphere.SetRadius(radius_mm)
+    sphere.SetThetaResolution(120)
+    sphere.SetPhiResolution(120)
+    sphere.Update()
+
+    triangles = vtk.vtkTriangleFilter()
+    triangles.SetInputConnection(sphere.GetOutputPort())
+    triangles.Update()
+
+    stl = tmp_path / f"scaled-sphere-{scale:g}.stl"
+    writer = vtk.vtkSTLWriter()
+    writer.SetFileName(str(stl))
+    writer.SetFileTypeToBinary()
+    writer.SetInputConnection(triangles.GetOutputPort())
+    assert writer.Write() == 1
+
+    tracer = STLRayTracer.from_stl(stl, centre_mm=(0.0, 0.0, 0.0))
+    impact_parameter_mm = math.hypot(0.6 * scale, 0.9 * scale)
+    expected = 2.0 * math.sqrt(radius_mm**2 - impact_parameter_mm**2)
+    path = tracer.trace_segment(
+        (-5.0 * scale, 0.6 * scale, 0.9 * scale),
+        (5.0 * scale, 0.6 * scale, 0.9 * scale),
+        locator_tolerance_mm=1.0e-9 * scale,
+        dedup_tolerance_mm=1.0e-6 * scale,
+    )
+
+    assert path.chord_count == 1
+    assert path.total_path_mm / scale == pytest.approx(expected / scale, abs=2.0e-2)
+
