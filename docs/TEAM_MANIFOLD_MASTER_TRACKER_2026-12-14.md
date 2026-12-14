@@ -39,7 +39,7 @@ These are CAD-derived values, not measured physical mass or manufactured density
 - A seeded balanced run-schedule generator and tests were added.
 - GyroidMCS gained a provenance-verification API and `verify-provenance` CLI; it verifies configuration hashes and original input byte counts/SHA-256, and reports partial rather than passing when original inputs are missing.
 - Added a versioned verification-report schema and packaged copy, tamper-detection tests, API/CLI documentation, and `CITATION.cff`.
-- GitHub Actions runs [49212971046](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49212971046) and [49214306490](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49214306490) passed all eight jobs, including Windows wheel installation, Python 3.10–3.12 package tests, minimum dependencies, optional-VTK tests and reproduction of the four benchmark meshes. Run 49214306490 validates the complete provenance migration through `select-budgeted-views` and the aligned report schema. The new chunk iterator was committed afterwards and is under its own CI run.
+- GitHub Actions run [49215067176](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49215067176) passed all eight jobs at code commit `aedcfaf8389abc838f4997247259293daef1ff17`: Python 3.10–3.12, Linux and Windows wheel installs, minimum dependencies, minimum/optional VTK, analytic sphere chord reference, streaming-vs-materialized ray parity, and reproduction of the four benchmark meshes. The prior complete-provenance migration also passed all eight jobs in run [49214306490](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49214306490).
 - Draft analysis preregistration defines central-68 widths in x/y, matched empty-reference subtraction, architecture contrasts as primary, pitch secondary, interaction exploratory.
 
 ## 4. Material and manufacturing — open gates
@@ -95,7 +95,7 @@ Before any purchase:
 - The new `verify_provenance_record` API and CLI support standard `gyroidmcs-provenance-1.0` records in workflows such as `audit-stl`, `trace-beam`, and `analyze-hits`.
 - `analyze-runs` emits standard provenance for its manifest and every raw hit CSV; the detector-run example shows how to verify all five inputs. `compare-geometries` emits the same format for its manifest and STLs. `select-budgeted-views` now also uses the standard contract and labels absent source evidence explicitly as `unspecified`. The record format has its own shipped JSON Schema.
 - Added `STLRayTracer.iter_trace_beam()` for ordered chunked ray processing; its per-chunk outputs are bounded by `chunk_size`, while the original `BeamSample` arrays remain resident. A synthetic-cube regression test compares its per-ray outputs with `trace_beam`.
-- Next software priorities: profile peak memory and throughput on gyroid meshes; add independent analytic ray references beyond simple boxes; extend cross-report provenance verification across every command; obtain an external researcher reproduction of the public examples.
+- Next software priorities: profile peak memory/throughput on the actual gyroid STLs; add near-tangent/grazing, near-coincident, disconnected-mesh and mesh-scale ray references; expand end-to-end provenance verification to every report family; obtain an external researcher reproduction of the public examples.
 - 1.0.0 remains blocked on the gates in `docs/GYROIDMCS_1_0_0_RELEASE_GATES.md`.
 
 ## 10. Decision log
