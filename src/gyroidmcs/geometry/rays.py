@@ -345,6 +345,112 @@ class STLRayTracer:
             source_sha256=self.source_sha256,
         )
 
+
+    def iter_trace_beam(
+        self,
+        beam_sample: "BeamSample",
+        *,
+        chunk_size: int = 10_000,
+        accepted_only: bool = True,
+        locator_tolerance_mm: float = 1.0e-9,
+        dedup_tolerance_mm: float = 1.0e-6,
+    ):
+        """Yield beam-tracing results in deterministic, input-ordered chunks.
+
+        Unlike trace_beam, this iterator does not retain the full collection
+        of per-ray RayPath objects. Each yielded BeamPathBatch contains at
+        most chunk_size input rays, including untraced placeholders when
+        tracker acceptance is enabled.
+
+        The input BeamSample arrays are still held in memory. This method
+        bounds additional path/result memory, not the memory used to generate
+        or store the original beam sample. Consumers should process each
+        yielded batch before requesting the next one.
+        """
+        if isinstance(chunk_size, (bool, np.bool_)) or not isinstance(
+            chunk_size, (int, np.integer)
+        ):
+            raise ValueError("chunk_size must be a positive integer")
+        if chunk_size <= 0:
+            raise ValueError("chunk_size must be a positive integer")
+        if not isinstance(accepted_only, bool):
+            raise ValueError("accepted_only must be boolean")
+        locator_tolerance = _validate_tolerance(
+            locator_tolerance_mm, "locator_tolerance_mm", allow_zero=True
+        )
+        dedup_tolerance = _validate_tolerance(
+            dedup_tolerance_mm, "dedup_tolerance_mm", allow_zero=False
+        )
+
+        x = np.asarray(beam_sample.x_entry_mm, dtype=float)
+        y = np.asarray(beam_sample.y_entry_mm, dtype=float)
+        tx = np.asarray(beam_sample.tx, dtype=float)
+        ty = np.asarray(beam_sample.ty, dtype=float)
+        acceptance = np.asarray(
+            beam_sample.nominal_tracker_acceptance, dtype=bool
+        )
+        if not (x.ndim == y.ndim == tx.ndim == ty.ndim == acceptance.ndim == 1):
+            raise ValueError("beam arrays must all be one-dimensional")
+        if not (len(x) == len(y) == len(tx) == len(ty) == len(acceptance)):
+            raise ValueError("beam arrays must have equal lengths")
+        if not all(np.isfinite(array).all() for array in (x, y, tx, ty)):
+            raise ValueError("beam coordinates and slopes must be finite")
+
+        try:
+            z_entry = float(beam_sample.configuration["target_entry_z_mm"])
+            z_exit = float(beam_sample.configuration["target_exit_z_mm"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(
+                "beam configuration must include target_entry_z_mm and target_exit_z_mm"
+            ) from exc
+        if not np.isfinite([z_entry, z_exit]).all() or z_exit <= z_entry:
+            raise ValueError("beam target z planes must be finite and downstream ordered")
+
+        dz = z_exit - z_entry
+        n_rays = len(x)
+        for batch_start in range(0, n_rays, int(chunk_size)):
+            batch_stop = min(batch_start + int(chunk_size), n_rays)
+            local_acceptance = acceptance[batch_start:batch_stop]
+            traced_mask = (
+                local_acceptance.copy()
+                if accepted_only
+                else np.ones(batch_stop - batch_start, dtype=bool)
+            )
+            path_lengths = np.full(batch_stop - batch_start, np.nan, dtype=float)
+            chord_counts = np.full(batch_stop - batch_start, -1, dtype=np.int64)
+            paths: list[RayPath | None] = [None] * (batch_stop - batch_start)
+
+            for local_index in np.flatnonzero(traced_mask):
+                global_index = batch_start + int(local_index)
+                start = (x[global_index], y[global_index], z_entry)
+                end = (
+                    x[global_index] + tx[global_index] * dz,
+                    y[global_index] + ty[global_index] * dz,
+                    z_exit,
+                )
+                try:
+                    result = self.trace_segment(
+                        start,
+                        end,
+                        locator_tolerance_mm=locator_tolerance,
+                        dedup_tolerance_mm=dedup_tolerance,
+                    )
+                except OddIntersectionError as exc:
+                    raise OddIntersectionError(
+                        f"beam ray {global_index}: {exc}"
+                    ) from exc
+                paths[int(local_index)] = result
+                path_lengths[int(local_index)] = result.total_path_mm
+                chord_counts[int(local_index)] = result.chord_count
+
+            yield BeamPathBatch(
+                path_lengths_mm=path_lengths,
+                chord_counts=chord_counts,
+                traced_mask=traced_mask,
+                ray_paths=tuple(paths),
+                source_sha256=self.source_sha256,
+            )
+
     def trace_segment(
         self,
         start_mm: npt.ArrayLike,

@@ -217,3 +217,69 @@ def test_intersections_outside_the_finite_segment_are_rejected():
             end_mm=(2.0, 0.0, 0.0),
             dedup_tolerance_mm=1.0e-6,
         )
+
+
+def test_chunked_beam_iterator_matches_full_trace_and_preserves_order(tmp_path):
+    vtk = pytest.importorskip("vtk")
+    from gyroidmcs.beam.profiles import BeamSample
+    from gyroidmcs.geometry.rays import STLRayTracer
+
+    cube = vtk.vtkCubeSource()
+    cube.SetBounds(-1.0, 1.0, -1.0, 1.0, -1.0, 1.0)
+    cube.Update()
+    triangles = vtk.vtkTriangleFilter()
+    triangles.SetInputConnection(cube.GetOutputPort())
+    triangles.Update()
+    stl_path = tmp_path / "cube_chunked.stl"
+    writer = vtk.vtkSTLWriter()
+    writer.SetFileName(str(stl_path))
+    writer.SetFileTypeToBinary()
+    writer.SetInputConnection(triangles.GetOutputPort())
+    assert writer.Write() == 1
+
+    tracer = STLRayTracer.from_stl(stl_path, centre_mm=(0.0, 0.0, 0.0))
+    beam = BeamSample(
+        x_entry_mm=np.array([0.0, 2.0, 0.5, -0.5, 0.0]),
+        y_entry_mm=np.zeros(5),
+        tx=np.zeros(5),
+        ty=np.zeros(5),
+        nominal_tracker_acceptance=np.array([True, False, True, True, False]),
+        configuration={"target_entry_z_mm": -8.0, "target_exit_z_mm": 8.0},
+    )
+
+    full = tracer.trace_beam(beam, accepted_only=True)
+    chunks = list(tracer.iter_trace_beam(beam, chunk_size=2, accepted_only=True))
+
+    assert [batch.traced_count for batch in chunks] == [1, 2, 0]
+    assert all(len(batch.ray_paths) <= 2 for batch in chunks)
+    np.testing.assert_allclose(
+        np.concatenate([batch.path_lengths_mm for batch in chunks]),
+        full.path_lengths_mm,
+        equal_nan=True,
+    )
+    np.testing.assert_array_equal(
+        np.concatenate([batch.chord_counts for batch in chunks]),
+        full.chord_counts,
+    )
+    np.testing.assert_array_equal(
+        np.concatenate([batch.traced_mask for batch in chunks]),
+        full.traced_mask,
+    )
+    flattened_paths = tuple(path for batch in chunks for path in batch.ray_paths)
+    assert len(flattened_paths) == len(full.ray_paths)
+    for expected, actual in zip(full.ray_paths, flattened_paths):
+        if expected is None:
+            assert actual is None
+        else:
+            assert actual is not None
+            assert actual.total_path_mm == pytest.approx(expected.total_path_mm)
+
+
+def test_chunked_beam_iterator_validates_chunk_size():
+    for value in (0, -1, 1.5, True):
+        with pytest.raises(ValueError, match="chunk_size"):
+            STLRayTracer.iter_trace_beam(
+                object(),
+                beam_sample=None,
+                chunk_size=value,
+            )
