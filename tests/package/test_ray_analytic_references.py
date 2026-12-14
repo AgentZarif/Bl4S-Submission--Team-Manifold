@@ -112,7 +112,6 @@ def test_sphere_chord_matches_exact_analytic_reference(tmp_path):
         assert path.total_path_mm == pytest.approx(expected, abs=1.5e-2)
 
 
-
 def test_sphere_near_grazing_chords_match_analytic_reference(tmp_path):
     vtk = pytest.importorskip("vtk")
     sphere = vtk.vtkSphereSource()
