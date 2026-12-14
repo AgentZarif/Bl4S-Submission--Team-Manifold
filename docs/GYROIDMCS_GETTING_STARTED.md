@@ -573,10 +573,11 @@ Output report schemas are available for the CLI and primary analysis workflows:
 - `schemas/gyroidmcs-budgeted-view-selection-1.0.schema.json`
 - `schemas/gyroidmcs-hit-only-analysis-1.0.schema.json`
 - `schemas/gyroidmcs-straight-ray-beam-analysis-1.0.schema.json`
+- `schemas/gyroidmcs-factorial-hit-only-analysis-1.0.schema.json`
+- `schemas/gyroidmcs-provenance-verification-1.0.schema.json`
 
-CI validates real reports against the detector-batch, geometry-batch and
-tolerance-sensitivity output schemas. The versioning policy describes the
-remaining legacy report schemas still required before a stable release.
+CI validates representative data-producing CLI reports, checks schema
+validity, and confirms that repository schemas match the packaged copies.
 
 All thirteen schema files are also shipped in the installed wheel as the
 `gyroidmcs.schemas` package. Load them with `importlib.resources.files("gyroidmcs.schemas")`;

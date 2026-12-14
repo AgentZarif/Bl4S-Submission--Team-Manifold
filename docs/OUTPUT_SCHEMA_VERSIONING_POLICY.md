@@ -37,13 +37,15 @@ The following reports have versioned Draft 2020-12 JSON Schemas:
 - `gyroidmcs-budgeted-view-selection-1.0`
 - `gyroidmcs-hit-only-analysis-1.0`
 - `gyroidmcs-straight-ray-beam-analysis-1.0`
+- `gyroidmcs-factorial-hit-only-analysis-1.0`
+- `gyroidmcs-provenance-verification-1.0`
 
-Together with the two manifest schemas, these are eleven Draft 2020-12
+Together with the two manifest schemas, these are thirteen Draft 2020-12
 documents shipped inside the wheel as `gyroidmcs.schemas`. They cover every
 data-producing CLI command and the paired/convergence subreports. CI checks
 schema validity, repository/package byte equality, and the actual
 `audit-stl`, `select-budgeted-views`, `analyze-hits`, `trace-beam`,
-`compare-geometries` and `analyze-runs` report payloads.
+`compare-geometries`, `analyze-runs` and `verify-provenance` report payloads.
 
 Some nested diagnostic/audit objects intentionally permit additive fields;
 their core units, estimator semantics, hashes, pairing and report identifiers
