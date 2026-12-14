@@ -4,6 +4,9 @@ All notable GyroidMCS package changes are recorded here.
 
 ## Unreleased
 
+- Add a public provenance verifier for canonical configuration hashes and original input byte counts/SHA-256 digests, with explicit partial status when inputs are unavailable.
+- Add the `verify-provenance` CLI command, a versioned verification-report schema, tamper-detection tests, user documentation and `CITATION.cff` software-citation metadata.
+
 - Add a public hit-only blocked factorial analysis for central-68% scattering widths, matched pre/post empty references, and network/sheet × 4/8 mm contrasts with uncertainty across independent blocks.
 - Add a versioned factorial analysis output schema and regression tests for factor contrasts, validation, and schema compliance.
 

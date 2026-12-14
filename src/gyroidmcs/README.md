@@ -52,7 +52,7 @@ require VTK or Geant4. Geant4 execution is not included in this Python package.
   architecture/pitch contrasts using matched pre/post empty references and
   uncertainty across independent measurement blocks.
 - Versioned manifest and report schemas shipped in the installed wheel.
-- Explicit evidence-layer and input-hash provenance.
+- Explicit evidence-layer and input-hash provenance, with a verifier for configuration hashes and original input bytes.
 
 ## CLI
 
@@ -72,6 +72,11 @@ gyroidmcs compare-geometries examples/geometry_comparison/manifest.json \
 # Analyse multiple target/empty detector hit runs
 gyroidmcs analyze-runs examples/detector_runs/manifest.json \
   --output detector-analysis.json
+
+# Verify report provenance and every explicitly supplied original input
+gyroidmcs verify-provenance reports/analysis.json \
+  --input geometry=geometry/sample.stl \
+  --output reports/provenance-check.json
 ```
 
 The full command-line reference documents all report IDs and provenance fields: [CLI reference](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/blob/main/docs/CLI_REFERENCE.md).
@@ -85,7 +90,7 @@ transport results.
 
 ## Load a shipped JSON Schema
 
-All twelve Draft 2020-12 schemas are available from the installed package using
+All thirteen Draft 2020-12 schemas are available from the installed package using
 `importlib.resources`:
 
 ```python
