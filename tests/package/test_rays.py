@@ -320,6 +320,7 @@ def test_beam_tracing_rejects_non_boolean_acceptance_masks(method_name, acceptan
         if method_name == "iter_trace_beam":
             list(result)
 
+
 def test_beam_input_validator_preserves_a_boolean_acceptance_mask():
     from gyroidmcs.beam.profiles import BeamSample
     from gyroidmcs.geometry.rays import _validated_beam_sample_arrays
@@ -342,6 +343,7 @@ def test_beam_input_validator_preserves_a_boolean_acceptance_mask():
     np.testing.assert_array_equal(validated_acceptance, acceptance)
     assert z_entry == -8.0
     assert z_exit == 8.0
+
 
 def test_near_coincident_separate_crossings_above_tolerance_remain_distinct():
     from gyroidmcs.geometry.rays import pair_surface_intersections
