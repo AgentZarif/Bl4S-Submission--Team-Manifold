@@ -115,8 +115,35 @@ def test_compare_geometries_cli_writes_json_report(tmp_path, capsys):
     report = json.loads(output_path.read_text(encoding="utf-8"))
     assert report["schema"] == "gyroidmcs-ray-comparison-batch-1.0"
     assert report["software_version"]
+    assert report["provenance"]["schema"] == "gyroidmcs-provenance-1.0"
     assert report["provenance"]["software"]["name"] == "gyroidmcs"
     assert report["provenance"]["inputs"]["manifest"]["sha256"] == report["manifest_sha256"]
+    assert set(report["provenance"]["inputs"]) == {
+        "manifest",
+        "geometry:thin",
+        "geometry:thick",
+    }
+
+    from gyroidmcs.reporting.provenance import verify_provenance_record
+
+    input_paths = {
+        "manifest": manifest_path,
+        "geometry:thin": tmp_path / "thin.stl",
+        "geometry:thick": tmp_path / "thick.stl",
+    }
+    verified = verify_provenance_record(report["provenance"], input_paths)
+    assert verified["verification_status"] == "passed"
+    assert verified["fully_verified"] is True
+
+    verification_path = tmp_path / "verification.json"
+    verify_args = ["verify-provenance", str(output_path), "--output", str(verification_path)]
+    for label, input_path in input_paths.items():
+        verify_args.extend(["--input", f"{label}={input_path}"])
+    assert main(verify_args) == 0
+    verification_report = json.loads(verification_path.read_text(encoding="utf-8"))
+    assert verification_report["verification_status"] == "passed"
+    assert verification_report["expected_input_count"] == 3
+
     assert report["paired_comparison"]["n_replicates"] == 3
     assert "Wrote" in capsys.readouterr().out
 

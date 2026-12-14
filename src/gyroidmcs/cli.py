@@ -591,20 +591,50 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "compare-geometries":
             report = run_ray_comparison_manifest(args.manifest)
             report["software_version"] = __version__
-            report["provenance"] = {
-                **_cli_provenance(
-                    "manifest-driven-paired-cad-geometry-comparison",
-                    {"manifest": args.manifest},
-                    {
-                        "ray_count_schedule": report["ray_count_schedule"],
-                        "replicate_seeds": report["replicate_seeds"],
-                        "accepted_only": report["accepted_only"],
-                        "locator_tolerance_mm": report["locator_tolerance_mm"],
-                        "dedup_tolerance_mm": report["dedup_tolerance_mm"],
-                    },
-                ),
-                "geometry_inputs": report["geometries"],
+            manifest_path = args.manifest.expanduser().resolve()
+            provenance_inputs = {
+                "manifest": ProvenanceInput(
+                    manifest_path,
+                    "cad",
+                    "Manifest defining CAD geometries, beam sampling, and ray-comparison settings.",
+                )
             }
+            for geometry in report["geometries"]:
+                raw_path = Path(geometry["stl"]).expanduser()
+                geometry_path = (
+                    raw_path
+                    if raw_path.is_absolute()
+                    else manifest_path.parent / raw_path
+                )
+                provenance_inputs[f"geometry:{geometry['name']}"] = ProvenanceInput(
+                    geometry_path,
+                    "cad",
+                    f"CAD STL geometry named {geometry['name']}.",
+                )
+
+            provenance_configuration = {
+                "beam_configuration": report["beam_configuration"],
+                "ray_count_schedule": report["ray_count_schedule"],
+                "n_replicates": report["n_replicates"],
+                "replicate_seeds": report["replicate_seeds"],
+                "accepted_only": report["accepted_only"],
+                "locator_tolerance_mm": report["locator_tolerance_mm"],
+                "dedup_tolerance_mm": report["dedup_tolerance_mm"],
+                "geometries": report["geometries"],
+                "manifest_sha256": report["manifest_sha256"],
+            }
+            provenance = build_provenance_record(
+                analysis_name="manifest-driven-paired-cad-geometry-comparison",
+                inputs=provenance_inputs,
+                configuration=provenance_configuration,
+                software_version=__version__,
+                notes=(
+                    "Geometry input labels use the form geometry:<name>.",
+                    "This report contains straight-ray CAD descriptors, not MCS transport or detector measurements.",
+                ),
+            )
+            provenance["geometry_inputs"] = report["geometries"]
+            report["provenance"] = provenance
             _write_json(report, args.output)
             return 0
 
