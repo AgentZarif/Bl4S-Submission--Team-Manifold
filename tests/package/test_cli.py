@@ -100,6 +100,23 @@ def test_cli_budgeted_view_selection_writes_json_output(tmp_path, capsys, assert
         result["provenance"], {"angle_scan": source}
     )
     assert verification["verification_status"] == "passed"
+
+    verification_path = tmp_path / "reports" / "provenance-check.json"
+    assert main([
+        "verify-provenance",
+        str(output),
+        "--input",
+        f"angle_scan={source}",
+        "--output",
+        str(verification_path),
+    ]) == 0
+    cli_verification = json.loads(verification_path.read_text(encoding="utf-8"))
+    assert_report_matches_schema(
+        cli_verification,
+        "gyroidmcs-provenance-verification-1.0.schema.json",
+    )
+    assert cli_verification["verification_status"] == "passed"
+
     assert result["active_view_count"] == 2
     assert [row["track_fraction"] for row in result["selected_views"]] == [0.5, 0.5]
     assert "Wrote" in capsys.readouterr().out
