@@ -24,14 +24,15 @@ A GUI and an embedded Geant4 installation are not required for 1.0.0. The distin
 - [x] A public verifier distinguishes full input-byte verification from partial metadata-only checks; missing or tampered inputs do not pass.
 - [x] Migrate `analyze-runs` to a standard provenance record covering its manifest and every raw hit CSV; preserve run-pairing context as additional report metadata.
 - [x] Migrate `compare-geometries` to a standard provenance record covering its manifest and every STL input.
-- [ ] Migrate the remaining legacy `select-budgeted-views` provenance format to the standard contract without inventing an evidence-layer label when the source scan does not declare one.
+- [x] Migrate `select-budgeted-views` to the standard contract; an absent source evidence label is recorded as `unspecified`, never inferred.
 - [ ] Extend end-to-end provenance verification tests to every report family and keep them in release CI.
 
 ### G3 — Numerical and scientific validation
 - [ ] Add independent analytic ray/path references for multiple shapes, not only axis-aligned boxes.
 - [ ] Test oblique/grazing incidence, near-coincident intersections, disconnected meshes and mesh-scale changes.
 - [ ] Quantify locator/de-duplication tolerance interactions.
-- [ ] Add memory-bounded/chunked tracing and show chunked/unchunked agreement under common seeds.
+- [x] Add an ordered streaming ray-result iterator with bounded additional path memory and regression tests against the materialized API on a synthetic cube.
+- [ ] Profile peak memory and benchmark chunked/unchunked throughput on representative gyroid meshes and larger ray ensembles.
 - [ ] Verify convergence and uncertainty calculations against independently calculated references.
 - [ ] Never describe CAD straight-ray paths as MCS transport or detector predictions.
 
@@ -68,14 +69,14 @@ A GUI and an embedded Geant4 installation are not required for 1.0.0. The distin
 - Hit reconstruction does not automatically correct detector alignment, resolution, efficiency or outliers.
 - GyroidMCS does not establish a validated four-class gyroid classifier.
 - Four BL4S gyroid specimens do not demonstrate generalization to all TPMS or lattice structures.
-- The `analyze-runs` provenance format is not yet compatible with the new verifier.
+- The streaming ray iterator bounds additional path/result memory but the full `BeamSample` arrays are still resident; it is not a fully streaming beam-source generator.
 
 ## Version roadmap
 
 | Version | Purpose | Exit condition |
 |---|---|---|
 | 0.1.x | Reproducible geometry/design/hit-analysis foundation | Harden current workflows; no premature stable-release claims |
-| 0.2.x | Geometry depth and scalable ray ensembles | Independent references, tolerance interaction, deterministic chunking |
+| 0.2.x | Geometry depth and scalable ray ensembles | Independent analytic references, tolerance interaction, memory/throughput benchmarks, and large-ensemble chunked reproducibility |
 | 0.3.x | Experiment design | Frozen train/design selection and held-out evaluation at fixed exposure |
 | 0.4.x | Calibrated detector analysis | Calibration-backed response and uncertainty closure |
 | 0.5.x | Identification/validation | Independent grouped validation and negative controls |

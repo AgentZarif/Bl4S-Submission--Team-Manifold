@@ -128,7 +128,7 @@ The package also now includes a blocked 2×2 architecture/pitch endpoint: whole-
 - installable src-layout package, Python API and CLI;
 - strict binary STL reader and tolerance-sweep boundary topology audit;
 - deterministic Gaussian/uniform-disk beam phase-space generation;
-- optional VTK single-ray and batch-beam chord tracing;
+- optional VTK single-ray and batch-beam chord tracing, with deterministic ordered chunk iteration for bounded additional result memory;
 - global and cellwise beam path/chord summaries with occupancy, hit fraction and Monte Carlo sampling errors;
 - Wasserstein path/chord distances and fixed-total-exposure minimax view allocation;
 - six-plane hit-only track reconstruction using only event, plane, x_mm and y_mm;
@@ -139,7 +139,7 @@ The package also now includes a blocked 2×2 architecture/pitch endpoint: whole-
 - a public provenance-verification API and CLI; all data-producing CLI workflows now emit the standard verifiable record, including `analyze-runs`, `compare-geometries` and `select-budgeted-views`; undeclared evidence origins remain explicitly `unspecified`;
 - CLI workflows for STL audit, fixed-budget view selection, straight-ray beam path maps, manifest-backed multi-geometry comparison, matched detector-run analysis and provenance verification;
 - nested multi-seed ray-count convergence, paired geometry comparisons and locator/de-duplication tolerance sensitivity;
-- validated hit-run and geometry manifests, eleven output-report schemas, two input-manifest schemas and one standard provenance-record schema, all shipped in the wheel;
+- validated hit-run and geometry manifests, eleven output-report schemas, two input-manifest schemas and one standard provenance-record schema, all fourteen shipped in the wheel;
 - deterministic synthetic detector and STL examples with regeneration/end-to-end tests;
 - Linux and Windows CI, clean wheel smoke installs, optional VTK integration tests and archived-data/actual-mesh reproduction workflows.
 
@@ -153,14 +153,16 @@ focus on deeper validation and scale rather than duplicating those APIs:
 
 - independent analytic/reference ray benchmarks beyond axis-aligned boxes;
 - tolerance interaction studies across mesh scale, triangle quality and near-coincident surfaces;
-- memory-bounded/chunked beam tracing and deterministic large-ensemble execution;
+- profile peak memory and throughput of the new chunk iterator on representative gyroid meshes and large ensembles; extend to a truly streaming beam-source API if profiling justifies it;
 - richer directional and chord-distribution descriptors with explicit normalization;
 - comparative topology-signature stability reports kept distinct from ray-intersection tolerance scans.
 
 Acceptance: reference path/chord calculations agree within a declared
 numerical tolerance across multiple analytic geometries; chunked and
-unchunked runs agree under common seeds; malformed intersections fail loudly
-and their failures remain visible.
+unchunked runs agree under common seeds; peak-memory/throughput behavior is
+benchmarked; malformed intersections fail loudly and remain visible. The
+initial ordered chunk iterator is present in 0.1.x; large-ensemble benchmarks
+and any further source-streaming work remain in 0.2.x.
 
 ### 0.3.0 — experiment-design engine
 
@@ -215,7 +217,7 @@ Acceptance: independent path checks, material/configuration audits and reproduci
 - versioned file formats;
 - end-to-end example on a benchmark geometry;
 - benchmark dataset card and license/provenance review;
-- one consistent, versioned provenance contract across all report-producing workflows (the current `analyze-runs` report still uses legacy custom `run_inputs` metadata and is not yet supported by `verify-provenance`);
+- cross-report provenance compatibility tests covering every command family, plus migration policy for any future output-field changes;
 - reproducible CI and tagged release;
 - independent clean-environment reproduction of the public tutorials and at least one complete analysis by a researcher outside the core development team;
 - tutorial and methods paper.

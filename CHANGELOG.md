@@ -4,6 +4,9 @@ All notable GyroidMCS package changes are recorded here.
 
 ## Unreleased
 
+- Add `STLRayTracer.iter_trace_beam`, an ordered chunk iterator that bounds additional per-ray path/result memory while preserving the materialized `trace_beam` outputs and acceptance-mask semantics. Add chunked-versus-materialized regression tests and usage documentation.
+- Standardize provenance for every data-producing CLI workflow, including matched detector-run analysis, manifest-backed geometry comparison and fixed-budget view selection. Add the standard provenance-record schema and preserve undeclared input evidence as `unspecified`.
+
 - Add a public provenance verifier for canonical configuration hashes and original input byte counts/SHA-256 digests, with explicit partial status when inputs are unavailable.
 - Add the `verify-provenance` CLI command, a versioned verification-report schema, tamper-detection tests, user documentation and `CITATION.cff` software-citation metadata.
 

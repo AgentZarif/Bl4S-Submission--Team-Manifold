@@ -113,6 +113,28 @@ line or outside the finite segment by more than the declared de-duplication
 tolerance. BeamConfig rejects non-finite settings and requires the six tracker
 planes to be ordered with three planes upstream and three downstream of the target.
 
+## Stream beam ray results in bounded chunks
+
+The all-at-once `trace_beam` API returns every per-ray path object. For a
+large beam, use the iterator and process each chunk before requesting the next:
+
+    path_sum_mm = 0.0
+    traced_rays = 0
+    for chunk in tracer.iter_trace_beam(beam, chunk_size=2000):
+        mask = chunk.traced_mask
+        path_sum_mm += float(chunk.path_lengths_mm[mask].sum())
+        traced_rays += int(mask.sum())
+
+    mean_path_mm = path_sum_mm / traced_rays if traced_rays else float("nan")
+
+The iterator preserves beam order, accepted/untraced placeholders and the same
+per-ray path values as `trace_beam`. Its extra path/result memory is bounded
+by the requested chunk size. The original `BeamSample` arrays remain in
+memory; collecting every chunk into a list also removes the memory benefit.
+The chunked-versus-materialized result comparison is tested on a synthetic
+cube. This is a memory-management feature, not a different geometry or
+transport model.
+
 ## Trace a beam and export spatial CAD path/chord maps
 
 With VTK installed, run the complete straight-ray CAD workflow from the CLI:

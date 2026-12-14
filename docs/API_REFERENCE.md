@@ -8,7 +8,7 @@ schemas may change before a release candidate.
 The package root exports the core configuration, tracer and comparison APIs:
 
 - `BeamConfig`: beam sampling and tracker-plane configuration.
-- `STLRayTracer`: optional-VTK STL ray tracer.
+- `STLRayTracer`: optional-VTK STL ray tracer with all-at-once (`trace_beam`) and streaming (`iter_trace_beam`) beam interfaces.
 - `analyze_hit_run_manifest`: hit-only matched target/empty run analysis.
 - `scattering_width_summary`: whole-run central-68% projected scattering-width summary from hit-reconstructed tracks.
 - `analyze_architecture_pitch_blocks`: blocked 2×2 network/sheet × 4/8 mm analysis using pre/post empty references and block-level Student-t intervals.
@@ -32,7 +32,9 @@ in the base (no-VTK) package environment.
 | Task | Python API | Optional VTK required? | Input/evidence |
 |---|---|---:|---|
 | Build beam samples | `gyroidmcs.beam` configuration/sampling APIs | No | Declared beam profile, seed and ray count |
-| Trace STL rays | `STLRayTracer` | Yes | CAD geometry; straight-ray evidence only |
+| Trace STL rays | `STLRayTracer.trace_segment` | Yes | One finite CAD ray segment |
+| Trace a beam | `STLRayTracer.trace_beam` | Yes | Materialized per-ray results for a complete beam |
+| Stream a beam | `STLRayTracer.iter_trace_beam` | Yes | Ordered chunks; bounds additional result/path memory |
 | Ray-count convergence | `run_ray_count_convergence` | Yes | CAD STL + nested ray-count schedule |
 | Tolerance sensitivity | `run_ray_tolerance_sensitivity` | Yes | CAD STL + locator/dedup tolerance pairs |
 | Compare geometries | `run_ray_comparison_manifest` | Yes | Versioned geometry-comparison manifest |
@@ -130,6 +132,39 @@ assert result["fully_verified"]
 ```
 
 The function checks the canonical configuration hash, input byte counts, input SHA-256 digests and evidence-layer metadata. This works with standard provenance records from geometry audits, hit-only analyses, matched `analyze-runs` batch reports and manifest-driven `compare-geometries` reports. Hash agreement establishes byte identity, not scientific validity.
+
+## Stream large beam-tracing jobs
+
+Use `iter_trace_beam` when you want to process path results incrementally
+rather than retain every per-ray path object at once:
+
+```python
+from gyroidmcs import BeamConfig, generate_beam
+from gyroidmcs.geometry.rays import STLRayTracer
+
+beam = generate_beam(BeamConfig(n_rays=200_000, seed=42))
+tracer = STLRayTracer.from_stl("sample.stl", centre_mm=(0.0, 0.0, 8.0))
+
+path_sum_mm = 0.0
+traced_rays = 0
+for chunk in tracer.iter_trace_beam(beam, chunk_size=2_000):
+    mask = chunk.traced_mask
+    path_sum_mm += float(chunk.path_lengths_mm[mask].sum())
+    traced_rays += int(mask.sum())
+
+mean_path_mm = path_sum_mm / traced_rays if traced_rays else float("nan")
+print(mean_path_mm, traced_rays)
+```
+
+Chunks preserve input order and the same acceptance semantics as
+`trace_beam`: untraced rays have NaN path length and chord count -1; accepted
+rays that miss the geometry have zero path and zero chords. Each chunk holds
+at most `chunk_size` results. The original `BeamSample` arrays remain in
+memory, so this bounds additional result/path memory rather than total
+end-to-end process memory. Collecting all yielded chunks into a list defeats
+the memory benefit. The API is deterministic for a fixed beam sample and
+tracing configuration; its equality with the materialized API is regression
+tested on a synthetic cube.
 
 ## Units and numerical conventions
 
