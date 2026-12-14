@@ -287,3 +287,35 @@ def test_chunked_beam_iterator_validates_chunk_size():
                     chunk_size=value,
                 )
             )
+
+@pytest.mark.parametrize("method_name", ["trace_beam", "iter_trace_beam"])
+@pytest.mark.parametrize(
+    "acceptance",
+    [
+        pytest.param(np.array([1, 0], dtype=int), id="integer-mask"),
+        pytest.param(np.array([0.0, np.nan]), id="nan-mask"),
+        pytest.param(np.array(["", "accepted"]), id="string-mask"),
+    ],
+)
+def test_beam_tracing_rejects_non_boolean_acceptance_masks(method_name, acceptance):
+    from gyroidmcs.beam.profiles import BeamSample
+    from gyroidmcs.geometry.rays import STLRayTracer
+
+    beam = BeamSample(
+        x_entry_mm=np.zeros(2),
+        y_entry_mm=np.zeros(2),
+        tx=np.zeros(2),
+        ty=np.zeros(2),
+        nominal_tracker_acceptance=acceptance,
+        configuration={
+            "target_entry_z_mm": -8.0,
+            "target_exit_z_mm": 8.0,
+        },
+    )
+
+    trace = getattr(STLRayTracer, method_name)
+    with pytest.raises(ValueError, match="nominal_tracker_acceptance.*boolean"):
+        result = trace(object(), beam)
+        if method_name == "iter_trace_beam":
+            list(result)
+
