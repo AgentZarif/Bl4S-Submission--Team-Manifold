@@ -20,11 +20,12 @@ A GUI and an embedded Geant4 installation are not required for 1.0.0. The distin
 
 ### G2 — Provenance consistency
 - [x] Standard provenance records contain software identity, input labels, byte counts, SHA-256, evidence-layer labels and a canonical configuration hash.
+- [x] Publish a Draft 2020-12 schema for the standard provenance record; support an explicit `unspecified` evidence layer when the source does not declare one.
 - [x] A public verifier distinguishes full input-byte verification from partial metadata-only checks; missing or tampered inputs do not pass.
 - [x] Migrate `analyze-runs` to a standard provenance record covering its manifest and every raw hit CSV; preserve run-pairing context as additional report metadata.
 - [x] Migrate `compare-geometries` to a standard provenance record covering its manifest and every STL input.
 - [ ] Migrate the remaining legacy `select-budgeted-views` provenance format to the standard contract without inventing an evidence-layer label when the source scan does not declare one.
-- [ ] Test complete, partial, missing, changed, malformed and unknown-label cases across every report family.
+- [ ] Extend end-to-end provenance verification tests to every report family and keep them in release CI.
 
 ### G3 — Numerical and scientific validation
 - [ ] Add independent analytic ray/path references for multiple shapes, not only axis-aligned boxes.

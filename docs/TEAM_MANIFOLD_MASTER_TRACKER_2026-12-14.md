@@ -93,8 +93,8 @@ Before any purchase:
 ## 9. GyroidMCS reusable-library work
 - Current package version remains **0.1.0 pre-alpha**; no 1.0.0 release or stable API promise has been made.
 - The new `verify_provenance_record` API and CLI support standard `gyroidmcs-provenance-1.0` records in workflows such as `audit-stl`, `trace-beam`, and `analyze-hits`.
-- `analyze-runs` now emits the standard provenance record for its manifest and every raw hit CSV; the detector-run example shows how to verify all five inputs. `compare-geometries` now emits the standard record for its manifest and every STL. `select-budgeted-views` remains on a legacy provenance format and must be migrated before 1.0.0.
-- Next software priorities: migrate `select-budgeted-views` provenance without inventing an evidence layer; add independent analytic ray references beyond simple boxes; implement deterministic memory-bounded/chunked ray batches; obtain an external researcher reproduction of the public examples.
+- `analyze-runs` emits standard provenance for its manifest and every raw hit CSV; the detector-run example shows how to verify all five inputs. `compare-geometries` emits the same format for its manifest and STLs. `select-budgeted-views` now also uses the standard contract and labels absent source evidence explicitly as `unspecified`. The record format has its own shipped JSON Schema.
+- Next software priorities: add independent analytic ray references beyond simple boxes; extend cross-report provenance verification cases; implement deterministic memory-bounded/chunked ray batches; obtain an external researcher reproduction of the public examples.
 - 1.0.0 remains blocked on the gates in `docs/GYROIDMCS_1_0_0_RELEASE_GATES.md`.
 
 ## 10. Decision log

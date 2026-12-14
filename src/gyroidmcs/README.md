@@ -90,7 +90,7 @@ transport results.
 
 ## Load a shipped JSON Schema
 
-All thirteen Draft 2020-12 schemas are available from the installed package using
+All fourteen Draft 2020-12 schemas are available from the installed package using
 `importlib.resources`:
 
 ```python

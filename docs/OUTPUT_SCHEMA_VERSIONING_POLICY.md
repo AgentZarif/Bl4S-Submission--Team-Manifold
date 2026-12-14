@@ -40,12 +40,14 @@ The following reports have versioned Draft 2020-12 JSON Schemas:
 - `gyroidmcs-factorial-hit-only-analysis-1.0`
 - `gyroidmcs-provenance-verification-1.0`
 
-Together with the two manifest schemas, these are thirteen Draft 2020-12
-documents shipped inside the wheel as `gyroidmcs.schemas`. They cover every
-data-producing CLI command and the paired/convergence subreports. CI checks
+Together with the two manifest schemas and the standard provenance-record
+schema (`gyroidmcs-provenance-1.0`), these are fourteen Draft 2020-12
+documents shipped inside the wheel as `gyroidmcs.schemas`. CI checks
 schema validity, repository/package byte equality, and the actual
 `audit-stl`, `select-budgeted-views`, `analyze-hits`, `trace-beam`,
 `compare-geometries`, `analyze-runs` and `verify-provenance` report payloads.
+All data-producing CLI commands now emit the standard provenance-record
+format; an undeclared source layer is recorded as `unspecified`, never guessed.
 
 Some nested diagnostic/audit objects intentionally permit additive fields;
 their core units, estimator semantics, hashes, pairing and report identifiers

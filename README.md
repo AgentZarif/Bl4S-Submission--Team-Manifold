@@ -34,6 +34,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 - [Manifest and report JSON Schemas](./schemas/)
 - [Software citation metadata](./CITATION.cff)
 - [Output schema/versioning policy](./docs/OUTPUT_SCHEMA_VERSIONING_POLICY.md)
+- [Standard provenance-record schema](./schemas/gyroidmcs-provenance-1.0.schema.json)
 - [Synthetic detector-run example dataset](./examples/detector_runs/README.md)
 - [Synthetic STL comparison example](./examples/geometry_comparison/README.md)
 - [Provenance verification example](./examples/provenance_verification/README.md)
@@ -50,7 +51,7 @@ The software is being developed alongside the BL4S gyroid benchmark, but is inte
 
 ### Current package foundation (0.1.0)
 
-The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, manifest-driven geometry comparison, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, matched target/empty detector-run manifests, run-level covariance maps, equal-seed bootstrap aggregation, per-feature cross-seed spatial-map repeatability diagnostics, blocked 2×2 architecture/pitch scattering-width analysis with matched pre/post empty references, and evidence-layer provenance records with a byte-level verifier, thirteen JSON Schemas shipped inside the wheel, and CLI workflows (compare-geometries, analyze-runs, verify-provenance).
+The installable Python package currently provides binary STL reading, tolerance-sweep boundary-topology auditing, deterministic Gaussian/uniform-disk beam sampling, optional VTK chord ray tracing and spatial beam path/chord maps, ray-count convergence, paired multi-geometry and ray-intersection tolerance sensitivity analyses, manifest-driven geometry comparison, empirical Wasserstein separation metrics, fixed-total-exposure minimax view/track allocation, hit-only six-plane reconstruction, matched target/empty detector-run manifests, run-level covariance maps, equal-seed bootstrap aggregation, per-feature cross-seed spatial-map repeatability diagnostics, blocked 2×2 architecture/pitch scattering-width analysis with matched pre/post empty references, and evidence-layer provenance records with a byte-level verifier, fourteen JSON Schemas shipped inside the wheel, and CLI workflows (compare-geometries, analyze-runs, verify-provenance).
 
 Install a development copy from the repository root:
 

@@ -136,10 +136,10 @@ The package also now includes a blocked 2×2 architecture/pitch endpoint: whole-
 - equal-seed map aggregation with shared whole-seed bootstrap intervals;
 - per-feature spatial-map repeatability summaries across independent seed groups, with explicit descriptive-only interpretation;
 - input/configuration provenance with explicit CAD/simulation/measurement labels and hashes;
-- a public provenance-verification API and CLI that distinguish full input-byte verification from partial metadata-only checks; matched `analyze-runs` reports now use the standard record, while `select-budgeted-views` still requires migration;
+- a public provenance-verification API and CLI; all data-producing CLI workflows now emit the standard verifiable record, including `analyze-runs`, `compare-geometries` and `select-budgeted-views`; undeclared evidence origins remain explicitly `unspecified`;
 - CLI workflows for STL audit, fixed-budget view selection, straight-ray beam path maps, manifest-backed multi-geometry comparison, matched detector-run analysis and provenance verification;
 - nested multi-seed ray-count convergence, paired geometry comparisons and locator/de-duplication tolerance sensitivity;
-- validated hit-run and geometry manifests, eleven output-report schemas plus two input-manifest schemas, and provenance-aware output schema versioning;
+- validated hit-run and geometry manifests, eleven output-report schemas, two input-manifest schemas and one standard provenance-record schema, all shipped in the wheel;
 - deterministic synthetic detector and STL examples with regeneration/end-to-end tests;
 - Linux and Windows CI, clean wheel smoke installs, optional VTK integration tests and archived-data/actual-mesh reproduction workflows.
 
