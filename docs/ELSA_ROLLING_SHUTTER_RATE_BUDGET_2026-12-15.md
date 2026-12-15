@@ -1,0 +1,78 @@
+# ELSA rolling-shutter and beam-rate feasibility note
+
+**Date:** 15 December 2026  
+**Scope:** arithmetic screening from the published ELSA 2027 feasibility prompt. This is not an ANEMONE performance model, facility confirmation, or operating recommendation.
+
+## 1. Published values used
+
+The ELSA 2027 feasibility prompt states:
+
+- Electron beam momentum/energy can be selected from 0.8 to 3.2 GeV; 2.9 and 3.2 GeV are identified as favourable settings depending on the primary experiment.
+- At 3.2 GeV, the listed energy spread is **less than 0.8%**. The prompt does not define this percentage as Gaussian RMS, FWHM, or another width convention.
+- Beam extraction rate can be varied; the prompt says to avoid very high rates and limit the beam to 100 kHz.
+- ANEMONE consists of six Mimosa26 planes with 18.4 μm pitch, few-μm tracking resolution, a 115 μs rolling shutter, and 2 × 1 cm² active area.
+- An ATLAS FE-I4 time-reference plane is listed with 25 ns timestamping and 2 × 2 cm² active area. The prompt also lists AIDA/EUDET TLU availability.
+
+Primary source: [ELSA feasibility prompt for BL4S 2027](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf), pp. 1–2.
+
+## 2. Energy-spread interpretation: do not silently convert the limit to sigma
+
+The repository's earlier 0.0256 GeV/c Gaussian-spread run used
+
+\[
+0.008 \times 3.2\;\mathrm{GeV}/c = 0.0256\;\mathrm{GeV}/c
+\]
+
+as the requested Gaussian standard deviation. This is a valid **sensitivity-test parameter**, but the official prompt only says energy spread is below 0.8%; it does not state the statistical convention or provide the measured distribution at the experimental target. Therefore:
+
+- Do not describe 0.0256 GeV/c RMS as the ELSA beam's measured or guaranteed RMS.
+- Preserve the fixed-momentum 3.2 GeV/c case as a control.
+- Label any Gaussian sigma scan as an assumed sensitivity study until the facility confirms the distribution and convention.
+- For facility-matched simulation, request the momentum distribution at the target, including the width definition and whether tails/non-Gaussian structure matter.
+
+No beam model has been changed by this note.
+
+## 3. Rolling-shutter overlap: a transparent Poisson screening calculation
+
+A deliberately simplified calculation illustrates why the 100 kHz beam-rate ceiling cannot be equated with a 100 kHz clean six-plane track rate.
+
+If arrivals were a stationary Poisson process at rate \(R\), the expected number in a time interval equal to the stated shutter duration \(\tau=115\;\mu\mathrm{s}\) would be
+
+\[
+\lambda=R\tau, \qquad
+P(N\geq 2)=1-e^{-\lambda}(1+\lambda).
+\]
+
+| Assumed arrival rate | Mean arrivals per 115 μs | Poisson probability of 2+ arrivals in that interval |
+|---:|---:|---:|
+| 1 kHz | 0.115 | 0.61% |
+| 3 kHz | 0.345 | 4.74% |
+| 5 kHz | 0.575 | 11.37% |
+| 10 kHz | 1.150 | 31.92% |
+| 100 kHz | 11.500 | 99.987% |
+
+Under this simplified model, the rate corresponding to a 1%, 5%, or 10% probability of two or more arrivals in a 115 μs interval is approximately 1.29, 3.09, or 4.62 kHz, respectively.
+
+**Critical limitation:** this is not a measured ANEMONE pile-up probability and must not be used as a beam-rate prescription. The six planes have rolling readout, not necessarily one global 115 μs event gate; spatially separated tracks, pixel occupancy, sensor timing, trigger logic, spill structure, and the time-reference plane all affect whether multiple arrivals can be separated. The calculation is only an order-of-magnitude warning against assuming that the beam-rate ceiling equals the usable track rate.
+
+The time-reference plane's 25 ns timestamping may help associate events, but the public prompt does not document the full coincidence/association logic between it and all six Mimosa26 planes. Do not assume it removes ambiguity without facility confirmation.
+
+## 4. Questions that close this blocker
+
+Request written answers from ELSA/BL4S to the following:
+
+1. What is the measured momentum distribution at 3.2 GeV at the target, and is the quoted <0.8% width RMS, FWHM, or another definition?
+2. What is the sustainable beam rate for **unique, correctly associated six-plane tracks**, not merely the extraction rate?
+3. How are the six Mimosa26 rolling-shutter planes associated with the ATLAS FE-I4 time-reference plane and AIDA/EUDET TLU?
+4. What occupancy, multi-track ambiguity, dead-time and efficiency limits apply at the proposed beam intensity?
+5. Can target and empty-reference runs be taken at the same beam/readout settings, with per-run live time, trigger counts, and track-quality metadata?
+
+Until these answers are available, the existing ELSA-style Geant4 results remain conditional simulations. The code's 12,000 generated primaries per run and the measured number of reconstructed simulation tracks are not a prediction of facility acquisition time.
+
+## 5. Disposition
+
+- Keep the existing 3.2 GeV/c fixed-momentum run as a control scenario.
+- Keep the previously run 0.0256 GeV/c Gaussian sigma case labelled as a sensitivity test, not as an ELSA beam specification.
+- Do not set an operating-rate target from this Poisson calculation.
+- Do not claim 100 kHz clean six-plane tracking.
+- Update the facility model only after the facility supplies the momentum distribution, readout association, and sustainable accepted-track rate.
