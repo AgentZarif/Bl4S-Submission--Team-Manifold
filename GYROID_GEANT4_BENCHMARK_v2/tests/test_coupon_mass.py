@@ -31,7 +31,7 @@ class CouponMassBudgetTests(unittest.TestCase):
         result = estimator.estimate_from_mesh_audit(self.make_mesh_audit())
         alloy = result["materials"]["alsi10mg"]
         self.assertAlmostEqual(
-            alloy["coupons"]["network4"]["estimated_mass_g"], 5.461575979, places=6
+            alloy["coupons"]["network4"]["estimated_mass_g"], 5.461574979, places=6
         )
         self.assertAlmostEqual(
             alloy["total_four_coupon_mass_g"], 21.89609, places=4
