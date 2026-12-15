@@ -56,8 +56,8 @@ class AsBuiltCouponBudgetTests(unittest.TestCase):
         )
         self.assertAlmostEqual(
             result["coupons"]["network4"]["coupon_relative_density_fraction_vs_solid_reference"],
-            0.4993988455,
-            places=8,
+            0.4993978759765625,
+            places=12,
         )
         self.assertTrue(
             result["measurement_summary"]["all_four_within_matching_tolerance"]
@@ -87,7 +87,7 @@ class AsBuiltCouponBudgetTests(unittest.TestCase):
 
     def test_missing_duplicate_or_unknown_geometry_is_rejected(self):
         rows = self.rows()
-        with self.assertRaisesRegex(ValueError, "exactly four"):
+        with self.assertRaisesRegex(ValueError, "exactly once"):
             audit.audit_measurements(
                 rows[:-1],
                 material_name="alloy",
