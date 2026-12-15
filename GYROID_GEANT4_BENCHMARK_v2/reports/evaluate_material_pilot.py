@@ -313,6 +313,17 @@ def main() -> None:
             "electron_momentum_GeV_c": 3.2,
             "analysis_window_mm": {"x": [-8, 8], "y": [-4, 4]},
             "reconstruction_inputs": ["event", "plane", "x_mm", "y_mm"],
+            "track_count_definitions": {
+                "complete_six_plane_events_before_window": (
+                    "Recorded event IDs with hit rows on all six tracker planes, "
+                    "before applying the incoming-intercept fiducial cut; event IDs "
+                    "with no recorded tracker hits are absent from the CSV and are not counted."
+                ),
+                "complete_six_plane_tracks_in_window": (
+                    "Subset of complete six-plane events whose reconstructed incoming "
+                    "intercept satisfies |x0| <= 8 mm and |y0| <= 4 mm."
+                ),
+            },
             "primary_observable": "matched-empty-reference difference in whole-window central-68% projected angular half-widths",
             "uncertainty_unit": "independent Geant4 seed block",
             "beam_momentum_distribution": "fixed momentum (Gaussian RMS sigma = 0 GeV/c)",
