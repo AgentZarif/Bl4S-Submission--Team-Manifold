@@ -63,7 +63,12 @@ def read_coupon_csv(path: str | Path) -> tuple[list[dict[str, Any]], dict[str, A
         missing = set(REQUIRED_COLUMNS) - fieldnames
         if missing:
             raise ValueError(f"{path}: missing required columns {sorted(missing)}")
-        uncertainty_supplied = set(UNCERTAINTY_COLUMNS).issubset(fieldnames)
+        present_uncertainties = set(UNCERTAINTY_COLUMNS) & fieldnames
+        if present_uncertainties and present_uncertainties != set(UNCERTAINTY_COLUMNS):
+            raise ValueError(
+                f"{path}: supply all four uncertainty columns together or omit all of them"
+            )
+        uncertainty_supplied = bool(present_uncertainties)
         rows = list(reader)
 
     if len(rows) != len(GEOMETRIES):
