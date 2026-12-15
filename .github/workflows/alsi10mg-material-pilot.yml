@@ -1,0 +1,141 @@
+name: AlSi10Mg gyroid material comparison pilot
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - work/alsi10mg-geant4-material-pilot
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/src/**"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/geometry/*.stl"
+      - ".github/workflows/alsi10mg-material-pilot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  geant4-material-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash -el {0}
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: GYROID_GEANT4_BENCHMARK_v2/environment.yml
+          cache-environment: true
+
+      - name: Audit the exact four STL inputs
+        run: |
+          mkdir -p results/material_pilot/preflight
+          python analysis/audit_stls.py --geometry-dir geometry --output results/material_pilot/preflight/mesh_audit.json
+
+      - name: Run Geant4 and hit-only analysis regression tests
+        run: |
+          python -m unittest discover -s tests -v
+          python -m py_compile reports/evaluate_stageB_fixed_window.py reports/evaluate_material_pilot.py
+
+      - name: Build Geant4 electromagnetic Option 4
+        run: |
+          cmake -S . -B build-material-pilot -G Ninja -DCMAKE_BUILD_TYPE=Release -DGYROID_EM_OPTION=4
+          cmake --build build-material-pilot --parallel 2
+
+      - name: Run paired five-block AlSi10Mg and alumina campaign
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
+          BIN="$ROOT/build-material-pilot/gyroid_g4"
+          OUT="$ROOT/results/material_pilot"
+          EVENTS=12000
+          MOMENTUM=3.2
+          SEEDS=(202612520 202612521 202612522 202612523 202612524)
+          declare -A STL=(
+            [network4]="geometry/network_4mm_submission_centered.stl"
+            [network8]="geometry/network_8mm_submission_centered.stl"
+            [sheet4]="geometry/sheet_4mm_submission_centered.stl"
+            [sheet8]="geometry/sheet_8mm_submission_centered.stl"
+          )
+
+          for material in alsi10mg alumina; do
+            for seed in "${SEEDS[@]}"; do
+              EMPTY_DIR="$OUT/$material/empty/seed-$seed"
+              mkdir -p "$EMPTY_DIR"
+              echo "Material=$material seed=$seed geometry=empty"
+              (
+                cd "$EMPTY_DIR"
+                "$BIN" "$EVENTS" empty "$seed" "$MOMENTUM" "$material" \
+                  elsa_gaussian 4.0 2.0 0.5 0.2
+              )
+
+              for geometry in network4 network8 sheet4 sheet8; do
+                TARGET_DIR="$OUT/$material/targets/$geometry/seed-$seed"
+                mkdir -p "$TARGET_DIR"
+                echo "Material=$material seed=$seed geometry=$geometry"
+                (
+                  cd "$TARGET_DIR"
+                  "$BIN" "$EVENTS" "$geometry" "$seed" "$MOMENTUM" \
+                    "$ROOT/${STL[$geometry]}" "$material" \
+                    elsa_gaussian 4.0 2.0 0.5 0.2
+                )
+              done
+            done
+          done
+
+      - name: Evaluate hit-only material contrasts and provenance
+        run: |
+          python reports/evaluate_material_pilot.py \
+            --results-root results/material_pilot \
+            --seeds 202612520 202612521 202612522 202612523 202612524 \
+            --output results/material_pilot/material_comparison.json
+          cat results/material_pilot/material_comparison.json
+
+      - name: Enforce campaign completeness and accepted-track budget
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("results/material_pilot")
+          metadata = list(root.glob("*/**/run_metadata.json"))
+          hit_files = list(root.glob("*/**/hits_*.csv"))
+          if len(metadata) != 50:
+              raise SystemExit(f"Expected 50 run metadata files, found {len(metadata)}")
+          if len(hit_files) != 50:
+              raise SystemExit(f"Expected 50 hit CSV files, found {len(hit_files)}")
+
+          report = json.loads((root / "material_comparison.json").read_text())
+          for material in ("alsi10mg", "alumina"):
+              result = report["results"][material]
+              if len(result["hit_csv_sha256"]) != 25:
+                  raise SystemExit(f"{material}: expected 25 hashed hit CSVs")
+              if len(result["independent_blocks"]) != 5:
+                  raise SystemExit(f"{material}: expected five independent blocks")
+              for block in result["independent_blocks"]:
+                  for geometry, count in block["complete_tracks_in_window"].items():
+                      if count < 10000:
+                          raise SystemExit(
+                              f"{material} seed {block['seed']} {geometry}: "
+                              f"only {count} complete tracks; required >=10000"
+                          )
+          print("Verified 50 metadata files, 50 hit files, 50 SHA-256 entries, "
+                "five paired blocks per material, and >=10,000 complete tracks per run.")
+          PY
+
+      - name: Upload raw runs and machine-readable material comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alsi10mg-gyroid-five-block-material-pilot
+          path: |
+            GYROID_GEANT4_BENCHMARK_v2/results/material_pilot/**/*.csv
+            GYROID_GEANT4_BENCHMARK_v2/results/material_pilot/**/*.json
+            GYROID_GEANT4_BENCHMARK_v2/results/material_pilot/**/*.log
+          if-no-files-found: error
+          retention-days: 90
