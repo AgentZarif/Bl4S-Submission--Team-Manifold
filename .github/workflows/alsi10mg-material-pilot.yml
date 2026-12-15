@@ -115,6 +115,8 @@ jobs:
               result = report["results"][material]
               if len(result["hit_csv_sha256"]) != 25:
                   raise SystemExit(f"{material}: expected 25 hashed hit CSVs")
+              if len(result["run_metadata_sha256"]) != 25:
+                  raise SystemExit(f"{material}: expected 25 hashed run metadata files")
               if len(result["independent_blocks"]) != 5:
                   raise SystemExit(f"{material}: expected five independent blocks")
               for block in result["independent_blocks"]:
@@ -124,7 +126,7 @@ jobs:
                               f"{material} seed {block['seed']} {geometry}: "
                               f"only {count} complete tracks; required >=10000"
                           )
-          print("Verified 50 metadata files, 50 hit files, 50 SHA-256 entries, "
+          print("Verified 50 metadata files, 50 hit files, 100 SHA-256 digests, "
                 "five paired blocks per material, and >=10,000 complete tracks per run.")
           PY
 
