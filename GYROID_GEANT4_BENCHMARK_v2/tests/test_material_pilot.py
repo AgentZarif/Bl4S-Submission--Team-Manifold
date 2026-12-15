@@ -27,20 +27,28 @@ class MaterialPilotTests(unittest.TestCase):
             / f"seed-{seed}"
         )
         run_dir.mkdir(parents=True, exist_ok=True)
-        model = "AlSi10Mg_Nominal"
+        if material == "alsi10mg":
+            model = "AlSi10Mg_Nominal"
+            density = 2.67
+            composition = {"Al": 0.900, "Si": 0.097, "Mg": 0.003}
+            radiation_length = 90.0
+        else:
+            model = "Al2O3_DLP_Sintered_Approx"
+            density = 3.04
+            composition = None
+            radiation_length = 91.9075
         metadata = {
             **pilot.EXPECTED_RUN,
             "geometry": geometry,
             "seed": seed,
             "material_mode": material,
             "material_model": model,
-            "material_density_g_cm3": 2.67,
-            "material_radiation_length_mm": 90.0,
-            "nominal_composition_mass_fraction": {
-                "Al": 0.900, "Si": 0.097, "Mg": 0.003
-            },
+            "material_density_g_cm3": density,
+            "material_radiation_length_mm": radiation_length,
             "material_model_status": "synthetic unit-test surrogate",
         }
+        if composition is not None:
+            metadata["nominal_composition_mass_fraction"] = composition
         (run_dir / "run_metadata.json").write_text(
             json.dumps(metadata), encoding="utf-8"
         )
@@ -56,8 +64,9 @@ class MaterialPilotTests(unittest.TestCase):
                 "target_path_mm", "truth_tx_mrad", "truth_ty_mrad"
             ])
             n_events = 160
-            deflections_x = rng.normal(0.0, sigma_mrad / 1000.0, n_events)
-            deflections_y = rng.normal(0.0, 0.8 * sigma_mrad / 1000.0, n_events)
+            material_scale = 1.12 if material == "alumina" else 1.0
+            deflections_x = rng.normal(0.0, material_scale * sigma_mrad / 1000.0, n_events)
+            deflections_y = rng.normal(0.0, 0.8 * material_scale * sigma_mrad / 1000.0, n_events)
             x0 = rng.uniform(-6.0, 6.0, n_events)
             y0 = rng.uniform(-2.5, 2.5, n_events)
             tx = rng.normal(0.0, 0.00015, n_events)
@@ -156,3 +165,38 @@ class MaterialPilotTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_paired_material_comparison_requires_same_seed_groups(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seeds = (201, 202, 203)
+            self.make_material_bank(root, material="alsi10mg", seeds=seeds)
+            self.make_material_bank(root, material="alumina", seeds=seeds)
+            alsi = pilot.analyse_material(root, "alsi10mg", list(seeds))
+            alumina = pilot.analyse_material(root, "alumina", list(seeds))
+            paired = pilot.paired_material_differences(alsi, alumina)
+            self.assertEqual(paired["sign_convention"], "alumina minus AlSi10Mg")
+            architecture_x = paired["factor_contrasts"]["x"][
+                "architecture_sheet_minus_network_mrad"
+            ]
+            self.assertEqual(architecture_x["n_independent_blocks"], 3)
+            self.assertIn(
+                "network4",
+                paired["finite_specimen_response_differences"],
+            )
+            self.assertTrue(
+                paired["finite_specimen_response_differences"]["network4"]["x"][
+                    "ci95_student_t_mrad"
+                ][0]
+                < paired["finite_specimen_response_differences"]["network4"]["x"][
+                    "mean_mrad"
+                ]
+            )
+
+    def test_paired_material_comparison_rejects_different_seed_groups(self):
+        with self.assertRaisesRegex(ValueError, "identical ordered seed groups"):
+            pilot.paired_material_differences(
+                {"independent_blocks": [{"seed": 1}]},
+                {"independent_blocks": [{"seed": 2}]},
+            )
+
