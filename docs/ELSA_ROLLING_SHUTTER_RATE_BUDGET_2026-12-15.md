@@ -9,12 +9,13 @@ The ELSA 2027 feasibility prompt states:
 
 - Electron beam momentum/energy can be selected from 0.8 to 3.2 GeV; 2.9 and 3.2 GeV are identified as favourable settings depending on the primary experiment.
 - At 3.2 GeV, the listed energy spread is **less than 0.8%**. The prompt does not define this percentage as Gaussian RMS, FWHM, or another width convention.
-- The prompt reports a continuously variable extraction-rate range from 1 Hz to 625 MHz, but advises avoiding very high rates and limiting the beam rate to 100 kHz.
-- Spill duration is listed as 3–60 s, with a 2 s pause between spills.
+- **Preferred secondary-user mode (the mode most relevant to the current BL4S ELSA concept):** energy fixed at 2.9 or 3.2 GeV; extraction rate 1 Hz–100 kHz; spill duration 4–8 s depending on the primary experiment.
+- **Exclusive detector-test-beam mode:** energy selectable from 0.8–3.2 GeV; extraction rate 1 Hz–625 MHz. The broader ELSA feasibility prompt gives 3–60 s spills with a 2 s pause between spills. These are distinct modes; do not combine the exclusive-mode rate/spill envelope with the preferred secondary-user mode.
+- The feasibility prompt advises avoiding very high rates and limiting the beam rate to 100 kHz.
 - ANEMONE consists of six Mimosa26 planes with 18.4 μm pitch, few-μm tracking resolution, a 115 μs rolling shutter, and 2 × 1 cm² active area.
 - An ATLAS FE-I4 time-reference plane is listed with 25 ns timestamping and 2 × 2 cm² active area. The prompt also lists AIDA/EUDET TLU availability.
 
-Primary source: [ELSA feasibility prompt for BL4S 2027](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf), pp. 1–2.
+Primary sources: [ELSA feasibility prompt for BL4S 2027](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf), pp. 1–2; [BL4S 2027 Beams & Detectors guide](https://beamlineforschools.cern/wp-content/uploads/2026/10/Beams_Detectors__BL4S_2027.pdf), ELSA section (p. 12). The documents describe different operating modes; values are reported with their mode labels rather than collapsed into one envelope.
 
 ## 2. Energy-spread interpretation: do not silently convert the limit to sigma
 
