@@ -235,3 +235,12 @@ A second source-level review found that the ELSA documents describe two differen
 The facility table and rolling-shutter note now label the modes separately. The present BL4S concept should be assessed against the preferred secondary-user mode unless ELSA/organizers confirm otherwise. This supersedes the previous wording that incorrectly placed the 1 Hz–625 MHz and 3–60 s values inside the preferred secondary-user description. No Geant4 parameters or simulation results were changed.
 
 Sources: [ELSA BL4S 2027 feasibility prompt](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf), pp. 1–2; [BL4S 2027 Beams & Detectors guide](https://beamlineforschools.cern/wp-content/uploads/2026/10/Beams_Detectors__BL4S_2027.pdf), ELSA section.
+
+
+## 15. ELSA Gaussian aperture-containment audit (15 December 2026)
+
+For the current centered Gaussian beam assumption (\(\sigma_x=4\) mm, \(\sigma_y=2\) mm), calculated the ideal rectangular containment fractions analytically:
+- 16 × 8 mm² analysis window: 91.11%.
+- 20 × 10 mm² ANEMONE active area: 97.53%.
+
+This clarifies that the analysis cut excludes about 8.89% of the ideal incident beam, while about 2.47% lies outside the active sensor rectangle. These are geometric Gaussian fractions, not detector efficiencies or measured track acceptance. Alignment, divergence, scattering, dead regions and rolling-shutter association remain excluded. The result and equation are in section 6 of the ELSA rolling-shutter note. No simulation parameters or outputs changed.
