@@ -8,7 +8,9 @@ on:
     paths:
       - "GYROID_GEANT4_BENCHMARK_v2/src/**"
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_as_built_coupon_budget.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/audit_as_built_coupon_budget.py"
       - "GYROID_GEANT4_BENCHMARK_v2/environment.yml"
       - ".github/workflows/beam-momentum-spread-smoke.yml"
 
@@ -30,6 +32,9 @@ jobs:
         with:
           environment-file: GYROID_GEANT4_BENCHMARK_v2/environment.yml
           cache-environment: true
+
+      - name: Install the repository's GyroidMCS analysis package
+        run: python -m pip install -e ..
 
       - name: Run Geant4 and Python regression tests
         run: |
