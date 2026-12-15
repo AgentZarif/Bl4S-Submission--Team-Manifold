@@ -4,6 +4,7 @@
 
 void ActionInitialization::Build() const {
   SetUserAction(new PrimaryGeneratorAction(momentumGeV_, beamProfile_, sigmaXmm_,
-                                           sigmaYmm_, divergenceXMrad_, divergenceYMrad_));
+                                           sigmaYmm_, divergenceXMrad_, divergenceYMrad_,
+                                           momentumSigmaGeV_));
   SetUserAction(new SteppingAction());
 }

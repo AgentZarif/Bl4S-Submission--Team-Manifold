@@ -1,0 +1,28 @@
+name: Material radiation-length reference tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - work/alsi10mg-geant4-material-pilot
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/verify_material_radiation_lengths.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_radiation_length.py"
+      - ".github/workflows/material-radiation-length-reference.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  radiation-length-reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test PDG elemental and mixture radiation-length reference
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+        run: python -m unittest discover -s tests -p 'test_material_radiation_length.py' -v

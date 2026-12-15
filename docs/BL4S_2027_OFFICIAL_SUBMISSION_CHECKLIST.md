@@ -1,6 +1,6 @@
 # BL4S 2027 submission checklist — official requirements
 
-**Checked:** 12 December 2026  
+**Rechecked:** 15 December 2026  
 **Official pages:**  
 - https://beamlineforschools.cern/proposal-submission/  
 - https://beamlineforschools.cern/registration-2027/  
@@ -64,6 +64,7 @@ Official source: https://beamlineforschools.cern/experiment-feasibility/
 
 - The form asks for a coach contact and a student fallback contact who is at least 16 years old.
 - The form separately records students aged 16+ and students under 16, including whether each under-16 participant is anonymous or has parental consent.
+- The form requires one student fallback contact, who must be at least 16 years old.
 - All student-count and gender-count fields must sum correctly.
 - The team name appears on certificates exactly as entered; confirm spelling before saving.
 - Keep a saved copy of the final PDF and form confirmation.
@@ -76,9 +77,10 @@ This is a technical comparison, not a facility assignment. BL4S selects the host
 |---|---|---|
 | ELSA | 0.8–3.2 GeV electron beam; six Mimosa26 ANEMONE planes; few-µm tracking; 2 × 1 cm² active area; 115 µs rolling shutter; guidance to avoid very high rates and limit beam rate to 100 kHz | Closest fit to the existing 3.2 GeV, six-plane simulation. The 115 µs shutter, coincidence/track rate, beam phase space, footprint and material approval are unresolved. |
 | CLEAR (CERN) | 60–220 MeV/c electron beam; 0.8–10 Hz repetition; listed detectors include scintillators, lead-glass calorimeters, YAG screens/cameras and TimePix3; DAQ up to 2,000 events/s | The existing 3.2 GeV/ANEMONE simulation cannot be transferred unchanged. A lower-energy, different-detector experiment would need separate physics and simulation validation. |
-| DESY | The current feasibility webpage lists a DESY guide, but the link returned a work-in-progress image during this audit | Do not make DESY-specific feasibility claims until a readable current technical guide is obtained from BL4S/DESY. |
+| DESY | The main 2027 Beams & Detectors PDF describes pure electron or positron beams from 1–6 GeV/c, a typical six-plane telescope arrangement, few-µm tracking, and a 2 cm diameter beam at the experimental-area entrance. It usually provides one particle at a time; the momentum spread is typically around 0.15 GeV/c. | The current 3.2 GeV six-plane model is plausible in scale, but this does not confirm the exact BL4S telescope, plane positions, active area, event rate or sample station. |
 
 Primary sources:
+- Main 2027 Beams & Detectors guide: https://beamlineforschools.cern/wp-content/uploads/2026/10/Beams_Detectors__BL4S_2027.pdf
 - ELSA feasibility guide: https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf
 - CLEAR feasibility guide: https://beamlineforschools.cern/wp-content/uploads/2026/12/Feasibility_Prompt_CLEAR-CERN.pdf
 - Facility guide landing page: https://beamlineforschools.cern/experiment-feasibility/
@@ -87,3 +89,14 @@ Primary sources:
 ## Facility-specific questions still outstanding
 
 Ask BL4S/ELSA (and DESY if its current guide becomes available) to confirm usable six-plane tracks per second, rolling-shutter/trigger matching, sample footprint/holder clearance, exact tracker plane geometry and material, beam profile/divergence at the sample, sample alignment procedure, polymer safety approval, and realistic beam-time allocation. The listed 100 kHz is not an assurance that 100 kHz of unique usable six-plane tracks can be reconstructed.
+
+## 15 December portal and facility audit updates
+
+- The submission form has a required fallback student contact who is at least 16 years old; the form separates students aged 16+ from under-16 students and requires either anonymous participation or parental consent for data processing. A personalised certificate for an under-16 member requires the consent document.
+- The form asks for the team name, one or two adult coaches, the age-group counts, school/country information, proposal word count, a category, an approximately 50-word summary, a PDF upload, optional outreach/video fields, and the team's total preparation time.
+- The main Beams & Detectors PDF includes DESY beam and telescope information. Do not retain the old claim that DESY specifications are unavailable. DESY's 1–6 GeV/c range and typical six-plane tracking make it a plausible high-energy option, but exact BL4S readout/rate/geometry must still be confirmed.
+- ELSA is still the closest match to the current ELSA-style Geant4 scenario, but 115 μs rolling shutter plus trigger association means the clean six-plane track rate needs written confirmation. The beamline's 100 kHz maximum recommendation is not a guarantee of that usable track rate.
+- CLEAR's official feasibility prompt has a 1 × 1 m area, 60–220 MeV/c electrons, up to 2,000 DAQ events/s and no six-plane telescope in its listed detector set. The current GeV/six-plane simulation cannot be transferred to CLEAR unchanged.
+- The official 2027 Experiment Feasibility page says AI must not write or generate the proposal. The FAQ allows transparent AI assistance for ideas and feasibility checks and warns against blind copy-paste. Use the stricter rule: students write all application prose themselves, disclose AI use if applicable, and verify technical claims against the official documents.
+- The nominal AlSi10Mg Geant4 surrogate and the local-normal thickness audit are internal digital work only. Neither establishes a chosen material, manufacturing method, safety acceptance, or physical sample performance.
+

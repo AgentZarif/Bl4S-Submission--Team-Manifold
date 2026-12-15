@@ -34,6 +34,158 @@ The root-level smoke workflow passed on the branch revision in [run 46876799638]
 
 These are assumptions, not confirmed DESY detector/beamline specifications or measured filament properties. The four CAD coupons are only nominally areal-density matched; physical coupons must be weighed and measured.
 
+## Nominal AlSi10Mg material-model pilot
+
+The Geant4 target material selector now supports three explicitly named
+models: the historical PLA repeat-unit approximation, the effective porous
+alumina wall approximation, and a nominal AlSi10Mg alloy surrogate.
+
+The AlSi10Mg surrogate uses 90.0 wt% Al, 9.7 wt% Si and 0.3 wt% Mg at
+2.67 g/cm³. This is a representative nominal composition inside common
+published AlSi10Mg supplier specifications. It is **not** a batch certificate,
+an exact alloy purchase specification, or a measured density of a printed
+coupon. Replace it with the powder certificate and measured as-built density
+when an actual manufacturing route is selected. All simulation outputs using
+this surrogate must retain that qualification.
+
+A five-independent-seed Geant4 Option 4 campaign compares AlSi10Mg and the
+effective porous alumina model using identical seed groups, an ELSA-style
+3.2 GeV/c Gaussian beam scenario, the same four STL meshes, 12,000 primary
+electrons per acquisition, six provisional silicon planes, and a 16 × 8 mm²
+hit-analysis window. Each seed block contains one empty-reference run and
+four coupon runs. The evaluator reads only event, plane, x_mm, and y_mm;
+target path and truth columns are not observable inputs. Whole-window
+central-68% angular half-widths are paired with the same-seed empty
+reference. Uncertainty is calculated across independent seed blocks, not
+across individual tracks.
+
+The campaign is explicitly a **simulation comparison**, not evidence of
+facility detector acceptance, physical alloy performance, or material safety
+approval. The four STL solid fractions are not exactly matched, so results
+describe the four finite CAD specimens; they do not identify a pure
+architecture-only causal effect.
+
+The present Geant4 stepping action records only the primary electron's six
+tracker-plane crossings. It does not yet simulate secondary-particle hit
+occupancy, dead pixels, hit inefficiency, alignment offsets, time-window
+effects, or a realistic multi-hit track-finding algorithm. A 3 μm Gaussian
+hit-position smear is applied, but the detector model is otherwise idealized.
+Therefore, the hit-only material contrasts are conditional on this simplified
+single-primary response model and must not be described as predicted
+facility-level performance.
+
+The nominal material radiation lengths also have an independent PDG
+mixture-rule reference. For the stated nominal chemistry and densities, the
+approximate references are 90.024 mm for AlSi10Mg and 92.732 mm for the
+effective alumina model. Run the cross-check on a completed material-pilot
+report with:
+
+    python reports/verify_material_radiation_lengths.py --material-report results/material_pilot/material_comparison.json --output results/material_pilot/radiation_length_crosscheck.json
+
+The elemental fit is a few-percent approximation and the workflow applies a
+5% screening tolerance; this checks material-input consistency, not the
+complete multiple-scattering model or detector response.
+
+Reproducible evaluator:
+
+    python reports/evaluate_material_pilot.py --results-root results/material_pilot --seeds 202612520 202612521 202612522 202612523 202612524 --output results/material_pilot/material_comparison.json
+
+The corresponding CI campaign is defined in
+[.github/workflows/alsi10mg-material-pilot.yml](../../.github/workflows/alsi10mg-material-pilot.yml).
+Its artifact includes per-run hit CSVs, run metadata, hit and metadata
+SHA-256 digests, and the hit-only comparison report. A run is accepted only
+when every recorded configuration matches the declared scenario and every
+run contains at least 10,000 complete six-plane tracks in the fixed analysis
+window. This is a simulation acceptance threshold, not a claim about the
+facility's available track rate.
+
+## Four-coupon local wall-thickness screen
+
+A reproducible VTK surface-normal screen has now been run against all four
+16 mm STL files. It samples 5,000 area-uniform surface points per mesh
+(triangle selection proportional to face area plus uniform barycentric
+sampling), offsets 0.1 μm inside the surface, and traces the inward normal up
+to 8 mm. The final machine-readable summary is
+[`reports/LOCAL_NORMAL_THICKNESS_SCREEN_2026-12-15.json`](./reports/LOCAL_NORMAL_THICKNESS_SCREEN_2026-12-15.json),
+with the complete source workflow in
+[`.github/workflows/gyroid-printability-audit.yml`](../../.github/workflows/gyroid-printability-audit.yml)
+and successful Actions run
+[49470393053](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49470393053).
+
+Among valid, uncensored local-normal samples, the estimated fraction below
+0.5 mm (with 95% Wilson sampling interval) was:
+- network-4: 5.66% (5.04–6.34%);
+- network-8: 3.32% (2.84–3.87%);
+- sheet-4: 3.80% (3.30–4.37%);
+- sheet-8: 4.08% (3.57–4.66%).
+
+The Wilson intervals quantify only finite random-surface-sample uncertainty;
+they do not include geometric-model, normal-orientation or manufacturing
+uncertainty. The two network variants also had unresolved no-exit samples
+(122/5000 and 269/5000, respectively), excluded from these conditional
+fractions and percentiles.
+
+The p05 sampled local-normal thicknesses were 0.462, 0.645, 0.600 and
+0.583 mm respectively. These are area-weighted sampled local-thickness
+proxies, not global minimum feature sizes. Network-4 and network-8 also had
+122 and 269 of 5,000 samples with no exit found within the 8 mm search
+distance; those samples are unresolved and are not silently converted to
+zero thickness.
+
+**Manufacturing implication:** the current CAD is not automatically cleared
+for metal additive manufacturing. Some surface regions fall below common
+commercial AlSi10Mg design-guide wall recommendations. Process-specific
+supplier review is needed; thin-wall LPBF processes can differ substantially
+from standard service rules. The audit is a risk screen, not a declaration
+that any geometry is unprintable or printable. Any manufactured coupon must
+be measured and compared with its STL.
+
+## 15 December material, mass-budget and as-built metrology work
+
+The nominal AlSi10Mg Geant4 material model was compared against the effective
+porous-alumina model in a paired five-seed campaign. The canonical Actions run
+[49468162946](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49468162946)
+completed 50 acquisitions, passed 101 Python regression tests and uploaded a
+reproducible archive with 50 hit CSVs and 50 run-metadata files. The evaluator
+uses only tracker hit columns and reports block-level uncertainty. Full
+methods/results and limitations are in
+[ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md](./reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md).
+This remains conditional simulation evidence; it is not physical coupon data,
+facility acceptance, or proof of a pure architecture/topology effect.
+
+A nominal exact-STL volume calculation estimates four AlSi10Mg coupons at a
+combined 21.896 g for the 2.67 g/cm³ surrogate. It is not a manufacturing quote
+or measured mass. The same analysis includes the effective alumina model; see
+[AS_BUILT_COUPON_METROLOGY_PROTOCOL_2026-12-15.md](./reports/AS_BUILT_COUPON_METROLOGY_PROTOCOL_2026-12-15.md).
+
+For after approved manufacture, `reports/audit_as_built_coupon_budget.py`
+accepts one measured mass and three bounding dimensions per specimen, optional
+1σ uncertainty columns, and the selected material's density/radiation-length
+reference. It calculates whole-face areal density, normal-incidence t/X0,
+uncertainty propagation and four-coupon matching against a configurable
+tolerance. It does not infer the local material budget inside the central
+16 × 8 mm² analysis window.
+
+The complete five-block/30-acquisition synthetic rehearsal also passed in
+[Actions run 49475301242](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49475301242).
+It verified the run schedule, 30 raw-file hashes, hit-only reconstruction and
+blocked factorial analysis using toy data. This is a software rehearsal only,
+not a Geant4 or beam measurement. See
+[BL4S_30_RUN_SYNTHETIC_REHEARSAL_2026-12-15.md](./reports/BL4S_30_RUN_SYNTHETIC_REHEARSAL_2026-12-15.md).
+
+The Geant4 primary generator now accepts an optional Gaussian RMS momentum
+spread. A zero value preserves the prior monoenergetic setup. A dedicated
+fixed-vs-spread smoke test is in
+[.github/workflows/beam-momentum-spread-smoke.yml](../../.github/workflows/beam-momentum-spread-smoke.yml).
+Do not treat ELSA's published ΔE/E limit as an RMS sigma without operator
+confirmation of its convention. The canonical five-block material pilot used
+zero momentum spread and must remain labelled accordingly.
+
+The local-normal-thickness STL screen is summarized in
+[LOCAL_NORMAL_THICKNESS_AUDIT_2026-12-15.md](./reports/LOCAL_NORMAL_THICKNESS_AUDIT_2026-12-15.md).
+It is a sampled geometric feature-size proxy, not a manufacturing process
+qualification. Obtain process-specific supplier review before manufacturing.
+
 ## Important source files
 
 - src/StlImporter.cc: binary STL importer and Geant4 structure check.

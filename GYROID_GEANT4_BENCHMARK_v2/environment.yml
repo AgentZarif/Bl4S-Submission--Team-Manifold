@@ -3,10 +3,15 @@ channels:
   - conda-forge
   - nodefaults
 dependencies:
+  - python=3.12
+  - pip
+  - setuptools
+  - wheel
   - geant4=11.4.3
   - cmake>=3.16
   - ninja
   - cxx-compiler
   - pandas
   - numpy
+  - scipy
   - vtk

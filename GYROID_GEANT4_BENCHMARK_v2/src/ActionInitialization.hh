@@ -10,13 +10,15 @@ public:
                                 double sigmaXmm = 4.0,
                                 double sigmaYmm = 2.0,
                                 double divergenceXMrad = 1.0,
-                                double divergenceYMrad = 1.0)
+                                double divergenceYMrad = 1.0,
+                                double momentumSigmaGeV = 0.0)
     : momentumGeV_(momentumGeV),
       beamProfile_(std::move(beamProfile)),
       sigmaXmm_(sigmaXmm),
       sigmaYmm_(sigmaYmm),
       divergenceXMrad_(divergenceXMrad),
-      divergenceYMrad_(divergenceYMrad) {}
+      divergenceYMrad_(divergenceYMrad),
+      momentumSigmaGeV_(momentumSigmaGeV) {}
   void Build() const override;
 private:
   double momentumGeV_;
@@ -25,4 +27,5 @@ private:
   double sigmaYmm_;
   double divergenceXMrad_;
   double divergenceYMrad_;
+  double momentumSigmaGeV_;
 };

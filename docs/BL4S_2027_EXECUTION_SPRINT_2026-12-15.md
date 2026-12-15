@@ -1,0 +1,201 @@
+# Team Manifold — BL4S 2027 execution sprint checkpoint
+
+**Updated:** 15 December 2026  
+**Purpose:** operational and technical readiness record. This is not proposal prose and must not be submitted as the student-written proposal.
+
+## 1. Executive state
+
+The experiment is a credible simulation-backed concept, but it is **not yet facility-ready or submission-ready**. The priority is closing external feasibility and eligibility gates while preserving a narrow, truthful scientific claim. The official application asks students to submit one student-authored written experiment proposal of up to 1,000 words; the 50-word form summary is separate. The optional one-minute video and optional 200-word outreach proposal are not prerequisites for entry.
+
+| Area | State | What is actually established |
+|---|---|---|
+| Research question | Scoped, with limitations | A finite-specimen response comparison across four supplied gyroid designs; not a pure topology-causality test |
+| CAD | Four designs available | Four 16 mm cubes; mesh and solid-fraction audits exist |
+| Stage-B discrimination | Failed predeclared gate | 10/12 overall, but sheet-4 recall 1/3; do not claim a validated four-class classifier |
+| Primary global-width contrast | Exploratory simulation signal | Positive network/sheet contrast in development and post-hoc archived validation groups; not physical confirmation or prospective independent validation |
+| Facility compatibility | Conditional | ELSA is the closest modelled fit; CLEAR requires a new experiment/simulation model; DESY must be treated as a separate parameterization |
+| Material | Candidate only | Nominal AlSi10Mg surrogate has been added to Geant4; no supplier-certified alloy, measured coupon density, safety approval or quote |
+| Printability | Preliminary geometry screen passed | Sampled local-normal thickness proxy run completed; not a process qualification or supplier sign-off |
+| Physical specimens | Not manufactured | Manufacturing deferred until selection and written facility/material approval |
+| GyroidMCS | 0.1.0 pre-alpha | Useful software prototype; not a stable 1.0.0 library release |
+| Team | Four previously confirmed | Fifth member still required for a winning-team invitation |
+| Proposal/video | Student proposal not complete | Video deliberately deferred until after written proposal |
+
+## 2. Official 2027 submission and eligibility requirements
+
+Checked against the live official BL4S pages on 15 December 2026:
+
+- Deadline: **12 March 2027, 23:59 CET (Geneva time)**.
+- Written experiment proposal: PDF, up to 1,000 words. The form accepts up to 1,100 words (10% tolerance), but aim for 1,000 or fewer.
+- Required content: motivation for taking part and choosing the topic; the experiment idea and how the beam will be used; what the team hopes to take away.
+- The form asks for an approximately 50-word summary.
+- Video (one minute) and outreach proposal (up to 200 words) are optional; winners are selected on the written proposal alone.
+- Students must create the proposal themselves. The official feasibility guidance says AI must not write or generate it. Use AI only as a feasibility sounding board, for factual/calculation checks and for critique; students must verify technical answers against source documents.
+- A team needs at least five student members to be eligible for the winning experimental-site invitation. Teams with fewer than five may still submit and may be shortlisted, but cannot win the invitation. Up to nine students and one or two adult supervisors are invited.
+- The form requires a student fallback contact who is at least 16 years old.
+- Students under 16 on submission day may participate anonymously or with parental consent for data processing; parental consent is needed for a personalised certificate. Only students aged 16 or older on the first day of the September 2027 visit may travel to the experimental site. This is a strict safety rule.
+- All student numbers and age-group totals on the form must reconcile. The form also asks for school/country information and the team's total preparation time.
+
+Official pages:
+- Terms: https://beamlineforschools.cern/terms-and-conditions/
+- FAQ: https://beamlineforschools.cern/faqs/
+- Proposal structure: https://beamlineforschools.cern/proposal-submission/
+- Submission form: https://beamlineforschools.cern/registration-2027/
+- Feasibility guide landing page: https://beamlineforschools.cern/experiment-feasibility/
+
+## 3. Scientific scope supported by current evidence
+
+### Working scientific question
+
+Compare the detector response of the four specified finite gyroid specimens using an electron beam and upstream/downstream tracking, then test whether the labelled network/sheet and 4 mm/8 mm pitch contrasts are larger than run-to-run variability.
+
+Do not claim that the experiment directly measures genus, Betti numbers, topology, or CAD chord counts. The telescope measures particle positions and reconstructed directions. The primary detector-derived quantities are projected angular deflections:
+
+- Δθx = θx,out − θx,in
+- Δθy = θy,out − θy,in
+
+A robust whole-window central-68% half-width is:
+
+- W68_x = [Q84(Δθx) − Q16(Δθx)] / 2
+- W68_y = [Q84(Δθy) − Q16(Δθy)] / 2
+
+Subtract the matched empty-holder/reference width as defined in the internal preregistration. Use independent run blocks as the unit for uncertainty; tracks inside one run are not independent experimental replicates.
+
+### Interpretation limit: saturated 2×2 geometry
+
+The four supplied CAD designs have different solid fractions:
+
+| Design | CAD solid fraction |
+|---|---:|
+| Network 4 mm | 0.499399 |
+| Network 8 mm | 0.499422 |
+| Sheet 4 mm | 0.503133 |
+| Sheet 8 mm | 0.500190 |
+
+The mean sheet fraction is approximately 0.4508% higher than the mean network fraction. The 2×2 design already uses its four cell means to estimate intercept, architecture, pitch and interaction; an additional solid-fraction covariate is not independently identifiable from those same four cells. Repeated runs do not create more independent geometries.
+
+Therefore the defensible claim is a comparison of **these four finite specimens**, with CAD material-volume imbalance disclosed. Do not claim a pure causal architecture/topology effect or that the samples are mass-matched.
+
+### Existing model results
+
+- The Stage-B four-class validation gate failed: 10/12 correct overall, but sheet-4 mm recall was 1/3, below the predeclared 70% per-class threshold. Keep the sealed final-test set untouched. Four-class classification is not the primary success criterion.
+- A training-only global central-68 width contrast showed a positive sheet-minus-network difference in both projections. An already-used validation cohort showed the same sign in a later post-hoc review. These are hypothesis-generating simulation results, not physical confirmation and not a prospective independent validation.
+- The separate truth-path diagnostic uses Geant4 internal target path information. It is a simulation mechanism diagnostic only and must never be described as an observable from the beam telescope.
+- Prior art already includes GeV-electron multiple-scattering tomography. The team's scope is a constrained finite-specimen response comparison, not invention of MCS tomography.
+- The earlier claimed 38.6% two-view gain was withdrawn. The corrected equal-total-exposure CAD screen selected normal incidence alone among the seven tested views. No detector-level two-view benefit has been demonstrated.
+
+## 4. Beamline compatibility and the main facility risk
+
+BL4S 2027 has three facilities and organizers allocate the host laboratory. The experiment cannot assume a chosen site.
+
+| Facility | 2027 published envelope | Current experiment consequence |
+|---|---|---|
+| ELSA, Bonn | Electron beam 0.8–3.2 GeV; ANEMONE six-plane Mimosa26 telescope; few-µm tracking; 2 × 1 cm² active area; 115 μs rolling shutter | Closest match to the existing 3.2 GeV six-plane model. The model's plane positions, silicon thickness, beam profile, divergence and hit smearing remain assumptions; real trigger/readout and usable complete-track rate are unconfirmed. |
+| DESY | Electron or positron beam 1–6 GeV/c; beam telescope described in the main Beams & Detectors guide | Potential high-energy alternative, but exact telescope configuration, beam phase space, rate and sample mounting must be confirmed for this measurement. |
+| CLEAR, CERN | Electron beam 60–220 MeV/c; available list includes scintillators, lead-glass calorimeters, YAG/cameras and TimePix3; 1 × 1 m experimental area | The current 3.2 GeV/six-plane detector simulation cannot be transferred. A CLEAR assignment requires a new low-energy transport and detector-observable model. |
+
+Critical detail: ELSA's recommended 100 kHz is a beam-rate limit/recommendation, **not** a demonstrated rate of uniquely associated six-plane tracks. Its 115 μs rolling shutter and trigger association must be resolved with the facility. The candidate 16 × 8 mm² fiducial window fits the published 20 × 10 mm² active area, but the entire 16 × 16 mm² coupon face does not fit inside the telescope's 10 mm vertical active dimension. The proposed central window only uses part of the sample.
+
+The 2027 ELSA prompt says flammable/radioactive targets are strongly discouraged and all detector/sample equipment must fit the dedicated footprint. The CLEAR prompt strongly discourages flammable/radioactive materials and limits the apparatus to 1 × 1 m. BL4S's 2027 Example Experiments says only non-combustible, non-biological materials can be tested at CERN and DESY. Written facility approval is required for the exact material and any residual support, coating, adhesive or other constituent.
+
+Official source documents:
+- Beams & Detectors: https://beamlineforschools.cern/wp-content/uploads/2026/10/Beams_Detectors__BL4S_2027.pdf
+- ELSA feasibility prompt: https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf
+- CLEAR feasibility prompt: https://beamlineforschools.cern/wp-content/uploads/2026/12/Feasibility_Prompt_CLEAR-CERN.pdf
+- Example Experiments 2027: https://beamlineforschools.cern/wp-content/uploads/2026/10/BL4S_Example_Experiments_2027.pdf
+
+## 5. Material and manufacturing state
+
+The Geant4 code now supports:
+- historical PLA repeat-unit model (not an approved target specification);
+- effective porous alumina wall approximation (not a measured project coupon);
+- nominal AlSi10Mg surrogate, 90.0 wt% Al / 9.7 wt% Si / 0.3 wt% Mg at 2.67 g/cm³.
+
+The AlSi10Mg definition is a representative nominal material model, not a powder-batch certificate, a selected vendor grade, or a measured as-built density. Replace it with supplier-certified chemistry and measured coupon density before any quantitative physical claim. No physical coupons have been manufactured, purchased, or approved. No material quote validates the BDT 5,000 target; that remains a budget goal only.
+
+The Geant4 material-pilot campaign completed successfully in
+[Actions run 49468162946](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49468162946).
+Four earlier duplicate runs also completed, but run 49468162946 is the
+canonical report source. It passed 101 regression tests, built Geant4 Option
+4, completed all 50 acquisitions, verified 50 run-metadata files, 50 hit
+CSVs and 100 SHA-256 digests, and required at least 10,000 complete tracks per
+run. The archived material-comparison results are in
+`GYROID_GEANT4_BENCHMARK_v2/reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md`.
+The material workflow is now manual-only to prevent duplicate future runs.
+
+A separate VTK local-normal-thickness geometry screen completed successfully (run 49470221278). It samples 5,000 area-weighted triangle centroids per STL and uses inward surface-normal ray intersections. It is a local geometric proxy, not a global minimum-feature calculation, not a manufacturing simulation, and not a supplier qualification. Current sampled minima range from about 0.115 to 0.202 mm; roughly 1.0–2.1% of valid sampled surface-normal measurements fall below 0.3 mm depending on geometry. Some rays have no exit within the chosen local-depth limit and are excluded from percentiles. Treat these as red flags for supplier review, not as process capability or automatic failure/pass.
+
+The four-geometry thickness screen is stored in GitHub Actions run 49470221278:
+https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49470221278
+
+Do not manufacture before selection and written safety/material/process approval, as the team decided. No assumption that AlSi10Mg is affordable below BDT 5,000 is justified without a complete quote.
+
+## 6. Provisional measurement protocol — not facility-confirmed
+
+Planning design only:
+- four existing specimens; one normal-incidence measurement view;
+- five independent run blocks;
+- each block contains empty reference before, four specimen acquisitions in randomized order, and empty reference after (30 acquisition runs total);
+- use complete incoming/outgoing tracks and reconstructed Δθx/Δθy;
+- report W68_x and W68_y separately;
+- use the block as the statistical unit;
+- predeclare architecture contrast as primary, pitch contrast secondary, architecture×pitch interaction exploratory;
+- a null result (effect smaller than run-to-run variation) is a valid scientific outcome.
+
+The 10,000 accepted complete tracks per acquisition run is a provisional simulation-based planning target only; 18,000 is a higher-statistics option. Do not translate these counts into beam time until the assigned facility confirms a sustainable clean-track rate after trigger, shutter, DAQ and quality cuts. The five-block plan may need revision to fit the actual available time.
+
+## 7. Work completed in this sprint
+
+### Geant4 material model and analysis
+- Added nominal AlSi10Mg material definition to the Geant4 detector construction.
+- Added material-specific run metadata including nominal composition and an explicit surrogate qualification.
+- Generalized target path diagnostic wording so it no longer implies every target is PLA.
+- Added a hit-only material-pilot evaluator. It reads only event, plane, x_mm and y_mm; it ignores target_path_mm and truth columns.
+- Added tests for factorial contrast signs, Student-t block-level uncertainty, metadata validation, hit-only reconstruction and paired material-model comparisons.
+- Added a paired five-seed, 2-material × 5-block × 5-run CI campaign.
+- Fixed a missing SciPy dependency in the Geant4 test environment.
+- The regression suite and Geant4 Option 4 build passed; the complete 50-run simulation, hit-only evaluation, completeness checks and artifact upload passed in canonical run 49468162946.
+
+### Local thickness geometry audit
+- Added a VTK local surface-normal intersection audit for all four meshes.
+- Added analytic cube and sphere controls and an open-plane censoring test.
+- Corrected the method to exclude rays that reach the ray-depth endpoint instead of reporting the endpoint as wall thickness.
+- Added complete sample accounting and a dedicated CI workflow.
+- The corrected audit passed the analytic tests and all four mesh sampling checks in run 49470221278.
+
+### Workflow reliability correction
+- Changed the expensive AlSi10Mg material-pilot workflow to manual-only. Do not add a push trigger for this full 50-run Geant4 campaign.
+- Four duplicate jobs were launched by earlier code pushes during development. All completed successfully, but their repeated 50-run campaigns were redundant. Run 49468162946 is designated the canonical result because its full job, JSON report, raw CSVs and 100 file hashes were verified.
+
+## 8. Proposal and team execution gates
+
+| Gate | Current state | Evidence needed to close |
+|---|---|---|
+| Five team members | Four confirmed in prior team roster; fifth still open | Fifth student confirms participation |
+| Adult coach | Must be identified | Coach accepts responsibility and can supervise full trip |
+| Student fallback contact | Form requires at least one student aged 16+ | Identify contact privately before form completion |
+| Under-16 submission privacy | Requires anonymous participation or parental consent for data processing | Coach checks each member's situation and uploads consent as needed |
+| September 2027 travel eligibility | Only students 16+ on first day may travel | Privately verify the roster; plan remote contribution for any non-travelling member |
+| Assigned-site compatibility | Unresolved | Facility/organizer confirms suitable beam, tracker and data-taking |
+| Material approval | Not obtained | Written approval for exact alloy, final part, supports/residues and manufacturing route |
+| Supplier/manufacturing | No supplier or price confirmed | Process review, quote and measured physical coupons after selection/approval |
+| Physical specimens | Not built | Build only after selection and written approval |
+| Written proposal | Must be created by the students | Student-written PDF and student-understood content |
+| Video | Deferred | Optional, create after the written proposal |
+| Outreach activity | Optional | Decide after the proposal is stable |
+
+## 9. Immediate critical actions
+
+1. Confirm the fifth student and the adult coach. Privately check the official age/consent fields and identify a student fallback contact aged 16 or older.
+2. Ask BL4S directly whether a team member who cannot travel due to the September age requirement can participate remotely in data analysis, and what restrictions apply.
+3. Send one concise feasibility request to BL4S asking whether the existing 16 × 16 × 16 mm gyroid target and one-view six-plane scattering measurement is best suited to ELSA or DESY, and whether CLEAR would require rejection/redesign.
+4. Ask the facility to confirm usable complete-track rate, trigger/readout handling, sample holder/active-area alignment, beam profile/divergence and exact telescope geometry.
+5. Ask for written acceptability of the exact proposed solid AlSi10Mg specimen and its complete manufacturing/residue documentation. Do not procure or handle metal powder; any manufacturing must be performed by an appropriately qualified, supervised supplier.
+6. Treat the verified five-block material-pilot report as conditional simulation evidence only; do not repeat the 50-run campaign unless a named model or facility parameter changes.
+7. Students write the proposal in their own words. Technical review may check factual consistency, physics, math, feasibility, word count and whether the team understands its null outcome; AI must not author the application.
+8. Produce the optional one-minute video after the written proposal is internally stable.
+9. Only after selection and written approval: manufacture, weigh, dimension, inspect and measure the actual coupons; replace nominal Geant4 material parameters with certified/observed properties; rerun the final material/facility simulation.
+
+## 10. GyroidMCS status
+
+GyroidMCS remains **0.1.0 pre-alpha**, not stable 1.0.0. It supports geometry/STL auditing, CAD ray/path analysis, detector-hit reconstruction, robust observables, run-level/factorial analysis, provenance verification, a CLI/API and reproducible examples. The library is a useful enabling research tool and can be cited as such, but it is not itself evidence that the BL4S experiment has been validated. Do not relabel it 1.0.0 until its published release gates are completed, including larger-mesh performance and memory, broader edge-case references, provenance coverage and independent reproduction.
