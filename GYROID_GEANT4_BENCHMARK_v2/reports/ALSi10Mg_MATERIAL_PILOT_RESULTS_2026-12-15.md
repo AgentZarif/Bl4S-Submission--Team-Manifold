@@ -1,0 +1,123 @@
+# AlSi10Mg versus porous-alumina gyroid material pilot
+
+**Date:** 15 December 2026  
+**Status:** completed simulation campaign; not physical validation or material approval.
+
+## 1. Reproducibility record
+
+The canonical campaign is GitHub Actions run [49468162946](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49468162946), evaluated from source commit `9a2b99ebc2cdf25f1bb689b2bc67d10c27a95e50`.
+
+- Geant4 11.4.3, electromagnetic Option 4.
+- 2 target material models × 5 independent seed blocks × 5 acquisitions per block = 50 transport runs.
+- Each block: one empty reference and one run for each of network-4, network-8, sheet-4 and sheet-8.
+- 12,000 primary electrons requested per acquisition.
+- 3.2 GeV/c electron momentum; ELSA-style Gaussian beam scenario (σx = 4 mm, σy = 2 mm; RMS divergences 0.5 and 0.2 mrad).
+- Six idealized 50 μm silicon planes at z = −75, −50, −25, +25, +50 and +75 mm; 3 μm Gaussian hit smearing; 20 × 10 mm² active area.
+- Analysis uses the fixed 16 × 8 mm² fiducial window.
+- 101 Python regression tests passed; Geant4 Option 4 compiled.
+- The workflow verified 50 run-metadata files, 50 hit CSV files, 100 SHA-256 digests, five seed blocks for both materials, and at least 10,000 complete six-plane tracks in every acquisition. Observed accepted-track counts ranged from 10,863 to 10,980 per run.
+
+The uploaded artifact is `alsi10mg-gyroid-five-block-material-pilot` (113,099,497 bytes; artifact ID `16852562203`). Its GitHub artifact digest is:
+
+`sha256:9c620b62db2c727204c4e2c166a8cc5e9397dcba307091c2bc45240206123bf2`
+
+The downloaded archive was checked against the digest; all 50 hit CSV digests and 50 metadata digests inside the evaluator report were independently rechecked with zero mismatches. The archive contains the raw run files, per-run metadata, mesh preflight audit and `material_comparison.json`.
+
+## 2. Material definitions used
+
+| Geant4 material model | Density | Radiation length X₀ |
+|---|---:|---:|
+| `AlSi10Mg_Nominal` | 2.67 g/cm³ | 89.074 mm |
+| `Al2O3_DLP_Sintered_Approx` | 3.04 g/cm³ | 91.9075 mm |
+
+The AlSi10Mg model uses nominal mass fractions 90.0% Al, 9.7% Si and 0.3% Mg. This is a simulation surrogate, not a supplier certificate, powder-batch composition or measured as-built coupon density. The alumina is an effective porous-wall approximation. Neither material has been approved by a host facility, purchased or manufactured as a project coupon.
+
+## 3. Primary observable and estimator
+
+The evaluator reconstructed six-plane tracks using only the hit columns `event`, `plane`, `x_mm` and `y_mm`. It ignores Geant4 truth angles and the internal `target_path_mm` diagnostic.
+
+For each run and projection, the primary summary is the whole-window central-68% half-width:
+
+`W68 = [Q84(Δθ) − Q16(Δθ)] / 2`
+
+Each specimen's matched-empty response is `ΔW68 = W68(target) − W68(empty)`. The architecture contrast is the difference of the mean sheet and network ΔW68 across the two nominal pitch levels. The pitch contrast and architecture×pitch interaction are also reported. The independent seed block—not the individual track—is the uncertainty unit. Intervals below are two-sided 95% Student-t intervals across five seed-block estimates.
+
+## 4. Results
+
+### Architecture contrast: sheet minus network
+
+| Material model | Projection | Mean contrast (mrad) | 95% t interval (mrad) | Seed blocks positive |
+|---|---|---:|---:|---:|
+| AlSi10Mg | x | +0.05917 | [+0.03298, +0.08537] | 5/5 |
+| AlSi10Mg | y | +0.04953 | [+0.03808, +0.06098] | 5/5 |
+| Porous alumina | x | +0.04047 | [+0.01612, +0.06483] | 5/5 |
+| Porous alumina | y | +0.05659 | [+0.03440, +0.07877] | 5/5 |
+
+Under this particular Geant4 and detector-response setup, the sheet-labelled specimens have a larger target-minus-empty central-68% width increment than the network-labelled specimens in both projections, for both material models. These are model-dependent finite-specimen contrasts, not measurements and not proof of a pure topology/architecture effect.
+
+### Pitch contrast: 4 mm minus 8 mm
+
+| Material model | Projection | Mean contrast (mrad) | 95% t interval (mrad) |
+|---|---|---:|---:|
+| AlSi10Mg | x | −0.00042 | [−0.02740, +0.02657] |
+| AlSi10Mg | y | +0.00419 | [−0.01337, +0.02176] |
+| Porous alumina | x | −0.00679 | [−0.02364, +0.01006] |
+| Porous alumina | y | −0.00692 | [−0.02534, +0.01150] |
+
+All four pitch intervals include zero. This pilot does not resolve a pitch effect.
+
+### Architecture×pitch interaction
+
+All four interaction intervals also include zero:
+
+| Material model | Projection | Mean interaction (mrad) | 95% t interval (mrad) |
+|---|---|---:|---:|
+| AlSi10Mg | x | +0.00664 | [−0.03012, +0.04341] |
+| AlSi10Mg | y | −0.00072 | [−0.02674, +0.02530] |
+| Porous alumina | x | +0.00372 | [−0.02534, +0.03278] |
+| Porous alumina | y | +0.00648 | [−0.01223, +0.02520] |
+
+### Sensitivity to the material model
+
+The paired comparison uses identical five seed groups and the sign convention “porous alumina minus AlSi10Mg.” The change in the architecture contrast was:
+
+| Projection | Mean material-model difference (mrad) | 95% t interval (mrad) |
+|---|---:|---:|
+| x | −0.01870 | [−0.03898, +0.00159] |
+| y | +0.00706 | [−0.02152, +0.03564] |
+
+Both intervals include zero. Across these two nominal material models, the direction of the simulated architecture contrast was stable, while the estimated size changed modestly. This does not cover other alloy chemistries, density errors, porosity, print defects, detector calibration, alignment, or beamline systematics.
+
+## 5. What the pilot establishes—and what it does not
+
+**Established:** the Geant4 code can instantiate the two named target materials; all four supplied STL geometries ran under both models; the fixed-window hit-only reconstruction completed across five seed groups; the paired material analysis and its checksums are reproducible; the simulated architecture contrast is positive in both projections for both material surrogates; the simulated pitch and interaction contrasts are unresolved at this sample of seed blocks.
+
+**Not established:**
+
+1. This is not a facility-matched simulation. The telescope plane locations, sensor thickness, hit smearing, trigger and beam profile remain scenario inputs, not operator-confirmed values.
+2. The results do not predict a real beam measurement with calibrated uncertainties. They omit facility alignment, detector efficiency/dead areas, rolling-shutter/trigger effects, beam backgrounds and physical run-to-run drift.
+3. The CAD solid fractions differ slightly. A 2×2 design with one geometry per cell is saturated; architecture, pitch, their interaction and a separate solid-fraction covariate cannot all be identified independently. The observed effect is a contrast among the four supplied finite CAD specimens, not an isolated causal topology effect.
+4. The Stage-B four-class classifier failed its predeclared per-class recall gate (sheet-4 recall 1/3). This material pilot does not reverse that result or validate four-class classification.
+5. The five seed blocks quantify variability conditional on this simulation setup; they do not include physical coupon variation or uncertainty in material and detector inputs.
+6. The material surrogates are not selected supplier products. There is no safety approval, purchase quote, manufacturing partner, or measured as-built density.
+
+## 6. Consequence for the experiment concept
+
+The present evidence supports focusing the proposal on a limited, measurement-first comparison of the network-labelled versus sheet-labelled specimens using reconstructed projected angular widths. Pitch should remain secondary, and four-class classification should not be the success criterion.
+
+The next simulation improvement should not be another classifier or a larger number of arbitrary seeds. It should replace the assumed beam, telescope, readout and alignment inputs with the actual assigned facility's technical values, then rerun the same frozen hit-only analysis. The physical samples must also be weighed and dimensioned, and the exact alloy/process accepted in writing, before any material-specific experimental prediction is claimed.
+
+## 7. Reproduction
+
+The exact evaluator is `reports/evaluate_material_pilot.py`; tests are in `tests/test_material_pilot.py`. The CI workflow is `.github/workflows/alsi10mg-material-pilot.yml` and is now **manual-only** to avoid accidentally launching another 50-run campaign on every code change.
+
+After downloading and extracting the Actions artifact into a results directory, rerun:
+
+```bash
+python reports/evaluate_material_pilot.py \
+  --results-root results/material_pilot \
+  --seeds 202612520 202612521 202612522 202612523 202612524 \
+  --output results/material_pilot/material_comparison.json
+```
+
+The artifact layout is `results/material_pilot/{alsi10mg,alumina}/...`; rename or move the extracted top-level folders into that layout before using the command above. The report schema is `gyroid-material-mcs-pilot-1.0`.
