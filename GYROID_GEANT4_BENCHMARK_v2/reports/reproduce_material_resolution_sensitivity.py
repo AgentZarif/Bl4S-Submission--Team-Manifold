@@ -135,7 +135,7 @@ def _noise_seed(key: tuple[Any, ...], total_resolution_um: float, replicate: int
 
 
 def _contrasts_for_axis(
-    deltas: dict[str, dict[str, dict[str, float]]], axis: str
+    deltas: dict[str, dict[str, float]], axis: str
 ) -> dict[str, float]:
     n4, n8 = deltas["network4"], deltas["network8"]
     s4, s8 = deltas["sheet4"], deltas["sheet8"]
