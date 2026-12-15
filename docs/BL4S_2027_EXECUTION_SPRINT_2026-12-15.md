@@ -237,10 +237,14 @@ The facility table and rolling-shutter note now label the modes separately. The 
 Sources: [ELSA BL4S 2027 feasibility prompt](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf), pp. 1–2; [BL4S 2027 Beams & Detectors guide](https://beamlineforschools.cern/wp-content/uploads/2026/10/Beams_Detectors__BL4S_2027.pdf), ELSA section.
 
 
-## 15. ELSA Gaussian aperture-containment audit (15 December 2026)
+## 15. ELSA beam-aperture and six-plane acceptance correction (15 December 2026)
 
-For the current centered Gaussian beam assumption (\(\sigma_x=4\) mm, \(\sigma_y=2\) mm), calculated the ideal rectangular containment fractions analytically:
-- 16 × 8 mm² analysis window: 91.11%.
-- 20 × 10 mm² ANEMONE active area: 97.53%.
+A source-code review showed that the earlier centred-rectangle screen (91.11% in the analysis window and 97.53% in a single 20 × 10 mm² rectangle) omitted the configured beam divergence and conflated a single-plane aperture with six-plane tracking. That wording is superseded.
 
-This clarifies that the analysis cut excludes about 8.89% of the ideal incident beam, while about 2.47% lies outside the active sensor rectangle. These are geometric Gaussian fractions, not detector efficiencies or measured track acceptance. Alignment, divergence, scattering, dead regions and rolling-shutter association remain excluded. The result and equation are in section 6 of the ELSA rolling-shutter note. No simulation parameters or outputs changed.
+The material-pilot ELSA scenario launches particles at z = −100 mm with source-position widths σₓ = 4 mm and σᵧ = 2 mm and independent angular RMS values 0.5 mrad (x) and 0.2 mrad (y). Propagating those inputs to the sample centre gives σₓ(0) = 4.00031 mm and σᵧ(0) = 2.00010 mm. The ideal centred 16 × 8 mm² incoming-track analysis-window containment is therefore **91.10%**.
+
+Using the same source widths and angular distributions, the six simulated tracker-plane positions, and the 20 × 10 mm² active area on every plane, the ideal **straight, unscattered empty-beam** probability of passing all six planes is **97.48%**. It is not the old single-rectangle 97.53% figure. A simultaneous illustrative 1 mm centroid offset in x and y reduces these values to 87.85% (analysis window) and 96.04% (six-plane empty beam).
+
+An earlier independent NumPy ray ensemble using the same beam and tracker assumptions found 9,751/10,000 = 97.51% six-plane acceptance; the analytic result differs by only 0.03 percentage points, well within that ensemble's binomial sampling uncertainty. The numerical screen is a separate implementation, not an event-by-event replay.
+
+All these values are ideal geometric calculations, not detector efficiencies, measured ELSA acceptance, or target-run acceptance. A specimen changes downstream trajectories; target runs must use target-specific complete-six-plane Geant4 hit counts and ultimately facility data. The beam centroid/profile, telescope registration, and readout association remain unconfirmed. The full equations and offset table are in section 6–7 of the [ELSA rolling-shutter and rate note](ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md). No Geant4 parameters or simulation outputs changed.
