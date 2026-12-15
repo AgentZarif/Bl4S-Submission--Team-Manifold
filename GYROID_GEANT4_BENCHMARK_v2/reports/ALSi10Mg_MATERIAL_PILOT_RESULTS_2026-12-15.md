@@ -15,7 +15,24 @@ The canonical campaign is GitHub Actions run [49468162946](https://github.com/Ag
 - Six idealized 50 μm silicon planes at z = −75, −50, −25, +25, +50 and +75 mm; 3 μm Gaussian hit smearing; 20 × 10 mm² active area.
 - Analysis uses the fixed 16 × 8 mm² fiducial window.
 - 101 Python regression tests passed; Geant4 Option 4 compiled.
-- The workflow verified 50 run-metadata files, 50 hit CSV files, 100 SHA-256 digests, five seed blocks for both materials, and at least 10,000 complete six-plane tracks in every acquisition. Observed accepted-track counts ranged from 10,863 to 10,980 per run.
+- The workflow verified 50 run-metadata files, 50 hit CSV files, 100 SHA-256 digests and five seed blocks for both materials. Across the 50 acquisitions, the evaluator reconstructed 10,863–10,980 **complete six-plane tracks that also passed the fixed 16 × 8 mm² incoming-intercept fiducial cut** per run, from 12,000 requested primaries. This is the window-filtered field `complete_six_plane_tracks_in_window`; it is not the uncut six-plane hit-event count or a detector-acceptance measurement.
+
+
+
+### Six-plane hit counts before and after the fiducial cut
+
+The evaluator now records two separate quantities. `complete_six_plane_events_before_window` counts recorded event IDs with a hit row on each of the six planes, before applying the 16 × 8 mm² incoming-intercept cut. `complete_six_plane_tracks_in_window` is the subset whose reconstructed upstream intercept satisfies `|x0| <= 8 mm` and `|y0| <= 4 mm`. An event with no recorded tracker hits is absent from the hit CSV and is therefore not in the pre-window count; each run requested 12,000 primaries.
+
+An offline re-audit of the 50 raw hit CSVs in the checksum-verified Actions artifact gave:
+
+| Acquisition group | Number of distinct event banks | Six-plane hit events before window (mean; range) | Complete tracks after 16 × 8 mm² cut (mean; range) |
+|---|---:|---:|---:|
+| Empty references | 5 unique seed banks | 11,687.4 (11,674–11,700) | 10,914.8 (10,897–10,926) |
+| Target runs | 40 | 11,677.03 (11,652–11,718) | 10,922.2 (10,863–10,980) |
+
+The five empty-reference CSVs are byte-identical between the two material-labelled folders for each seed, so they are five unique event banks rather than ten independent empty samples. Across all 50 stored acquisitions, the pre-window count range is 11,652–11,718 and the window-filtered count range is 10,863–10,980; the latter is the range quoted above and is not an uncut six-plane count.
+
+For context, the analytic centred empty-beam model predicts 97.483% all-six-plane geometric containment and 91.104% containment in the 16 × 8 mm² incoming-intercept window. The five unique empty-reference banks average 97.395% (11,687.4/12,000) and 90.957% (10,914.8/12,000), respectively. These are close consistency checks under the same idealized Geant4 scenario, not a facility measurement or a detector-efficiency estimate. The target-run counts are descriptive only; this campaign did not preregister them as a separate powered outcome, so no causal or material-dependent acceptance claim is made from these count differences.
 
 The uploaded artifact is `alsi10mg-gyroid-five-block-material-pilot` (113,099,497 bytes; artifact ID `16852562203`). Its GitHub artifact digest is:
 
@@ -109,7 +126,7 @@ The next simulation improvement should not be another classifier or a larger num
 
 ## 7. Reproduction
 
-The exact evaluator is `reports/evaluate_material_pilot.py`; tests are in `tests/test_material_pilot.py`. The CI workflow is `.github/workflows/alsi10mg-material-pilot.yml` and is now **manual-only** to avoid accidentally launching another 50-run campaign on every code change.
+The exact evaluator is `reports/evaluate_material_pilot.py`; it reports both `complete_six_plane_events_before_window` (events with all six tracker-plane hits before the fiducial cut) and `complete_six_plane_tracks_in_window` (the subset whose reconstructed incoming intercept lies inside the fixed 16 × 8 mm² window). Events with no recorded tracker hits cannot be counted from the hit CSV alone. Tests are in `tests/test_material_pilot.py`. The CI workflow is `.github/workflows/alsi10mg-material-pilot.yml` and is now **manual-only** to avoid accidentally launching another 50-run campaign on every code change.
 
 After downloading and extracting the Actions artifact into a results directory, rerun:
 

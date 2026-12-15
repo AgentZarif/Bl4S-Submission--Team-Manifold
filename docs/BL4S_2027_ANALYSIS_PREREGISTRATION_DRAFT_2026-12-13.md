@@ -174,9 +174,9 @@ Compare measured areal-density differences and uncertainties alongside the CAD s
 
 ## 7. Event budget and facility dependency
 
-The current 10,000 accepted complete six-plane tracks per acquisition run is a provisional target derived from finite-track resampling of five Geant4 training seed groups. It is not a physical rate, power guarantee or facility commitment. The 18,000-track figure is a higher-statistics option only if the assigned facility can support it.
+The current 10,000 accepted reconstructed complete six-plane tracks inside the fixed 16 × 8 mm² incoming-intercept fiducial per acquisition run is a provisional target derived from finite-track resampling of five Geant4 training seed groups. It is not a physical rate, power guarantee or facility commitment. The 18,000-track figure is a higher-statistics option only if the assigned facility can support it.
 
-Calculate beam time only after receiving the sustainable rate of unique accepted complete tracks and accounting for trigger association, dead time, rolling shutter, sample changes, calibration and analysis cuts. Preserve independent blocks; do not replace them with a single very large run.
+Calculate beam time only after receiving the sustainable rate of unique accepted complete six-plane tracks that pass the fixed incoming-intercept fiducial and accounting for trigger association, dead time, rolling shutter, sample changes, calibration and analysis cuts. Preserve independent blocks; do not replace them with a single very large run.
 
 ## 8. Pre-beam acceptance checklist
 

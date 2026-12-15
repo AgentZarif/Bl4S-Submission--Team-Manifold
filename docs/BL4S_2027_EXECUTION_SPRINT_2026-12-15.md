@@ -118,8 +118,9 @@ The Geant4 material-pilot campaign completed successfully in
 Four earlier duplicate runs also completed, but run 49468162946 is the
 canonical report source. It passed 101 regression tests, built Geant4 Option
 4, completed all 50 acquisitions, verified 50 run-metadata files, 50 hit
-CSVs and 100 SHA-256 digests, and required at least 10,000 complete tracks per
-run. The archived material-comparison results are in
+CSVs and 100 SHA-256 digests, and required at least 10,000 reconstructed complete six-plane tracks per
+run after the fixed 16 × 8 mm² incoming-intercept fiducial cut. The archived
+material-comparison results are in
 `GYROID_GEANT4_BENCHMARK_v2/reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md`.
 The material workflow is now manual-only to prevent duplicate future runs.
 
@@ -142,7 +143,7 @@ Planning design only:
 - predeclare architecture contrast as primary, pitch contrast secondary, architecture×pitch interaction exploratory;
 - a null result (effect smaller than run-to-run variation) is a valid scientific outcome.
 
-The 10,000 accepted complete tracks per acquisition run is a provisional simulation-based planning target only; 18,000 is a higher-statistics option. Do not translate these counts into beam time until the assigned facility confirms a sustainable clean-track rate after trigger, shutter, DAQ and quality cuts. The five-block plan may need revision to fit the actual available time.
+The 10,000 accepted reconstructed complete six-plane tracks inside the fixed 16 × 8 mm² incoming-intercept window per acquisition run is a provisional simulation-based planning target only; 18,000 is a higher-statistics option. Do not translate these counts into beam time until the assigned facility confirms a sustainable clean-track rate after trigger, shutter, DAQ and quality cuts. The five-block plan may need revision to fit the actual available time.
 
 ## 7. Work completed in this sprint
 

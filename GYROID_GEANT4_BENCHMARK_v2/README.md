@@ -95,9 +95,10 @@ The corresponding CI campaign is defined in
 Its artifact includes per-run hit CSVs, run metadata, hit and metadata
 SHA-256 digests, and the hit-only comparison report. A run is accepted only
 when every recorded configuration matches the declared scenario and every
-run contains at least 10,000 complete six-plane tracks in the fixed analysis
-window. This is a simulation acceptance threshold, not a claim about the
-facility's available track rate.
+run contains at least 10,000 reconstructed complete six-plane tracks that
+pass the fixed 16 × 8 mm² incoming-intercept fiducial window. This is a
+simulation analysis threshold, not a claim about facility track rate or detector
+efficiency.
 
 ## Four-coupon local wall-thickness screen
 
