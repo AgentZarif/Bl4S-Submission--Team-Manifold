@@ -165,9 +165,6 @@ class MaterialPilotTests(unittest.TestCase):
                 pilot.validate_metadata(hit_path, "alsi10mg", "network4", 7)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_paired_material_comparison_requires_same_seed_groups(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -213,3 +210,5 @@ if __name__ == "__main__":
             with self.assertRaisesRegex(ValueError, "beam_momentum_sigma_GeV_c"):
                 pilot.validate_metadata(hit_path, "alsi10mg", "network4", 8)
 
+if __name__ == "__main__":
+    unittest.main()
