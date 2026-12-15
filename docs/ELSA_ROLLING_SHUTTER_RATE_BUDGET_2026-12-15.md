@@ -10,6 +10,7 @@ The ELSA 2027 feasibility prompt states:
 - Electron beam momentum/energy can be selected from 0.8 to 3.2 GeV; 2.9 and 3.2 GeV are identified as favourable settings depending on the primary experiment.
 - At 3.2 GeV, the listed energy spread is **less than 0.8%**. The prompt does not define this percentage as Gaussian RMS, FWHM, or another width convention.
 - Beam extraction rate can be varied; the prompt says to avoid very high rates and limit the beam to 100 kHz.
+- Spill duration is listed as 3–60 s, with a 2 s pause between spills.
 - ANEMONE consists of six Mimosa26 planes with 18.4 μm pitch, few-μm tracking resolution, a 115 μs rolling shutter, and 2 × 1 cm² active area.
 - An ATLAS FE-I4 time-reference plane is listed with 25 ns timestamping and 2 × 2 cm² active area. The prompt also lists AIDA/EUDET TLU availability.
 
