@@ -98,6 +98,25 @@ def surface_triangle_geometry(poly, normals):
     return triangle_vertices, unit_normals, areas
 
 
+def wilson_interval(successes: int, trials: int, z: float = 1.959963984540054) -> list[float]:
+    """Two-sided Wilson score interval for a sampled Bernoulli surface fraction."""
+    if trials <= 0 or successes < 0 or successes > trials:
+        raise ValueError("Wilson interval requires 0 <= successes <= trials and trials > 0")
+    proportion = successes / trials
+    z2 = z * z
+    denominator = 1.0 + z2 / trials
+    centre = (proportion + z2 / (2.0 * trials)) / denominator
+    half_width = (
+        z
+        * np.sqrt(
+            proportion * (1.0 - proportion) / trials
+            + z2 / (4.0 * trials * trials)
+        )
+        / denominator
+    )
+    return [float(max(0.0, centre - half_width)), float(min(1.0, centre + half_width))]
+
+
 def sample_local_normal_thickness(
     path: str | Path,
     *,
@@ -204,13 +223,22 @@ def sample_local_normal_thickness(
             "minimum_sampled_mm": float(np.min(values)),
             "maximum_sampled_mm": float(np.max(values)),
         }
-        fractions_below = {
-            f"{threshold:.2f}_mm": float(np.mean(values < threshold))
+        threshold_counts = {
+            f"{threshold:.2f}_mm": int(np.count_nonzero(values < threshold))
             for threshold in THRESHOLDS_MM
+        }
+        fractions_below = {
+            key: count / valid for key, count in threshold_counts.items()
+        }
+        fractions_below_wilson95 = {
+            key: wilson_interval(count, valid)
+            for key, count in threshold_counts.items()
         }
     else:
         percentiles = None
         fractions_below = None
+        fractions_below_wilson95 = None
+        threshold_counts = None
 
     bounds = poly.GetBounds()
     return {
@@ -239,10 +267,13 @@ def sample_local_normal_thickness(
         },
         "local_normal_thickness_distribution_mm": percentiles,
         "uncensored_valid_fraction_below_threshold": fractions_below,
+        "uncensored_valid_fraction_below_threshold_wilson95": fractions_below_wilson95,
+        "uncensored_valid_count_below_threshold": threshold_counts,
         "interpretation_limits": [
             "The result is a sampled local surface-normal thickness proxy, not a certified global minimum feature size.",
             "Normal-ray measurements approximate wall thickness for sheet-like regions and strut diameter for tubular regions.",
             "Concave geometry, branching, high curvature, mesh tessellation and normal orientation can affect the sampled values.",
+            "The below-threshold fractions and Wilson intervals condition on valid uncensored normal rays; samples with no exit within the maximum search depth are reported separately and excluded.",
             "No manufacturing process, powder size, melt pool, thermal distortion, support removal, shrinkage or post-processing is simulated.",
             "Supplier-specific minimum feature limits and physical coupon metrology remain necessary before manufacturing.",
         ],
