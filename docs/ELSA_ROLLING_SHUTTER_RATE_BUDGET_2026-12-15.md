@@ -112,21 +112,21 @@ Section 6 assumes that the Gaussian beam centroid coincides exactly with the cen
 
 For independent Gaussian coordinates with standard deviations \(\sigma_x=4\;\mathrm{mm}\) and \(\sigma_y=2\;\mathrm{mm}\), and a rectangular region with half-widths \(a,b\), the containment for a centroid at \((x_0,y_0)\) relative to the rectangle centre is
 
-\\[
+\[
 C(a,b;x_0,y_0)=
-\\left[
-\\Phi\\!\\left(\\frac{a-x_0}{\\sigma_x}\\right)
+\left[
+\Phi\!\left(\frac{a-x_0}{\sigma_x}\right)
 -
-\\Phi\\!\\left(\\frac{-a-x_0}{\\sigma_x}\\right)
-\\right]
-\\left[
-\\Phi\\!\\left(\\frac{b-y_0}{\\sigma_y}\\right)
+\Phi\!\left(\frac{-a-x_0}{\sigma_x}\right)
+\right]
+\left[
+\Phi\!\left(\frac{b-y_0}{\sigma_y}\right)
 -
-\\Phi\\!\\left(\\frac{-b-y_0}{\\sigma_y}\\right)
-\\right],
-\\]
+\Phi\!\left(\frac{-b-y_0}{\sigma_y}\right)
+\right],
+\]
 
-where \(\\Phi\) is the standard normal cumulative distribution function. The analysis-window half-widths remain 8 mm and 4 mm; the tracker half-widths remain 10 mm and 5 mm.
+where \(\Phi\) is the standard normal cumulative distribution function. The analysis-window half-widths remain 8 mm and 4 mm; the tracker half-widths remain 10 mm and 5 mm.
 
 | Offset magnitude | Analysis: x only | Analysis: y only | Analysis: x and y | Tracker: x only | Tracker: y only | Tracker: x and y |
 |---:|---:|---:|---:|---:|---:|---:|
