@@ -182,9 +182,13 @@ def audit_measurements(
             (um / mass) ** 2 + (udx / dx) ** 2
             + (udy / dy) ** 2 + (udz / dz) ** 2
         )
+        relative_material_density_uncertainty = math.sqrt(
+            relative_bulk_density_uncertainty**2 + density_u**2
+        )
         relative_t_x0_uncertainty = math.sqrt(
             relative_areal_uncertainty**2 + x0_u**2
         )
+        relative_density_fraction = measured_bulk_density / density
         coupons[geometry] = {
             "measured_finished_mass_g": mass,
             "measured_dimensions_mm": {"x": dx, "y": dy, "z": dz},
@@ -203,9 +207,10 @@ def audit_measurements(
                 t_over_x0 * relative_t_x0_uncertainty
             ),
             "material_density_reference_g_cm3": density,
-            "relative_bulk_density_vs_reference": (
-                measured_bulk_density - density
-            ) / density,
+            "coupon_relative_density_fraction_vs_solid_reference": relative_density_fraction,
+            "coupon_relative_density_fraction_1sigma": (
+                relative_density_fraction * relative_material_density_uncertainty
+            ),
         }
         areal_values.append(areal_density)
         total_mass += mass
