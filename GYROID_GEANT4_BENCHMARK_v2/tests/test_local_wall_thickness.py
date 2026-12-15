@@ -72,6 +72,23 @@ class LocalWallThicknessTests(unittest.TestCase):
         self.assertGreater(report["sampling"]["valid_thickness_samples"], 450)
         self.assertAlmostEqual(distribution["median_mm"], 6.0, delta=0.08)
 
+    def test_wilson_interval_contains_observed_sample_fraction(self):
+        from analysis.audit_local_wall_thickness import wilson_interval
+
+        interval = wilson_interval(50, 1000)
+        self.assertLess(interval[0], 0.05)
+        self.assertGreater(interval[1], 0.05)
+        self.assertGreater(interval[0], 0.0)
+        self.assertLess(interval[1], 0.1)
+
+    def test_wilson_interval_rejects_invalid_counts(self):
+        from analysis.audit_local_wall_thickness import wilson_interval
+
+        for successes, trials in ((0, 0), (-1, 5), (6, 5)):
+            with self.subTest(successes=successes, trials=trials):
+                with self.assertRaises(ValueError):
+                    wilson_interval(successes, trials)
+
     def test_open_plane_is_reported_as_no_exit_not_zero_thickness(self):
         import vtk
         with tempfile.TemporaryDirectory() as directory:
