@@ -231,3 +231,11 @@ Two interpretations are now explicitly constrained:
 The new note calculates an illustrative Poisson probability of two or more arrivals during 115 μs (at 100 kHz, 99.987% under that simplified model). This is **not** a measured sensor pile-up probability or a recommended operating rate: rolling readout, spatial track separation, trigger association, spill structure and timing-plane use must be modelled with ELSA. No rate or momentum-spread assumption has been changed in the simulation.
 
 **Required before facility matching:** obtain the measured momentum distribution and width convention at the target, plus the sustainable rate of correctly associated complete six-plane tracks and the telescope/time-reference/TLU association details.
+
+
+## 11. Gaussian beam containment screen (15 December 2026)
+
+The ELSA-style nominal beam in the current simulation uses \(\sigma_x=4\) mm and \(\sigma_y=2\) mm. For a centered, independent Gaussian, the 16 × 8 mm² analysis window contains 91.11% of the incident beam geometrically, while the full 20 × 10 mm² ANEMONE active area contains 97.53%. These values are analytic aperture fractions only; they are not detector efficiencies and omit alignment, divergence, dead regions, scattering and readout effects.
+
+The calculation and assumptions are recorded in
+[ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md](ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md), section 6. Confirm beam centroid/profile and telescope registration with ELSA before using these fractions to estimate facility data yield. No simulation settings were changed.
