@@ -2,7 +2,7 @@
 """Hit-only reconstruction and diagnostics for slab / gyroid Geant4 runs.
 
 Only event, plane, x_mm and y_mm are used to reconstruct scattering angles.
-The optional target_path_mm column is retained as a separate geometry diagnostic.
+The optional target_path_mm column is retained as a separate Geant4 geometry diagnostic for any target material.
 Truth columns are never read by this analysis.
 """
 from __future__ import annotations
