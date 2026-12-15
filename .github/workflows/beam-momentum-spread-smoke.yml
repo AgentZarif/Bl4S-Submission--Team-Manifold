@@ -2,6 +2,15 @@ name: Geant4 beam momentum-spread generator smoke test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - work/alsi10mg-geant4-material-pilot
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/src/**"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/environment.yml"
+      - ".github/workflows/beam-momentum-spread-smoke.yml"
 
 permissions:
   contents: read
@@ -37,7 +46,7 @@ jobs:
           mkdir -p results/beam_momentum/fixed
           cd results/beam_momentum/fixed
           ../../../build-beam-spread/gyroid_g4 \
-            20000 empty 202612901 3.2 pla uniform_disk 4.0 2.0 0.5 0.2
+            20000 empty 202612901 3.2 pla elsa_gaussian 4.0 2.0 0.5 0.2
 
       - name: Run Gaussian RMS momentum-spread scenario
         run: |
@@ -91,12 +100,12 @@ jobs:
                   raise SystemExit(f"{label}: only {len(values)} plane-0 hits")
               mean = statistics.mean(values)
               stdev = statistics.stdev(values)
-              if abs(mean - 3.2) > 0.001:
+              if abs(mean - 3.2) > 0.0005:
                   raise SystemExit(f"{label}: mean momentum {mean} differs from 3.2")
               if sigma == 0.0:
                   if stdev > 1e-7:
                       raise SystemExit(f"fixed control is not monoenergetic: sigma={stdev}")
-              elif abs(stdev - sigma) > 0.0013:
+              elif abs(stdev - sigma) > 0.0005:
                   raise SystemExit(
                       f"{label}: measured RMS {stdev} does not match requested {sigma}"
                   )
