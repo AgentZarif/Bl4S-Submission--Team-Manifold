@@ -30,6 +30,9 @@ EXPECTED_RUN = {
     "tracker_plane_z_mm": [-75, -50, -25, 25, 50, 75],
     "tracker_plane_thickness_um": 50,
     "hit_coordinate_smearing_um": 3,
+    "em_option": 4,
+    "geant4_version_number": 1143,
+    "generated_events_requested": 12000,
 }
 T975 = {
     2: 12.706204736,
@@ -93,6 +96,32 @@ def validate_metadata(path: Path, material: str, geometry: str, seed: int) -> di
         raise ValueError(f"{metadata_path}: non-positive Geant4 radiation length")
     if metadata.get("material_density_g_cm3", 0) <= 0:
         raise ValueError(f"{metadata_path}: non-positive material density")
+
+    expected_models = {
+        "alsi10mg": ("AlSi10Mg_Nominal", 2.67),
+        "alumina": ("Al2O3_DLP_Sintered_Approx", 3.04),
+    }
+    model_name, nominal_density = expected_models[material]
+    if metadata.get("material_model") != model_name:
+        raise ValueError(
+            f"{metadata_path}: expected Geant4 material model {model_name!r}, "
+            f"got {metadata.get('material_model')!r}"
+        )
+    if not np.isclose(
+        metadata["material_density_g_cm3"], nominal_density, rtol=0.0, atol=0.02
+    ):
+        raise ValueError(
+            f"{metadata_path}: expected nominal density near {nominal_density} g/cm3, "
+            f"got {metadata['material_density_g_cm3']}"
+        )
+    if material == "alsi10mg":
+        composition = metadata.get("nominal_composition_mass_fraction", {})
+        expected_composition = {"Al": 0.900, "Si": 0.097, "Mg": 0.003}
+        if composition != expected_composition:
+            raise ValueError(
+                f"{metadata_path}: nominal AlSi10Mg composition does not match "
+                f"{expected_composition!r}"
+            )
     return metadata
 
 
@@ -221,7 +250,7 @@ def main() -> None:
     }
     output = {
         "schema": "gyroid-material-mcs-pilot-1.0",
-        "purpose": "five-block hit-only Geant4 comparison of nominal AlSi10Mg and effective porous alumina models",
+        "purpose": "independent-block hit-only Geant4 comparison of nominal AlSi10Mg and effective porous alumina models",
         "beam_and_detector_model": {
             **EXPECTED_RUN,
             "electron_momentum_GeV_c": 3.2,
