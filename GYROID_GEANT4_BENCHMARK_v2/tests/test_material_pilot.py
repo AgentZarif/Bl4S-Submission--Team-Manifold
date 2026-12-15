@@ -153,6 +153,32 @@ class MaterialPilotTests(unittest.TestCase):
                 ]["mean_mrad"] > 0.0
             )
 
+    def test_audit_separates_pre_window_six_plane_events_from_fiducial_tracks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "mixed_acceptance.csv"
+            z_positions = (-75.0, -50.0, -25.0, 25.0, 50.0, 75.0)
+            with path.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(["event", "plane", "x_mm", "y_mm"])
+                # Event 0 is complete and inside the fixed 16 × 8 mm² window.
+                for plane, z in enumerate(z_positions):
+                    writer.writerow([0, plane, 0.0, 0.0])
+                # Event 1 is complete and inside the 20 × 10 mm² sensor,
+                # but its x intercept is outside the ±8 mm analysis window.
+                for plane, z in enumerate(z_positions):
+                    writer.writerow([1, plane, 9.0, 0.0])
+                # Event 2 has hits on only two planes.
+                writer.writerow([2, 0, 0.0, 0.0])
+                writer.writerow([2, 1, 0.0, 0.0])
+
+            tracks, audit = pilot.load_tracks(path)
+
+        self.assertEqual(audit["events_with_any_hits"], 3)
+        self.assertEqual(audit["events_missing_planes"], 1)
+        self.assertEqual(audit["complete_six_plane_events_before_window"], 2)
+        self.assertEqual(audit["complete_six_plane_tracks_in_window"], 1)
+        self.assertEqual(tracks.shape, (1, 4))
+
     def test_metadata_rejects_wrong_alloy_model_or_nominal_composition(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
