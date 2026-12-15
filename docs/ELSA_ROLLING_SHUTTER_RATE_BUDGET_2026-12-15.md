@@ -78,3 +78,29 @@ Until these answers are available, the existing ELSA-style Geant4 results remain
 - Do not set an operating-rate target from this Poisson calculation.
 - Do not claim 100 kHz clean six-plane tracking.
 - Update the facility model only after the facility supplies the momentum distribution, readout association, and sustainable accepted-track rate.
+
+
+## 6. Gaussian beam containment in the tracker and analysis window
+
+The current ELSA-style simulation uses a centered, separable Gaussian transverse beam with
+\[
+\sigma_x=4\;\mathrm{mm},\qquad \sigma_y=2\;\mathrm{mm}.
+\]
+The ANEMONE active area is 20 × 10 mm² (half-widths 10 mm and 5 mm). The hit-analysis window is 16 × 8 mm² (half-widths 8 mm and 4 mm).
+
+For independent centered Gaussian coordinates, the ideal geometric containment in a rectangle with half-widths \(a,b\) is
+\[
+P=\operatorname{erf}\!\left(\frac{a}{\sqrt{2}\sigma_x}\right)
+  \operatorname{erf}\!\left(\frac{b}{\sqrt{2}\sigma_y}\right).
+\]
+
+| Rectangle | X containment | Y containment | Combined ideal containment |
+|---|---:|---:|---:|
+| 16 × 8 mm² analysis window | 95.45% | 95.45% | **91.11%** |
+| 20 × 10 mm² telescope active area | 98.76% | 98.76% | **97.53%** |
+
+Thus, under the stated idealized centered-Gaussian assumptions, about 8.89% of incident tracks lie outside the analysis window, while about 2.47% lie outside the full telescope active area. The analysis window intentionally excludes an additional fraction of tracks near the sensor edges.
+
+**Interpretation limits:** this is an analytic geometric acceptance estimate, not a measured tracking efficiency or a complete detector acceptance. It assumes a centered, separable Gaussian with the simulation's nominal widths; it excludes alignment offsets, divergence, target-induced scattering before/within the sample, sensor inefficiency, dead regions, rolling-shutter association and reconstruction losses. The facility must confirm the beam centroid/profile at the sample and the telescope registration before this estimate is used to predict accepted data volume.
+
+No Geant4 parameters were changed. The existing simulation's reconstructed-track counts should continue to be taken from its run outputs, not replaced by this idealized estimate.
