@@ -223,6 +223,15 @@ to separate published ELSA limits from modelling assumptions.
 
 Key correction: ELSA's published **<0.8% energy spread at 3.2 GeV** has no width convention stated in the feasibility prompt. The existing 0.0256 GeV/c Gaussian sigma run is a sensitivity case only, not a facility-verified RMS beam spread.
 
-The same prompt lists a 115 μs Mimosa26 rolling shutter and says to limit beam extraction to 100 kHz. A Poisson-window calculation in the new note shows why those figures cannot be interpreted as 100 kHz of clean, uniquely associated six-plane tracks. It is a screening calculation only, not a pile-up model or a rate recommendation. The time-reference-plane and TLU association details remain unconfirmed.
+The preferred secondary-user mode specifies 1 Hz–100 kHz extraction, and the ANEMONE Mimosa26 planes have a 115 μs rolling shutter. A Poisson-window calculation in the new note shows why the 100 kHz extraction ceiling cannot be interpreted as 100 kHz of clean, uniquely associated six-plane tracks. It is a screening calculation only, not a pile-up model or a rate recommendation. The time-reference-plane and TLU association details remain unconfirmed.
 
 No Geant4 parameters or simulation claims were changed. The next technical dependency is a written ELSA answer on (i) momentum-distribution width convention at the target and (ii) sustainable accepted six-plane track rate/readout association.
+
+
+## 14. ELSA operating-mode distinction correction (15 December 2026)
+
+A second source-level review found that the ELSA documents describe two different operating modes. The preferred secondary-user mode is fixed at 2.9 or 3.2 GeV, with 1 Hz–100 kHz extraction and 4–8 s spills (depending on the primary experiment). The exclusive detector-test-beam mode permits 0.8–3.2 GeV and 1 Hz–625 MHz; the broader feasibility prompt gives 3–60 s spills with a 2 s pause. These envelopes must not be combined.
+
+The facility table and rolling-shutter note now label the modes separately. The present BL4S concept should be assessed against the preferred secondary-user mode unless ELSA/organizers confirm otherwise. This supersedes the previous wording that incorrectly placed the 1 Hz–625 MHz and 3–60 s values inside the preferred secondary-user description. No Geant4 parameters or simulation results were changed.
+
+Sources: [ELSA BL4S 2027 feasibility prompt](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf), pp. 1–2; [BL4S 2027 Beams & Detectors guide](https://beamlineforschools.cern/wp-content/uploads/2026/10/Beams_Detectors__BL4S_2027.pdf), ELSA section.
