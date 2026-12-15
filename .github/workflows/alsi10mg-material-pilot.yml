@@ -127,8 +127,16 @@ jobs:
                               f"{material} seed {block['seed']} {geometry}: "
                               f"only {count} complete tracks; required >=10000"
                           )
+          paired = report["paired_material_model_differences"]
+          if paired["sign_convention"] != "alumina minus AlSi10Mg":
+              raise SystemExit("Unexpected paired material-comparison sign convention")
+          for axis in ("x", "y"):
+              for estimate in paired["factor_contrasts"][axis].values():
+                  if estimate["n_independent_blocks"] != 5:
+                      raise SystemExit("Paired contrast does not use all five seed blocks")
           print("Verified 50 metadata files, 50 hit files, 100 SHA-256 digests, "
-                "five paired blocks per material, and >=10,000 complete tracks per run.")
+                "five paired blocks per material, paired cross-material contrasts, "
+                "and >=10,000 complete tracks per run.")
           PY
 
       - name: Upload raw runs and machine-readable material comparison
