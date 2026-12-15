@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p results/beam_momentum/fixed
           cd results/beam_momentum/fixed
-          ../../../../build-beam-spread/gyroid_g4 \
+          ../../../build-beam-spread/gyroid_g4 \
             20000 empty 202612901 3.2 pla uniform_disk 4.0 2.0 0.5 0.2
 
       - name: Run Gaussian RMS momentum-spread scenario
