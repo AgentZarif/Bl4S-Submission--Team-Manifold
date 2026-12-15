@@ -113,7 +113,15 @@ The Geant4 code now supports:
 
 The AlSi10Mg definition is a representative nominal material model, not a powder-batch certificate, a selected vendor grade, or a measured as-built density. Replace it with supplier-certified chemistry and measured coupon density before any quantitative physical claim. No physical coupons have been manufactured, purchased, or approved. No material quote validates the BDT 5,000 target; that remains a budget goal only.
 
-The first Geant4 material-pilot workflow has four duplicate runs still reported as in progress in its transport step. They were spawned by code pushes during development. The workflow has now been switched to manual-only so later commits cannot trigger further full campaigns. Do not call the material simulation complete until a run finishes analysis, campaign-completeness checks and artifact upload.
+The Geant4 material-pilot campaign completed successfully in
+[Actions run 49468162946](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49468162946).
+Four earlier duplicate runs also completed, but run 49468162946 is the
+canonical report source. It passed 101 regression tests, built Geant4 Option
+4, completed all 50 acquisitions, verified 50 run-metadata files, 50 hit
+CSVs and 100 SHA-256 digests, and required at least 10,000 complete tracks per
+run. The archived material-comparison results are in
+`GYROID_GEANT4_BENCHMARK_v2/reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md`.
+The material workflow is now manual-only to prevent duplicate future runs.
 
 A separate VTK local-normal-thickness geometry screen completed successfully (run 49470221278). It samples 5,000 area-weighted triangle centroids per STL and uses inward surface-normal ray intersections. It is a local geometric proxy, not a global minimum-feature calculation, not a manufacturing simulation, and not a supplier qualification. Current sampled minima range from about 0.115 to 0.202 mm; roughly 1.0–2.1% of valid sampled surface-normal measurements fall below 0.3 mm depending on geometry. Some rays have no exit within the chosen local-depth limit and are excluded from percentiles. Treat these as red flags for supplier review, not as process capability or automatic failure/pass.
 
@@ -146,7 +154,7 @@ The 10,000 accepted complete tracks per acquisition run is a provisional simulat
 - Added tests for factorial contrast signs, Student-t block-level uncertainty, metadata validation, hit-only reconstruction and paired material-model comparisons.
 - Added a paired five-seed, 2-material × 5-block × 5-run CI campaign.
 - Fixed a missing SciPy dependency in the Geant4 test environment.
-- The regression suite and Geant4 Option 4 build passed in the subsequent material-pilot run attempts. The full 50-run simulation/analysis result has not yet completed.
+- The regression suite and Geant4 Option 4 build passed; the complete 50-run simulation, hit-only evaluation, completeness checks and artifact upload passed in canonical run 49468162946.
 
 ### Local thickness geometry audit
 - Added a VTK local surface-normal intersection audit for all four meshes.
@@ -157,7 +165,7 @@ The 10,000 accepted complete tracks per acquisition run is a provisional simulat
 
 ### Workflow reliability correction
 - Changed the expensive AlSi10Mg material-pilot workflow to manual-only. Do not add a push trigger for this full 50-run Geant4 campaign.
-- Four duplicate material-campaign jobs are still reported in progress from earlier pushes. They were created by this development cycle; no result is claimed until a job reaches completion and its JSON/CSV artifacts are verified.
+- Four duplicate jobs were launched by earlier code pushes during development. All completed successfully, but their repeated 50-run campaigns were redundant. Run 49468162946 is designated the canonical result because its full job, JSON report, raw CSVs and 100 file hashes were verified.
 
 ## 8. Proposal and team execution gates
 
@@ -183,7 +191,7 @@ The 10,000 accepted complete tracks per acquisition run is a provisional simulat
 3. Send one concise feasibility request to BL4S asking whether the existing 16 × 16 × 16 mm gyroid target and one-view six-plane scattering measurement is best suited to ELSA or DESY, and whether CLEAR would require rejection/redesign.
 4. Ask the facility to confirm usable complete-track rate, trigger/readout handling, sample holder/active-area alignment, beam profile/divergence and exact telescope geometry.
 5. Ask for written acceptability of the exact proposed solid AlSi10Mg specimen and its complete manufacturing/residue documentation. Do not procure or handle metal powder; any manufacturing must be performed by an appropriately qualified, supervised supplier.
-6. Wait for one material-pilot workflow to complete before making any material-specific simulation statement. Preserve the four in-progress duplicates as status only, not evidence.
+6. Treat the verified five-block material-pilot report as conditional simulation evidence only; do not repeat the 50-run campaign unless a named model or facility parameter changes.
 7. Students write the proposal in their own words. Technical review may check factual consistency, physics, math, feasibility, word count and whether the team understands its null outcome; AI must not author the application.
 8. Produce the optional one-minute video after the written proposal is internally stable.
 9. Only after selection and written approval: manufacture, weigh, dimension, inspect and measure the actual coupons; replace nominal Geant4 material parameters with certified/observed properties; rerun the final material/facility simulation.
