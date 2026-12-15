@@ -177,12 +177,18 @@ ones. The detailed counts and definitions are in the material-pilot report.
 
 Under the monoenergetic ELSA-style scenario, the sheet-minus-network
 target-minus-empty W68 contrast was positive in both projections for both
-nominal material models. The pitch and architecture×pitch intervals included
-zero. The paired material-model difference in the architecture contrast also
-included zero. These are conditional simulation results, not physical or
-facility validation. Full methods, values, artifact digest and limitations
+nominal material models. The corrected five-block Student-t intervals for the
+pitch and architecture×pitch contrasts include zero. The paired difference
+between the two nominal material models is −0.01870 mrad in x
+(95% interval [−0.03639, −0.00100]) and +0.00706 mrad in y
+([−0.01787, +0.03199]). The narrow x-axis material-model difference is not
+robust to the 4–6 μm hit-resolution stress test, where its interval overlaps
+zero. These are conditional simulation results, not physical or facility
+validation. Full methods, corrected intervals, artifact digest and limitations
 are in
-[ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md](../GYROID_GEANT4_BENCHMARK_v2/reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md).
+[ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md](../GYROID_GEANT4_BENCHMARK_v2/reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md)
+and the
+[tracker angular-resolution audit](../GYROID_GEANT4_BENCHMARK_v2/reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md).
 
 The material-pilot workflow is now manual-only; do not re-trigger the
 50-run campaign for ordinary code or documentation changes.
