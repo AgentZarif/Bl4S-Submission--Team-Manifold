@@ -235,7 +235,7 @@ The new note calculates an illustrative Poisson probability of two or more arriv
 
 ## 11. ELSA beam-aperture and six-plane acceptance correction (15 December 2026)
 
-The earlier 91.11% analysis-window / 97.53% single-rectangle screen has been superseded after checking the actual material-pilot beam-generator settings. Primaries start at (z=-100) mm with source-position widths (sigma_x=4) mm and (sigma_y=2) mm, plus angular RMS values 0.5 mrad (x) and 0.2 mrad (y). Propagating these independent inputs to the sample centre gives (sigma_x(0)=4.00031) mm and (sigma_y(0)=2.00010) mm. The ideal centred 16 × 8 mm² incoming-track analysis-window containment is **91.10%**.
+The earlier 91.11% analysis-window / 97.53% single-rectangle screen has been superseded after checking the actual material-pilot beam-generator settings. Primaries start at z = −100 mm with source-position widths σₓ = 4 mm and σᵧ = 2 mm, plus angular RMS values 0.5 mrad (x) and 0.2 mrad (y). Propagating these independent inputs to the sample centre gives σₓ(0) = 4.00031 mm and σᵧ(0) = 2.00010 mm. The ideal centred 16 × 8 mm² incoming-track analysis-window containment is **91.10%**.
 
 For a straight, unscattered empty beam, requiring a particle to pass through the active 20 × 10 mm² rectangle on **all six** simulated tracker planes gives **97.48%** geometric containment. This is distinct from a one-plane aperture fraction. A simultaneous illustrative 1 mm centroid offset in both axes changes the analysis-window and six-plane empty-beam estimates to 87.85% and 96.04%, respectively. These offsets are scenarios, not measured alignment tolerances.
 
