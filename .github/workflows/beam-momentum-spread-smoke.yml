@@ -58,7 +58,7 @@ jobs:
           mkdir -p results/beam_momentum/spread
           cd results/beam_momentum/spread
           ../../../build-beam-spread/gyroid_g4 \
-            20000 empty 202612902 3.2 pla uniform_disk 4.0 2.0 0.5 0.2 0.0256
+            20000 empty 202612902 3.2 pla elsa_gaussian 4.0 2.0 0.5 0.2 0.0256
 
       - name: Verify generated primary momentum distributions
         run: |
@@ -78,6 +78,11 @@ jobs:
               folder = root / label
               metadata = json.loads((folder / "run_metadata.json").read_text())
               assert metadata["momentum_GeV_c"] == 3.2, metadata
+              assert metadata["beam_profile"] == "elsa_gaussian", metadata
+              assert metadata["beam_sigma_x_mm"] == 4.0, metadata
+              assert metadata["beam_sigma_y_mm"] == 2.0, metadata
+              assert metadata["beam_divergence_x_mrad_rms"] == 0.5, metadata
+              assert metadata["beam_divergence_y_mrad_rms"] == 0.2, metadata
               assert math.isclose(
                   metadata["beam_momentum_sigma_GeV_c"], sigma, abs_tol=1e-12
               ), metadata
