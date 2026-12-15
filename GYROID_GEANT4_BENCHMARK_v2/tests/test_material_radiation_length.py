@@ -25,7 +25,7 @@ class RadiationLengthReferenceTests(unittest.TestCase):
         result = audit.build_reference()["materials"]["alumina"]
         composition = result["composition_mass_fraction"]
         self.assertAlmostEqual(composition["Al"] + composition["O"], 1.0, places=12)
-        self.assertAlmostEqual(composition["pdg_approx_radiation_length_mm"], 92.7316752232, places=8)
+        self.assertAlmostEqual(result["pdg_approx_radiation_length_mm"], 92.7316752232, places=8)
 
     def test_comparison_passes_consistent_geant4_metadata(self):
         reference = audit.build_reference()["materials"]
