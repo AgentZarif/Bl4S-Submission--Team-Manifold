@@ -14,7 +14,6 @@ import hashlib
 import json
 import math
 import zlib
-from collections import defaultdict
 from pathlib import Path
 from typing import Any, Sequence
 import sys
@@ -133,22 +132,6 @@ def reconstruct_w68(
 def _noise_seed(key: tuple[Any, ...], total_resolution_um: float, replicate: int) -> int:
     token = f"{key}|{total_resolution_um:.1f}|{replicate}|BL4S-resolution-audit".encode()
     return zlib.crc32(token) & 0xFFFFFFFF
-
-
-def _contrast_values(deltas: dict[str, dict[str, float]]) -> dict[str, float]:
-    n4, n8 = deltas["network4"], deltas["network8"]
-    s4, s8 = deltas["sheet4"], deltas["sheet8"]
-    return {
-        "architecture_sheet_minus_network_mrad": 0.5 * (
-            (s4["x"] + s8["x"]) - (n4["x"] + n8["x"])
-        ),
-        "pitch_4mm_minus_8mm_mrad": 0.5 * (
-            (n4["x"] + s4["x"]) - (n8["x"] + s8["x"])
-        ),
-        "architecture_pitch_interaction_mrad": (
-            (s4["x"] - s8["x"]) - (n4["x"] - n8["x"])
-        ),
-    }
 
 
 def _contrasts_for_axis(
