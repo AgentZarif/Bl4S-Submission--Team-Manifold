@@ -87,7 +87,7 @@ class AsBuiltCouponBudgetTests(unittest.TestCase):
 
     def test_missing_duplicate_or_unknown_geometry_is_rejected(self):
         rows = self.rows()
-        with self.assertRaisesRegex(ValueError, "exactly once"):
+        with self.assertRaisesRegex(ValueError, "exactly four"):
             audit.audit_measurements(
                 rows[:-1],
                 material_name="alloy",
