@@ -233,9 +233,12 @@ The new note calculates an illustrative Poisson probability of two or more arriv
 **Required before facility matching:** obtain the measured momentum distribution and width convention at the target, plus the sustainable rate of correctly associated complete six-plane tracks and the telescope/time-reference/TLU association details.
 
 
-## 11. Gaussian beam containment screen (15 December 2026)
+## 11. ELSA beam-aperture and six-plane acceptance correction (15 December 2026)
 
-The ELSA-style nominal beam in the current simulation uses \(\sigma_x=4\) mm and \(\sigma_y=2\) mm. For a centered, independent Gaussian, the 16 × 8 mm² analysis window contains 91.11% of the incident beam geometrically, while the full 20 × 10 mm² ANEMONE active area contains 97.53%. These values are analytic aperture fractions only; they are not detector efficiencies and omit alignment, divergence, dead regions, scattering and readout effects.
+The earlier 91.11% analysis-window / 97.53% single-rectangle screen has been superseded after checking the actual material-pilot beam-generator settings. Primaries start at (z=-100) mm with source-position widths (sigma_x=4) mm and (sigma_y=2) mm, plus angular RMS values 0.5 mrad (x) and 0.2 mrad (y). Propagating these independent inputs to the sample centre gives (sigma_x(0)=4.00031) mm and (sigma_y(0)=2.00010) mm. The ideal centred 16 × 8 mm² incoming-track analysis-window containment is **91.10%**.
 
-The calculation and assumptions are recorded in
-[ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md](ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md), section 6. Confirm beam centroid/profile and telescope registration with ELSA before using these fractions to estimate facility data yield. No simulation settings were changed.
+For a straight, unscattered empty beam, requiring a particle to pass through the active 20 × 10 mm² rectangle on **all six** simulated tracker planes gives **97.48%** geometric containment. This is distinct from a one-plane aperture fraction. A simultaneous illustrative 1 mm centroid offset in both axes changes the analysis-window and six-plane empty-beam estimates to 87.85% and 96.04%, respectively. These offsets are scenarios, not measured alignment tolerances.
+
+A separate 10,000-ray NumPy geometric screen using the same model reported 9,751 six-plane accepted rays (97.51%), consistent with the analytic result within Monte Carlo sampling uncertainty. Neither result is a detector-efficiency measurement or a target-run acceptance estimate: sample scattering changes the downstream trajectories, and sensor efficiency, dead regions, smearing, readout association and reconstruction losses are not represented. Use the target-specific complete-six-plane Geant4 event counts as conditional simulation results; facility beam profile/centroid, telescope registration and readout remain unconfirmed.
+
+The assumptions, derivation and offset table are in [ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md](ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md), sections 6–7. No Geant4 inputs or outputs changed.
