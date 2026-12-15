@@ -72,6 +72,7 @@ def load_tracks(csv_path: Path) -> tuple[np.ndarray, dict[str, int]]:
             events[event][plane] = (float(row["x_mm"]), float(row["y_mm"]))
 
     incomplete = sum(not all(i in hits for i in range(6)) for hits in events.values())
+    complete_six_plane_events_before_window = len(events) - incomplete
     tracks: list[tuple[float, float, float, float]] = []
     for hits in events.values():
         if not all(i in hits for i in range(6)):
@@ -90,6 +91,7 @@ def load_tracks(csv_path: Path) -> tuple[np.ndarray, dict[str, int]]:
     return result, {
         "events_with_any_hits": len(events),
         "events_missing_planes": incomplete,
+        "complete_six_plane_events_before_window": complete_six_plane_events_before_window,
         "complete_six_plane_tracks_in_window": len(result),
     }
 
