@@ -11,6 +11,7 @@
 #include "G4ios.hh"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -31,6 +32,7 @@ int main(int argc, char** argv) {
   std::string beamProfile = "uniform_disk";
   double beamSigmaXmm = 4.0, beamSigmaYmm = 2.0;
   double beamDivergenceXMrad = 1.0, beamDivergenceYMrad = 1.0;
+  double beamMomentumSigmaGeV = 0.0;
   if (argc >= 2) events = std::max(1, std::atoi(argv[1]));
   if (argc >= 3) geometry = argv[2];
   if (argc >= 4) seed = std::strtol(argv[3], nullptr, 10);
@@ -54,19 +56,28 @@ int main(int argc, char** argv) {
   if (argc > beamArg+2) beamSigmaYmm = std::strtod(argv[beamArg+2], nullptr);
   if (argc > beamArg+3) beamDivergenceXMrad = std::strtod(argv[beamArg+3], nullptr);
   if (argc > beamArg+4) beamDivergenceYMrad = std::strtod(argv[beamArg+4], nullptr);
+  if (argc > beamArg+5) beamMomentumSigmaGeV = std::strtod(argv[beamArg+5], nullptr);
 
   const bool isValidMaterial = materialMode == "pla" || materialMode == "alumina" || materialMode == "alsi10mg";
   const bool isValidBeam = beamProfile == "uniform_disk" || beamProfile == "elsa_gaussian";
   const bool isValidBeamConfig =
       beamProfile == "uniform_disk" ||
-      (beamSigmaXmm > 0.0 && beamSigmaYmm > 0.0);
+      (std::isfinite(beamSigmaXmm) && std::isfinite(beamSigmaYmm) &&
+       beamSigmaXmm > 0.0 && beamSigmaYmm > 0.0);
+  const bool isValidMomentumSpread =
+      std::isfinite(beamMomentumSigmaGeV) && beamMomentumSigmaGeV >= 0.0 &&
+      beamMomentumSigmaGeV < momentumGeV/5.0;
   if ((!isEmpty && !isSlab && !isMesh) || seed <= 0 || momentumGeV <= 0.0 ||
       !isValidMaterial || !isValidBeam || !isValidBeamConfig ||
+      !isValidMomentumSpread ||
+      !std::isfinite(beamDivergenceXMrad) || !std::isfinite(beamDivergenceYMrad) ||
       beamDivergenceXMrad < 0.0 || beamDivergenceYMrad < 0.0 ||
       (isMesh && stlPath.empty()) || (!isMesh && !stlPath.empty())) {
     std::cerr << "Usage: gyroid_g4 [events] [empty|slab|network4|network8|sheet4|sheet8] "
                  "[seed] [momentum_GeV_c] [stl_path_for_mesh] [material: pla|alumina|alsi10mg] "
-                 "[beam: uniform_disk|elsa_gaussian] [sigmaX_mm sigmaY_mm divX_mrad divY_mrad]\n"
+                 "[beam: uniform_disk|elsa_gaussian] [sigmaX_mm sigmaY_mm divX_mrad divY_mrad] "
+                 "[momentum_sigma_GeV_c]\n"
+                 "momentum_sigma_GeV_c is a Gaussian RMS; default is 0 (monoenergetic).\n"
                  "For empty/slab runs, provide material as argument 5 and beam profile as argument 6.\n";
     return 2;
   }
@@ -77,7 +88,8 @@ int main(int argc, char** argv) {
     std::cerr << "Cannot open output file: " << outputName << "\n";
     return 3;
   }
-  output << "event,plane,x_mm,y_mm,target_path_mm,truth_tx_mrad,truth_ty_mrad,truth_kinetic_GeV\n";
+  output << "event,plane,x_mm,y_mm,target_path_mm,truth_tx_mrad,truth_ty_mrad,"
+            "truth_kinetic_GeV,truth_primary_momentum_GeV_c\n";
   gGyroidOutput = &output;
   gGyroidTargetPath.clear();
   G4Random::setTheSeed(seed);
@@ -94,6 +106,7 @@ int main(int argc, char** argv) {
          << " beam_sigma_y_mm=" << beamSigmaYmm
          << " beam_divergence_x_mrad=" << beamDivergenceXMrad
          << " beam_divergence_y_mrad=" << beamDivergenceYMrad
+         << " beam_momentum_sigma_GeV_c=" << beamMomentumSigmaGeV
          << " tracker_active_size_x_mm=20"
          << " tracker_active_size_y_mm=" << (beamProfile == "elsa_gaussian" ? 10 : 20)
          << " stl_path=" << (stlPath.empty() ? "none" : stlPath)
@@ -105,7 +118,7 @@ int main(int argc, char** argv) {
   runManager->SetUserInitialization(new GyroidPhysicsList());
   runManager->SetUserInitialization(new ActionInitialization(
       momentumGeV, beamProfile, beamSigmaXmm, beamSigmaYmm,
-      beamDivergenceXMrad, beamDivergenceYMrad));
+      beamDivergenceXMrad, beamDivergenceYMrad, beamMomentumSigmaGeV));
   runManager->Initialize();
 
   const std::string geantMaterialName =
@@ -139,6 +152,8 @@ int main(int argc, char** argv) {
          << "  \"generated_events_requested\": " << events << ",\n"
          << "  \"seed\": " << seed << ",\n"
          << "  \"momentum_GeV_c\": " << momentumGeV << ",\n"
+         << "  \"beam_momentum_sigma_GeV_c\": " << beamMomentumSigmaGeV << ",\n"
+         << "  \"beam_momentum_distribution\": \"Gaussian RMS sigma; truncated only if a sample is non-positive\",\n"
          << "  \"stl_path\": \"" << (stlPath.empty() ? "none" : stlPath) << "\",\n"
          << "  \"material_mode\": \"" << materialMode << "\",\n"
          << "  \"material_model\": \"" << geantMaterialName << "\",\n"
