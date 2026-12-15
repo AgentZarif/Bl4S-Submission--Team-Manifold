@@ -241,7 +241,7 @@ Sources: [ELSA BL4S 2027 feasibility prompt](https://beamlineforschools.cern/wp-
 
 A source-code review showed that the earlier centred-rectangle screen (91.11% in the analysis window and 97.53% in a single 20 × 10 mm² rectangle) omitted the configured beam divergence and conflated a single-plane aperture with six-plane tracking. That wording is superseded.
 
-The material-pilot ELSA scenario launches particles at (z=-100) mm with source-position widths (sigma_x=4) mm and (sigma_y=2) mm and independent angular RMS values 0.5 mrad (x) and 0.2 mrad (y). Propagating those inputs to the sample centre gives (sigma_x(0)=4.00031) mm and (sigma_y(0)=2.00010) mm. The ideal centred 16 × 8 mm² incoming-track analysis-window containment is therefore **91.10%**.
+The material-pilot ELSA scenario launches particles at z = −100 mm with source-position widths σₓ = 4 mm and σᵧ = 2 mm and independent angular RMS values 0.5 mrad (x) and 0.2 mrad (y). Propagating those inputs to the sample centre gives σₓ(0) = 4.00031 mm and σᵧ(0) = 2.00010 mm. The ideal centred 16 × 8 mm² incoming-track analysis-window containment is therefore **91.10%**.
 
 Using the same source widths and angular distributions, the six simulated tracker-plane positions, and the 20 × 10 mm² active area on every plane, the ideal **straight, unscattered empty-beam** probability of passing all six planes is **97.48%**. It is not the old single-rectangle 97.53% figure. A simultaneous illustrative 1 mm centroid offset in x and y reduces these values to 87.85% (analysis window) and 96.04% (six-plane empty beam).
 
