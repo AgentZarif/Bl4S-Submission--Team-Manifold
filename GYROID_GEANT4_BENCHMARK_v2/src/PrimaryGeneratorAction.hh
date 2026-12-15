@@ -12,7 +12,8 @@ public:
                                   double sigmaXmm = 4.0,
                                   double sigmaYmm = 2.0,
                                   double divergenceXMrad = 1.0,
-                                  double divergenceYMrad = 1.0);
+                                  double divergenceYMrad = 1.0,
+                                  double momentumSigmaGeV = 0.0);
   ~PrimaryGeneratorAction() override;
   void GeneratePrimaries(G4Event*) override;
 private:
@@ -22,4 +23,6 @@ private:
   double sigmaYmm_;
   double divergenceXMrad_;
   double divergenceYMrad_;
+  double momentumGeV_;
+  double momentumSigmaGeV_;
 };
