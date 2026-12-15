@@ -225,7 +225,8 @@ A separate arithmetic note was added at
 Two interpretations are now explicitly constrained:
 
 - The ELSA 2027 feasibility prompt quotes an energy spread **below 0.8% at 3.2 GeV**, but does not define the width as Gaussian RMS or FWHM. The earlier 0.0256 GeV/c Gaussian standard-deviation run is therefore a sensitivity-test scenario, not a verified ELSA beam distribution.
-- The ELSA 2027 prompt lists spill durations of 3–60 s with a 2 s pause between spills; the earlier 4–8 s value in this log was stale and has been corrected in the facility table.\n- The prompt's 100 kHz rate is a recommended upper limit on beam extraction, not a validated clean six-plane track rate. ANEMONE's six Mimosa26 planes have a 115 μs rolling shutter, and the role/association logic of the 25 ns ATLAS FE-I4 time-reference plane is not specified in the public prompt.
+- The ELSA 2027 prompt lists spill durations of 3–60 s with a 2 s pause between spills; the earlier 4–8 s value in this log was stale and has been corrected in the facility table.
+- The prompt's 100 kHz rate is a recommended upper limit on beam extraction, not a validated clean six-plane track rate. ANEMONE's six Mimosa26 planes have a 115 μs rolling shutter, and the role/association logic of the 25 ns ATLAS FE-I4 time-reference plane is not specified in the public prompt.
 
 The new note calculates an illustrative Poisson probability of two or more arrivals during 115 μs (at 100 kHz, 99.987% under that simplified model). This is **not** a measured sensor pile-up probability or a recommended operating rate: rolling readout, spatial track separation, trigger association, spill structure and timing-plane use must be modelled with ELSA. No rate or momentum-spread assumption has been changed in the simulation.
 
