@@ -55,11 +55,16 @@ void SteppingAction::UserSteppingAction(const G4Step* step) {
   const G4double truthTx = direction.x()/direction.z()*1000.0;
   const G4double truthTy = direction.y()/direction.z()*1000.0;
   const G4double truthKineticGeV = track->GetKineticEnergy()/GeV;
+  const G4double primaryVertexKineticGeV = track->GetVertexKineticEnergy()/GeV;
+  const G4double primaryMassGeV = track->GetDefinition()->GetPDGMass()/GeV;
+  const G4double primaryMomentumGeV =
+      std::sqrt(primaryVertexKineticGeV *
+                (primaryVertexKineticGeV + 2.0*primaryMassGeV));
   const G4double targetPathMm = (planeId >= 3) ? gGyroidTargetPath[eventId]/mm : 0.0;
 
   (*gGyroidOutput) << eventId << ',' << planeId << ','
                    << std::setprecision(10) << x/mm << ',' << y/mm << ','
                    << targetPathMm << ',' << truthTx << ',' << truthTy << ','
-                   << truthKineticGeV << '\n';
+                   << truthKineticGeV << ',' << primaryMomentumGeV << '\n';
   if (planeId == 5) gGyroidTargetPath.erase(eventId);
 }
