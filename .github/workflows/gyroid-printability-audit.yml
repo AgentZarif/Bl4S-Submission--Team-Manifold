@@ -1,0 +1,77 @@
+name: Gyroid STL local-thickness and printability screen
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - work/alsi10mg-geant4-material-pilot
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/audit_local_wall_thickness.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_local_wall_thickness.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/geometry/*.stl"
+      - ".github/workflows/gyroid-printability-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  local-thickness:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install numerical and mesh libraries
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy vtk
+
+      - name: Test against analytic closed solids
+        run: python -m unittest discover -s tests -p 'test_local_wall_thickness.py' -v
+
+      - name: Audit local surface-normal thickness on all four gyroid STL meshes
+        run: |
+          python analysis/audit_local_wall_thickness.py \
+            --geometry-dir geometry \
+            --max-samples 5000 \
+            --max-ray-depth-mm 16 \
+            --seed 20261215 \
+            --output reports/local_wall_thickness_audit.json
+          cat reports/local_wall_thickness_audit.json
+
+      - name: Verify audit completeness
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("reports/local_wall_thickness_audit.json").read_text())
+          expected = {"network4", "network8", "sheet4", "sheet8"}
+          if set(report["results"]) != expected:
+              raise SystemExit("The report does not contain all four geometries")
+          for name, result in report["results"].items():
+              sampling = result["sampling"]
+              if sampling["sampled_triangles"] != 5000:
+                  raise SystemExit(f"{name}: expected 5000 sampled surface triangles")
+              if sampling["valid_thickness_samples"] < 4500:
+                  raise SystemExit(
+                      f"{name}: only {sampling['valid_thickness_samples']} valid "
+                      "normal-thickness samples"
+                  )
+              if result["local_normal_thickness_distribution_mm"] is None:
+                  raise SystemExit(f"{name}: no thickness distribution")
+          print("All four meshes passed the preliminary local-thickness sampling gate.")
+          PY
+
+      - name: Upload mesh printability audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: gyroid-local-wall-thickness-audit
+          path: GYROID_GEANT4_BENCHMARK_v2/reports/local_wall_thickness_audit.json
+          if-no-files-found: error
+          retention-days: 90
