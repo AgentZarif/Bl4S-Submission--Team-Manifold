@@ -57,6 +57,19 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
     alumina->AddElement(aluminium, 2);
     alumina->AddElement(oxygen, 3);
     targetMaterial = alumina;
+  } else if (materialMode_ == "alsi10mg") {
+    // Nominal LPBF AlSi10Mg model. The composition is a representative point
+    // inside common supplier specifications, not a certificate for a project
+    // powder batch or a measured as-built coupon. The final density/composition
+    // must be replaced by the supplier certificate and measured coupon density.
+    auto* aluminium = nist->FindOrBuildElement("Al");
+    auto* silicon = nist->FindOrBuildElement("Si");
+    auto* magnesium = nist->FindOrBuildElement("Mg");
+    auto* alloy = new G4Material("AlSi10Mg_Nominal", 2.67*g/cm3, 3);
+    alloy->AddElement(aluminium, 0.900);
+    alloy->AddElement(silicon, 0.097);
+    alloy->AddElement(magnesium, 0.003);
+    targetMaterial = alloy;
   } else {
     throw std::runtime_error("Unsupported material mode: " + materialMode_);
   }
