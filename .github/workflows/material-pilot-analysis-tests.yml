@@ -7,12 +7,16 @@ on:
       - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageB_fixed_window.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_material_pilot.py"
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/reproduce_material_resolution_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_resolution_sensitivity.py"
       - ".github/workflows/material-pilot-analysis-tests.yml"
   pull_request:
     paths:
       - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageB_fixed_window.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_material_pilot.py"
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/reproduce_material_resolution_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_resolution_sensitivity.py"
       - ".github/workflows/material-pilot-analysis-tests.yml"
   workflow_dispatch:
 
@@ -40,5 +44,8 @@ jobs:
       - name: Run hit-only material-pilot regression tests
         run: python -m unittest discover -s tests -p "test_material_pilot.py" -v
 
-      - name: Compile evaluator modules
-        run: python -m py_compile reports/evaluate_stageB_fixed_window.py reports/evaluate_material_pilot.py
+      - name: Run hit-resolution sensitivity regression tests
+        run: python -m unittest discover -s tests -p "test_material_resolution_sensitivity.py" -v
+
+      - name: Compile analysis modules
+        run: python -m py_compile reports/evaluate_stageB_fixed_window.py reports/evaluate_material_pilot.py reports/reproduce_material_resolution_sensitivity.py
