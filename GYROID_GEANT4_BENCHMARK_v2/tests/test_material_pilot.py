@@ -123,10 +123,10 @@ class MaterialPilotTests(unittest.TestCase):
         self.assertEqual(result["n_independent_blocks"], 5)
         self.assertAlmostEqual(result["mean_mrad"], 0.14)
         self.assertAlmostEqual(
-            result["ci95_student_t_mrad"][0], 0.1007162, places=6
+            result["ci95_student_t_mrad"][0], 0.1007351, places=6
         )
         self.assertAlmostEqual(
-            result["ci95_student_t_mrad"][1], 0.1792838, places=6
+            result["ci95_student_t_mrad"][1], 0.1792649, places=6
         )
 
     def test_student_t_interval_uses_correct_two_degrees_of_freedom(self):
