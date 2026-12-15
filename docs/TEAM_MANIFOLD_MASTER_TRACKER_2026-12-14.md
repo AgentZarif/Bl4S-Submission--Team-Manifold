@@ -1,5 +1,5 @@
 # Team Manifold — BL4S 2027 Master Tracker
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 This is the working status register for Team Manifold's GyroidMCS / gyroid-scattering proposal. Statuses distinguish completed digital work from unverified manufacturing and facility assumptions.
 
@@ -111,3 +111,25 @@ Before any purchase:
 ## 10. Decision log
 - 2026-12-14: Team selected aluminium-alloy direction, deferred physical manufacture until selection and approval, and deferred video production until after the proposal.
 - 2026-12-14: BDT 5,000 set as a desired total ceiling, not a confirmed feasible cost.
+
+## 11. 15 December execution update
+- Added the nominal AlSi10Mg material surrogate to the Geant4 v2 target material selector. It uses 90.0 wt% Al, 9.7 wt% Si and 0.3 wt% Mg at 2.67 g/cm³ as a nominal simulation input only. This is not a batch certificate, chosen vendor material, physical coupon density, safety approval or manufacturing recommendation.
+- Added a hit-only evaluator and tests for a paired AlSi10Mg-versus-alumina simulation comparison. The analysis reads only tracker fields event, plane, x_mm and y_mm; internal truth/path columns are excluded. It reports block-level Student-t uncertainty and paired same-seed material differences.
+- Added a five-block material campaign workflow (2 material models × 5 independent seed blocks × 5 runs per block = 50 Geant4 runs). Geant4 regression tests and the Option 4 build have passed in the new workflow attempts. Four duplicate runs from earlier code pushes remain reported in progress at the transport step; the campaign has **not** produced a verified final comparison report yet.
+- Changed the expensive material-pilot workflow to manual-only to prevent every code push from starting another full campaign.
+- Added a VTK local surface-normal thickness proxy and analytic controls. The corrected audit passed the cube, sphere and open-plane tests and screened all four gyroid meshes in workflow [49470221278](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49470221278). The lowest sampled local values are about 0.115–0.202 mm. This is a preliminary geometric proxy; some rays have no exit within the depth limit and are excluded. It is not a process qualification, certified minimum wall thickness, or supplier approval.
+- Added the technical execution checkpoint [BL4S_2027_EXECUTION_SPRINT_2026-12-15.md](BL4S_2027_EXECUTION_SPRINT_2026-12-15.md), which consolidates the live official 2027 portal requirements, beamline compatibility, evidence limits, material state and current blockers.
+- The proposal form specifically requires a student fallback contact aged 16 or older. Under-16 students may participate anonymously or with parental consent for data processing, but only students aged 16 or older on the first day of the September visit can travel. Each member's situation must be checked privately; do not store birth dates in this repository.
+- The proposal must be student-authored. The official feasibility guidance says AI must not write or generate the proposal. Use AI only as a feasibility sounding board and for fact/calculation checks; the students must verify source documents and own the reasoning.
+- No physical material has been purchased or manufactured. The BDT 5,000 manufacturing target remains unverified. Do not source or handle metal powder; any physical manufacturing decision belongs with a qualified, supervised supplier and written facility approval.
+
+## 12. Current critical-action order
+1. Confirm the fifth student and adult coach; identify a student fallback contact aged 16+ for the portal.
+2. Check the age/consent requirements for every team member privately and ask BL4S about remote participation for non-travelling members.
+3. Ask BL4S which of ELSA or DESY is the realistic fit for the high-energy tracking concept, and whether CLEAR is excluded unless the team redesigns the measurement.
+4. Obtain written confirmation of detector/readout details, especially the clean complete-track rate, active-area fit, sample mounting and alignment.
+5. Obtain written acceptance of the exact final solid alloy specimen and its complete supplier documentation. Do not treat the nominal simulation surrogate as the real material.
+6. Wait for one material-pilot run to complete every analysis and artifact step before quoting material-specific Geant4 results.
+7. Keep the written proposal student-authored; after the students have written it, review factual consistency and whether the method and limitations are understood.
+8. Make the optional one-minute video after the written proposal is stable; manufacture physical specimens only after selection and written approval.
+
