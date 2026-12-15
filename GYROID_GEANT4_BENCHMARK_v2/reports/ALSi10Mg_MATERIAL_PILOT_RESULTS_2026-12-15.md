@@ -57,7 +57,7 @@ For each run and projection, the primary summary is the whole-window central-68%
 
 `W68 = [Q84(Δθ) − Q16(Δθ)] / 2`
 
-Each specimen's matched-empty response is `ΔW68 = W68(target) − W68(empty)`. The architecture contrast is the difference of the mean sheet and network ΔW68 across the two nominal pitch levels. The pitch contrast and architecture×pitch interaction are also reported. The independent seed block—not the individual track—is the uncertainty unit. Intervals below are two-sided 95% Student-t intervals across five seed-block estimates.
+Each specimen's matched-empty response is `ΔW68 = W68(target) − W68(empty)`. The architecture contrast is the difference of the mean sheet and network ΔW68 across the two nominal pitch levels. The pitch contrast and architecture×pitch interaction are also reported. The independent seed block—not the individual track—is the uncertainty unit. Intervals below are two-sided 95% Student-t intervals across five seed-block estimates. A statistical audit on 15 December 2026 corrected an off-by-one lookup: the critical-value table is keyed by sample count, but the earlier evaluator indexed it by degrees of freedom. The corrected five-block critical value is t(0.975, 4) = 2.776445. Block means, standard deviations and point estimates are unchanged; all intervals in this report have been recalculated. The pre-correction `material_comparison.json` embedded in the original uploaded artifact contains superseded, too-wide intervals; rerun the evaluator with the corrected code to regenerate that JSON.
 
 ## 4. Results
 
@@ -65,10 +65,10 @@ Each specimen's matched-empty response is `ΔW68 = W68(target) − W68(empty)`. 
 
 | Material model | Projection | Mean contrast (mrad) | 95% t interval (mrad) | Seed blocks positive |
 |---|---|---:|---:|---:|
-| AlSi10Mg | x | +0.05917 | [+0.03298, +0.08537] | 5/5 |
-| AlSi10Mg | y | +0.04953 | [+0.03808, +0.06098] | 5/5 |
-| Porous alumina | x | +0.04047 | [+0.01612, +0.06483] | 5/5 |
-| Porous alumina | y | +0.05659 | [+0.03440, +0.07877] | 5/5 |
+| AlSi10Mg | x | +0.05917 | [+0.03632, +0.08202] | 5/5 |
+| AlSi10Mg | y | +0.04953 | [+0.03954, +0.05951] | 5/5 |
+| Porous alumina | x | +0.04047 | [+0.01923, +0.06172] | 5/5 |
+| Porous alumina | y | +0.05659 | [+0.03723, +0.07594] | 5/5 |
 
 Under this particular Geant4 and detector-response setup, the sheet-labelled specimens have a larger target-minus-empty central-68% width increment than the network-labelled specimens in both projections, for both material models. These are model-dependent finite-specimen contrasts, not measurements and not proof of a pure topology/architecture effect.
 
@@ -76,10 +76,10 @@ Under this particular Geant4 and detector-response setup, the sheet-labelled spe
 
 | Material model | Projection | Mean contrast (mrad) | 95% t interval (mrad) |
 |---|---|---:|---:|
-| AlSi10Mg | x | −0.00042 | [−0.02740, +0.02657] |
-| AlSi10Mg | y | +0.00419 | [−0.01337, +0.02176] |
-| Porous alumina | x | −0.00679 | [−0.02364, +0.01006] |
-| Porous alumina | y | −0.00692 | [−0.02534, +0.01150] |
+| AlSi10Mg | x | −0.00042 | [−0.02396, +0.02313] |
+| AlSi10Mg | y | +0.00419 | [−0.01113, +0.01952] |
+| Porous alumina | x | −0.00679 | [−0.02149, +0.00791] |
+| Porous alumina | y | −0.00692 | [−0.02299, +0.00915] |
 
 All four pitch intervals include zero. This pilot does not resolve a pitch effect.
 
@@ -89,10 +89,10 @@ All four interaction intervals also include zero:
 
 | Material model | Projection | Mean interaction (mrad) | 95% t interval (mrad) |
 |---|---|---:|---:|
-| AlSi10Mg | x | +0.00664 | [−0.03012, +0.04341] |
-| AlSi10Mg | y | −0.00072 | [−0.02674, +0.02530] |
-| Porous alumina | x | +0.00372 | [−0.02534, +0.03278] |
-| Porous alumina | y | +0.00648 | [−0.01223, +0.02520] |
+| AlSi10Mg | x | +0.00664 | [−0.02543, +0.03872] |
+| AlSi10Mg | y | −0.00072 | [−0.02342, +0.02198] |
+| Porous alumina | x | +0.00372 | [−0.02163, +0.02908] |
+| Porous alumina | y | +0.00648 | [−0.00985, +0.02281] |
 
 ### Sensitivity to the material model
 
@@ -100,10 +100,10 @@ The paired comparison uses identical five seed groups and the sign convention �
 
 | Projection | Mean material-model difference (mrad) | 95% t interval (mrad) |
 |---|---:|---:|
-| x | −0.01870 | [−0.03898, +0.00159] |
-| y | +0.00706 | [−0.02152, +0.03564] |
+| x | −0.01870 | [−0.03639, −0.00100] |
+| y | +0.00706 | [−0.01787, +0.03199] |
 
-Both intervals include zero. Across these two nominal material models, the direction of the simulated architecture contrast was stable, while the estimated size changed modestly. This does not cover other alloy chemistries, density errors, porosity, print defects, detector calibration, alignment, or beamline systematics.
+The corrected x interval excludes zero by a narrow margin, while the y interval includes zero. This is a paired difference between two nominal Geant4 material models, not evidence about the real supplier alloy. The x-axis distinction is not robust to the higher hit-resolution scenarios in the [tracker angular-resolution audit](TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md): at 4–6 μm per-hit coordinate RMS, the paired x intervals overlap zero. This does not cover other alloy chemistries, density errors, porosity, print defects, detector calibration, alignment, or beamline systematics.
 
 ## 5. What the pilot establishes—and what it does not
 
@@ -138,3 +138,10 @@ python reports/evaluate_material_pilot.py \
 ```
 
 The artifact layout is `results/material_pilot/{alsi10mg,alumina}/...`; rename or move the extracted top-level folders into that layout before using the command above. The report schema is `gyroid-material-mcs-pilot-1.0`.
+
+## 8. Tracker angular-resolution sensitivity
+
+The simulation assumes independent 3 μm RMS x/y coordinate smearing at each tracker plane. A reduced-order augmentation of the checksum-verified hit CSVs increased the total per-hit coordinate RMS to 4, 5 and 6 μm, re-ran the exact six-plane slope reconstruction and 16 × 8 mm² incoming-intercept selection, and recomputed the matched-empty W68 contrasts. Twelve noise augmentations were averaged within each of the original five seed blocks; the five original seed blocks remain the uncertainty unit. This does not create new independent physics or Geant4 blocks.
+
+All four sheet-minus-network architecture point estimates remained positive, and their corrected five-block 95% Student-t intervals remained above zero through the 6 μm scenario. The paired x-axis difference between the two nominal material models, however, no longer excluded zero at 4–6 μm. Full formulas, tables, reproducibility command and limitations are in [TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md](TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md). This is a reduced-order sensitivity exercise, not a measured ANEMONE resolution or a Geant4 re-transport.
+
