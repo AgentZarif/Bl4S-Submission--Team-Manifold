@@ -78,6 +78,40 @@ run contains at least 10,000 complete six-plane tracks in the fixed analysis
 window. This is a simulation acceptance threshold, not a claim about the
 facility's available track rate.
 
+## Four-coupon local wall-thickness screen
+
+A reproducible VTK surface-normal screen has now been run against all four
+16 mm STL files. It samples 5,000 area-uniform surface points per mesh
+(triangle selection proportional to face area plus uniform barycentric
+sampling), offsets 0.1 μm inside the surface, and traces the inward normal up
+to 8 mm. The final machine-readable summary is
+[`reports/LOCAL_NORMAL_THICKNESS_SCREEN_2026-12-15.json`](./reports/LOCAL_NORMAL_THICKNESS_SCREEN_2026-12-15.json),
+with the complete source workflow in
+[`.github/workflows/gyroid-printability-audit.yml`](../../.github/workflows/gyroid-printability-audit.yml)
+and successful Actions run
+[49470393053](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49470393053).
+
+The valid-sample fraction below 0.5 mm was approximately:
+- network-4: 5.66%;
+- network-8: 3.32%;
+- sheet-4: 3.80%;
+- sheet-8: 4.08%.
+
+The p05 sampled local-normal thicknesses were 0.462, 0.645, 0.600 and
+0.583 mm respectively. These are area-weighted sampled local-thickness
+proxies, not global minimum feature sizes. Network-4 and network-8 also had
+122 and 269 of 5,000 samples with no exit found within the 8 mm search
+distance; those samples are unresolved and are not silently converted to
+zero thickness.
+
+**Manufacturing implication:** the current CAD is not automatically cleared
+for metal additive manufacturing. Some surface regions fall below common
+commercial AlSi10Mg design-guide wall recommendations. Process-specific
+supplier review is needed; thin-wall LPBF processes can differ substantially
+from standard service rules. The audit is a risk screen, not a declaration
+that any geometry is unprintable or printable. Any manufactured coupon must
+be measured and compared with its STL.
+
 ## Important source files
 
 - src/StlImporter.cc: binary STL importer and Geant4 structure check.
