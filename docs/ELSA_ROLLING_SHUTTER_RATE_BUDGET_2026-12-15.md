@@ -104,3 +104,44 @@ Thus, under the stated idealized centered-Gaussian assumptions, about 8.89% of i
 **Interpretation limits:** this is an analytic geometric acceptance estimate, not a measured tracking efficiency or a complete detector acceptance. It assumes a centered, separable Gaussian with the simulation's nominal widths; it excludes alignment offsets, divergence, target-induced scattering before/within the sample, sensor inefficiency, dead regions, rolling-shutter association and reconstruction losses. The facility must confirm the beam centroid/profile at the sample and the telescope registration before this estimate is used to predict accepted data volume.
 
 No Geant4 parameters were changed. The existing simulation's reconstructed-track counts should continue to be taken from its run outputs, not replaced by this idealized estimate.
+
+
+## 7. Beam-centroid offset sensitivity (15 December 2026)
+
+Section 6 assumes that the Gaussian beam centroid coincides exactly with the centre of each rectangular acceptance region. That alignment is not yet confirmed by ELSA. The following calculation quantifies the sensitivity to illustrative centroid offsets without treating any offset as a measured facility tolerance.
+
+For independent Gaussian coordinates with standard deviations \(\sigma_x=4\;\mathrm{mm}\) and \(\sigma_y=2\;\mathrm{mm}\), and a rectangular region with half-widths \(a,b\), the containment for a centroid at \((x_0,y_0)\) relative to the rectangle centre is
+
+\\[
+C(a,b;x_0,y_0)=
+\\left[
+\\Phi\\!\\left(\\frac{a-x_0}{\\sigma_x}\\right)
+-
+\\Phi\\!\\left(\\frac{-a-x_0}{\\sigma_x}\\right)
+\\right]
+\\left[
+\\Phi\\!\\left(\\frac{b-y_0}{\\sigma_y}\\right)
+-
+\\Phi\\!\\left(\\frac{-b-y_0}{\\sigma_y}\\right)
+\\right],
+\\]
+
+where \(\\Phi\) is the standard normal cumulative distribution function. The analysis-window half-widths remain 8 mm and 4 mm; the tracker half-widths remain 10 mm and 5 mm.
+
+| Offset magnitude | Analysis: x only | Analysis: y only | Analysis: x and y | Tracker: x only | Tracker: y only | Tracker: x and y |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 mm | 91.11% | 91.11% | 91.11% | 97.53% | 97.53% | 97.53% |
+| 0.5 mm | 90.95% | 90.46% | 90.30% | 97.46% | 97.26% | 97.19% |
+| 1.0 mm | 90.46% | 88.48% | 87.85% | 97.26% | 96.38% | 96.11% |
+| 1.5 mm | 89.64% | 85.08% | 83.71% | 96.90% | 94.75% | 94.13% |
+| 2.0 mm | 88.48% | 80.18% | 77.87% | 96.38% | 92.14% | 91.05% |
+
+“X only” means \((x_0,y_0)=(d,0)\); “Y only” means \((0,d)\); “X and Y” means \((d,d)\). The table reports ideal geometric containment only. For example, a simultaneous 1 mm centroid offset in both axes changes the analysis-window estimate from 91.11% to 87.85%, while the full tracker-area estimate changes from 97.53% to 96.11%. At a 2 mm simultaneous offset, the corresponding values are 77.87% and 91.05%.
+
+The larger effect of a given numerical offset in y follows from the narrower assumed y-beam width (2 mm rather than 4 mm); it is not evidence that the actual facility beam is misaligned in that direction.
+
+**Interpretation limits:** all offsets in this table are illustrative scenarios, not measured ELSA alignment errors, beam-centroid bounds, or acceptance tolerances. The calculation keeps the same separable Gaussian widths and rectangular boundaries as section 6. It does not include beam-profile tails or non-Gaussian structure, divergence, sample scattering, telescope-plane misalignment, sensor inefficiency, dead regions, rolling-shutter association or track-reconstruction losses. If the actual measured beam profile differs from the assumed Gaussian, the containment must be recomputed from that profile rather than using this table.
+
+To close the alignment blocker, request (i) the measured beam centroid and transverse profile at the sample, including stability over a spill/run; (ii) the coordinate registration and positioning tolerance between the sample, beam and telescope; and (iii) confirmation that the simulation's x/y axes correspond to the facility's 20 mm and 10 mm active-area dimensions. A track-based empty-reference profile can provide a cross-check, but it does not replace facility alignment information.
+
+No Geant4 parameters, simulated events or experimental claims were changed by this analytic sensitivity calculation.
