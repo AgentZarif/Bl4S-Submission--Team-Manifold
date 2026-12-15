@@ -9,4 +9,5 @@ dependencies:
   - cxx-compiler
   - pandas
   - numpy
+  - scipy
   - vtk
