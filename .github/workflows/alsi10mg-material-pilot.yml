@@ -7,6 +7,7 @@ on:
       - work/alsi10mg-geant4-material-pilot
     paths:
       - "GYROID_GEANT4_BENCHMARK_v2/src/**"
+      - "GYROID_GEANT4_BENCHMARK_v2/environment.yml"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_material_pilot.py"
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
       - "GYROID_GEANT4_BENCHMARK_v2/geometry/*.stl"
