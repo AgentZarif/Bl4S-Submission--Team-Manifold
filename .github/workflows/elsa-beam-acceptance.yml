@@ -1,0 +1,52 @@
+name: ELSA analytic beam and six-plane aperture check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_elsa_beam_acceptance.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_elsa_beam_acceptance.py"
+      - ".github/workflows/elsa-beam-acceptance.yml"
+  pull_request:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_elsa_beam_acceptance.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_elsa_beam_acceptance.py"
+      - ".github/workflows/elsa-beam-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analytic-aperture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install numerical dependencies
+        run: python -m pip install numpy scipy
+
+      - name: Run analytic aperture regression tests
+        run: python -m unittest discover -s tests -p "test_elsa_beam_acceptance.py" -v
+
+      - name: Reproduce the ELSA aperture report
+        run: |
+          python analysis/calculate_elsa_beam_acceptance.py \
+            --output /tmp/elsa_beam_acceptance.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/elsa_beam_acceptance.json").read_text())
+          reference = report["centered_reference"]
+          assert abs(reference["analysis_window_percent"] - 91.104333) < 1e-5
+          assert abs(reference["six_plane_empty_beam_percent"] - 97.483177) < 1e-5
+          print(json.dumps(reference, indent=2))
+          PY
