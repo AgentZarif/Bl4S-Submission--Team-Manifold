@@ -30,6 +30,7 @@ EXPECTED_RUN = {
     "tracker_plane_z_mm": [-75, -50, -25, 25, 50, 75],
     "tracker_plane_thickness_um": 50,
     "hit_coordinate_smearing_um": 3,
+    "beam_momentum_sigma_GeV_c": 0.0,
     "em_option": 4,
     "geant4_version_number": 1143,
     "generated_events_requested": 12000,
@@ -86,9 +87,12 @@ def validate_metadata(path: Path, material: str, geometry: str, seed: int) -> di
         "seed": seed,
     }
     for key, value in expected.items():
-        if metadata.get(key) != value:
+        # Pre-spread benchmark artifacts predate this optional metadata field;
+        # their missing value is equivalent to the fixed-momentum default 0.
+        observed = metadata.get(key, 0.0 if key == "beam_momentum_sigma_GeV_c" else None)
+        if observed != value:
             raise ValueError(
-                f"{metadata_path}: {key} expected {value!r}, got {metadata.get(key)!r}"
+                f"{metadata_path}: {key} expected {value!r}, got {observed!r}"
             )
     if not np.isfinite(metadata.get("material_radiation_length_mm", np.nan)):
         raise ValueError(f"{metadata_path}: missing/non-finite Geant4 radiation length")
@@ -304,6 +308,7 @@ def main() -> None:
             "reconstruction_inputs": ["event", "plane", "x_mm", "y_mm"],
             "primary_observable": "matched-empty-reference difference in whole-window central-68% projected angular half-widths",
             "uncertainty_unit": "independent Geant4 seed block",
+            "beam_momentum_distribution": "fixed momentum (Gaussian RMS sigma = 0 GeV/c)",
         },
         "seed_groups": args.seeds,
         "results": results,
