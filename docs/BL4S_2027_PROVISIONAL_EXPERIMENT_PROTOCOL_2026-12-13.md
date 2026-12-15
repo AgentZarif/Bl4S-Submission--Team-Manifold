@@ -70,13 +70,13 @@ The Stage-B Geant4 pilot requested 20,000 primary electrons per run and produced
 
 A new training-only track-resampling analysis tested 1,000–18,000 accepted reconstructed complete six-plane tracks inside the fixed 16 × 8 mm² incoming-intercept window per coupon run. At 10,000 tracks, the bootstrap sampling SD of the balanced network-versus-sheet architecture contrast was 0.00676 mrad in x and 0.00644 mrad in y; at 18,000 tracks it was 0.00480 and 0.00514 mrad. The mean training contrast was about +0.0263 mrad (x) and +0.0295 mrad (y). These numbers estimate finite-track sampling noise only, conditional on the Geant4 model; they exclude actual beam/detector systematics, print variability and physical material differences. The five training seeds are a small development sample, and the architecture feature was selected exploratorily.
 
-**Provisional planning target:** 10,000 accepted complete six-plane tracks per acquisition run, with 18,000 as a higher-statistics option if time permits. For the 30-run, five-block sequence, these correspond to 300,000 or 540,000 accepted tracks total (including empty references). This is a starting point for facility discussion, not a validated power requirement or physical beam-time commitment. See the [reproducible Stage-B event-budget audit](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_EVENT_BUDGET_AUDIT_2026-12-13.md).
+**Provisional planning target:** 10,000 accepted reconstructed complete six-plane tracks inside the fixed 16 × 8 mm² incoming-intercept fiducial window per acquisition run, with 18,000 as a higher-statistics option if time permits. For the 30-run, five-block sequence, these correspond to 300,000 or 540,000 accepted tracks total (including empty references). This is a starting point for facility discussion, not a validated power requirement or physical beam-time commitment. See the [reproducible Stage-B event-budget audit](../GYROID_GEANT4_BENCHMARK_v2/reports/STAGEB_TRAINING_EVENT_BUDGET_AUDIT_2026-12-13.md).
 
 The minimum beam-time calculation is:
 
 `T_beam = N_complete_tracks / R_usable`
 
-where `R_usable` is the measured rate of unique, complete, accepted six-plane tracks after trigger, shutter, readout and dead-time constraints. It is not the nominal beam extraction rate.
+where `R_usable` is the measured rate of unique, complete six-plane tracks that also pass the fixed 16 × 8 mm² incoming-intercept fiducial, after trigger, shutter, readout and dead-time constraints. It is not the nominal beam extraction rate.
 
 Do not put a fixed beam-time number in the proposal until the facility confirms the usable track rate and sample-change/alignment overhead.
 
