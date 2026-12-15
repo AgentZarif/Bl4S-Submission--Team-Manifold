@@ -58,6 +58,14 @@ jobs:
               sampling = result["sampling"]
               if sampling["sampled_triangles"] != 5000:
                   raise SystemExit(f"{name}: expected 5000 sampled surface triangles")
+              accounted = (
+                  sampling["valid_thickness_samples"]
+                  + sampling["no_exit_intersection_samples"]
+                  + sampling["near_zero_or_invalid_samples"]
+                  + sampling["right_censored_samples_at_ray_depth"]
+              )
+              if accounted != sampling["sampled_triangles"]:
+                  raise SystemExit(f"{name}: sample accounting mismatch {accounted}")
               if sampling["valid_thickness_samples"] < 4500:
                   raise SystemExit(
                       f"{name}: only {sampling['valid_thickness_samples']} valid "
