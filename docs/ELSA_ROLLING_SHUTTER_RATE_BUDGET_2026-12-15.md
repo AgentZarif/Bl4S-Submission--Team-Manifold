@@ -82,66 +82,73 @@ Until these answers are available, the existing ELSA-style Geant4 results remain
 
 ## 6. Gaussian beam containment in the tracker and analysis window
 
-The current ELSA-style simulation uses a centered, separable Gaussian transverse beam with
-\[
-\sigma_x=4\;\mathrm{mm},\qquad \sigma_y=2\;\mathrm{mm}.
-\]
-The ANEMONE active area is 20 × 10 mm² (half-widths 10 mm and 5 mm). The hit-analysis window is 16 × 8 mm² (half-widths 8 mm and 4 mm).
+The material-pilot Geant4 generator launches primaries at \(z=-100\;\mathrm{mm}\). Its ELSA-Gaussian scenario samples independent transverse source coordinates with \(\sigma_{x,s}=4\;\mathrm{mm}\), \(\sigma_{y,s}=2\;\mathrm{mm}\), and independent angular slopes with RMS values \(\sigma_{\theta x}=0.5\;\mathrm{mrad}\), \(\sigma_{\theta y}=0.2\;\mathrm{mrad}\). These are simulation inputs, not measured ELSA beam parameters. The sample centre is at \(z=0\).
 
-For independent centered Gaussian coordinates, the ideal geometric containment in a rectangle with half-widths \(a,b\) is
+For independent Gaussian source position and slope, the marginal beam widths at the sample centre are therefore
+
 \[
-P=\operatorname{erf}\!\left(\frac{a}{\sqrt{2}\sigma_x}\right)
-  \operatorname{erf}\!\left(\frac{b}{\sqrt{2}\sigma_y}\right).
+\sigma_x(0)=\sqrt{4^2+(100\times0.5\times10^{-3})^2}
+=4.00031\;\mathrm{mm},
+\qquad
+\sigma_y(0)=\sqrt{2^2+(100\times0.2\times10^{-3})^2}
+=2.00010\;\mathrm{mm}.
+\]
+
+The fixed-window hit-only analysis retains incoming-track intercepts satisfying \(|x_0|\leq8\;\mathrm{mm}\) and \(|y_0|\leq4\;\mathrm{mm}\). For a centred separable Gaussian, the ideal geometric containment in a rectangle with half-widths \(a,b\) is
+
+\[
+P=\operatorname{erf}\!\left(\frac{a}{\sqrt{2}\sigma_x(0)}\right)
+  \operatorname{erf}\!\left(\frac{b}{\sqrt{2}\sigma_y(0)}\right).
 \]
 
 | Rectangle | X containment | Y containment | Combined ideal containment |
 |---|---:|---:|---:|
-| 16 × 8 mm² analysis window | 95.45% | 95.45% | **91.11%** |
-| 20 × 10 mm² telescope active area | 98.76% | 98.76% | **97.53%** |
+| 16 × 8 mm² analysis window at \(z=0\) | 95.45% | 95.45% | **91.10%** |
 
-Thus, under the stated idealized centered-Gaussian assumptions, about 8.89% of incident tracks lie outside the analysis window, while about 2.47% lie outside the full telescope active area. The analysis window intentionally excludes an additional fraction of tracks near the sensor edges.
+The ELSA-scenario tracker planes have 20 × 10 mm² active area each. Section 7 calculates the complete six-plane geometric containment for a straight, empty-beam trajectory using the actual simulated plane positions and divergence.
 
-**Interpretation limits:** this is an analytic geometric acceptance estimate, not a measured tracking efficiency or a complete detector acceptance. It assumes a centered, separable Gaussian with the simulation's nominal widths; it excludes alignment offsets, divergence, target-induced scattering before/within the sample, sensor inefficiency, dead regions, rolling-shutter association and reconstruction losses. The facility must confirm the beam centroid/profile at the sample and the telescope registration before this estimate is used to predict accepted data volume.
+**Interpretation limits:** these are analytic geometric fractions under the stated Gaussian model, not measured tracking efficiency or a complete target-run acceptance. The calculation excludes non-Gaussian beam structure, sensor inefficiency, dead regions, hit smearing, trigger/readout effects, and sample-induced scattering. The beam centroid/profile and coordinate registration at the facility remain unconfirmed.
 
-No Geant4 parameters were changed. The existing simulation's reconstructed-track counts should continue to be taken from its run outputs, not replaced by this idealized estimate.
+The relevant implementation is in [PrimaryGeneratorAction.cc](../GYROID_GEANT4_BENCHMARK_v2/src/PrimaryGeneratorAction.cc), [main.cc](../GYROID_GEANT4_BENCHMARK_v2/src/main.cc), and the fixed-window definitions in [evaluate_stageB_fixed_window.py](../GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageB_fixed_window.py). No Geant4 parameters were changed.
 
+## 7. Beam-centroid offset sensitivity and six-plane empty-beam aperture
 
-## 7. Beam-centroid offset sensitivity (15 December 2026)
+The centred-beam assumption is not yet confirmed by ELSA. The following scenarios quantify sensitivity to offsets of the beam centroid from the analysis-window and tracker coordinate centres. They are illustrative values, not measured facility alignment errors or tolerances.
 
-Section 6 assumes that the Gaussian beam centroid coincides exactly with the centre of each rectangular acceptance region. That alignment is not yet confirmed by ELSA. The following calculation quantifies the sensitivity to illustrative centroid offsets without treating any offset as a measured facility tolerance.
+For the analysis window, the calculation uses the propagated sample-centre widths from section 6. For the six-plane result, the empty-beam model uses source-position widths \(4\;\mathrm{mm}\) and \(2\;\mathrm{mm}\), angular RMS values \(0.5\) and \(0.2\;\mathrm{mrad}\), and the six simulated tracker planes at \(z=(-75,-50,-25,25,50,75)\;\mathrm{mm}\). The active rectangle on each ELSA-scenario plane is 20 × 10 mm² (half-widths 10 mm and 5 mm).
 
-For independent Gaussian coordinates with standard deviations \(\sigma_x=4\;\mathrm{mm}\) and \(\sigma_y=2\;\mathrm{mm}\), and a rectangular region with half-widths \(a,b\), the containment for a centroid at \((x_0,y_0)\) relative to the rectangle centre is
+| Offset magnitude | Analysis: x only | Analysis: y only | Analysis: x and y | Six-plane empty beam: x only | Six-plane empty beam: y only | Six-plane empty beam: x and y |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 mm | 91.10% | 91.10% | 91.10% | 97.48% | 97.48% | 97.48% |
+| 0.5 mm | 90.94% | 90.46% | 90.30% | 97.41% | 97.20% | 97.14% |
+| 1.0 mm | 90.46% | 88.48% | 87.85% | 97.20% | 96.32% | 96.04% |
+| 1.5 mm | 89.64% | 85.08% | 83.71% | 96.84% | 94.67% | 94.04% |
+| 2.0 mm | 88.48% | 80.17% | 77.86% | 96.31% | 92.03% | 90.93% |
+
+“X only” means \((d_x,d_y)=(d,0)\); “Y only” means \((0,d)\); “X and Y” means \((d,d)\). The analysis-window result is the probability that the incoming-track intercept at \(z=0\) lies inside the 16 × 8 mm² window. The six-plane result is the probability that an unscattered straight track lands inside the 20 × 10 mm² active rectangle on **all six** planes.
+
+For the six-plane calculation, a straight trajectory is \(X(z)=X_s+(z+100)\theta_x\) (and analogously for \(Y\)). Since it is linear in \(z\) before any interaction, requiring all six discrete plane positions to lie inside the rectangular active area is equivalent to requiring the first and last plane positions to lie inside it. For one coordinate with source-position RMS \(\sigma_s\), slope RMS \(\sigma_\theta\), active half-width \(A\), and centroid offset \(d\), the resulting probability is
 
 \[
-C(a,b;x_0,y_0)=
-\left[
-\Phi\!\left(\frac{a-x_0}{\sigma_x}\right)
--
-\Phi\!\left(\frac{-a-x_0}{\sigma_x}\right)
-\right]
-\left[
-\Phi\!\left(\frac{b-y_0}{\sigma_y}\right)
--
-\Phi\!\left(\frac{-b-y_0}{\sigma_y}\right)
-\right],
+\begin{aligned}
+P_{\mathrm{axis}}(d)=\int_0^\infty \phi(u)\Bigg\{
+&\left[
+\Phi\!\left(\frac{A-d-175\sigma_\theta u}{\sigma_s}\right)
+-\Phi\!\left(\frac{-A-d-25\sigma_\theta u}{\sigma_s}\right)
+\right]_+\\
++&\left[
+\Phi\!\left(\frac{A-d+25\sigma_\theta u}{\sigma_s}\right)
+-\Phi\!\left(\frac{-A-d+175\sigma_\theta u}{\sigma_s}\right)
+\right]_+
+\Bigg\}\,du,
 \]
 
-where \(\Phi\) is the standard normal cumulative distribution function. The analysis-window half-widths remain 8 mm and 4 mm; the tracker half-widths remain 10 mm and 5 mm.
+where \(\phi\) and \(\Phi\) are the standard normal density and cumulative distribution functions, distances are in millimetres, and \([q]_+=\max(0,q)\) enforces zero probability whenever the two endpoint acceptance intervals do not overlap. The combined six-plane probability is \(P_x(d_x)P_y(d_y)\), because the model treats the two transverse coordinates and slopes as independent. At zero offset, the calculated axis probabilities are 98.7307% in x and 98.7364% in y, giving **97.4832%** for all six planes.
 
-| Offset magnitude | Analysis: x only | Analysis: y only | Analysis: x and y | Tracker: x only | Tracker: y only | Tracker: x and y |
-|---:|---:|---:|---:|---:|---:|---:|
-| 0 mm | 91.11% | 91.11% | 91.11% | 97.53% | 97.53% | 97.53% |
-| 0.5 mm | 90.95% | 90.46% | 90.30% | 97.46% | 97.26% | 97.19% |
-| 1.0 mm | 90.46% | 88.48% | 87.85% | 97.26% | 96.38% | 96.11% |
-| 1.5 mm | 89.64% | 85.08% | 83.71% | 96.90% | 94.75% | 94.13% |
-| 2.0 mm | 88.48% | 80.18% | 77.87% | 96.38% | 92.14% | 91.05% |
+A simultaneous 1 mm offset in both axes lowers the ideal analysis-window containment from 91.10% to 87.85%, and the empty-beam six-plane geometric containment from 97.48% to 96.04%. The stronger y sensitivity follows from the narrower assumed y distribution; it is not evidence of an actual y misalignment.
 
-“X only” means \((x_0,y_0)=(d,0)\); “Y only” means \((0,d)\); “X and Y” means \((d,d)\). The table reports ideal geometric containment only. For example, a simultaneous 1 mm centroid offset in both axes changes the analysis-window estimate from 91.11% to 87.85%, while the full tracker-area estimate changes from 97.53% to 96.11%. At a 2 mm simultaneous offset, the corresponding values are 77.87% and 91.05%.
+**Critical target-run limitation:** the six-plane integral above is for a straight, unscattered empty-beam trajectory. A specimen changes the outgoing direction, so the downstream plane-hit coordinates can move differently; the table must not be used as target-run acceptance. For target runs, use the complete-six-plane hit counts from the corresponding Geant4 event outputs as a conditional simulation result, and ultimately measured facility data. The calculation also excludes detector inefficiency, dead regions, hit smearing, readout association, and reconstruction losses.
 
-The larger effect of a given numerical offset in y follows from the narrower assumed y-beam width (2 mm rather than 4 mm); it is not evidence that the actual facility beam is misaligned in that direction.
+To close the alignment blocker, request (i) the measured beam centroid and transverse profile at the sample, including stability over a spill/run; (ii) the coordinate registration and positioning tolerance between sample, beam and telescope; and (iii) confirmation that the simulation's x/y axes correspond to the facility's 20 mm and 10 mm active-area dimensions.
 
-**Interpretation limits:** all offsets in this table are illustrative scenarios, not measured ELSA alignment errors, beam-centroid bounds, or acceptance tolerances. The calculation keeps the same separable Gaussian widths and rectangular boundaries as section 6. It does not include beam-profile tails or non-Gaussian structure, divergence, sample scattering, telescope-plane misalignment, sensor inefficiency, dead regions, rolling-shutter association or track-reconstruction losses. If the actual measured beam profile differs from the assumed Gaussian, the containment must be recomputed from that profile rather than using this table.
-
-To close the alignment blocker, request (i) the measured beam centroid and transverse profile at the sample, including stability over a spill/run; (ii) the coordinate registration and positioning tolerance between the sample, beam and telescope; and (iii) confirmation that the simulation's x/y axes correspond to the facility's 20 mm and 10 mm active-area dimensions. A track-based empty-reference profile can provide a cross-check, but it does not replace facility alignment information.
-
-No Geant4 parameters, simulated events or experimental claims were changed by this analytic sensitivity calculation.
+No Geant4 parameters, simulated events, or experimental claims were changed by this analytic correction.
