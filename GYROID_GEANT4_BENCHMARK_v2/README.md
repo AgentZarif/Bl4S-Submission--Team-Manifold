@@ -34,6 +34,50 @@ The root-level smoke workflow passed on the branch revision in [run 46876799638]
 
 These are assumptions, not confirmed DESY detector/beamline specifications or measured filament properties. The four CAD coupons are only nominally areal-density matched; physical coupons must be weighed and measured.
 
+## Nominal AlSi10Mg material-model pilot
+
+The Geant4 target material selector now supports three explicitly named
+models: the historical PLA repeat-unit approximation, the effective porous
+alumina wall approximation, and a nominal AlSi10Mg alloy surrogate.
+
+The AlSi10Mg surrogate uses 90.0 wt% Al, 9.7 wt% Si and 0.3 wt% Mg at
+2.67 g/cm³. This is a representative nominal composition inside common
+published AlSi10Mg supplier specifications. It is **not** a batch certificate,
+an exact alloy purchase specification, or a measured density of a printed
+coupon. Replace it with the powder certificate and measured as-built density
+when an actual manufacturing route is selected. All simulation outputs using
+this surrogate must retain that qualification.
+
+A five-independent-seed Geant4 Option 4 campaign compares AlSi10Mg and the
+effective porous alumina model using identical seed groups, an ELSA-style
+3.2 GeV/c Gaussian beam scenario, the same four STL meshes, 12,000 primary
+electrons per acquisition, six provisional silicon planes, and a 16 × 8 mm²
+hit-analysis window. Each seed block contains one empty-reference run and
+four coupon runs. The evaluator reads only event, plane, x_mm, and y_mm;
+target path and truth columns are not observable inputs. Whole-window
+central-68% angular half-widths are paired with the same-seed empty
+reference. Uncertainty is calculated across independent seed blocks, not
+across individual tracks.
+
+The campaign is explicitly a **simulation comparison**, not evidence of
+facility detector acceptance, physical alloy performance, or material safety
+approval. The four STL solid fractions are not exactly matched, so results
+describe the four finite CAD specimens; they do not identify a pure
+architecture-only causal effect.
+
+Reproducible evaluator:
+
+    python reports/evaluate_material_pilot.py --results-root results/material_pilot --seeds 202612520 202612521 202612522 202612523 202612524 --output results/material_pilot/material_comparison.json
+
+The corresponding CI campaign is defined in
+[.github/workflows/alsi10mg-material-pilot.yml](../../.github/workflows/alsi10mg-material-pilot.yml).
+Its artifact includes per-run hit CSVs, run metadata, hit and metadata
+SHA-256 digests, and the hit-only comparison report. A run is accepted only
+when every recorded configuration matches the declared scenario and every
+run contains at least 10,000 complete six-plane tracks in the fixed analysis
+window. This is a simulation acceptance threshold, not a claim about the
+facility's available track rate.
+
 ## Important source files
 
 - src/StlImporter.cc: binary STL importer and Geant4 structure check.
