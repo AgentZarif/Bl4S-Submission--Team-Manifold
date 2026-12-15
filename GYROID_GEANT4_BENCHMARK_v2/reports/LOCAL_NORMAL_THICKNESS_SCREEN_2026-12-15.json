@@ -1,0 +1,71 @@
+{
+  "schema": "gyroid-local-normal-thickness-screen-summary-1.0",
+  "source_workflow": {
+    "run_id": 49470393053,
+    "run_url": "https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49470393053",
+    "source_commit": "a088434de893c1599111654dbe3a39eec143f9e7",
+    "artifact_id": 16846383577,
+    "artifact_sha256": "8f02f6bd97c302b18af2628ebcc3c01dd7af03eaa0015da8dbf1bb999c7c0c64"
+  },
+  "method": {
+    "sampling": "5000 surface points per STL, triangle selection proportional to triangle area, uniformly sampled barycentric location within each selected triangle",
+    "normal_ray": "cast inward from 0.0001 mm inside the surface along the oriented surface normal; first positive exit intersection up to 8 mm",
+    "random_seed": 20261215,
+    "max_ray_depth_mm": 8.0,
+    "locator_tolerance_mm": 1e-9,
+    "interpretation": "surface-area-weighted sampled local normal-thickness proxy; not global minimum feature size"
+  },
+  "results": {
+    "network4": {
+      "stl": "network_4mm_submission_centered.stl",
+      "sha256": "8f7a0f3a7c79f30bfcad31d593b6e7f5c7e4620d8f3566345fcaa8941dcd1d54",
+      "triangles": 294352,
+      "surface_area_mm2": 4160.153298613921,
+      "valid_samples": 4878,
+      "no_exit_within_8mm": 122,
+      "thickness_percentiles_mm": {"p01": 0.2051377, "p05": 0.4616077, "p10": 0.7010321, "median": 1.7320509, "p90": 2.2558542, "p95": 3.7436316, "p99": 3.8183766},
+      "minimum_sampled_mm_non_global": 0.0021028,
+      "valid_sample_fraction_below_mm": {"0.30": 0.02009, "0.40": 0.03219, "0.50": 0.05658, "0.80": 0.11562, "1.00": 0.14350}
+    },
+    "network8": {
+      "stl": "network_8mm_submission_centered.stl",
+      "sha256": "4b14ea362886658aabba4b0799bdbf7a4bcf0848bf987b8e99b63bd730baf9d5",
+      "triangles": 161960,
+      "surface_area_mm2": 2430.8965895189,
+      "valid_samples": 4731,
+      "no_exit_within_8mm": 269,
+      "thickness_percentiles_mm": {"p01": 0.2751537, "p05": 0.6448202, "p10": 1.0000000, "median": 3.4499662, "p90": 4.3180927, "p95": 6.8121267, "p99": 7.6726933},
+      "minimum_sampled_mm_non_global": 0.1791829,
+      "valid_sample_fraction_below_mm": {"0.30": 0.01205, "0.40": 0.02135, "0.50": 0.03319, "0.80": 0.07018, "1.00": 0.09723}
+    },
+    "sheet4": {
+      "stl": "sheet_4mm_submission_centered.stl",
+      "sha256": "08fd9a206b9c5d22e53ed0b2678f86a0c00d4aff272a68887500418c40605718",
+      "triangles": 485724,
+      "surface_area_mm2": 6625.648548524398,
+      "valid_samples": 5000,
+      "no_exit_within_8mm": 0,
+      "thickness_percentiles_mm": {"p01": 0.2711530, "p05": 0.5999994, "p10": 0.6319512, "median": 0.7056901, "p90": 1.4241627, "p95": 2.1939311, "p99": 2.5567782},
+      "minimum_sampled_mm_non_global": 0.0862356,
+      "valid_sample_fraction_below_mm": {"0.30": 0.01400, "0.40": 0.02480, "0.50": 0.03800, "0.80": 0.71340, "1.00": 0.83700}
+    },
+    "sheet8": {
+      "stl": "sheet_8mm_submission_centered.stl",
+      "sha256": "84c89aa72a55c2110cf83cdf9bb86aef2a546b9229f6495e61b5b45cf593acb6",
+      "triangles": 250724,
+      "surface_area_mm2": 3615.8015486165377,
+      "valid_samples": 5000,
+      "no_exit_within_8mm": 0,
+      "thickness_percentiles_mm": {"p01": 0.2964946, "p05": 0.5826394, "p10": 1.0739916, "median": 1.5011107, "p90": 2.9869096, "p95": 3.9911895, "p99": 4.9924397},
+      "minimum_sampled_mm_non_global": 0.1330169,
+      "valid_sample_fraction_below_mm": {"0.30": 0.01080, "0.40": 0.02320, "0.50": 0.04080, "0.80": 0.07400, "1.00": 0.09420}
+    }
+  },
+  "interpretation_limits": [
+    "The percentile and below-threshold fractions apply only to valid sampled local normal rays; network4 and network8 include unresolved no-exit samples (122/5000 and 269/5000) that may represent thickness beyond the 8 mm search depth or other local geometric ambiguity.",
+    "The reported minimum is the minimum of the finite random sample, not the global minimum feature size. Near-tangent normals can produce very small sampled chords.",
+    "These estimates do not simulate LPBF melt pools, powder size, thermal distortion, support removal, shrinkage, finishing, or supplier-specific process settings.",
+    "A sampled local-normal thickness is an approximation for both sheet walls and network struts; curved and branching geometry may not be captured by a single normal ray.",
+    "The screen does not declare any specimen printable or unprintable. Supplier-specific DfAM review and physical metrology are still required."
+  ]
+}
