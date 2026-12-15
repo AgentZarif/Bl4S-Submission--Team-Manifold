@@ -238,6 +238,49 @@ def analyse_material(root: Path, material: str, seeds: list[int]) -> dict[str, A
     }
 
 
+def paired_material_differences(
+    alsi10mg: dict[str, Any], alumina: dict[str, Any]
+) -> dict[str, Any]:
+    """Compare the two material models on the same independent seed blocks."""
+    alsi_blocks = alsi10mg["independent_blocks"]
+    alumina_blocks = alumina["independent_blocks"]
+    alsi_seeds = [block["seed"] for block in alsi_blocks]
+    alumina_seeds = [block["seed"] for block in alumina_blocks]
+    if alsi_seeds != alumina_seeds:
+        raise ValueError("Material-model comparison requires identical ordered seed groups")
+
+    output: dict[str, Any] = {"sign_convention": "alumina minus AlSi10Mg"}
+    output["factor_contrasts"] = {}
+    contrast_names = (
+        "architecture_sheet_minus_network_mrad",
+        "pitch_4mm_minus_8mm_mrad",
+        "architecture_pitch_interaction_mrad",
+    )
+    for axis in ("x", "y"):
+        output["factor_contrasts"][axis] = {}
+        for name in contrast_names:
+            differences = [
+                alumina_block["contrasts_mrad"][axis][name]
+                - alsi_block["contrasts_mrad"][axis][name]
+                for alsi_block, alumina_block in zip(alsi_blocks, alumina_blocks)
+            ]
+            output["factor_contrasts"][axis][name] = estimate(differences)
+
+    output["finite_specimen_response_differences"] = {}
+    for geometry in GEOMETRIES:
+        output["finite_specimen_response_differences"][geometry] = {}
+        for axis_index, axis in enumerate(("x", "y")):
+            differences = [
+                alumina_block["delta_w68_mrad"][geometry][axis]
+                - alsi_block["delta_w68_mrad"][geometry][axis]
+                for alsi_block, alumina_block in zip(alsi_blocks, alumina_blocks)
+            ]
+            output["finite_specimen_response_differences"][geometry][axis] = estimate(
+                differences
+            )
+    return output
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results-root", type=Path, required=True)
@@ -264,6 +307,9 @@ def main() -> None:
         },
         "seed_groups": args.seeds,
         "results": results,
+        "paired_material_model_differences": paired_material_differences(
+            results["alsi10mg"], results["alumina"]
+        ),
         "interpretation_limits": [
             "These are Geant4 model results, not physical beam measurements or detector acceptance validation.",
             "Only tracker hit columns event, plane, x_mm and y_mm are used; truth columns and target_path_mm are ignored.",
