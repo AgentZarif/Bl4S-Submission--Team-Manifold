@@ -166,10 +166,14 @@ The nominal AlSi10Mg versus effective alumina campaign completed in
 It ran Geant4 11.4.3 EM Option 4, 50 acquisitions (two material models, five
 seed blocks, four specimens plus one empty reference), 12,000 generated
 primaries per acquisition, and 101 Python regression tests. Every run yielded 10,863–10,980 reconstructed complete six-plane tracks
-**after** the fixed 16 × 8 mm² incoming-intercept fiducial cut. The evaluator
-uses only tracker hit columns; truth angles and internal target path are
-excluded. This window-filtered count is distinct from the new pre-window
-six-plane hit-event count and is not detector acceptance.
+**after** the fixed 16 × 8 mm² incoming-intercept fiducial cut. A new
+pre-window count records event IDs with hits on all six planes before that
+cut; this is not a detector-efficiency measurement (events with no tracker
+hits are absent from the CSV). An offline re-audit found 11,652–11,718 such
+pre-window events across the 50 stored acquisitions. The five empty-reference
+CSV banks are duplicated byte-for-byte across the two material-labelled
+folders, so there are five unique empty-reference banks, not ten independent
+ones. The detailed counts and definitions are in the material-pilot report.
 
 Under the monoenergetic ELSA-style scenario, the sheet-minus-network
 target-minus-empty W68 contrast was positive in both projections for both
