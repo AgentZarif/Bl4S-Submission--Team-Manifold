@@ -140,6 +140,52 @@ from standard service rules. The audit is a risk screen, not a declaration
 that any geometry is unprintable or printable. Any manufactured coupon must
 be measured and compared with its STL.
 
+## 15 December material, mass-budget and as-built metrology work
+
+The nominal AlSi10Mg Geant4 material model was compared against the effective
+porous-alumina model in a paired five-seed campaign. The canonical Actions run
+[49468162946](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49468162946)
+completed 50 acquisitions, passed 101 Python regression tests and uploaded a
+reproducible archive with 50 hit CSVs and 50 run-metadata files. The evaluator
+uses only tracker hit columns and reports block-level uncertainty. Full
+methods/results and limitations are in
+[ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md](./reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md).
+This remains conditional simulation evidence; it is not physical coupon data,
+facility acceptance, or proof of a pure architecture/topology effect.
+
+A nominal exact-STL volume calculation estimates four AlSi10Mg coupons at a
+combined 21.896 g for the 2.67 g/cm³ surrogate. It is not a manufacturing quote
+or measured mass. The same analysis includes the effective alumina model; see
+[AS_BUILT_COUPON_METROLOGY_PROTOCOL_2026-12-15.md](./reports/AS_BUILT_COUPON_METROLOGY_PROTOCOL_2026-12-15.md).
+
+For after approved manufacture, `reports/audit_as_built_coupon_budget.py`
+accepts one measured mass and three bounding dimensions per specimen, optional
+1σ uncertainty columns, and the selected material's density/radiation-length
+reference. It calculates whole-face areal density, normal-incidence t/X0,
+uncertainty propagation and four-coupon matching against a configurable
+tolerance. It does not infer the local material budget inside the central
+16 × 8 mm² analysis window.
+
+The complete five-block/30-acquisition synthetic rehearsal also passed in
+[Actions run 49475301242](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49475301242).
+It verified the run schedule, 30 raw-file hashes, hit-only reconstruction and
+blocked factorial analysis using toy data. This is a software rehearsal only,
+not a Geant4 or beam measurement. See
+[BL4S_30_RUN_SYNTHETIC_REHEARSAL_2026-12-15.md](./reports/BL4S_30_RUN_SYNTHETIC_REHEARSAL_2026-12-15.md).
+
+The Geant4 primary generator now accepts an optional Gaussian RMS momentum
+spread. A zero value preserves the prior monoenergetic setup. A dedicated
+fixed-vs-spread smoke test is in
+[.github/workflows/beam-momentum-spread-smoke.yml](../../.github/workflows/beam-momentum-spread-smoke.yml).
+Do not treat ELSA's published ΔE/E limit as an RMS sigma without operator
+confirmation of its convention. The canonical five-block material pilot used
+zero momentum spread and must remain labelled accordingly.
+
+The local-normal-thickness STL screen is summarized in
+[LOCAL_NORMAL_THICKNESS_AUDIT_2026-12-15.md](./reports/LOCAL_NORMAL_THICKNESS_AUDIT_2026-12-15.md).
+It is a sampled geometric feature-size proxy, not a manufacturing process
+qualification. Obtain process-specific supplier review before manufacturing.
+
 ## Important source files
 
 - src/StlImporter.cc: binary STL importer and Geant4 structure check.
