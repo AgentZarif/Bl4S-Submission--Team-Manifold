@@ -1,6 +1,6 @@
 # BL4S 2027 facility feasibility and hard blockers
 
-**Last checked:** 12 December 2026  
+**Last checked:** 15 December 2026  
 **Status:** planning/eligibility audit, not a student proposal and not a facility approval.
 
 This document is a technical decision log. It must not be copied into the
@@ -18,10 +18,13 @@ GyroidMCS library has two distinct evidence paths:
 - **Hit-only detector analysis:** six-plane straight-line reconstruction,
   target-minus-empty covariance maps, run pairing and seed-level uncertainty.
 
-Neither path currently simulates multiple Coulomb scattering in a real
-facility detector. A CAD path length is not a measured chord count, genus,
-scattering angle or material classifier. Do not write those as if the
-detector observes them directly.
+The Geant4 benchmark now transports electrons through the STL material and
+uses an idealized six-plane hit model, but it is not a facility-calibrated
+detector simulation. GyroidMCS CAD path lengths and Geant4 target path
+diagnostics are not measured chord counts, genus, Betti numbers or detector
+features. The telescope measures positions; reconstructed incoming/outgoing
+directions yield projected scattering angles. Do not claim the detector
+directly measures CAD topology.
 
 The four-class independent Stage-B check failed (10/12 overall; sheet-4
 recall 1/3). The sealed final-test seed groups remain untouched, and Stage-C
@@ -38,11 +41,11 @@ proposal. The technical design must therefore be parameterized and must not
 assume that every selected team receives the same beam energy, detector or
 readout.
 
-| Facility candidate | Published information located in the guide review | Consequence for the current design | Open blocker |
+| Facility candidate | Published 2027 beam/detector information | Consequence for the current design | Open blocker |
 |---|---|---|---|
-| ELSA, Bonn | Electron beam range reported as 0.8–3.2 GeV. The described ANEMONE telescope has six planes; the guide describes a 115 μs rolling-shutter readout. | The existing 3.2 GeV setting is at the upper end of this ELSA range, not a facility-independent value. The six-plane reconstruction is structurally relevant, but the idealized plane positions/resolutions in the code are not confirmed detector constants. | Confirm beam momentum spread/profile, trigger and usable event rate, detector active area/resolution/efficiency, rolling-shutter implications and sample station geometry. |
-| CERN CLEAR | The facility page reports a beam momentum range of approximately 60–220 MeV/c. | This is not interchangeable with the 3.2 GeV electron setup. Re-run all transport predictions at the actual assigned momentum/species and detector configuration. | Confirm whether the relevant BL4S configuration has the required tracker planes and readout, and obtain the beam and sample-station parameters. |
-| DESY | A facility-specific technical guide and complete parameter set have not yet been recovered in this work log. | No numerical compatibility claim can be made. Keep the experiment configuration generic until the correct guide is obtained. | Obtain the current DESY BL4S beamline guide and confirm beam species/energy, detector and sample constraints. |
+| **ELSA, Bonn** | Electron beam 0.8–3.2 GeV. In the preferred secondary-user mode, momentum is fixed at 2.9 or 3.2 GeV; extraction rate is adjustable from 1 Hz to 100 kHz; spill time 4–8 s. ANEMONE: six Mimosa26 planes, 18.4 μm pitch, few-μm tracking, 115 μs rolling-shutter readout, 2 × 1 cm² active area. An ATLAS FE-I4 time-reference plane (50 × 250 μm pixels, 25 ns timestamps, 2 × 2 cm²) and AIDA/EUDET TLU are listed. At 3.2 GeV, the guide lists relative energy spread below 0.8%; beam width/divergence are adjustable over published ranges. | **Best current fit.** The simulated 3.2 GeV/c, σx = 4 mm, σy = 2 mm, σ′x = 0.5 mrad, σ′y = 0.2 mrad and 20 × 10 mm² active area lie within the published adjustable ranges. The 16 × 8 mm² analysis window fits; the full 16 × 16 mm coupon footprint does not fit inside the 10 mm vertical sensor dimension. Existing simulation assumes monoenergetic primaries and idealized plane z positions/sensor material. | Confirm simultaneous settings, actual momentum distribution, usable track rate after shutter/trigger association, how the time-reference plane can be used, active-area registration and sample mount/alignment. A stated 100 kHz extraction capability is not a guarantee of 100 kHz unique six-plane tracks. |
+| **DESY** | Pure electron or positron beam, 1–6 GeV/c; typical momentum spread around 0.15 GeV/c. The beam is usually one particle at a time in an 80 ms cycle; the guide's example 6 GeV testbeam rates peak around 5.5–6 kHz near 2.5–3 GeV for some secondary targets and fall at higher momentum. Beam diameter is 2 cm at the experimental-area entrance and widens downstream. Experimental area about 5 × 10 m. The generic BL4S telescope description gives six silicon planes, few-μm resolution and a typical three-upstream/three-downstream arrangement, but site-specific telescope parameters still need confirmation. | Plausible high-energy alternative, but the 0.15 GeV/c momentum spread is material relative to a 3.2 GeV/c setting (about 4.7% if interpreted as a characteristic width). The current monoenergetic simulation cannot be treated as a DESY prediction. High-energy single-electron rate may limit the number of usable tracks. | Ask DESY/BL4S for the intended energy's actual momentum distribution and usable six-plane rate, telescope configuration, beam position/profile at target, trigger and sample-holder arrangement. Model momentum spread and energy-dependent scattering before claiming compatibility. |
+| **CERN CLEAR** | Pure electron beam, 60–220 MeV/c. Pulses contain 1–150 bunches; a bunch may contain millions of electrons, making individual-electron studies effectively impossible in the high-charge bunch regime. The area is about 1 × 1 m; listed instruments include scintillators, lead-glass calorimeters, YAG/cameras and TimePix3. Older DWC detectors are not compatible with CLEAR. | Poor match to the present single-track, 3.2 GeV/c six-plane reconstruction. A CLEAR assignment would need a redesigned observable and a new low-energy, pulse-aware detector model; the existing material pilot cannot be rescaled by momentum alone. | Confirm which track-capable detector is actually offered for BL4S 2027 CLEAR, whether single-electron bunch operation and suitable timestamped tracking are possible, and sample station/trigger capabilities. |
 
 The ELSA and CLEAR rows are candidate facility descriptions, not confirmation
 that the team will be assigned there or that the proposed sample is accepted.
@@ -68,11 +71,13 @@ requirements.
 
 ## 4. Physical sample and detector feasibility blockers
 
-The repository currently has a provisional PLA repeat-unit/density assumption
-from earlier planning, but no final filament datasheet, independently checked
-composition, weighed coupon mass, measured dimensions, holder design or
-written facility safety approval. Do not present the provisional density or
-repeat-unit model as a verified sample property.
+The repository now contains a nominal AlSi10Mg Geant4 surrogate
+(90.0 wt% Al, 9.7 wt% Si, 0.3 wt% Mg at 2.67 g/cm³) and an effective porous
+alumina comparison model. A five-seed paired material simulation completed
+successfully, but neither model is a supplier-certified material or a measured
+coupon. There is no alloy batch certificate, quote, weighed coupon mass,
+measured dimensions, holder design, or written facility safety approval. Do
+not present nominal simulation inputs as verified sample properties.
 
 Before claiming feasibility, obtain written answers to these questions:
 
@@ -103,7 +108,9 @@ facility detector simulation. Before any physical discrimination claim:
 
 - replace idealized tracker geometry and resolution with facility values;
 - model the correct beam species, energy/momentum spread and transverse phase
-  space;
+  space (the current material pilot uses a monoenergetic 3.2 GeV/c primary);
+- include the rolling-shutter and timestamp/trigger association effects if
+  ELSA is assigned;
 - add the material transport physics required for the proposed observable;
 - include detector resolution, alignment, efficiency, dead areas and
   readout/trigger acceptance using calibration inputs, not guessed constants;
@@ -151,3 +158,60 @@ analysis, but do not claim the proposed experiment is facility-ready. First
 resolve the participation/visit-age question and obtain the assigned-site
 technical data. If the team proceeds, keep the proposal centered on one
 observable that can actually be measured with the assigned detector.
+
+## 8. 15 December 2026: completed material and geometry-screen evidence
+
+The nominal AlSi10Mg versus effective alumina campaign completed in
+[Actions run 49468162946](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49468162946).
+It ran Geant4 11.4.3 EM Option 4, 50 acquisitions (two material models, five
+seed blocks, four specimens plus one empty reference), 12,000 generated
+primaries per acquisition, and 101 Python regression tests. Every run
+contained at least 10,863 complete six-plane tracks in the fixed 16 × 8 mm²
+analysis window. The evaluator used only tracker hit columns; truth angles and
+internal target path were excluded.
+
+Under the monoenergetic ELSA-style scenario, the sheet-minus-network
+target-minus-empty W68 contrast was positive in both projections for both
+nominal material models. The pitch and architecture×pitch intervals included
+zero. The paired material-model difference in the architecture contrast also
+included zero. These are conditional simulation results, not physical or
+facility validation. Full methods, values, artifact digest and limitations
+are in
+[ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md](../GYROID_GEANT4_BENCHMARK_v2/reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md).
+
+The material-pilot workflow is now manual-only; do not re-trigger the
+50-run campaign for ordinary code or documentation changes.
+
+The corrected local-normal-thickness screen is in
+[LOCAL_NORMAL_THICKNESS_AUDIT_2026-12-15.md](../GYROID_GEANT4_BENCHMARK_v2/reports/LOCAL_NORMAL_THICKNESS_AUDIT_2026-12-15.md).
+It samples 5,000 triangle centroids per STL. The smallest sampled local
+thicknesses are 0.115–0.202 mm, and 1.0–2.1% of valid samples fall below
+0.3 mm. This is a supplier-review warning, not a process-specific pass/fail
+result or proof of global minimum wall thickness.
+
+## 9. Beamline decision and parameter gaps
+
+The current best-fit site is **ELSA**, because the existing model's 3.2 GeV/c
+beam, Gaussian transverse profile, divergence inputs and six-plane telescope
+are within the published ELSA operating envelope. However, the simulation
+does not include the published <0.8% relative energy spread at 3.2 GeV or the
+115 μs rolling-shutter/trigger association. Those must be incorporated or
+shown negligible with a facility-supported configuration before final claims.
+
+DESY remains a possible high-energy alternative, but its typical 0.15 GeV/c
+momentum spread is a substantially larger fraction of 3.2 GeV/c. Its typical
+single-electron beam rate also falls toward the high-energy end. It is not
+valid to label the present monoenergetic pilot a DESY simulation.
+
+CLEAR is presently a poor match to single-track MCS: the guide describes
+multi-electron bunches and does not list the six-plane telescope used by the
+current model. A CLEAR assignment would require a substantially different
+track-capable setup and a new simulation/observable plan.
+
+The 2027 Beams & Detectors guide is:
+https://beamlineforschools.cern/wp-content/uploads/2026/10/Beams_Detectors__BL4S_2027.pdf
+ELSA feasibility prompt:
+https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf
+CLEAR feasibility prompt:
+https://beamlineforschools.cern/wp-content/uploads/2026/12/Feasibility_Prompt_CLEAR-CERN.pdf
+
