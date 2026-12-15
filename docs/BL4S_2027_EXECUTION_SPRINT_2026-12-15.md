@@ -196,6 +196,20 @@ The 10,000 accepted complete tracks per acquisition run is a provisional simulat
 8. Produce the optional one-minute video after the written proposal is internally stable.
 9. Only after selection and written approval: manufacture, weigh, dimension, inspect and measure the actual coupons; replace nominal Geant4 material parameters with certified/observed properties; rerun the final material/facility simulation.
 
-## 10. GyroidMCS status
+## 10A. Stage-C training-only classifier replay (15 December)
+
+After the simulation package was merged, the guarded Stage-C candidate CI workflow passed on main in [Actions run 49526598844](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49526598844). It used only the pinned Stage-B `training/` partition and five seed groups, with leave-one-seed-group-out cross-validation (20 predictions).
+
+The frozen mean-Pearson baseline scored 16/20 (80%), with sheet-4 recall 1/5. The amplitude-aware standardized-distance candidate scored 20/20 in both target-minus-empty and target-only representations, with 5/5 recall for every class. This is a useful development result, but the classifier choice was informed by the same five development groups. It is **not independent validation** and does not undo the earlier Stage-B held-out result (10/12 overall; sheet-4 recall 1/3).
+
+The fresh Stage-C workflow remains manual-only, requires a successful preflight on the exact same commit, and requires the explicit `confirm_fresh_validation=true` input. The ten new validation seed groups were **not run** by this CI replay; no sealed final-test data was consumed. Do not call 20/20 a validation result. See `GYROID_GEANT4_BENCHMARK_v2/reports/STAGEC_TRAINING_ONLY_REPLAY_2026-12-15.md`.
+
+## 11. GyroidMCS status
 
 GyroidMCS remains **0.1.0 pre-alpha**, not stable 1.0.0. It supports geometry/STL auditing, CAD ray/path analysis, detector-hit reconstruction, robust observables, run-level/factorial analysis, provenance verification, a CLI/API and reproducible examples. The library is a useful enabling research tool and can be cited as such, but it is not itself evidence that the BL4S experiment has been validated. Do not relabel it 1.0.0 until its published release gates are completed, including larger-mesh performance and memory, broader edge-case references, provenance coverage and independent reproduction.
+## 12. Current next actions after training-only replay
+1. Freeze the amplitude-aware candidate only after reviewing the code, features and decision thresholds; do not tune against any held-out data.
+2. Keep the Stage-C fresh-validation workflow gated. Run its preflight first; launch the ten new validation groups only after explicit team authorization and confirmation that all acceptance rules are frozen.
+3. Preserve and report the outcome of fresh validation whether it passes or fails. Do not reuse the old Stage-B validation groups or label training-only cross-validation as independent validation.
+4. Continue to prioritize assigned-facility beam/readout data, team eligibility, material approval and supplier feasibility over more classifier development.
+
