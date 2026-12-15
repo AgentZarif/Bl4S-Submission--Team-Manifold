@@ -155,3 +155,9 @@ A simultaneous 1 mm offset in both axes lowers the ideal analysis-window contain
 To close the alignment blocker, request (i) the measured beam centroid and transverse profile at the sample, including stability over a spill/run; (ii) the coordinate registration and positioning tolerance between sample, beam and telescope; and (iii) confirmation that the simulation's x/y axes correspond to the facility's 20 mm and 10 mm active-area dimensions.
 
 No Geant4 parameters, simulated events, or experimental claims were changed by this analytic correction.
+
+**Reproduction:** from the repository root, run
+`python GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_elsa_beam_acceptance.py --output /tmp/elsa_beam_acceptance.json`.
+The report includes the centred reference values and all three offset cases (x-only, y-only and simultaneous) for offsets 0, 0.5, 1, 1.5 and 2 mm. Run the regression suite with
+`python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_elsa_beam_acceptance.py" -v`.
+The calculation uses the repository's SciPy runtime dependency and does not run Geant4.
