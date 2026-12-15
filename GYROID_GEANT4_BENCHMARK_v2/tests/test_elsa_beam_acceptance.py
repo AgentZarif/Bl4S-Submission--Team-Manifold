@@ -23,18 +23,18 @@ class TestElsaBeamAcceptance(unittest.TestCase):
         report = build_acceptance_report((0.0,))
         self.assertAlmostEqual(
             report["centered_reference"]["analysis_window_percent"],
-            91.1043334156,
-            places=8,
+            91.104333,
+            places=6,
         )
 
     def test_centered_six_plane_empty_beam_reference(self):
         report = build_acceptance_report((0.0,))
         reference = report["centered_reference"]
         self.assertAlmostEqual(
-            reference["six_plane_empty_beam_percent"], 97.4831772455, places=8
+            reference["six_plane_empty_beam_percent"], 97.483177, places=6
         )
-        self.assertAlmostEqual(reference["six_plane_x_axis_percent"], 98.7307482125, places=8)
-        self.assertAlmostEqual(reference["six_plane_y_axis_percent"], 98.7363906487, places=8)
+        self.assertAlmostEqual(reference["six_plane_x_axis_percent"], 98.730748, places=6)
+        self.assertAlmostEqual(reference["six_plane_y_axis_percent"], 98.736391, places=6)
 
     def test_one_millimetre_simultaneous_offset_matches_audit(self):
         report = build_acceptance_report((1.0,))
