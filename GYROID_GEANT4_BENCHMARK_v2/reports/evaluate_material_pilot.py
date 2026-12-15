@@ -173,6 +173,7 @@ def analyse_material(root: Path, material: str, seeds: list[int]) -> dict[str, A
     blocks = []
     run_hashes = {}
     metadata_by_run = {}
+    metadata_hashes = {}
     for seed in seeds:
         base = root / material
         empty_path = base / "empty" / f"seed-{seed}" / "hits_empty.csv"
@@ -195,6 +196,7 @@ def analyse_material(root: Path, material: str, seeds: list[int]) -> dict[str, A
             ):
                 relative = str(file_path.relative_to(root))
                 run_hashes[relative] = sha256_file(file_path)
+                metadata_hashes[str((file_path.parent / "run_metadata.json").relative_to(root))] = sha256_file(file_path.parent / "run_metadata.json")
                 metadata_by_run[relative] = {
                     "geometry": metadata["geometry"],
                     "seed": metadata["seed"],
@@ -231,6 +233,7 @@ def analyse_material(root: Path, material: str, seeds: list[int]) -> dict[str, A
         "independent_blocks": blocks,
         "contrasts": output_contrasts,
         "run_metadata": metadata_by_run,
+        "run_metadata_sha256": metadata_hashes,
         "hit_csv_sha256": run_hashes,
     }
 
