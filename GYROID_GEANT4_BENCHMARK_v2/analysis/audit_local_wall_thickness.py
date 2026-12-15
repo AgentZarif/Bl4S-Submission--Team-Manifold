@@ -137,6 +137,7 @@ def sample_local_normal_thickness(
     thicknesses: list[float] = []
     no_exit_count = 0
     too_short_count = 0
+    right_censored_count = 0
     for index in selected:
         centre = centroids[index]
         outward = unit_normals[index]
@@ -170,6 +171,12 @@ def sample_local_normal_thickness(
         local_thickness = inward_offset_mm + min(distances)
         if local_thickness <= 2.0 * inward_offset_mm:
             too_short_count += 1
+            continue
+        # A hit at the ray endpoint may be a specimen end cap rather than the
+        # opposite wall of a local sheet/strut. Preserve it as right-censored
+        # instead of treating the full target depth as a local wall thickness.
+        if local_thickness >= max_ray_depth_mm - max(1.0e-3, 10.0 * locator_tolerance_mm):
+            right_censored_count += 1
             continue
         thicknesses.append(float(local_thickness))
 
@@ -215,12 +222,13 @@ def sample_local_normal_thickness(
             "valid_thickness_samples": int(valid),
             "no_exit_intersection_samples": int(no_exit_count),
             "near_zero_or_invalid_samples": int(too_short_count),
+            "right_censored_samples_at_ray_depth": int(right_censored_count),
             "inward_offset_mm": float(inward_offset_mm),
             "max_ray_depth_mm": float(max_ray_depth_mm),
             "locator_tolerance_mm": float(locator_tolerance_mm),
         },
         "local_normal_thickness_distribution_mm": percentiles,
-        "sampled_fraction_below_threshold": fractions_below,
+        "uncensored_valid_fraction_below_threshold": fractions_below,
         "interpretation_limits": [
             "The result is a sampled local surface-normal thickness proxy, not a certified global minimum feature size.",
             "Normal-ray measurements approximate wall thickness for sheet-like regions and strut diameter for tubular regions.",
@@ -236,7 +244,7 @@ def main() -> None:
     parser.add_argument("--geometry-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-samples", type=int, default=10_000)
-    parser.add_argument("--max-ray-depth-mm", type=float, default=16.0)
+    parser.add_argument("--max-ray-depth-mm", type=float, default=8.0)
     parser.add_argument("--seed", type=int, default=20261215)
     args = parser.parse_args()
 
