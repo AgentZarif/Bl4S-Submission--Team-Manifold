@@ -1,0 +1,44 @@
+name: Material-pilot hit-only evaluator regression tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageB_fixed_window.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
+      - ".github/workflows/material-pilot-analysis-tests.yml"
+  pull_request:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageB_fixed_window.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
+      - ".github/workflows/material-pilot-analysis-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  material-pilot-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight analysis dependency
+        run: python -m pip install numpy
+
+      - name: Run hit-only material-pilot regression tests
+        run: python -m unittest discover -s tests -p "test_material_pilot.py" -v
+
+      - name: Compile evaluator modules
+        run: python -m py_compile reports/evaluate_stageB_fixed_window.py reports/evaluate_material_pilot.py
