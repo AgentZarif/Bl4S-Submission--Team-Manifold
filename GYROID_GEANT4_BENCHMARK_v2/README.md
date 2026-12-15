@@ -65,6 +65,15 @@ approval. The four STL solid fractions are not exactly matched, so results
 describe the four finite CAD specimens; they do not identify a pure
 architecture-only causal effect.
 
+The present Geant4 stepping action records only the primary electron's six
+tracker-plane crossings. It does not yet simulate secondary-particle hit
+occupancy, dead pixels, hit inefficiency, alignment offsets, time-window
+effects, or a realistic multi-hit track-finding algorithm. A 3 μm Gaussian
+hit-position smear is applied, but the detector model is otherwise idealized.
+Therefore, the hit-only material contrasts are conditional on this simplified
+single-primary response model and must not be described as predicted
+facility-level performance.
+
 Reproducible evaluator:
 
     python reports/evaluate_material_pilot.py --results-root results/material_pilot --seeds 202612520 202612521 202612522 202612523 202612524 --output results/material_pilot/material_comparison.json
