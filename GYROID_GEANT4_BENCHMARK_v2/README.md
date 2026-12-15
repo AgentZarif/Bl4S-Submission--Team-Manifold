@@ -91,11 +91,18 @@ with the complete source workflow in
 and successful Actions run
 [49470393053](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49470393053).
 
-The valid-sample fraction below 0.5 mm was approximately:
-- network-4: 5.66%;
-- network-8: 3.32%;
-- sheet-4: 3.80%;
-- sheet-8: 4.08%.
+Among valid, uncensored local-normal samples, the estimated fraction below
+0.5 mm (with 95% Wilson sampling interval) was:
+- network-4: 5.66% (5.04–6.34%);
+- network-8: 3.32% (2.84–3.87%);
+- sheet-4: 3.80% (3.30–4.37%);
+- sheet-8: 4.08% (3.57–4.66%).
+
+The Wilson intervals quantify only finite random-surface-sample uncertainty;
+they do not include geometric-model, normal-orientation or manufacturing
+uncertainty. The two network variants also had unresolved no-exit samples
+(122/5000 and 269/5000, respectively), excluded from these conditional
+fractions and percentiles.
 
 The p05 sampled local-normal thicknesses were 0.462, 0.645, 0.600 and
 0.583 mm respectively. These are area-weighted sampled local-thickness
