@@ -223,7 +223,7 @@ to separate published ELSA limits from modelling assumptions.
 
 Key correction: ELSA's published **<0.8% energy spread at 3.2 GeV** has no width convention stated in the feasibility prompt. The existing 0.0256 GeV/c Gaussian sigma run is a sensitivity case only, not a facility-verified RMS beam spread.
 
-The same prompt lists a 115 μs Mimosa26 rolling shutter and says to limit beam extraction to 100 kHz. A Poisson-window calculation in the new note shows why those figures cannot be interpreted as 100 kHz of clean, uniquely associated six-plane tracks. It is a screening calculation only, not a pile-up model or a rate recommendation. The time-reference-plane and TLU association details remain unconfirmed.
+The preferred secondary-user mode specifies 1 Hz–100 kHz extraction, and the ANEMONE Mimosa26 planes have a 115 μs rolling shutter. A Poisson-window calculation in the new note shows why the 100 kHz extraction ceiling cannot be interpreted as 100 kHz of clean, uniquely associated six-plane tracks. It is a screening calculation only, not a pile-up model or a rate recommendation. The time-reference-plane and TLU association details remain unconfirmed.
 
 No Geant4 parameters or simulation claims were changed. The next technical dependency is a written ELSA answer on (i) momentum-distribution width convention at the target and (ii) sustainable accepted six-plane track rate/readout association.
 
