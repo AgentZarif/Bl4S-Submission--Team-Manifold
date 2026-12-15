@@ -61,7 +61,8 @@ class MaterialPilotTests(unittest.TestCase):
             writer = csv.writer(stream)
             writer.writerow([
                 "event", "plane", "x_mm", "y_mm",
-                "target_path_mm", "truth_tx_mrad", "truth_ty_mrad"
+                "target_path_mm", "truth_tx_mrad", "truth_ty_mrad",
+                "truth_primary_momentum_GeV_c",
             ])
             n_events = 160
             material_scale = 1.12 if material == "alumina" else 1.0
@@ -83,6 +84,7 @@ class MaterialPilotTests(unittest.TestCase):
                         12345.0,
                         9876.0,
                         -9876.0,
+                        12345.0,
                     ])
         return run_dir / ("hits_empty.csv" if geometry == "empty" else "hits_target.csv")
 
@@ -199,4 +201,15 @@ if __name__ == "__main__":
                 {"independent_blocks": [{"seed": 1}]},
                 {"independent_blocks": [{"seed": 2}]},
             )
+
+    def test_metadata_rejects_nonzero_spread_for_frozen_material_pilot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            hit_path = self.write_run(root, "alsi10mg", "network4", 8, 0.5)
+            metadata_path = hit_path.parent / "run_metadata.json"
+            metadata = json.loads(metadata_path.read_text())
+            metadata["beam_momentum_sigma_GeV_c"] = 0.0256
+            metadata_path.write_text(json.dumps(metadata))
+            with self.assertRaisesRegex(ValueError, "beam_momentum_sigma_GeV_c"):
+                pilot.validate_metadata(hit_path, "alsi10mg", "network4", 8)
 
