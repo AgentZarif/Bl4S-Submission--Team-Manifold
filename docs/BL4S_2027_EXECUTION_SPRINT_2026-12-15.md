@@ -213,3 +213,16 @@ GyroidMCS remains **0.1.0 pre-alpha**, not stable 1.0.0. It supports geometry/ST
 3. Preserve and report the outcome of fresh validation whether it passes or fails. Do not reuse the old Stage-B validation groups or label training-only cross-validation as independent validation.
 4. Continue to prioritize assigned-facility beam/readout data, team eligibility, material approval and supplier feasibility over more classifier development.
 
+
+
+## 10. ELSA readout-rate and momentum-spread audit (15 December 2026)
+
+Added
+[`docs/ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md`](ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md)
+to separate published ELSA limits from modelling assumptions.
+
+Key correction: ELSA's published **<0.8% energy spread at 3.2 GeV** has no width convention stated in the feasibility prompt. The existing 0.0256 GeV/c Gaussian sigma run is a sensitivity case only, not a facility-verified RMS beam spread.
+
+The same prompt lists a 115 μs Mimosa26 rolling shutter and says to limit beam extraction to 100 kHz. A Poisson-window calculation in the new note shows why those figures cannot be interpreted as 100 kHz of clean, uniquely associated six-plane tracks. It is a screening calculation only, not a pile-up model or a rate recommendation. The time-reference-plane and TLU association details remain unconfirmed.
+
+No Geant4 parameters or simulation claims were changed. The next technical dependency is a written ELSA answer on (i) momentum-distribution width convention at the target and (ii) sustainable accepted six-plane track rate/readout association.
