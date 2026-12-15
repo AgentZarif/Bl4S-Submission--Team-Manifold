@@ -1,7 +1,12 @@
 import math
+import sys
 import unittest
+from pathlib import Path
+
 import numpy as np
 
+REPORT_DIR = Path(__file__).resolve().parents[1] / "reports"
+sys.path.insert(0, str(REPORT_DIR))
 from reproduce_material_resolution_sensitivity import (
     analytic_delta_theta_noise_sigma_mrad,
     reconstruct_w68,
