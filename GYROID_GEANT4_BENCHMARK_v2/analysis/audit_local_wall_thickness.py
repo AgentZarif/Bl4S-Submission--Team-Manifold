@@ -69,9 +69,9 @@ def load_oriented_triangles(path: Path):
 
 
 def surface_triangle_geometry(poly, normals):
-    """Return triangle centroids, outward normals and areas."""
+    """Return triangle vertices, outward normals and areas."""
     count = poly.GetNumberOfCells()
-    centroids = np.empty((count, 3), dtype=float)
+    triangle_vertices = np.empty((count, 3, 3), dtype=float)
     unit_normals = np.empty((count, 3), dtype=float)
     areas = np.empty(count, dtype=float)
 
@@ -89,13 +89,13 @@ def surface_triangle_geometry(poly, normals):
         norm = float(np.linalg.norm(normal))
         if area <= 0.0 or norm <= 0.0 or not np.isfinite([area, norm]).all():
             raise ValueError(f"cell {index} has degenerate geometry or normal")
-        centroids[index] = np.mean(vertices, axis=0)
+        triangle_vertices[index] = vertices
         unit_normals[index] = normal / norm
         areas[index] = area
 
-    if not np.isfinite(centroids).all() or not np.isfinite(areas).all():
+    if not np.isfinite(triangle_vertices).all() or not np.isfinite(areas).all():
         raise ValueError("mesh contains non-finite triangle geometry")
-    return centroids, unit_normals, areas
+    return triangle_vertices, unit_normals, areas
 
 
 def sample_local_normal_thickness(
@@ -122,13 +122,23 @@ def sample_local_normal_thickness(
         raise ValueError("max_ray_depth_mm must exceed twice the inward offset")
 
     vtk, poly, normals = load_oriented_triangles(path)
-    centroids, unit_normals, areas = surface_triangle_geometry(poly, normals)
+    triangle_vertices, unit_normals, areas = surface_triangle_geometry(poly, normals)
     n_cells = len(areas)
     n_samples = min(max_samples, n_cells)
 
     rng = np.random.default_rng(random_seed)
     probabilities = areas / float(np.sum(areas))
-    selected = rng.choice(n_cells, size=n_samples, replace=False, p=probabilities)
+    selected = rng.choice(n_cells, size=n_samples, replace=True, p=probabilities)
+    barycentric = rng.random((n_samples, 2))
+    reflected = np.sum(barycentric, axis=1) > 1.0
+    barycentric[reflected] = 1.0 - barycentric[reflected]
+    u = barycentric[:, 0]
+    v = barycentric[:, 1]
+    sampled_points = (
+        triangle_vertices[selected, 0]
+        + u[:, None] * (triangle_vertices[selected, 1] - triangle_vertices[selected, 0])
+        + v[:, None] * (triangle_vertices[selected, 2] - triangle_vertices[selected, 0])
+    )
 
     locator = vtk.vtkStaticCellLocator()
     locator.SetDataSet(poly)
@@ -138,11 +148,11 @@ def sample_local_normal_thickness(
     no_exit_count = 0
     too_short_count = 0
     right_censored_count = 0
-    for index in selected:
-        centre = centroids[index]
-        outward = unit_normals[index]
+    for sample_index, triangle_index in enumerate(selected):
+        surface_point = sampled_points[sample_index]
+        outward = unit_normals[triangle_index]
         direction = -outward
-        start = centre - outward * inward_offset_mm
+        start = surface_point - outward * inward_offset_mm
         end = start + direction * max_ray_depth_mm
 
         points = vtk.vtkPoints()
@@ -215,7 +225,7 @@ def sample_local_normal_thickness(
             [float(bounds[4]), float(bounds[5])],
         ],
         "sampling": {
-            "method": "area-weighted random sample of triangle centroids",
+            "method": "area-proportional triangle sampling with uniform barycentric points inside each triangle",
             "random_seed": int(random_seed),
             "requested_samples": int(max_samples),
             "sampled_triangles": int(n_samples),
