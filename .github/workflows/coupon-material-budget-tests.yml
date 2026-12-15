@@ -1,0 +1,27 @@
+name: Gyroid coupon mass and material-budget reference tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - work/alsi10mg-geant4-material-pilot
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/estimate_coupon_mass.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/verify_material_radiation_lengths.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_coupon_mass.py"
+      - ".github/workflows/coupon-material-budget-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  material-budget-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test exact-STL mass and nominal areal-X0 estimates
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+        run: python -m unittest discover -s tests -p 'test_coupon_mass.py' -v
