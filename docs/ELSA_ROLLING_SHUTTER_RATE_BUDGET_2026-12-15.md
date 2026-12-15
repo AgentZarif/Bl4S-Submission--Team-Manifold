@@ -104,9 +104,8 @@ P=\operatorname{erf}\!\left(\frac{a}{\sqrt{2}\sigma_x(0)}\right)
 | Rectangle | X containment | Y containment | Combined ideal containment |
 |---|---:|---:|---:|
 | 16 × 8 mm² analysis window at \(z=0\) | 95.45% | 95.45% | **91.10%** |
-| 20 × 10 mm² active area of one tracker plane (representative cross-section) | 98.76% | 98.76% | **97.53%** |
 
-The second row is a single-plane rectangle calculation, not a complete six-plane tracking probability. Section 7 calculates the latter for a straight, empty-beam trajectory using the actual six simulated plane positions.
+The ELSA-scenario tracker planes have 20 × 10 mm² active area each. Section 7 calculates the complete six-plane geometric containment for a straight, empty-beam trajectory using the actual simulated plane positions and divergence.
 
 **Interpretation limits:** these are analytic geometric fractions under the stated Gaussian model, not measured tracking efficiency or a complete target-run acceptance. The calculation excludes non-Gaussian beam structure, sensor inefficiency, dead regions, hit smearing, trigger/readout effects, and sample-induced scattering. The beam centroid/profile and coordinate registration at the facility remain unconfirmed.
 
@@ -132,16 +131,19 @@ For the six-plane calculation, a straight trajectory is \(X(z)=X_s+(z+100)\theta
 
 \[
 \begin{aligned}
-P_{\mathrm{axis}}(d)=\int_0^\infty \phi(u)\Bigg[
-&\Phi\!\left(\frac{A-d-175\sigma_\theta u}{\sigma_s}\right)
--\Phi\!\left(\frac{-A-d-25\sigma_\theta u}{\sigma_s}\right)\\
-+&\Phi\!\left(\frac{A-d+25\sigma_\theta u}{\sigma_s}\right)
+P_{\mathrm{axis}}(d)=\int_0^\infty \phi(u)\Bigg\{
+&\left[
+\Phi\!\left(\frac{A-d-175\sigma_\theta u}{\sigma_s}\right)
+-\Phi\!\left(\frac{-A-d-25\sigma_\theta u}{\sigma_s}\right)
+\right]_+\\
++&\left[
+\Phi\!\left(\frac{A-d+25\sigma_\theta u}{\sigma_s}\right)
 -\Phi\!\left(\frac{-A-d+175\sigma_\theta u}{\sigma_s}\right)
-\Bigg]\,du,
-\end{aligned}
+\right]_+
+\Bigg\}\,du,
 \]
 
-where \(\phi\) and \(\Phi\) are the standard normal density and cumulative distribution functions, and distances are in millimetres. The combined six-plane probability is \(P_x(d_x)P_y(d_y)\), because the model treats the two transverse coordinates and slopes as independent. At zero offset, the calculated axis probabilities are 98.7307% in x and 98.7364% in y, giving **97.4832%** for all six planes.
+where \(\phi\) and \(\Phi\) are the standard normal density and cumulative distribution functions, distances are in millimetres, and \([q]_+=\max(0,q)\) enforces zero probability whenever the two endpoint acceptance intervals do not overlap. The combined six-plane probability is \(P_x(d_x)P_y(d_y)\), because the model treats the two transverse coordinates and slopes as independent. At zero offset, the calculated axis probabilities are 98.7307% in x and 98.7364% in y, giving **97.4832%** for all six planes.
 
 A simultaneous 1 mm offset in both axes lowers the ideal analysis-window containment from 91.10% to 87.85%, and the empty-beam six-plane geometric containment from 97.48% to 96.04%. The stronger y sensitivity follows from the narrower assumed y distribution; it is not evidence of an actual y misalignment.
 
