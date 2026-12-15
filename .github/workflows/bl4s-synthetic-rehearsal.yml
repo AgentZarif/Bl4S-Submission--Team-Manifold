@@ -1,0 +1,90 @@
+name: BL4S five-block / 30-run hit-only rehearsal
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - work/alsi10mg-geant4-material-pilot
+    paths:
+      - "scripts/generate_bl4s_balanced_run_schedule.py"
+      - "src/gyroidmcs/detector/reconstruction.py"
+      - "src/gyroidmcs/detector/factorial.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/run_bl4s_synthetic_rehearsal.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_bl4s_synthetic_rehearsal.py"
+      - ".github/workflows/bl4s-synthetic-rehearsal.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the actual GyroidMCS analysis package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ../..
+
+      - name: Run the 30-acquisition integration tests
+        run: python -m unittest discover -s tests -p 'test_bl4s_synthetic_rehearsal.py' -v
+
+      - name: Generate the complete five-block synthetic rehearsal
+        run: |
+          python reports/run_bl4s_synthetic_rehearsal.py \
+            --output-directory results/bl4s_synthetic_rehearsal \
+            --events-per-run 1000 \
+            --blocks 5 \
+            --schedule-seed 20261213 \
+            --data-seed 20261215
+
+      - name: Verify 30 raw runs and the registered five-block analysis
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("results/bl4s_synthetic_rehearsal")
+          report = json.loads((root / "synthetic_rehearsal_report.json").read_text())
+          csvs = sorted((root / "raw").glob("*.csv"))
+          if report["evidence_layer"] != "synthetic" or not report["not_a_beam_measurement"]:
+              raise SystemExit("Evidence layer is not explicitly synthetic")
+          if report["configuration"]["total_acquisitions"] != 30 or len(csvs) != 30:
+              raise SystemExit(f"Expected 30 acquisition files; found {len(csvs)}")
+          if report["analysis"]["n_independent_blocks"] != 5:
+              raise SystemExit("The analysis did not use five independent blocks")
+          if len(report["raw_hit_csv_sha256"]) != 30:
+              raise SystemExit("Expected 30 raw-file SHA-256 hashes")
+          for path in csvs:
+              relative = str(path)
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              if report["raw_hit_csv_sha256"].get(relative) != digest:
+                  raise SystemExit(f"Raw CSV checksum mismatch: {relative}")
+          if not all(report["quality_checks"].values()):
+              raise SystemExit("One or more rehearsal protocol checks failed")
+          analysis = report["analysis"]
+          for axis in ("x", "y"):
+              summary = analysis["across_block_contrasts"]["architecture"][axis]
+              if summary["n_independent_blocks"] != 5:
+                  raise SystemExit(f"{axis}: CI does not use five independent blocks")
+          print("Verified 30 hit CSVs, 30 SHA-256 hashes, five blocks, all quality gates, "
+                "and hit-only block-level factorial analysis.")
+          PY
+
+      - name: Upload synthetic inputs, schedule and analysis report
+        uses: actions/upload-artifact@v4
+        with:
+          name: bl4s-five-block-30-run-synthetic-rehearsal
+          path: GYROID_GEANT4_BENCHMARK_v2/results/bl4s_synthetic_rehearsal/
+          if-no-files-found: error
+          retention-days: 90
