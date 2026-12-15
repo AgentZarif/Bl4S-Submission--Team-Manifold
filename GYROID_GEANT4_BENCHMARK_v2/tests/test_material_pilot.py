@@ -133,10 +133,10 @@ class MaterialPilotTests(unittest.TestCase):
         result = pilot.estimate([0.10, 0.12, 0.14])
         self.assertEqual(result["n_independent_blocks"], 3)
         self.assertAlmostEqual(
-            result["ci95_student_t_mrad"][0], 0.09032, places=5
+            result["ci95_student_t_mrad"][0], 0.07032, places=5
         )
         self.assertAlmostEqual(
-            result["ci95_student_t_mrad"][1], 0.14968, places=5
+            result["ci95_student_t_mrad"][1], 0.16968, places=5
         )
 
     def test_student_t_estimator_rejects_too_few_or_nonfinite_blocks(self):
