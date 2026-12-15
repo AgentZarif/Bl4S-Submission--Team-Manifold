@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
   if (argc > beamArg+3) beamDivergenceXMrad = std::strtod(argv[beamArg+3], nullptr);
   if (argc > beamArg+4) beamDivergenceYMrad = std::strtod(argv[beamArg+4], nullptr);
 
-  const bool isValidMaterial = materialMode == "pla" || materialMode == "alumina";
+  const bool isValidMaterial = materialMode == "pla" || materialMode == "alumina" || materialMode == "alsi10mg";
   const bool isValidBeam = beamProfile == "uniform_disk" || beamProfile == "elsa_gaussian";
   const bool isValidBeamConfig =
       beamProfile == "uniform_disk" ||
@@ -65,7 +65,7 @@ int main(int argc, char** argv) {
       beamDivergenceXMrad < 0.0 || beamDivergenceYMrad < 0.0 ||
       (isMesh && stlPath.empty()) || (!isMesh && !stlPath.empty())) {
     std::cerr << "Usage: gyroid_g4 [events] [empty|slab|network4|network8|sheet4|sheet8] "
-                 "[seed] [momentum_GeV_c] [stl_path_for_mesh] [material: pla|alumina] "
+                 "[seed] [momentum_GeV_c] [stl_path_for_mesh] [material: pla|alumina|alsi10mg] "
                  "[beam: uniform_disk|elsa_gaussian] [sigmaX_mm sigmaY_mm divX_mrad divY_mrad]\n"
                  "For empty/slab runs, provide material as argument 5 and beam profile as argument 6.\n";
     return 2;
@@ -109,7 +109,9 @@ int main(int argc, char** argv) {
   runManager->Initialize();
 
   const std::string geantMaterialName =
-      materialMode == "pla" ? "PLA_RepeatUnit_Estimate" : "Al2O3_DLP_Sintered_Approx";
+      materialMode == "pla" ? "PLA_RepeatUnit_Estimate" :
+      (materialMode == "alumina" ? "Al2O3_DLP_Sintered_Approx" :
+                                  "AlSi10Mg_Nominal");
   G4Material* sampleMaterial = nullptr;
   auto* materialTable = G4Material::GetMaterialTable();
   if (materialTable) {
@@ -157,6 +159,14 @@ int main(int argc, char** argv) {
     meta << ",\n  \"pla_model\": \"C3H4O2 repeat unit\""
          << ",\n  \"pla_density_g_cm3\": " << materialDensity
          << ",\n  \"pla_radiation_length_mm\": " << materialRadlen;
+  } else if (materialMode == "alsi10mg") {
+    meta << ",\n  \"material_model_status\": \"nominal three-element alloy surrogate; not a batch certificate or measured as-built density\""
+         << ",\n  \"nominal_composition_mass_fraction\": {"
+         << "\"Al\": 0.900, \"Si\": 0.097, \"Mg\": 0.003}"
+         << ",\n  \"nominal_density_g_cm3\": 2.67"
+         << ",\n  \"composition_reference\": \"representative point within published AlSi10Mg supplier ranges\"";
+  } else if (materialMode == "alumina") {
+    meta << ",\n  \"material_model_status\": \"effective porous DLP alumina wall approximation; not a measured project coupon\"";
   }
   meta << "\n}\n";
   }
