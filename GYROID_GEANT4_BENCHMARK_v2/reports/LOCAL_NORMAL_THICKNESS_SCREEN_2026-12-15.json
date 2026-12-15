@@ -11,7 +11,7 @@
     "sampling": "5000 surface points per STL, triangle selection proportional to triangle area, uniformly sampled barycentric location within each selected triangle",
     "normal_ray": "cast inward from 0.0001 mm inside the surface along the oriented surface normal; first positive exit intersection up to 8 mm",
     "random_seed": 20261215,
-    "max_ray_depth_mm": 8.0,
+    "max_ray_depth_mm": 8,
     "locator_tolerance_mm": 1e-9,
     "interpretation": "surface-area-weighted sampled local normal-thickness proxy; not global minimum feature size"
   },
@@ -23,9 +23,67 @@
       "surface_area_mm2": 4160.153298613921,
       "valid_samples": 4878,
       "no_exit_within_8mm": 122,
-      "thickness_percentiles_mm": {"p01": 0.2051377, "p05": 0.4616077, "p10": 0.7010321, "median": 1.7320509, "p90": 2.2558542, "p95": 3.7436316, "p99": 3.8183766},
+      "thickness_percentiles_mm": {
+        "p01": 0.2051377,
+        "p05": 0.4616077,
+        "p10": 0.7010321,
+        "median": 1.7320509,
+        "p90": 2.2558542,
+        "p95": 3.7436316,
+        "p99": 3.8183766
+      },
       "minimum_sampled_mm_non_global": 0.0021028,
-      "valid_sample_fraction_below_mm": {"0.30": 0.02009, "0.40": 0.03219, "0.50": 0.05658, "0.80": 0.11562, "1.00": 0.14350}
+      "valid_sample_fraction_below_mm": {
+        "0.30": 0.02009,
+        "0.40": 0.03219,
+        "0.50": 0.05658,
+        "0.80": 0.11562,
+        "1.00": 0.1435
+      },
+      "valid_sample_threshold_counts": {
+        "0.30_mm": {
+          "successes": 98,
+          "trials": 4878
+        },
+        "0.40_mm": {
+          "successes": 157,
+          "trials": 4878
+        },
+        "0.50_mm": {
+          "successes": 276,
+          "trials": 4878
+        },
+        "0.80_mm": {
+          "successes": 564,
+          "trials": 4878
+        },
+        "1.00_mm": {
+          "successes": 700,
+          "trials": 4878
+        }
+      },
+      "valid_sample_fraction_below_threshold_wilson95": {
+        "0.30_mm": [
+          0.0165,
+          0.0244
+        ],
+        "0.40_mm": [
+          0.0276,
+          0.0375
+        ],
+        "0.50_mm": [
+          0.0504,
+          0.0634
+        ],
+        "0.80_mm": [
+          0.1069,
+          0.1249
+        ],
+        "1.00_mm": [
+          0.1339,
+          0.1536
+        ]
+      }
     },
     "network8": {
       "stl": "network_8mm_submission_centered.stl",
@@ -34,9 +92,67 @@
       "surface_area_mm2": 2430.8965895189,
       "valid_samples": 4731,
       "no_exit_within_8mm": 269,
-      "thickness_percentiles_mm": {"p01": 0.2751537, "p05": 0.6448202, "p10": 1.0000000, "median": 3.4499662, "p90": 4.3180927, "p95": 6.8121267, "p99": 7.6726933},
+      "thickness_percentiles_mm": {
+        "p01": 0.2751537,
+        "p05": 0.6448202,
+        "p10": 1,
+        "median": 3.4499662,
+        "p90": 4.3180927,
+        "p95": 6.8121267,
+        "p99": 7.6726933
+      },
       "minimum_sampled_mm_non_global": 0.1791829,
-      "valid_sample_fraction_below_mm": {"0.30": 0.01205, "0.40": 0.02135, "0.50": 0.03319, "0.80": 0.07018, "1.00": 0.09723}
+      "valid_sample_fraction_below_mm": {
+        "0.30": 0.01205,
+        "0.40": 0.02135,
+        "0.50": 0.03319,
+        "0.80": 0.07018,
+        "1.00": 0.09723
+      },
+      "valid_sample_threshold_counts": {
+        "0.30_mm": {
+          "successes": 57,
+          "trials": 4731
+        },
+        "0.40_mm": {
+          "successes": 101,
+          "trials": 4731
+        },
+        "0.50_mm": {
+          "successes": 157,
+          "trials": 4731
+        },
+        "0.80_mm": {
+          "successes": 332,
+          "trials": 4731
+        },
+        "1.00_mm": {
+          "successes": 460,
+          "trials": 4731
+        }
+      },
+      "valid_sample_fraction_below_threshold_wilson95": {
+        "0.30_mm": [
+          0.0093,
+          0.0156
+        ],
+        "0.40_mm": [
+          0.0176,
+          0.0259
+        ],
+        "0.50_mm": [
+          0.0284,
+          0.0387
+        ],
+        "0.80_mm": [
+          0.0632,
+          0.0778
+        ],
+        "1.00_mm": [
+          0.0891,
+          0.106
+        ]
+      }
     },
     "sheet4": {
       "stl": "sheet_4mm_submission_centered.stl",
@@ -45,9 +161,67 @@
       "surface_area_mm2": 6625.648548524398,
       "valid_samples": 5000,
       "no_exit_within_8mm": 0,
-      "thickness_percentiles_mm": {"p01": 0.2711530, "p05": 0.5999994, "p10": 0.6319512, "median": 0.7056901, "p90": 1.4241627, "p95": 2.1939311, "p99": 2.5567782},
+      "thickness_percentiles_mm": {
+        "p01": 0.271153,
+        "p05": 0.5999994,
+        "p10": 0.6319512,
+        "median": 0.7056901,
+        "p90": 1.4241627,
+        "p95": 2.1939311,
+        "p99": 2.5567782
+      },
       "minimum_sampled_mm_non_global": 0.0862356,
-      "valid_sample_fraction_below_mm": {"0.30": 0.01400, "0.40": 0.02480, "0.50": 0.03800, "0.80": 0.71340, "1.00": 0.83700}
+      "valid_sample_fraction_below_mm": {
+        "0.30": 0.014,
+        "0.40": 0.0248,
+        "0.50": 0.038,
+        "0.80": 0.7134,
+        "1.00": 0.837
+      },
+      "valid_sample_threshold_counts": {
+        "0.30_mm": {
+          "successes": 70,
+          "trials": 5000
+        },
+        "0.40_mm": {
+          "successes": 124,
+          "trials": 5000
+        },
+        "0.50_mm": {
+          "successes": 190,
+          "trials": 5000
+        },
+        "0.80_mm": {
+          "successes": 3567,
+          "trials": 5000
+        },
+        "1.00_mm": {
+          "successes": 4185,
+          "trials": 5000
+        }
+      },
+      "valid_sample_fraction_below_threshold_wilson95": {
+        "0.30_mm": [
+          0.0111,
+          0.0176
+        ],
+        "0.40_mm": [
+          0.0208,
+          0.0295
+        ],
+        "0.50_mm": [
+          0.033,
+          0.0437
+        ],
+        "0.80_mm": [
+          0.7007,
+          0.7258
+        ],
+        "1.00_mm": [
+          0.8265,
+          0.847
+        ]
+      }
     },
     "sheet8": {
       "stl": "sheet_8mm_submission_centered.stl",
@@ -56,9 +230,67 @@
       "surface_area_mm2": 3615.8015486165377,
       "valid_samples": 5000,
       "no_exit_within_8mm": 0,
-      "thickness_percentiles_mm": {"p01": 0.2964946, "p05": 0.5826394, "p10": 1.0739916, "median": 1.5011107, "p90": 2.9869096, "p95": 3.9911895, "p99": 4.9924397},
+      "thickness_percentiles_mm": {
+        "p01": 0.2964946,
+        "p05": 0.5826394,
+        "p10": 1.0739916,
+        "median": 1.5011107,
+        "p90": 2.9869096,
+        "p95": 3.9911895,
+        "p99": 4.9924397
+      },
       "minimum_sampled_mm_non_global": 0.1330169,
-      "valid_sample_fraction_below_mm": {"0.30": 0.01080, "0.40": 0.02320, "0.50": 0.04080, "0.80": 0.07400, "1.00": 0.09420}
+      "valid_sample_fraction_below_mm": {
+        "0.30": 0.0108,
+        "0.40": 0.0232,
+        "0.50": 0.0408,
+        "0.80": 0.074,
+        "1.00": 0.0942
+      },
+      "valid_sample_threshold_counts": {
+        "0.30_mm": {
+          "successes": 54,
+          "trials": 5000
+        },
+        "0.40_mm": {
+          "successes": 116,
+          "trials": 5000
+        },
+        "0.50_mm": {
+          "successes": 204,
+          "trials": 5000
+        },
+        "0.80_mm": {
+          "successes": 370,
+          "trials": 5000
+        },
+        "1.00_mm": {
+          "successes": 471,
+          "trials": 5000
+        }
+      },
+      "valid_sample_fraction_below_threshold_wilson95": {
+        "0.30_mm": [
+          0.0083,
+          0.0141
+        ],
+        "0.40_mm": [
+          0.0194,
+          0.0278
+        ],
+        "0.50_mm": [
+          0.0357,
+          0.0466
+        ],
+        "0.80_mm": [
+          0.0671,
+          0.0816
+        ],
+        "1.00_mm": [
+          0.0864,
+          0.1026
+        ]
+      }
     }
   },
   "interpretation_limits": [
@@ -66,6 +298,7 @@
     "The reported minimum is the minimum of the finite random sample, not the global minimum feature size. Near-tangent normals can produce very small sampled chords.",
     "These estimates do not simulate LPBF melt pools, powder size, thermal distortion, support removal, shrinkage, finishing, or supplier-specific process settings.",
     "A sampled local-normal thickness is an approximation for both sheet walls and network struts; curved and branching geometry may not be captured by a single normal ray.",
-    "The screen does not declare any specimen printable or unprintable. Supplier-specific DfAM review and physical metrology are still required."
+    "The screen does not declare any specimen printable or unprintable. Supplier-specific DfAM review and physical metrology are still required.",
+    "Wilson 95% intervals quantify binomial sampling uncertainty conditional on valid uncensored normal-ray samples; they do not include geometric-model, normal-orientation, or manufacturing-process uncertainty."
   ]
 }
