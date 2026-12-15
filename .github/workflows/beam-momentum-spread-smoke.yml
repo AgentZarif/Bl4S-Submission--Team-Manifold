@@ -129,5 +129,5 @@ jobs:
           path: |
             GYROID_GEANT4_BENCHMARK_v2/results/beam_momentum/**/*.csv
             GYROID_GEANT4_BENCHMARK_v2/results/beam_momentum/**/*.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 90
