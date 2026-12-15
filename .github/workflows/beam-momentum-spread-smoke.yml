@@ -43,7 +43,7 @@ jobs:
         run: |
           mkdir -p results/beam_momentum/spread
           cd results/beam_momentum/spread
-          ../../../../build-beam-spread/gyroid_g4 \
+          ../../../build-beam-spread/gyroid_g4 \
             20000 empty 202612902 3.2 pla uniform_disk 4.0 2.0 0.5 0.2 0.0256
 
       - name: Verify generated primary momentum distributions
