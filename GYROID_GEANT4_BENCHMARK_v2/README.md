@@ -74,6 +74,18 @@ Therefore, the hit-only material contrasts are conditional on this simplified
 single-primary response model and must not be described as predicted
 facility-level performance.
 
+The nominal material radiation lengths also have an independent PDG
+mixture-rule reference. For the stated nominal chemistry and densities, the
+approximate references are 90.024 mm for AlSi10Mg and 92.732 mm for the
+effective alumina model. Run the cross-check on a completed material-pilot
+report with:
+
+    python reports/verify_material_radiation_lengths.py --material-report results/material_pilot/material_comparison.json --output results/material_pilot/radiation_length_crosscheck.json
+
+The elemental fit is a few-percent approximation and the workflow applies a
+5% screening tolerance; this checks material-input consistency, not the
+complete multiple-scattering model or detector response.
+
 Reproducible evaluator:
 
     python reports/evaluate_material_pilot.py --results-root results/material_pilot --seeds 202612520 202612521 202612522 202612523 202612524 --output results/material_pilot/material_comparison.json
