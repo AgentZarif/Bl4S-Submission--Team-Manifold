@@ -215,7 +215,7 @@ GyroidMCS remains **0.1.0 pre-alpha**, not stable 1.0.0. It supports geometry/ST
 
 
 
-## 10. ELSA readout-rate and momentum-spread audit (15 December 2026)
+## 13. ELSA readout-rate and momentum-spread audit (15 December 2026)
 
 Added
 [`docs/ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md`](ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md)
