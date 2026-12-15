@@ -165,10 +165,11 @@ The nominal AlSi10Mg versus effective alumina campaign completed in
 [Actions run 49468162946](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49468162946).
 It ran Geant4 11.4.3 EM Option 4, 50 acquisitions (two material models, five
 seed blocks, four specimens plus one empty reference), 12,000 generated
-primaries per acquisition, and 101 Python regression tests. Every run
-contained at least 10,863 complete six-plane tracks in the fixed 16 × 8 mm²
-analysis window. The evaluator used only tracker hit columns; truth angles and
-internal target path were excluded.
+primaries per acquisition, and 101 Python regression tests. Every run yielded 10,863–10,980 reconstructed complete six-plane tracks
+**after** the fixed 16 × 8 mm² incoming-intercept fiducial cut. The evaluator
+uses only tracker hit columns; truth angles and internal target path are
+excluded. This window-filtered count is distinct from the new pre-window
+six-plane hit-event count and is not detector acceptance.
 
 Under the monoenergetic ELSA-style scenario, the sheet-minus-network
 target-minus-empty W68 contrast was positive in both projections for both
