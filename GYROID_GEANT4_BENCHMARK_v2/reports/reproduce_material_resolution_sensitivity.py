@@ -17,9 +17,12 @@ import zlib
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Sequence
+import sys
 
 import numpy as np
 
+REPORT_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(REPORT_DIR))
 from evaluate_material_pilot import estimate
 
 GEOMETRIES = ("network4", "network8", "sheet4", "sheet8")
