@@ -65,6 +65,7 @@ T975 = {
     28: 2.051830516,
     29: 2.048407142,
     30: 2.045229642,
+    31: 2.042272456,
 }
 
 def sha256_file(path: Path) -> str:
@@ -148,7 +149,8 @@ def estimate(values: list[float]) -> dict[str, Any]:
         raise ValueError("At least three finite independent block values are required")
     mean = float(np.mean(array))
     sd = float(np.std(array, ddof=1))
-    critical = T975.get(len(array) - 1)
+    # T975 is keyed by sample count n (equivalently df + 1), not degrees of freedom.
+    critical = T975.get(len(array))
     if critical is None:
         raise ValueError("This report supports 3 to 31 independent blocks")
     half_width = critical * sd / np.sqrt(len(array))
