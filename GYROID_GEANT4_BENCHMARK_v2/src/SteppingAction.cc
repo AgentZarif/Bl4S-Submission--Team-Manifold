@@ -27,7 +27,7 @@ void SteppingAction::UserSteppingAction(const G4Step* step) {
 
   // GetVolume() returns the physical placement, whose name is TargetPV.
   // TargetLV is the logical-volume name and must not be compared here.
-  // Accumulate the primary's actual path length through the PLA target.
+  // Accumulate the primary's actual path length through the target material.
   if (volume->GetName() == "TargetPV") {
     gGyroidTargetPath[eventId] += step->GetStepLength();
     return;
