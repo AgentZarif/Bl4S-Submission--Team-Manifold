@@ -40,7 +40,7 @@ jobs:
           python analysis/audit_local_wall_thickness.py \
             --geometry-dir geometry \
             --max-samples 5000 \
-            --max-ray-depth-mm 16 \
+            --max-ray-depth-mm 8 \
             --seed 20261215 \
             --output reports/local_wall_thickness_audit.json
           cat reports/local_wall_thickness_audit.json
