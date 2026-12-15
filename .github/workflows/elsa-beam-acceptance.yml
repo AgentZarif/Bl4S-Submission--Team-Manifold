@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install numerical dependencies
-        run: python -m pip install numpy scipy
+        run: python -m pip install scipy
 
       - name: Run analytic aperture regression tests
         run: python -m unittest discover -s tests -p "test_elsa_beam_acceptance.py" -v
