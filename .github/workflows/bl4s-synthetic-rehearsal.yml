@@ -33,7 +33,7 @@ jobs:
       - name: Install the actual GyroidMCS analysis package
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ../..
+          python -m pip install -e ..
 
       - name: Run the 30-acquisition integration tests
         run: python -m unittest discover -s tests -p 'test_bl4s_synthetic_rehearsal.py' -v
