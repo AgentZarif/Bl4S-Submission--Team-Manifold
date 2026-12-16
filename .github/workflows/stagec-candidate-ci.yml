@@ -50,27 +50,55 @@ jobs:
           ROOT="$GITHUB_WORKSPACE/GYROID_GEANT4_BENCHMARK_v2"
           PAGES="$RUNNER_TEMP/stagec-artifact-pages"
           mkdir -p "$PAGES"
+          COMBINED="$RUNNER_TEMP/stagec-artifacts.json"
+          SNAPSHOT_OK=false
+          MAX_SNAPSHOT_ATTEMPTS=4
 
-          PAGE=1
-          while true; do
-            PAGE_JSON="$PAGES/page-$PAGE.json"
-            curl --fail --location --silent --show-error \
-              --header "Accept: application/vnd.github+json" \
-              --header "Authorization: Bearer $GH_TOKEN" \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&page=$PAGE" \
-              --output "$PAGE_JSON"
-            COUNT=$(python -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("artifacts", [])))' "$PAGE_JSON")
-            if [[ "$COUNT" -lt 100 ]]; then
+          # The repository-wide artifact inventory can change while pages are
+          # being read (for example, when concurrent workflows upload results).
+          # Keep the strict page-total validation in stagec_artifacts.py and
+          # retry a complete fresh inventory instead of accepting mixed pages.
+          for ATTEMPT in $(seq 1 "$MAX_SNAPSHOT_ATTEMPTS"); do
+            rm -f "$PAGES"/page-*.json
+            PAGE=1
+            while true; do
+              PAGE_JSON="$PAGES/page-$PAGE.json"
+              curl --fail --location --silent --show-error \
+                --retry 3 \
+                --header "Accept: application/vnd.github+json" \
+                --header "Authorization: Bearer $GH_TOKEN" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&page=$PAGE" \
+                --output "$PAGE_JSON"
+              COUNT=$(python -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("artifacts", [])))' "$PAGE_JSON")
+              if [[ "$COUNT" -lt 100 ]]; then
+                break
+              fi
+              PAGE=$((PAGE + 1))
+            done
+
+            if python "$ROOT/reports/stagec_artifacts.py" combine \
+              --pages-dir "$PAGES" \
+              --output "$COMBINED"; then
+              SNAPSHOT_OK=true
+              echo "Artifact inventory snapshot validated on attempt $ATTEMPT."
               break
             fi
-            PAGE=$((PAGE + 1))
+
+            if [[ "$ATTEMPT" -eq "$MAX_SNAPSHOT_ATTEMPTS" ]]; then
+              echo "::error::Artifact inventory changed during all $MAX_SNAPSHOT_ATTEMPTS pagination attempts."
+              exit 1
+            fi
+            echo "::warning::Artifact inventory changed during pagination; retrying a complete snapshot ($ATTEMPT/$MAX_SNAPSHOT_ATTEMPTS)."
+            sleep $((ATTEMPT * 4))
           done
 
-          python "$ROOT/reports/stagec_artifacts.py" combine \
-            --pages-dir "$PAGES" \
-            --output "$RUNNER_TEMP/stagec-artifacts.json"
+          if [[ "$SNAPSHOT_OK" != "true" ]]; then
+            echo "::error::No consistent Actions artifact inventory snapshot was obtained."
+            exit 1
+          fi
+
           python "$ROOT/reports/stagec_artifacts.py" select \
-            --input "$RUNNER_TEMP/stagec-artifacts.json" \
+            --input "$COMBINED" \
             --mode preflight \
             --github-output "$GITHUB_OUTPUT"
 
