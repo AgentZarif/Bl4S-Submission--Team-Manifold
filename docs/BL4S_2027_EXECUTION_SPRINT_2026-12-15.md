@@ -262,4 +262,4 @@ All these values are ideal geometric calculations, not detector efficiencies, me
 - Added an analytic calculator for the readout-only uncertainty in the upstream/downstream slope difference with three equally spaced planes per arm, varying adjacent-plane spacing 20–150 mm while holding the current assumed 50 mm sample gap fixed.
 - At the 3.24 μm literature-grounded MIMOSA26 point-resolution reference, the readout-only \(\sigma_{\Delta\theta}\) term falls from 0.162 mrad at 20 mm spacing to 0.0216 mrad at 150 mm; current 25 mm geometry gives 0.1296 mrad.
 - This is not a spacing recommendation: it excludes multiple scattering in telescope silicon/Kapton/support material, alignment, pointing covariance and DAQ, and the published 20–150 mm is generic EUDET-type mechanical range, not confirmed ANEMONE geometry.
-- Added analysis/calculate_mimosa26_spacing_sensitivity.py, five regression tests and a focused GitHub Actions workflow. No Geant4 transport was changed.
+- Added analysis/calculate_mimosa26_spacing_sensitivity.py, six regression tests and a focused GitHub Actions workflow. No Geant4 transport was changed.
