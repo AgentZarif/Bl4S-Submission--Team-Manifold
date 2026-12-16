@@ -1,0 +1,56 @@
+name: ELSA MIMOSA26 readout-mode occupancy sensitivity
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_elsa_readout_mode_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_elsa_readout_mode_sensitivity.py"
+      - ".github/workflows/elsa-readout-mode-sensitivity.yml"
+  pull_request:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_elsa_readout_mode_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_elsa_readout_mode_sensitivity.py"
+      - ".github/workflows/elsa-readout-mode-sensitivity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rolling-shutter-modes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run ELSA readout-mode sensitivity tests
+        run: python -m unittest discover -s tests -p "test_elsa_readout_mode_sensitivity.py" -v
+
+      - name: Generate mode-aware occupancy report
+        run: |
+          python analysis/calculate_elsa_readout_mode_sensitivity.py \
+            --output /tmp/elsa_readout_mode_sensitivity.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/elsa_readout_mode_sensitivity.json").read_text())
+          rows = {row["key"]: row for row in report["scenarios"]}
+          assert abs(rows["elsa_anemone_aida_tlu_2025_test_100khz"]["mean_triggers_per_115p2us_period"] - 11.52) < 1e-12
+          assert rows["elsa_anemone_aida_tlu_2025_test_100khz"]["probability_two_or_more_triggers_per_period"] > 0.9998
+          print(json.dumps(rows, indent=2))
+          PY
+
+      - name: Upload MIMOSA26 readout-mode sensitivity report
+        uses: actions/upload-artifact@v4
+        with:
+          name: elsa-mimosa26-readout-mode-occupancy
+          path: /tmp/elsa_readout_mode_sensitivity.json
+          if-no-files-found: error

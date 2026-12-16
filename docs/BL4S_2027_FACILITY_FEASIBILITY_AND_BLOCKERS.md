@@ -254,6 +254,8 @@ https://beamlineforschools.cern/wp-content/uploads/2026/12/Feasibility_Prompt_CL
 
 
 
+**Updated readout-mode evidence (16 December 2026):** the nominal 8,680.6 MIMOSA26 frames/s is not an unconditional trigger/track ceiling. The 2019 EUDAQ2 paper distinguishes legacy EUDET-TLU/global-busy operation (about 4 kHz for high-time-resolution tracks) from AIDA-TLU/trigger-ID operation (generic result up to 115 kHz). ELSA-specific 2025 abstracts report AIDA-TLU trigger tests at 90 kHz and ANEMONE tests up to 100 kHz with a time-reference plane. These are trigger/system tests, not guarantees of usable complete six-plane BL4S tracks. Require confirmation of AIDA vs EUDET mode, firmware/software/event builder, time-reference plane participation, timestamp association, and measured complete-six-plane track rate in the actual spill. The Poisson occupancy calculator and mode distinction are in [ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md](ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md), section 8. The executable screen is `GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_elsa_readout_mode_sensitivity.py`, with regression tests in `GYROID_GEANT4_BENCHMARK_v2/tests/test_elsa_readout_mode_sensitivity.py`.
+
 ## 10. 15 December 2026: ELSA momentum-width and rolling-shutter rate audit
 
 A separate arithmetic note was added at
