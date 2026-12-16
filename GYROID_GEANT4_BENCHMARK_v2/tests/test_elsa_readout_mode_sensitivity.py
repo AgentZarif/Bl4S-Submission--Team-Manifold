@@ -56,6 +56,17 @@ class TestElsaReadoutModeSensitivity(unittest.TestCase):
         self.assertGreater(row100["probability_two_or_more_triggers_per_period"], 0.9998)
         self.assertGreater(row100["probability_two_or_more_triggers_per_double_frame_window"], 0.99999999)
 
+    def test_custom_shutter_period_uses_generic_double_frame_window_keys(self):
+        row = analyze_rate(10_000.0, shutter_period_us=100.0)
+        self.assertEqual(row["minimum_busy_window_us"], 100.0)
+        self.assertEqual(row["maximum_double_frame_busy_window_us"], 200.0)
+        self.assertAlmostEqual(row["mean_triggers_per_double_frame_window"], 2.0, places=12)
+        self.assertAlmostEqual(
+            row["probability_two_or_more_triggers_per_double_frame_window"],
+            0.5939941502901619,
+            places=12,
+        )
+
     def test_probability_of_next_trigger_within_25ns_tick(self):
         row = analyze_rate(100_000.0)
         self.assertAlmostEqual(
