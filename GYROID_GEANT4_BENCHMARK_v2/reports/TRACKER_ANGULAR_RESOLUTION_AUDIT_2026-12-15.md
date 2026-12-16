@@ -287,3 +287,7 @@ reports the associated change in telescope material budget. The official
 [BL4S ELSA feasibility prompt](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf)
 lists ANEMONE's six MIMOSA26 planes but does not provide its installed
 plane-by-plane z coordinates.
+
+## 7. Reproduced sensitivity output
+
+The latest post-merge reproduction is [Actions run 49728358196](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358196), based on the checksum-pinned original 50-run hit artifact. Its output artifact is 16966293255, archive SHA-256 `bc0ea4f4c4793cbb3317614d2d98fc5895ed7167bdf9ab5a80ddd28eaf510d9d`. The contained material-resolution-sensitivity.json has SHA-256 `dfd4ed8bddd6ac7c421c3ad638c0f898b41ad162c8967d898dcdbeea374f5f6a`. It includes the 3.24 μm MIMOSA26 intrinsic single-point-resolution reference together with the 3, 4, 5 and 6 μm cases. The separate plane-spacing calculation and tests passed in [Actions run 49728358209](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358209).

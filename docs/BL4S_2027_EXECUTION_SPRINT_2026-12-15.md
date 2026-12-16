@@ -170,6 +170,8 @@ The 10,000 accepted reconstructed complete six-plane tracks inside the fixed 16 
 - Added a reduced-order 3.24/4/5/6 μm per-hit noise augmentation audit of the 50 existing target/reference hit files. Twelve noise realizations per scenario were averaged within each original seed block; no new Geant4 transport was run.
 - Added regression tests for the exact three- and five-block t intervals and the hit-resolution formula, plus the reusable script `reports/reproduce_material_resolution_sensitivity.py`. The full method and caveats are in `reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md`.
 
+- Reproduced corrected machine-readable material and resolution outputs from the checksum-pinned raw-hit artifact in post-merge workflow [49728358196](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358196). Artifact 16966293255 SHA-256: `bc0ea4f4c4793cbb3317614d2d98fc5895ed7167bdf9ab5a80ddd28eaf510d9d`; the sensitivity JSON includes the 3.24 μm MIMOSA26 reference.
+- The separate analytic intra-arm spacing calculation and its seven regression tests passed in workflow [49728358209](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358209). Its 20–150 mm values are generic EUDET-type literature scenarios, not confirmed ANEMONE plane settings.
 - Cross-checked the 3 μm simulation smearing against MIMOSA26 literature. The EUDET-type telescope paper reports 3.24 ± 0.09 μm intrinsic single-point resolution, distinct from its 1.83 ± 0.03 μm track-pointing result for a particular 5 GeV / 20 mm-spacing setup. ANEMONE is identified as an EUDET-type replica. Added a 3.24 μm raw-hit sensitivity reference; this is not an ELSA calibration or a Geant4 configuration change.
 
 ### Workflow reliability correction
