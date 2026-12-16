@@ -1,11 +1,9 @@
 import csv
-import importlib.util
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
 from audit_elsa_commissioning_data import audit_commissioning_tables
