@@ -1,10 +1,22 @@
 # MASTER WORK REGISTER — BL4S 2027 + GyroidMCS
 
-**Last audited:** 13 December 2026 (GyroidMCS repeatability API CI run 49075472411)
+**Last audited:** 16 December 2026 (ELSA commissioning audit workflow 49750229443)
 **Branch:** `main`  
 **Purpose:** single authoritative inventory of remaining work. This file supersedes scattered "next steps" in older project notes.  
 **Working rule:** every item has an owner, dependency and a completion test. A task is not complete because a plan or code stub exists.
 
+
+## 16 December 2026 execution update
+
+The ELSA DAQ feasibility work now has a mode-aware readout analysis, a facility-facing configuration checklist and a normalized-data audit utility. These are technical preparation tools; none implies that ELSA has confirmed the assigned DAQ setup or supplied commissioning data.
+
+- The MIMOSA26 readout analysis distinguishes legacy EUDET-TLU/global-busy from AIDA-TLU/trigger-ID operation and models the 115.2 μs minimum through 230.4 μs maximum double-frame telescope busy window. At 100 kHz the Poisson screen reports 11.52 trigger times per 115.2 μs and 23.04 per 230.4 μs. These are occupancy estimates, not track-loss probabilities or accepted-track rates.
+- The operator-facing [ELSA DAQ configuration checklist](ELSA_DAQ_CONFIGURATION_CONFIRMATION_CHECKLIST_2026-12-16.md) defines the questions and empty-beam evidence required to establish the assigned TLU mode, synchronization, event building, loss counters and sustained complete-six-plane track rate.
+- The [ELSA commissioning-data schema guide](ELSA_COMMISSIONING_DATA_AUDITOR_SCHEMA_2026-12-16.md) and GYROID_GEANT4_BENCHMARK_v2/analysis/audit_elsa_commissioning_data.py provide a standard-library audit for normalized trigger, time-reference and reconstructed-track CSV tables. Eleven tests cover duplicate/orphan IDs, missing references, ambiguous/unassociated/incomplete tracks, intercept windows, malformed data and duration handling.
+- Main-branch auditor workflow [49750229443](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49750229443) passed the 11-test suite and synthetic CLI smoke test. Artifact 16975078977 is explicitly synthetic, not facility evidence (archive SHA-256 `784132a1755b4350616dcd22804151a6bc3a3bcb4bd2bcec1dec0a7c3026f98c`; contained report.json SHA-256 `2e18e61d655262a9420b27a3ccb021489609b3acb0bbeb7fdcb5288029b277ab`).
+- Stage-C workflow [49750229348](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49750229348) passed its tests, strict pinned-artifact selection and training-only replay. This does not constitute independent classifier validation.
+
+The immediate external dependency remains ELSA's assigned configuration and an empty-beam commissioning export. Do not substitute the 90–100 kHz trigger-test references for a measured, spill-sustained, analysis-usable complete-six-plane track rate. No actual ELSA commissioning export has yet been audited.
 
 ## 13 December 2026 execution update
 
