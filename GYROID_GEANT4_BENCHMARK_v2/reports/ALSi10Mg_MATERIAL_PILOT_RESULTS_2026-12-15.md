@@ -153,3 +153,12 @@ The simulation assumes independent 3 μm RMS x/y coordinate smearing at each tra
 
 All four sheet-minus-network architecture point estimates remained positive, and their corrected five-block 95% Student-t intervals remained above zero through the 6 μm scenario. The paired x-axis difference between the two nominal material models, however, already overlaps zero at the 3.24 μm MIMOSA26 intrinsic point-resolution reference and continues to do so at 4–6 μm. The 3.24 μm value is a literature-grounded reference for MIMOSA26 intrinsic single-point resolution, not a measured ANEMONE calibration. Full formulas, tables, reproducibility command and limitations are in [TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md](TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md). This is a reduced-order sensitivity exercise, not a measured ANEMONE resolution or a Geant4 re-transport.
 
+### Corrected machine-readable outputs (16 December 2026)
+
+After the Student-t correction and the 3.24 μm MIMOSA26 reference were merged, the post-merge workflow [49728358196](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358196) regenerated both output JSON files from the checksum-pinned original hit artifact. All regression, compile, source-download checksum, corrected-evaluator, and 3/3.24/4/5/6 μm sensitivity steps passed.
+
+- GitHub Actions output artifact: **16966293255** (material-pilot-corrected-statistics-and-resolution-audit), archive SHA-256: `bc0ea4f4c4793cbb3317614d2d98fc5895ed7167bdf9ab5a80ddd28eaf510d9d`.
+- material-pilot-corrected.json SHA-256: `c131aa66d896b52ce9d394f9e472c30dfa7caddbfc109864a905a667612c21d3`.
+- material-resolution-sensitivity.json SHA-256: `dfd4ed8bddd6ac7c421c3ad638c0f898b41ad162c8967d898dcdbeea374f5f6a`.
+
+The resolution output includes the 3.24 μm literature-reference scenario in addition to the 3, 4, 5 and 6 μm scenarios. Its 3.24 μm paired x-axis material-model difference is −0.01610 mrad with 95% interval [−0.03412, +0.00193], so the nominal 3 μm x-only interval exclusion is no longer present at the literature-reference point. These outputs remain reduced-order sensitivity calculations and simulation summaries, not facility measurements.
