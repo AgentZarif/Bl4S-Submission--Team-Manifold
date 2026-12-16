@@ -114,8 +114,24 @@ def build_material_budget_comparison(
             "single_plane_stack_x_over_x0": reference_sensor_stack_x0 / plane_count,
         },
         "published_eudet_type_complete_telescope_references": telescope_reference,
+        "published_telescope_budget_scope": {
+            "includes_six_mimosa26_planes_and_telescope_mechanics": True,
+            "includes_device_under_test_or_user_sample": False,
+            "dut_material_budget_is_separate": True,
+            "dut_material_budget_includes_user_device_and_associated_material_such_as_pcbs_and_cooling": True,
+            "source_figure_budget_labels": {
+                "sensor_plane_stack": "epsilon_M26",
+                "device_under_test_and_associated_material": "epsilon_DUT",
+            },
+            "interpretation": (
+                "The published 20 mm and 150 mm telescope totals exclude the DUT/user sample "
+                "and its associated material budget. They must not be treated as including "
+                "the gyroid specimen or its holder."
+            ),
+        },
         "limitations": [
             "The published 20 mm and 150 mm complete-telescope budgets are EUDET-type reference configurations, not measured ANEMONE material budgets.",
+            "The paper defines the DUT material budget epsilon_DUT separately from the telescope MIMOSA26 plane budget; the telescope totals do not include the project's gyroid sample or its holder.",
             "The inferred support/other-material term is a residual from the published total minus the assumed six sensor stacks; it is not a component-by-component bill of materials.",
             "A scalar X/X0 sum does not encode the positions and orientations of foils, jigs, supports or boards; it must not be substituted as one equivalent slab in Geant4.",
             "The current simulation already transports through its six silicon planes; the omission identified here is Kapton and other telescope material, not the silicon planes themselves.",
