@@ -274,6 +274,12 @@ All these values are ideal geometric calculations, not detector efficiencies, me
 - This is not a spacing recommendation: it excludes multiple scattering in telescope silicon/Kapton/support material, alignment, pointing covariance and DAQ, and the published 20–150 mm is generic EUDET-type mechanical range, not confirmed ANEMONE geometry.
 - Added analysis/calculate_mimosa26_spacing_sensitivity.py, six regression tests and a focused GitHub Actions workflow. No Geant4 transport was changed.
 
+### ELSA rolling-shutter mode clarification (16 December 2026)
+- Replaced the implicit frame-cadence/track-rate conflation with a mode-aware readout screen. The nominal 115.2 μs MIMOSA26 period is about 8,680.6 frames/s, not a universal trigger ceiling.
+- Distinguished legacy EUDET-TLU/global-busy operation (published generic high-time-resolution track-rate reference about 4 kHz) from AIDA-TLU/trigger-ID operation (generic EUDAQ2 MIMOSA26 telescope example up to 115 kHz).
+- Added ELSA-specific 2025 evidence: AIDA-TLU trigger-rate studies at 90 kHz and ANEMONE/time-reference/AIDA-TLU tests up to 100 kHz. Those are trigger/system tests, not measured clean six-plane BL4S track rates.
+- Added a Poisson frame-occupancy calculator, seven regression tests and a focused Actions artifact workflow. At 100 kHz the illustrative mean is 11.52 triggers per nominal 115.2 μs period; AIDA trigger IDs and the time-reference plane are required to resolve the resulting multi-track frames. No Geant4 settings or simulation outputs changed.
+
 ### Post-merge artifact verification (16 December 2026)
 - On main commit `105e79334846fefce7d6330d2801423239328d64`, MIMOSA26 spacing/material-budget workflow [49731917952](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917952) passed and published artifact 16968536907; archive SHA-256 `62e6e8353a74968555fbdcc0be995d345d15f4383dd51c6d2ca9e1c1145714c4`, contained JSON SHA-256 `34109a738366bfcd553a0c4a3efb022bfb37aa6741cba3573aed7aa04e4d9983`.
 - Material-pilot correction/resolution workflow [49731917944](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917944) passed and published artifact 16968024868; archive SHA-256 `1724d65cdfc38aa5d68cb8fd111f451bb5a32905911366fed7bab3c10698cbbb`.
