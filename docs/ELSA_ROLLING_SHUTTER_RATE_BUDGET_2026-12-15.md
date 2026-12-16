@@ -216,6 +216,8 @@ This is a Poisson timing screen only. ELSA extraction may be structured or pulse
 
 ### Facility questions that now close the rate blocker
 
+A complete operator-facing question list and commissioning evidence checklist is maintained in [ELSA_DAQ_CONFIGURATION_CONFIRMATION_CHECKLIST_2026-12-16.md](ELSA_DAQ_CONFIGURATION_CONFIRMATION_CHECKLIST_2026-12-16.md). Use that checklist when asking ELSA to confirm the assigned BL4S configuration and usable-track rate.
+
 Request an explicit answer to all of the following for the configuration made available to BL4S:
 
 1. Will the telescope operate in legacy EUDET-TLU/global-busy mode or AIDA-TLU/trigger-ID mode? Which EUDAQ/software and firmware versions and event-building path will be used?

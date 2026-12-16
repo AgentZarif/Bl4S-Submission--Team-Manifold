@@ -274,6 +274,11 @@ All these values are ideal geometric calculations, not detector efficiencies, me
 - This is not a spacing recommendation: it excludes multiple scattering in telescope silicon/Kapton/support material, alignment, pointing covariance and DAQ, and the published 20–150 mm is generic EUDET-type mechanical range, not confirmed ANEMONE geometry.
 - Added analysis/calculate_mimosa26_spacing_sensitivity.py, six regression tests and a focused GitHub Actions workflow. No Geant4 transport was changed.
 
+### ELSA DAQ confirmation checklist (16 December 2026)
+- Added `docs/ELSA_DAQ_CONFIGURATION_CONFIRMATION_CHECKLIST_2026-12-16.md` to turn the remaining facility unknowns into exact operator questions, commissioning-data requirements, separate rate definitions and decision rules.
+- The central acceptance quantity is the measured **analysis-usable unique complete-six-plane track rate** after trigger association and the fixed 16 × 8 mm² incoming-intercept selection—not beam extraction rate or raw TLU trigger rate.
+- Checklist explicitly asks ELSA to confirm AIDA vs EUDET TLU mode, software/firmware/event builder, time-reference synchronization, double-frame association, spill-sustained rate, loss counters and raw data needed for offline validation. All remain unconfirmed until ELSA supplies the assigned BL4S configuration and commissioning evidence.
+
 ### ELSA rolling-shutter mode clarification (16 December 2026)
 - Replaced the implicit frame-cadence/track-rate conflation with a mode-aware readout screen. The nominal 115.2 μs MIMOSA26 period is about 8,680.6 frames/s, not a universal trigger ceiling.
 - Distinguished legacy EUDET-TLU/global-busy operation (published generic high-time-resolution track-rate reference about 4 kHz) from AIDA-TLU/trigger-ID operation (generic EUDAQ2 MIMOSA26 telescope example up to 115 kHz).
