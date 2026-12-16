@@ -35,6 +35,13 @@ class Mimosa26SpacingSensitivityTests(unittest.TestCase):
         self.assertEqual(literature["published_eudet_type_adjacent_plane_spacing_range_mm"], [20, 150])
         self.assertIn("not a confirmed ANEMONE layout", literature["facility_note"])
 
+    def test_published_material_budget_increase_is_recorded_as_literature_context(self):
+        report = build_report()
+        budget = report["literature_context"]["published_eudet_type_total_telescope_material_budget"]
+        self.assertEqual(budget["20_mm_spacing"], 4.8e-3)
+        self.assertEqual(budget["150_mm_spacing"], 7.0e-3)
+        self.assertEqual(budget["unit"], "fraction_of_radiation_length")
+
     def test_150mm_spacing_gives_expected_readout_only_rms(self):
         result = estimate_geometry(
             spacing_mm=150.0, target_gap_mm=50.0, per_plane_resolution_um=3.24
