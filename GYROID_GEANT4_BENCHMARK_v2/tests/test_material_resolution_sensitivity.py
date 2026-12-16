@@ -19,6 +19,11 @@ class TestMaterialResolutionSensitivity(unittest.TestCase):
             analytic_delta_theta_noise_sigma_mrad(3.0), 0.12, places=12
         )
 
+    def test_mimosa26_literature_reference_resolution_maps_to_0p1296_mrad(self):
+        self.assertAlmostEqual(
+            analytic_delta_theta_noise_sigma_mrad(3.24), 0.1296, places=12
+        )
+
     def test_angle_noise_scales_linearly_with_hit_resolution(self):
         self.assertAlmostEqual(
             analytic_delta_theta_noise_sigma_mrad(6.0),
