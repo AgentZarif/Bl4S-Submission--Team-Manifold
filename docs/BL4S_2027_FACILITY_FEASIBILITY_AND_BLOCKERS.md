@@ -308,3 +308,33 @@ section 6. No Geant4 parameters or results changed.
 **Canonical readout occupancy output (16 December 2026):** post-merge workflow [49735196077](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49735196077) passed the seven readout-mode tests and uploaded artifact 16969069849 (archive SHA-256 `75e80edc98750ec563d620463fbe6774a7bb195f3f94cd48d3421d60c5314396`; contained JSON SHA-256 `4d5f07a5490410d6595c4b49702b7541c6bde2f17ac482905f5299f4aefb178c`). The output keeps legacy EUDET-TLU/global-busy and AIDA trigger-ID evidence separate; it does not state a guaranteed BL4S usable track rate.
 
 **Canonical double-frame occupancy output (16 December 2026):** the post-merge readout-mode workflow [49737433953](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49737433953) passed eight tests and uploaded artifact 16971330757 (archive SHA-256 `b729b771a9bc87b1c233792fe1c780619ec15c49493c1a9e8800147470c564ae`; contained JSON SHA-256 `ae22818d119333e4e4774097d1882d6078bebbf2c13c7f2c2e0f34c63d76032c`). It reports both 115.2 μs and 230.4 μs busy-window occupancy bounds; the latter is a conservative maximum window, not the duration of every event.
+## 13. Normalized ELSA commissioning-data audit tool (16 December 2026)
+
+The repository now includes a standard-library audit tool at
+`GYROID_GEANT4_BENCHMARK_v2/analysis/audit_elsa_commissioning_data.py`.
+It validates three normalized CSV exports: trigger IDs/timestamps,
+time-reference hit IDs/trigger IDs/timestamps, and reconstructed tracks
+(track ID, trigger ID, contributing plane count, association state and
+incoming-intercept coordinates). Its report includes input SHA-256 hashes,
+duplicate/orphan/missing-reference diagnostics, ambiguous and incomplete
+tracks, complete associated six-plane counts, and the analysis-usable count
+inside the inclusive 16 × 8 mm² intercept window. An optional
+`--acquisition-seconds` denominator yields rates per wall-clock DAQ
+acquisition second, including internal busy periods.
+
+The schema, command and limitations are documented in
+[ELSA_COMMISSIONING_DATA_AUDITOR_SCHEMA_2026-12-16.md](ELSA_COMMISSIONING_DATA_AUDITOR_SCHEMA_2026-12-16.md).
+The tool does not parse raw ANEMONE/AIDA-TLU/EUDAQ2 files, independently
+validate upstream synchronization or perform track reconstruction.
+
+Main-branch workflow
+[49750229443](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49750229443)
+passed eleven regression tests and the synthetic CLI smoke test. Artifact
+16975078977 is synthetic only (archive SHA-256
+`784132a1755b4350616dcd22804151a6bc3a3bcb4bd2bcec1dec0a7c3026f98c`;
+contained JSON SHA-256
+`2e18e61d655262a9420b27a3ccb021489609b3acb0bbeb7fdcb5288029b277ab`).
+No actual ELSA commissioning export has been audited. Use the
+[DAQ configuration checklist](ELSA_DAQ_CONFIGURATION_CONFIRMATION_CHECKLIST_2026-12-16.md)
+to request the actual assigned hardware/software configuration and empty-beam
+commissioning records before using this tool on facility data.
