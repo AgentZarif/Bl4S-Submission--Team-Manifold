@@ -11,6 +11,8 @@ The earlier AI-generated proposal text has been withdrawn and is **not for submi
 The physical experiment is not yet fully feasibility-confirmed: sample mounting, written approval of the provisional AlSi10Mg manufacturing candidate, actual coupon manufacture/mass/dimensions, and facility configuration remain open. The EUDET telescope material-budget figures used in sensitivity accounting are literature references and exclude the DUT/sample; they are not an ANEMONE material map.
 
 
+Current consolidated decision record: [BL4S 2027 readiness hardening audit (16 December 2026)](./docs/BL4S_2027_READINESS_HARDENING_AUDIT_2026-12-16.md). It separates scientific readiness, entry readiness and physical/facility readiness.
+
 ## BL4S evidence pack
 
 See the [BL4S 2027 evidence and readiness dossier](./docs/BL4S_EVIDENCE_AND_READINESS_DOSSIER_2026-12-13.md) for the current scientific result boundaries, verified package CI, physical/facility blockers and submission acceptance gates. This is technical reference material, not proposal text.
