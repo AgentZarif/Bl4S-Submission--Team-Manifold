@@ -9,6 +9,10 @@ on:
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/reproduce_material_resolution_sensitivity.py"
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_resolution_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md"
+      - "docs/BL4S_2027_FACILITY_FEASIBILITY_AND_BLOCKERS.md"
+      - "docs/BL4S_2027_EXECUTION_SPRINT_2026-12-15.md"
       - ".github/workflows/material-pilot-analysis-tests.yml"
   pull_request:
     paths:
@@ -17,6 +21,10 @@ on:
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/reproduce_material_resolution_sensitivity.py"
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_resolution_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md"
+      - "docs/BL4S_2027_FACILITY_FEASIBILITY_AND_BLOCKERS.md"
+      - "docs/BL4S_2027_EXECUTION_SPRINT_2026-12-15.md"
       - ".github/workflows/material-pilot-analysis-tests.yml"
   workflow_dispatch:
 
