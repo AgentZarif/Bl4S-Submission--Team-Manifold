@@ -20,6 +20,8 @@
 - Do not use CERN, DESY or ELSA logos. The BL4S logo may be used.
 - Deadline: **12 March 2027, 23:59 CET (Geneva time)**.
 
+**Development level expected:** the 2027 invitation says teams are not expected to submit a fully developed experiment. A feasible, creative and clearly explained concept is the aim; completed physical samples or prior beamline validation are not listed as entry prerequisites. The written proposal is mandatory; video and outreach are optional.
+
 ## Team and age requirements
 
 - A team must have at least five members to be invited as a winning team.

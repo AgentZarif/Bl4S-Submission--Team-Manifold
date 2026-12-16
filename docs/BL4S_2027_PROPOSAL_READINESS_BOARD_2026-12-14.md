@@ -1,6 +1,6 @@
 # Team Manifold — BL4S 2027 proposal-readiness board
 
-**Last checked:** 14 December 2026  
+**Last checked:** 16 December 2026  
 **Purpose:** internal execution board and organizer-question list. This is not proposal text. The students must write their own submission.
 
 ## 1. Current decision
@@ -11,7 +11,7 @@ GyroidMCS remains supporting research software at **0.1.0 pre-alpha**. It is not
 
 ## 2. Eligibility and roster — resolve before treating the trip as assured
 
-Official 2027 rules checked on 14 December 2026:
+Official 2027 rules rechecked on 16 December 2026:
 
 - A team needs at least **five students** to be eligible for the winning invitation to CERN, DESY or ELSA. Teams with fewer than five may still submit and can be shortlisted, but cannot win that invitation.
 - A student who is under 16 on the day the coach submits the proposal can still participate anonymously or with parental/legal-guardian consent for data processing.
@@ -72,7 +72,7 @@ The BDT 5,000 ceiling remains an unverified budget target. Do not use PLA/FDM ra
 
 ## 6. Proposal requirements and authorship
 
-- Mandatory: written experiment proposal, up to 1,000 words, in English.
+- Mandatory: written experiment proposal, up to 1,000 words, in English. The 2027 invitation explicitly says a fully developed experimental plan is not expected; the team needs a clear, creative and feasible idea.
 - Deadline: **12 March 2027, 23:59 CET (Geneva time)**.
 - Video: encouraged but not mandatory; make it after the proposal is stable, as the team decided.
 - Outreach proposal: optional.
@@ -109,3 +109,18 @@ Use this board for fact-checking and feasibility review, not as prose to paste i
 - [BL4S 2027 Beams and Detectors document](https://beamlineforschools.cern/wp-content/uploads/2026/10/Beams_Detectors__BL4S_2027.pdf)
 - [GyroidMCS 1.0.0 release gates](GYROIDMCS_1_0_0_RELEASE_GATES.md)
 - [BL4S facility feasibility and blockers](BL4S_2027_FACILITY_FEASIBILITY_AND_BLOCKERS.md)
+
+
+## 16 December 2026 hardening update
+
+The consolidated [readiness hardening audit](./BL4S_2027_READINESS_HARDENING_AUDIT_2026-12-16.md) is now the current decision record. It clarifies three separate gates: a credible scientific concept, an incomplete competition entry, and an unapproved physical beam experiment. Experimental validation is not a precondition for submitting a BL4S proposal; the official invitation says a fully developed proposal is not expected.
+
+New evidence incorporated:
+- The AlSi10Mg-versus-porous-alumina Geant4 material pilot completed 50 acquisitions across five seed blocks per material model (600,000 requested primaries total). It reports a positive simulated sheet-minus-network central-68 width contrast in both projections, while pitch and interaction intervals include zero. This remains simulation-only.
+- A 3.24–6 μm independent Gaussian hit-noise perturbation did not remove the simulated architecture contrast. It does not model correlated alignment, efficiency, rolling-shutter association or facility systematics.
+- The four-class Stage-B validation gate remains failed; it is not the primary experiment or a success criterion.
+- Nominal AlSi10Mg coupon mass is about 5.46–5.50 g each from CAD volume and assumed density. No supplier quote, physical coupon, material certificate or facility approval exists. Sampled local-thickness proxies include features below 0.3 mm and require supplier review.
+- ELSA remains the closest match to the current high-energy six-plane simulation; DESY is plausible; CLEAR is not a drop-in match. Use the standard telescope/readout path and do not make additional detectors essential without facility confirmation.
+- ELSA technical and BL4S eligibility emails have been sent; responses are not yet recorded in the repository.
+
+The priority is now team eligibility, standard telescope/readout confirmation, supplier review of the exact STLs/material, and student-authored proposal work. Do not launch another expensive simulation campaign merely to make the entry appear more complete.
