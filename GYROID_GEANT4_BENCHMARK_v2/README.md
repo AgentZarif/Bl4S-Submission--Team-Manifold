@@ -239,6 +239,19 @@ The completed ELSA Gaussian-beam pilot is summarized in [reports/ELSA_GAUSSIAN_B
 
 A position-independent global-summary control achieved only 7/12 at 3.2 GeV/c, versus 12/12 for the spatial maps; see [reports/ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json](./reports/ELSA_GLOBAL_SUMMARY_BASELINE_2026-12-02.json). This is exploratory evidence that spatial pattern adds information, not a definitive independence proof. The four CAD meshes also have slightly different solid fractions; in particular sheet-4 mm is about 0.69% higher in solid volume than the mean of the other three. Any physical claim must account for coupon mass/areal-density differences.
 
+## ELSA DAQ readout and commissioning-data tools
+
+The current feasibility blocker is no longer summarized as a simple 115 μs frame-rate limit. The EUDAQ2 reference describes a trigger-based MIMOSA26 double-frame readout and a telescope busy interval from 115.2 to 230.4 μs depending on shutter phase. Legacy EUDET-TLU/global-busy and AIDA-TLU/trigger-ID modes have different throughput and synchronization behavior. ELSA-specific 2025 AIDA-TLU trigger tests at 90–100 kHz do not establish a guaranteed BL4S rate of usable complete six-plane tracks.
+
+- [ELSA readout-mode and double-frame occupancy analysis](../docs/ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md)
+- [ELSA DAQ configuration and usable-track-rate checklist](../docs/ELSA_DAQ_CONFIGURATION_CONFIRMATION_CHECKLIST_2026-12-16.md)
+- [Normalized commissioning CSV schema and audit guide](../docs/ELSA_COMMISSIONING_DATA_AUDITOR_SCHEMA_2026-12-16.md)
+- [Commissioning-data auditor source](./analysis/audit_elsa_commissioning_data.py)
+- [Commissioning-data auditor tests](./tests/test_elsa_commissioning_audit.py)
+- [Commissioning-data auditor CI workflow](../.github/workflows/elsa-commissioning-audit.yml)
+
+The auditor checks normalized trigger, time-reference and reconstructed-track CSVs for duplicate/orphan IDs, missing references, ambiguous or incomplete tracks, missing intercepts and the fixed 16 × 8 mm² analysis window. It records input hashes and can calculate rates from a supplied wall-clock DAQ acquisition interval. It does **not** parse raw ANEMONE/AIDA/EUDAQ2 files, verify upstream synchronization, or certify detector efficiency. No actual ELSA commissioning export has yet been audited; the workflow smoke report uses explicitly synthetic data.
+
 ## Stage-B independent validation
 
 - [Team input and Stage-B execution checklist](./reports/USER_INPUT_CHECKLIST_BEFORE_STAGEB_AND_PROPOSAL_2026-12-02.md)
