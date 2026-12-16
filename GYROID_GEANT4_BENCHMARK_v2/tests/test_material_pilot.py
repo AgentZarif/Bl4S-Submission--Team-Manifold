@@ -118,12 +118,26 @@ class MaterialPilotTests(unittest.TestCase):
         self.assertAlmostEqual(result["pitch_4mm_minus_8mm_mrad"], -0.02)
         self.assertAlmostEqual(result["architecture_pitch_interaction_mrad"], 0.0)
 
-    def test_student_t_interval_uses_independent_block_count(self):
+    def test_student_t_interval_uses_correct_four_degrees_of_freedom(self):
         result = pilot.estimate([0.10, 0.12, 0.14, 0.16, 0.18])
         self.assertEqual(result["n_independent_blocks"], 5)
         self.assertAlmostEqual(result["mean_mrad"], 0.14)
-        self.assertLess(result["ci95_student_t_mrad"][0], 0.14)
-        self.assertGreater(result["ci95_student_t_mrad"][1], 0.14)
+        self.assertAlmostEqual(
+            result["ci95_student_t_mrad"][0], 0.1007351, places=6
+        )
+        self.assertAlmostEqual(
+            result["ci95_student_t_mrad"][1], 0.1792649, places=6
+        )
+
+    def test_student_t_interval_uses_correct_two_degrees_of_freedom(self):
+        result = pilot.estimate([0.10, 0.12, 0.14])
+        self.assertEqual(result["n_independent_blocks"], 3)
+        self.assertAlmostEqual(
+            result["ci95_student_t_mrad"][0], 0.07032, places=5
+        )
+        self.assertAlmostEqual(
+            result["ci95_student_t_mrad"][1], 0.16968, places=5
+        )
 
     def test_student_t_estimator_rejects_too_few_or_nonfinite_blocks(self):
         for values in ([0.1, 0.2], [0.1, float("nan"), 0.3]):

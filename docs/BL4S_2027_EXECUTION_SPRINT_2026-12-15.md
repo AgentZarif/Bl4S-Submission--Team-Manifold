@@ -164,6 +164,12 @@ The 10,000 accepted reconstructed complete six-plane tracks inside the fixed 16 
 - Added complete sample accounting and a dedicated CI workflow.
 - The corrected audit passed the analytic tests and all four mesh sampling checks in run 49470221278.
 
+### Material-pilot interval and hit-resolution audit (15 December 2026)
+- Corrected an off-by-one Student-t critical-value lookup in `evaluate_material_pilot.py`. The table is keyed by sample count, but the old code indexed it by degrees of freedom. Five-block intervals now use t(0.975, 4) = 2.776445 rather than 3.182446; point estimates and between-block SDs are unchanged.
+- Replaced the material-pilot report intervals and updated the interpretation: the nominal x-axis difference between the two material models narrowly excludes zero after the correction, while y does not. The x result is not robust to higher assumed hit-coordinate resolution.
+- Added a reduced-order 4/5/6 μm per-hit noise augmentation audit of the 50 existing target/reference hit files. Twelve noise realizations per scenario were averaged within each original seed block; no new Geant4 transport was run.
+- Added regression tests for the exact three- and five-block t intervals and the hit-resolution formula, plus the reusable script `reports/reproduce_material_resolution_sensitivity.py`. The full method and caveats are in `reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md`.
+
 ### Workflow reliability correction
 - Changed the expensive AlSi10Mg material-pilot workflow to manual-only. Do not add a push trigger for this full 50-run Geant4 campaign.
 - Four duplicate jobs were launched by earlier code pushes during development. All completed successfully, but their repeated 50-run campaigns were redundant. Run 49468162946 is designated the canonical result because its full job, JSON report, raw CSVs and 100 file hashes were verified.

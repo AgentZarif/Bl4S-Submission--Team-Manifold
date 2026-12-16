@@ -7,22 +7,27 @@ on:
       - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageB_fixed_window.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_material_pilot.py"
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/reproduce_material_resolution_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_resolution_sensitivity.py"
       - ".github/workflows/material-pilot-analysis-tests.yml"
   pull_request:
     paths:
       - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_stageB_fixed_window.py"
       - "GYROID_GEANT4_BENCHMARK_v2/reports/evaluate_material_pilot.py"
       - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_pilot.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/reproduce_material_resolution_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_material_resolution_sensitivity.py"
       - ".github/workflows/material-pilot-analysis-tests.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   material-pilot-tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: GYROID_GEANT4_BENCHMARK_v2
@@ -40,5 +45,54 @@ jobs:
       - name: Run hit-only material-pilot regression tests
         run: python -m unittest discover -s tests -p "test_material_pilot.py" -v
 
-      - name: Compile evaluator modules
-        run: python -m py_compile reports/evaluate_stageB_fixed_window.py reports/evaluate_material_pilot.py
+      - name: Run hit-resolution sensitivity regression tests
+        run: python -m unittest discover -s tests -p "test_material_resolution_sensitivity.py" -v
+
+      - name: Compile analysis modules
+        run: python -m py_compile reports/evaluate_stageB_fixed_window.py reports/evaluate_material_pilot.py reports/reproduce_material_resolution_sensitivity.py
+
+      - name: Download checksum-pinned canonical 50-run material-pilot input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/material-pilot-input
+          curl --fail --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/16852562203/zip" \
+            --output /tmp/material-pilot.zip
+          echo "9c620b62db2c727204c4e2c166a8cc5e9397dcba307091c2bc45240206123bf2  /tmp/material-pilot.zip" | sha256sum --check
+          unzip -q /tmp/material-pilot.zip -d /tmp/material-pilot-input
+
+      - name: Regenerate material-pilot JSON with corrected Student-t intervals
+        run: |
+          python reports/evaluate_material_pilot.py \
+            --results-root /tmp/material-pilot-input \
+            --seeds 202612520 202612521 202612522 202612523 202612524 \
+            --output /tmp/material-pilot-corrected.json
+
+      - name: Run archived-hit 3/4/5/6 micrometre resolution sensitivity audit
+        run: |
+          python reports/reproduce_material_resolution_sensitivity.py \
+            --results-root /tmp/material-pilot-input \
+            --output /tmp/material-resolution-sensitivity.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/material-resolution-sensitivity.json").read_text())
+          for scenario in report["scenarios"]:
+              print("Resolution:", scenario["total_per_hit_coordinate_resolution_um"], "um")
+              for axis in ("x", "y"):
+                  entry = scenario["paired_material_model_differences"][axis]["architecture_sheet_minus_network_mrad"]
+                  print(axis, entry["mean_mrad"], entry["ci95_student_t_mrad"])
+          PY
+
+      - name: Upload corrected reports regenerated from canonical raw hits
+        uses: actions/upload-artifact@v4
+        with:
+          name: material-pilot-corrected-statistics-and-resolution-audit
+          path: |
+            /tmp/material-pilot-corrected.json
+            /tmp/material-resolution-sensitivity.json
+          if-no-files-found: error
