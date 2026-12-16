@@ -202,6 +202,14 @@ threshold, point residuals, alignment and plane geometry. See the
 and the
 [EUDET telescope performance paper](https://doi.org/10.1140/epjti/s40485-016-0033-2).
 
+The corrected machine-readable statistics and 3.24/4/5/6 μm
+resolution sensitivity outputs were regenerated from the pinned raw-hit
+artifact in [Actions run 49728358196](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358196)
+(output artifact 16966293255). The separate analytic EUDET-type plane-spacing
+screen and regression tests passed in
+[Actions run 49728358209](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358209).
+Neither workflow changes the ELSA facility assumptions or runs new Geant4
+transport.
 The material-pilot workflow is now manual-only; do not re-trigger the
 50-run campaign for ordinary code or documentation changes.
 
