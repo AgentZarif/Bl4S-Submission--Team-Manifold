@@ -300,3 +300,5 @@ facility-matching the model.
 The formula, assumptions and spacing table are in the
 [tracker angular-resolution audit](../GYROID_GEANT4_BENCHMARK_v2/reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md),
 section 6. No Geant4 parameters or results changed.
+
+**Canonical tracker/material-budget outputs (16 December 2026):** the post-merge MIMOSA26 material-budget workflow [49731917952](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917952) passed and published artifact 16968536907 (archive SHA-256 `62e6e8353a74968555fbdcc0be995d345d15f4383dd51c6d2ca9e1c1145714c4`; contained JSON SHA-256 `34109a738366bfcd553a0c4a3efb022bfb37aa6741cba3573aed7aa04e4d9983`). The post-merge corrected material-pilot outputs are artifact 16968024868 from [run 49731917944](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917944), archive SHA-256 `1724d65cdfc38aa5d68cb8fd111f451bb5a32905911366fed7bab3c10698cbbb`. These remain literature-based/readout-only models, not confirmed ANEMONE settings or physical measurements.
