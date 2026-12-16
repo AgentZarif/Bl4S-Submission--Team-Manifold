@@ -84,12 +84,22 @@ def analyze_rate(
     # trigger arrives within one nominal time-reference tick.
     p_next_tick = -math.expm1(-rate * tick_ns * 1.0e-9)
 
+    double_frame_window_us = 2.0 * period_us
+    mu_double = rate * double_frame_window_us * 1.0e-6
+    p0_double = math.exp(-mu_double)
+    p1_double = mu_double * p0_double
+    p2plus_double = min(1.0, max(0.0, 1.0 - p0_double - p1_double))
+
     return {
         "rate_hz": rate,
+        "minimum_busy_window_us": period_us,
+        "maximum_double_frame_busy_window_us": double_frame_window_us,
         "mean_triggers_per_115p2us_period": mu,
         "probability_zero_triggers_per_period": p0,
         "probability_one_trigger_per_period": p1,
         "probability_two_or_more_triggers_per_period": p2plus,
+        "mean_triggers_per_double_frame_window": mu_double,
+        "probability_two_or_more_triggers_per_double_frame_window": p2plus_double,
         "probability_next_trigger_within_one_25ns_tick": p_next_tick,
     }
 
@@ -128,6 +138,13 @@ def build_report(
         "readout_reference": {
             "mimosa26_rolling_shutter_period_us": MIMOSA26_PERIOD_US,
             "mimosa26_nominal_frame_cadence_hz": MIMOSA26_FRAME_CADENCE_HZ,
+            "minimum_telescope_busy_window_us": MIMOSA26_PERIOD_US,
+            "maximum_double_frame_busy_window_us": 2.0 * MIMOSA26_PERIOD_US,
+            "busy_window_interpretation": (
+                "EUDAQ2 literature states that the trigger and rolling shutter are uncorrelated; "
+                "the next frame is also read out, giving a telescope busy time between one and "
+                "two rolling-shutter periods depending on shutter phase."
+            ),
             "time_reference_plane_timestamp_tick_ns": TIME_REFERENCE_TICK_NS,
         },
         "scenarios": rows,
@@ -145,14 +162,17 @@ def build_report(
         ],
         "method": {
             "arrival_model": "homogeneous Poisson process",
-            "frame_window": "one nominal 115.2 us MIMOSA26 rolling-shutter period",
-            "multi_trigger_probability": "P(N>=2)=1-exp(-mu)*(1+mu), where mu=rate_hz*115.2e-6",
+            "minimum_busy_window": "one 115.2 us rolling-shutter period",
+            "maximum_double_frame_busy_window": "two rolling-shutter periods, 230.4 us",
+            "multi_trigger_probability": "P(N>=2)=1-exp(-mu)*(1+mu), evaluated for both 115.2 us and 230.4 us windows",
             "time_reference_proximity": "P(next trigger within 25 ns after a trigger)=1-exp(-rate_hz*25e-9)",
         },
         "interpretation_limits": [
             "The 115.2 us frame period is not an unconditional trigger-rate ceiling: AIDA mode can carry multiple trigger IDs associated with candidate tracks in a MIMOSA26 frame.",
             "A multi-trigger frame is not automatically a failed frame; its tracks must be correctly associated using the configured TLU mode and time-reference/event-building chain.",
             "The Poisson model is an illustrative occupancy screen. ELSA extraction can be structured or pulsed, so measured spill timing and trigger timestamps should replace this assumption.",
+            "The EUDAQ2 paper states that trigger and shutter are uncorrelated and that the next frame is also read out, giving a telescope busy interval between 115.2 and 230.4 us; the 230.4 us calculation is a conservative maximum-window screen, not the duration of every telescope event.",
+            "The Poisson windows are illustrative occupancy bounds; actual accepted trigger flow is shaped by busy/veto logic and cannot be inferred from these probabilities alone.",
             "The probability of a next trigger within 25 ns is a timing-proximity statistic, not a measured FE-I4 hit-association efficiency or a same-bin collision probability.",
             "The published 4 kHz, 115 kHz and 2025 ELSA 90-100 kHz values refer to different modes, campaigns and system tests; they are not interchangeable guarantees for this BL4S experiment.",
             "The 2027 BL4S ELSA prompt's 100 kHz beam-rate guidance is not a promise of 100,000 reconstructed six-plane tracks per second.",
@@ -219,6 +239,12 @@ def main() -> None:
             "mean_triggers_per_115p2us_period": round(row["mean_triggers_per_115p2us_period"], 4),
             "probability_two_or_more_triggers_per_period": round(
                 row["probability_two_or_more_triggers_per_period"], 6
+            ),
+            "mean_triggers_per_double_frame_window": round(
+                row["mean_triggers_per_double_frame_window"], 4
+            ),
+            "probability_two_or_more_triggers_per_double_frame_window": round(
+                row["probability_two_or_more_triggers_per_double_frame_window"], 9
             ),
         }
         for row in report["scenarios"]

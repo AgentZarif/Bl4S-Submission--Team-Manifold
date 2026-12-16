@@ -175,29 +175,34 @@ There is also **ELSA-specific 2025 evidence**. A BTTB13 workshop contribution re
 
 ### Poisson occupancy screen
 
-For a simple homogeneous Poisson trigger stream with rate \(R\), the mean number of trigger times in one nominal shutter period \(T=115.2\;\mu\mathrm{s}\) is
+The EUDAQ2 paper adds an important detail to the simple 115.2 μs frame-cadence picture. The MIMOSA26 rolling shutter and external trigger are not synchronized. The telescope FPGA reads trigger-based **double sensor frames**, and because the next frame also has to be read out, the telescope busy interval can range from 115.2 to 230.4 μs depending on the shutter phase. A telescope event can therefore integrate all particle hits in this double-frame interval, increasing potential track multiplicity.
+
+For a homogeneous Poisson trigger stream with rate \(R\), the expected number of trigger times in a window \(T\) is
 
 \[
-\mu=RT,
-\qquad
-P(N\geq2)=1-e^{-\mu}(1+\mu).
+\mu(R,T)=RT,\qquad
+P(N\geq2\mid R,T)=1-e^{-\mu}(1+\mu).
 \]
 
-The second probability is the chance of two or more trigger times in a nominal 115.2 μs window. It is **not** the probability of a failed track or an ambiguous event in AIDA mode; trigger IDs and the time-reference plane are intended to resolve multiple tracks. The last column gives the probability that the next Poisson trigger arrives within one nominal 25 ns time-reference tick after a trigger:
+We report both ends of the literature busy-time range: \(T_{\min}=115.2\;\mu\mathrm{s}\) and the conservative \(T_{\max}=230.4\;\mu\mathrm{s}\). The 230.4 μs case is an upper-window occupancy bound, not the duration of every event. For the actual configuration, shutter phase and trigger timestamps determine the relevant interval.
+
+The last column gives the Poisson probability that the next trigger arrives within one nominal 25 ns time-reference tick after a trigger,
 
 \[
 P(\Delta t<25\;\mathrm{ns})=1-e^{-R(25\;\mathrm{ns})}.
 \]
 
-| Mode / rate reference | Rate (Hz) | Mean trigger times per 115.2 μs period | \(P(N\geq2)\) per period | \(P(\Delta t<25\;\mathrm{ns})\) |
-|---|---:|---:|---:|---:|
-| Legacy EUDET high-time-resolution reference | 4,000 | 0.4608 | 7.86% | 0.0100% |
-| MIMOSA26 frame-cadence equivalent | 8,680.6 | 1.0000 | 26.42% | 0.0217% |
-| ELSA AIDA-TLU 2025 trigger study | 90,000 | 10.3680 | 99.9643% | 0.2247% |
-| ANEMONE/AIDA-TLU 2025 test reference | 100,000 | 11.5200 | 99.9876% | 0.2497% |
-| Generic EUDAQ2 AIDA-mode reference | 115,000 | 13.2480 | 99.9975% | 0.2871% |
+| Mode / rate reference | Rate (Hz) | Mean triggers, 115.2 μs | \(P(N\geq2)\), 115.2 μs | Mean triggers, 230.4 μs max | \(P(N\geq2)\), 230.4 μs max | Next trigger <25 ns |
+|---|---:|---:|---:|---:|---:|---:|
+| Legacy EUDET high-time-resolution reference | 4,000 | 0.4608 | 7.86% | 0.9216 | 23.54% | 0.0100% |
+| MIMOSA26 frame-cadence equivalent | 8,680.6 | 1.0000 | 26.42% | 2.0000 | 59.40% | 0.0217% |
+| ELSA AIDA-TLU 2025 trigger study | 90,000 | 10.3680 | 99.9643% | 20.7360 | 99.9999979% | 0.2247% |
+| ANEMONE/AIDA-TLU 2025 test reference | 100,000 | 11.5200 | 99.9876% | 23.0400 | 99.9999998% | 0.2497% |
+| Generic EUDAQ2 AIDA-mode reference | 115,000 | 13.2480 | 99.9975% | 26.4960 | 99.99999999% | 0.2871% |
 
-The high multi-trigger probabilities at 90–115 kHz show why event-building mode matters. They do **not** show that AIDA mode fails: with correct trigger-ID and time-reference association, multiple candidate tracks can be separated within a MIMOSA26 frame. Conversely, the existence of a 90–100 kHz trigger test does not prove that 90–100 kHz of unique, fully reconstructed six-plane tracks will be available for this experiment.
+The large multi-trigger occupancy at 90–115 kHz explains why the operating mode and event builder matter. It does **not** imply that AIDA mode fails: AIDA provides individual busy handling, while trigger IDs/time-reference information can be used to associate multiple triggers with potential tracks in the MIMOSA26 double frame. Conversely, an ELSA test at 90–100 kHz does not prove that 90–100 kHz of unique, complete six-plane tracks will be available for this BL4S configuration.
+
+The legacy EUDET-TLU/global-busy system is a different case. The paper reports about 4 kHz as the maximum for tracks with high time resolution in that mode, because a slow device can hold the trigger busy. AIDA-TLU mode can allow a faster device such as FE-I4 to receive several triggers while MIMOSA26 is still reading out. Do not apply the AIDA occupancy interpretation to an EUDET-TLU run, or assume the historical generic 115 kHz result is the current ELSA BL4S throughput.
 
 The calculation is reproducible with
 
@@ -207,7 +212,7 @@ and its tests with
 
 \`python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_elsa_readout_mode_sensitivity.py" -v\`.
 
-This is a Poisson timing screen only. ELSA extraction may be structured or pulsed; the model does not simulate shutter phase, frame overlap, FPGA buffers, TLU handshake, the FE-I4 event builder, cluster matching or track reconstruction.
+This is a Poisson timing screen only. ELSA extraction may be structured or pulsed; the model does not simulate shutter phase, FPGA buffers, TLU handshake, event building, cluster matching, double-frame hit association, or track reconstruction. It also treats the named rate as an input trigger stream and does not model how busy/veto logic changes the accepted trigger process.
 
 ### Facility questions that now close the rate blocker
 
