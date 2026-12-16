@@ -307,17 +307,17 @@ x/X_0 = 6(0.050\;\mathrm{mm})/(93.65\;\mathrm{mm})
 
 from the six active silicon planes. This is a valid simplified sensor-only model, but it must not be described as the total telescope material budget.
 
-The EUDET-type telescope performance paper reports a MIMOSA26 sensor-layer reference consisting of a 54 μm silicon sensor plus a 25 μm Kapton foil on each side. Using the paper's radiation lengths, (X_{0,Si}=93.65) mm and (X_{0,K}=285.6) mm, the six such sensor-layer stacks contribute:
+The EUDET-type telescope performance paper reports a MIMOSA26 sensor-layer reference consisting of a 54 μm silicon sensor plus a 25 μm Kapton foil on each side. Using the paper's radiation lengths, \(X_{0,Si}=93.65\) mm and \(X_{0,K}=285.6\) mm, the six such sensor-layer stacks contribute:
 
-| Component in six planes | Total physical thickness | (x/X_0) |
+| Component in six planes | Total physical thickness | \(x/X_0\) |
 |---|---:|---:|
 | MIMOSA26 silicon (54 μm each) | 324 μm | 0.0034597 |
 | Kapton foils (2 × 25 μm each) | 300 μm | 0.0010504 |
 | **Six reference sensor-layer stacks** | — | **0.0045101** |
 
-The paper gives complete EUDET-type telescope material budgets of approximately (4.8\times10^{-3}X_0) at 20 mm adjacent-plane spacing and (7.0\times10^{-3}X_0) at 150 mm. Subtracting the assumed six sensor-layer stacks leaves inferred support/other-material residuals of (0.0002899X_0) and (0.0024899X_0), respectively. These residuals are differences between aggregate totals, not a component-by-component breakdown.
+The paper gives complete EUDET-type telescope material budgets of approximately \(4.8\times10^{-3}X_0\) at 20 mm adjacent-plane spacing and \(7.0\times10^{-3}X_0\) at 150 mm. Subtracting the assumed six sensor-layer stacks leaves inferred support/other-material residuals of \(0.0002899X_0\) and \(0.0024899X_0\), respectively. These residuals are differences between aggregate totals, not a component-by-component breakdown.
 
-Compared with the current Geant4 silicon-only value (0.0032034X_0), those complete-telescope reference totals are:
+Compared with the current Geant4 silicon-only value \(0.0032034X_0\), those complete-telescope reference totals are:
 
 | Literature reference geometry | Complete telescope (x/X_0) | Additional versus current simulation | Increase versus current model |
 |---|---:|---:|---:|
@@ -326,7 +326,7 @@ Compared with the current Geant4 silicon-only value (0.0032034X_0), those comple
 
 **Interpretation boundary:** these are published EUDET-type reference values, not measured ANEMONE material budgets. The BL4S prompt identifies ANEMONE as six MIMOSA26 planes but does not publish its installed Kapton, support, cooling, jig, board or per-plane material map. The current simulation already transports through its six silicon sensor slabs; the gap identified here is the omitted non-silicon telescope material and the difference between the assumed 50 μm plane and the paper's 54 μm reference.
 
-Do not add the missing (x/X_0) as one equivalent slab without its actual position and geometry. Multiple-scattering displacements depend on where material sits relative to the upstream/downstream fits and sample. Moreover, a common empty-reference contribution does not necessarily cancel linearly in a central-68% width. Before a facility-matched Geant4 update, request ANEMONE's per-plane sensor thickness, both foil layers, support/jig/cooling materials, material map along the beam, and installed z coordinates. No Geant4 settings or material volumes were changed by this audit.
+Do not add the missing \(x/X_0\) as one equivalent slab without its actual position and geometry. Multiple-scattering displacements depend on where material sits relative to the upstream/downstream fits and sample. Moreover, a common empty-reference contribution does not necessarily cancel linearly in a central-68% width. Before a facility-matched Geant4 update, request ANEMONE's per-plane sensor thickness, both foil layers, support/jig/cooling materials, material map along the beam, and installed z coordinates. No Geant4 settings or material volumes were changed by this audit.
 
 **Reproduction:** the analytic report now includes `material_budget_comparison` from [calculate_mimosa26_spacing_sensitivity.py](../analysis/calculate_mimosa26_spacing_sensitivity.py). The regression tests check the silicon-only model, the reference six-plane sensor stack and both complete-telescope literature totals. The output remains an accounting comparison; it does not calculate a Highland scattering angle or claim a detector-resolution prediction.
 
