@@ -172,6 +172,7 @@ The 10,000 accepted reconstructed complete six-plane tracks inside the fixed 16 
 
 - Reproduced corrected machine-readable material and resolution outputs from the checksum-pinned raw-hit artifact in post-merge workflow [49728358196](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358196). Artifact 16966293255 SHA-256: `bc0ea4f4c4793cbb3317614d2d98fc5895ed7167bdf9ab5a80ddd28eaf510d9d`; the sensitivity JSON includes the 3.24 μm MIMOSA26 reference.
 - The separate analytic intra-arm spacing calculation and its seven regression tests passed in workflow [49728358209](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358209). Its 20–150 mm values are generic EUDET-type literature scenarios, not confirmed ANEMONE plane settings.
+- Added a post-merge upload step; workflow [49729757185](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49729757185) passed and published the 12-case plane-spacing JSON as artifact 16967392958 (archive SHA-256 `08ff06fe1ef54ef71be8bce2ecd92c08980a364b56cee931a69f385246083372`).
 - Cross-checked the 3 μm simulation smearing against MIMOSA26 literature. The EUDET-type telescope paper reports 3.24 ± 0.09 μm intrinsic single-point resolution, distinct from its 1.83 ± 0.03 μm track-pointing result for a particular 5 GeV / 20 mm-spacing setup. ANEMONE is identified as an EUDET-type replica. Added a 3.24 μm raw-hit sensitivity reference; this is not an ELSA calibration or a Geant4 configuration change.
 
 ### Workflow reliability correction
