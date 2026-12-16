@@ -175,17 +175,21 @@ There is also **ELSA-specific 2025 evidence**. A BTTB13 workshop contribution re
 
 ### Poisson occupancy screen
 
-For a simple homogeneous Poisson trigger stream with rate (R), the mean number of trigger times in one nominal shutter period (T=115.2;\mu\mathrm{s}) is
+For a simple homogeneous Poisson trigger stream with rate \(R\), the mean number of trigger times in one nominal shutter period \(T=115.2\;\mu\mathrm{s}\) is
 
-[
+\[
 \mu=RT,
 \qquad
 P(N\geq2)=1-e^{-\mu}(1+\mu).
-]
+\]
 
-The second probability is the chance of two or more trigger times in a nominal 115.2 μs window. It is **not** the probability of a failed track or an ambiguous event in AIDA mode; trigger IDs and the time-reference plane are intended to resolve multiple tracks. The last column gives the probability that the next Poisson trigger arrives within one nominal 25 ns time-reference tick after a trigger.
+The second probability is the chance of two or more trigger times in a nominal 115.2 μs window. It is **not** the probability of a failed track or an ambiguous event in AIDA mode; trigger IDs and the time-reference plane are intended to resolve multiple tracks. The last column gives the probability that the next Poisson trigger arrives within one nominal 25 ns time-reference tick after a trigger:
 
-| Mode / rate reference | Rate (Hz) | Mean trigger times per 115.2 μs period | (P(N\geq2)) per period | (P(\text{next trigger}<25\,\mathrm{ns})) |
+\[
+P(\Delta t<25\;\mathrm{ns})=1-e^{-R(25\;\mathrm{ns})}.
+\]
+
+| Mode / rate reference | Rate (Hz) | Mean trigger times per 115.2 μs period | \(P(N\geq2)\) per period | \(P(\Delta t<25\;\mathrm{ns})\) |
 |---|---:|---:|---:|---:|
 | Legacy EUDET high-time-resolution reference | 4,000 | 0.4608 | 7.86% | 0.0100% |
 | MIMOSA26 frame-cadence equivalent | 8,680.6 | 1.0000 | 26.42% | 0.0217% |
@@ -197,11 +201,11 @@ The high multi-trigger probabilities at 90–115 kHz show why event-building mod
 
 The calculation is reproducible with
 
-`python GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_elsa_readout_mode_sensitivity.py --output /tmp/elsa_readout_mode_sensitivity.json`
+\`python GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_elsa_readout_mode_sensitivity.py --output /tmp/elsa_readout_mode_sensitivity.json\`
 
 and its tests with
 
-`python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_elsa_readout_mode_sensitivity.py" -v`.
+\`python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_elsa_readout_mode_sensitivity.py" -v\`.
 
 This is a Poisson timing screen only. ELSA extraction may be structured or pulsed; the model does not simulate shutter phase, frame overlap, FPGA buffers, TLU handshake, the FE-I4 event builder, cluster matching or track reconstruction.
 
