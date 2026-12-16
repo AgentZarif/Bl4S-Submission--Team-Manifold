@@ -131,55 +131,38 @@ def _duplicates(values: list[str]) -> tuple[set[str], int]:
 def _warning_list(integrity: dict[str, Any], metrics: dict[str, Any]) -> list[str]:
     warnings: list[str] = []
     if integrity["duplicate_trigger_id_values"]:
-        warnings.append(
-            f'{integrity["duplicate_trigger_id_values"]} trigger ID value(s) occur more than once; '
-            "tracks referencing those IDs are not counted as uniquely associated."
-        )
+        warnings.append(str(integrity["duplicate_trigger_id_values"]) + " trigger ID value(s) occur more than once; tracks referencing those IDs are not counted as uniquely associated.")
     if integrity["duplicate_time_reference_hit_id_values"]:
-        warnings.append(
-            f'{integrity["duplicate_time_reference_hit_id_values"]} time-reference hit ID value(s) '
-            "are duplicated; all rows carrying those IDs are excluded from valid reference hits."
-        )
+        warnings.append(str(integrity["duplicate_time_reference_hit_id_values"]) + " time-reference hit ID value(s) are duplicated; all rows carrying those IDs are excluded from valid reference hits.")
     if integrity["orphan_time_reference_hits"]:
-        warnings.append(
-            f'{integrity["orphan_time_reference_hits"]} time-reference hit(s) refer to unknown trigger IDs.'
-        )
+        warnings.append(str(integrity["orphan_time_reference_hits"]) + " time-reference hit(s) refer to unknown trigger IDs.")
     if integrity["time_reference_hits_on_duplicated_trigger_ids"]:
-        warnings.append(
-            f'{integrity["time_reference_hits_on_duplicated_trigger_ids"]} time-reference hit(s) '
-            "refer to trigger IDs that are duplicated in the trigger table."
-        )
+        warnings.append(str(integrity["time_reference_hits_on_duplicated_trigger_ids"]) + " time-reference hit(s) refer to duplicated trigger IDs.")
     if integrity["duplicate_track_id_values"]:
-        warnings.append(
-            f'{integrity["duplicate_track_id_values"]} track ID value(s) are duplicated; '
-            "all rows carrying those IDs are excluded from track metrics."
-        )
+        warnings.append(str(integrity["duplicate_track_id_values"]) + " track ID value(s) are duplicated; all rows carrying those IDs are excluded from track metrics.")
     if integrity["triggers_without_time_reference"]:
-        warnings.append(
-            f'{integrity["triggers_without_time_reference"]} unique trigger ID(s) have no valid time-reference hit.'
-        )
+        warnings.append(str(integrity["triggers_without_time_reference"]) + " unique trigger ID(s) have no valid time-reference hit.")
     if metrics["associated_tracks_with_unknown_trigger"]:
-        warnings.append(
-            f'{metrics["associated_tracks_with_unknown_trigger"]} associated track(s) reference unknown trigger IDs.'
-        )
+        warnings.append(str(metrics["associated_tracks_with_unknown_trigger"]) + " associated track(s) reference unknown trigger IDs.")
     if metrics["associated_tracks_with_duplicated_trigger_id"]:
-        warnings.append(
-            f'{metrics["associated_tracks_with_duplicated_trigger_id"]} associated track(s) reference duplicated trigger IDs.'
-        )
+        warnings.append(str(metrics["associated_tracks_with_duplicated_trigger_id"]) + " associated track(s) reference duplicated trigger IDs.")
     if metrics["associated_tracks_missing_trigger_id"]:
-        warnings.append(
-            f'{metrics["associated_tracks_missing_trigger_id"]} track(s) are marked associated but have no trigger ID.'
-        )
+        warnings.append(str(metrics["associated_tracks_missing_trigger_id"]) + " track(s) are marked associated but have no trigger ID.")
     if metrics["associated_tracks_missing_time_reference"]:
-        warnings.append(
-            f'{metrics["associated_tracks_missing_time_reference"]} associated track(s) reference a valid trigger with no valid time-reference hit.'
-        )
+        warnings.append(str(metrics["associated_tracks_missing_time_reference"]) + " associated track(s) reference triggers with no valid time-reference hit.")
+    if metrics["ambiguous_tracks"]:
+        warnings.append(str(metrics["ambiguous_tracks"]) + " track candidate(s) are explicitly marked ambiguous.")
+    if metrics["unassociated_tracks"]:
+        warnings.append(str(metrics["unassociated_tracks"]) + " track candidate(s) are explicitly unassociated.")
+    if metrics["incomplete_track_candidates"]:
+        warnings.append(str(metrics["incomplete_track_candidates"]) + " unique track candidate(s) have fewer than six associated planes.")
     if metrics["complete_six_plane_tracks_missing_intercept"]:
-        warnings.append(
-            f'{metrics["complete_six_plane_tracks_missing_intercept"]} otherwise associated complete tracks have a missing x0_mm or y0_mm.'
-        )
+        warnings.append(str(metrics["complete_six_plane_tracks_missing_intercept"]) + " otherwise associated complete tracks have a missing x0_mm or y0_mm.")
+    if not metrics["unique_track_ids"]:
+        warnings.append("No unique reconstructed track records were available for an efficiency or usable-rate estimate.")
+    if not integrity["unique_trigger_ids"]:
+        warnings.append("No unique trigger IDs were available; no associated track can be validated against a trigger.")
     return warnings
-
 
 def audit_commissioning_tables(
     triggers_csv: Path,
@@ -306,6 +289,7 @@ def audit_commissioning_tables(
     incomplete_tracks = 0
     complete_tracks = 0
     assoc_valid = 0
+    assoc_valid_complete = 0
     assoc_missing_trigger = 0
     assoc_unknown_trigger = 0
     assoc_duplicate_trigger = 0
@@ -349,13 +333,15 @@ def audit_commissioning_tables(
             assoc_unknown_trigger += 1
             if plane_count == 6:
                 complete_association_failures["unknown_trigger_id"] += 1
-        elif reference_hit_counts_for_trigger(trigger_id, reference_hits_by_trigger) == 0:
+        elif reference_hits_by_trigger.get(trigger_id, 0) == 0:
             assoc_missing_reference += 1
             if plane_count == 6:
                 complete_association_failures["missing_time_reference"] += 1
         else:
             assoc_valid += 1
             association_valid = True
+            if plane_count == 6:
+                assoc_valid_complete += 1
 
         if plane_count == 6 and association_valid:
             x0 = row["x0_mm"]
@@ -380,6 +366,7 @@ def audit_commissioning_tables(
         "incomplete_track_candidates": incomplete_tracks,
         "complete_six_plane_track_candidates": complete_tracks,
         "associated_tracks_with_valid_trigger_and_time_reference": assoc_valid,
+        "associated_complete_six_plane_tracks": assoc_valid_complete,
         "associated_tracks_missing_trigger_id": assoc_missing_trigger,
         "associated_tracks_with_unknown_trigger": assoc_unknown_trigger,
         "associated_tracks_with_duplicated_trigger_id": assoc_duplicate_trigger,
@@ -395,14 +382,8 @@ def audit_commissioning_tables(
         rates = {
             "livetime_seconds": float(livetime_seconds),
             "associated_complete_six_plane_tracks_per_second": (
-                assoc_valid - sum(
-                    1 for row in unique_tracks
-                    if row["plane_count"] != 6
-                    and row["association_status"] == "associated"
-                    and row["trigger_id"] in unique_trigger_ids
-                    and row["trigger_id"] in reference_hits_by_trigger
-                )
-            ) / float(livetime_seconds),
+                assoc_valid_complete / float(livetime_seconds)
+            ),
             "analysis_usable_tracks_per_second": (
                 complete_usable / float(livetime_seconds)
             ),
@@ -478,13 +459,6 @@ def audit_commissioning_tables(
             "No pass/fail threshold is imposed. The report quantifies data integrity and usable-track counts but does not certify the facility setup.",
         ],
     }
-
-
-def reference_hit_counts_for_trigger(
-    trigger_id: str, counts: Counter[str]
-) -> int:
-    """Return valid unique time-reference-hit multiplicity for one trigger ID."""
-    return int(counts.get(trigger_id, 0))
 
 
 def main(argv: list[str] | None = None) -> int:
