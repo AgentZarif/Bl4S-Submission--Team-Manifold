@@ -317,6 +317,9 @@ The EUDET-type telescope performance paper reports a MIMOSA26 sensor-layer refer
 
 The paper gives complete EUDET-type telescope material budgets of approximately \(4.8\times10^{-3}X_0\) at 20 mm adjacent-plane spacing and \(7.0\times10^{-3}X_0\) at 150 mm. Subtracting the assumed six sensor-layer stacks leaves inferred support/other-material residuals of \(0.0002899X_0\) and \(0.0024899X_0\), respectively. These residuals are differences between aggregate totals, not a component-by-component breakdown.
 
+**Separate DUT exclusion:** Fig. 2 of the paper labels the telescope sensor-plane contribution as \(\varepsilon_{M26}\) and the device-under-test contribution separately as \(\varepsilon_{DUT}\). The text explicitly says \(\varepsilon_{DUT}\) includes the DUT itself and associated material such as PCBs and cooling boxes. Therefore the 0.0048 and 0.0070 \(X_0\) values are telescope references, not totals that include the gyroid specimen, its holder or its user-side mounting material. The specimen/holder contribution must be budgeted separately using the actual material and geometry; the paper's figure does not provide that contribution for this project.
+
+
 Compared with the current Geant4 silicon-only value \(0.0032034X_0\), those complete-telescope reference totals are:
 
 | Literature reference geometry | Complete telescope (x/X_0) | Additional versus current simulation | Increase versus current model |
