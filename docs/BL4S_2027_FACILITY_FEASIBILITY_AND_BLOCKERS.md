@@ -208,6 +208,9 @@ artifact in [Actions run 49728358196](https://github.com/AgentZarif/Bl4S-Submiss
 (output artifact 16966293255). The separate analytic EUDET-type plane-spacing
 screen and regression tests passed in
 [Actions run 49728358209](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358209).
+The post-merge workflow [49729757185](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49729757185)
+now uploads the generated 12-case JSON as artifact 16967392958
+(archive SHA-256 `08ff06fe1ef54ef71be8bce2ecd92c08980a364b56cee931a69f385246083372`).
 Neither workflow changes the ELSA facility assumptions or runs new Geant4
 transport.
 
