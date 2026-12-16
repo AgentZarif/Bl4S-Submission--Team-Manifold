@@ -142,8 +142,9 @@ def build_report(
             "sensor": "MIMOSA26",
             "published_intrinsic_single_point_resolution_um": "3.24 ± 0.09",
             "published_track_pointing_resolution_um": "1.83 ± 0.03 at 5 GeV and 20 mm plane spacing; not transferred to this geometry",
+            "published_eudet_type_adjacent_plane_spacing_range_mm": [20, 150],
             "source": "Jansen et al., EPJ Techniques and Instrumentation 3, 7 (2016), doi:10.1140/epjti/s40485-016-0033-2",
-            "facility_note": "The BL4S ELSA feasibility prompt describes ANEMONE as six MIMOSA26 planes with a few-micrometre tracking resolution; exact plane positions and calibration remain unconfirmed.",
+            "facility_note": "The BL4S ELSA feasibility prompt describes ANEMONE as six MIMOSA26 planes with a few-micrometre tracking resolution; the 20–150 mm spacing range is published for EUDET-type mechanics, not a confirmed ANEMONE layout.",
         },
         "formula": {
             "slope_variance_per_arm": "sigma_hit^2 / Sxx",
