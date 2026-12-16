@@ -161,3 +161,60 @@ No Geant4 parameters, simulated events, or experimental claims were changed by t
 The report includes the centred reference values and all three offset cases (x-only, y-only and simultaneous) for offsets 0, 0.5, 1, 1.5 and 2 mm. Run the regression suite with
 `python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_elsa_beam_acceptance.py" -v`.
 The calculation uses the repository's SciPy runtime dependency and does not run Geant4.
+
+## 8. Mode-aware rolling-shutter and trigger association
+
+The 115.2 μs MIMOSA26 rolling-shutter period corresponds to a nominal frame cadence of about 8,680.6 frames/s. **That is not an unconditional trigger-rate ceiling.** The trigger/readout operating mode changes how multiple trigger IDs are associated with tracks recorded in a rolling-shutter frame.
+
+The published EUDET-type literature distinguishes two relevant cases:
+
+- **Legacy EUDET-TLU/global-busy mode:** the 2019 EUDAQ2 paper reports a maximum rate of about 4 kHz for tracks with high time resolution in the conventional global-busy configuration. A slow connected device can hold the trigger busy while readout completes.
+- **AIDA-TLU/trigger-ID mode:** the same paper describes per-device busy handling and trigger-ID synchronization, allowing multiple triggers to be associated with potential multiple tracks inside MIMOSA26 frames. It reports up to 115 kHz in that generic EUDET-type setup, limited by trigger-ID readout.
+
+There is also **ELSA-specific 2025 evidence**. A BTTB13 workshop contribution reports AIDA-TLU trigger-rate studies up to 90 kHz at the ELSA accelerator. A University of Bonn DPG abstract describes ANEMONE with an added time-reference plane, AIDA-TLU synchronization and tests up to 100 kHz. The BL4S 2027 ELSA prompt separately lists an ATLAS FE-I4 time-reference plane with 25 ns timestamping and availability of either AIDA-TLU or the older EUDET-TLU. These sources support the existence of a high-rate AIDA/time-reference route at ELSA, but they do **not** guarantee the same firmware, event builder, time-reference plane, or accepted complete-six-plane track rate for a future BL4S run.
+
+### Poisson occupancy screen
+
+For a simple homogeneous Poisson trigger stream with rate (R), the mean number of trigger times in one nominal shutter period (T=115.2;\mu\mathrm{s}) is
+
+[
+\mu=RT,
+\qquad
+P(N\geq2)=1-e^{-\mu}(1+\mu).
+]
+
+The second probability is the chance of two or more trigger times in a nominal 115.2 μs window. It is **not** the probability of a failed track or an ambiguous event in AIDA mode; trigger IDs and the time-reference plane are intended to resolve multiple tracks. The last column gives the probability that the next Poisson trigger arrives within one nominal 25 ns time-reference tick after a trigger.
+
+| Mode / rate reference | Rate (Hz) | Mean trigger times per 115.2 μs period | (P(N\geq2)) per period | (P(\text{next trigger}<25\,\mathrm{ns})) |
+|---|---:|---:|---:|---:|
+| Legacy EUDET high-time-resolution reference | 4,000 | 0.4608 | 7.86% | 0.0100% |
+| MIMOSA26 frame-cadence equivalent | 8,680.6 | 1.0000 | 26.42% | 0.0217% |
+| ELSA AIDA-TLU 2025 trigger study | 90,000 | 10.3680 | 99.9643% | 0.2247% |
+| ANEMONE/AIDA-TLU 2025 test reference | 100,000 | 11.5200 | 99.9876% | 0.2497% |
+| Generic EUDAQ2 AIDA-mode reference | 115,000 | 13.2480 | 99.9975% | 0.2871% |
+
+The high multi-trigger probabilities at 90–115 kHz show why event-building mode matters. They do **not** show that AIDA mode fails: with correct trigger-ID and time-reference association, multiple candidate tracks can be separated within a MIMOSA26 frame. Conversely, the existence of a 90–100 kHz trigger test does not prove that 90–100 kHz of unique, fully reconstructed six-plane tracks will be available for this experiment.
+
+The calculation is reproducible with
+
+`python GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_elsa_readout_mode_sensitivity.py --output /tmp/elsa_readout_mode_sensitivity.json`
+
+and its tests with
+
+`python -m unittest discover -s GYROID_GEANT4_BENCHMARK_v2/tests -p "test_elsa_readout_mode_sensitivity.py" -v`.
+
+This is a Poisson timing screen only. ELSA extraction may be structured or pulsed; the model does not simulate shutter phase, frame overlap, FPGA buffers, TLU handshake, the FE-I4 event builder, cluster matching or track reconstruction.
+
+### Facility questions that now close the rate blocker
+
+Request an explicit answer to all of the following for the configuration made available to BL4S:
+
+1. Will the telescope operate in legacy EUDET-TLU/global-busy mode or AIDA-TLU/trigger-ID mode? Which EUDAQ/software and firmware versions and event-building path will be used?
+2. Will the FE-I4/ITkPix time-reference plane be installed and included in the same trigger/event stream? What timestamp and synchronization granularity are delivered to the reconstructed track?
+3. Is the 90–100 kHz ELSA AIDA-TLU test configuration the same setup planned for BL4S, and is it sustained during the preferred secondary-user spill?
+4. What measured rate of **unique, complete six-plane tracks after event association and reconstruction** is sustainable, rather than only the beam extraction or TLU trigger rate? Please provide spill-level rate stability and any busy/dead-time fraction.
+5. Can the team obtain the MIMOSA26 raw frame/trigger-ID data and time-reference hits needed to validate multi-track association in an empty-beam commissioning sample?
+
+**Updated disposition:** do not impose 8.68 kHz as a hard track-rate limit merely because it is the MIMOSA26 frame cadence. Prefer an AIDA-TLU plus time-reference configuration if ELSA confirms it is available and the association chain is validated. Continue to treat usable complete-six-plane track rate as an open facility confirmation until measured in the actual assigned configuration.
+
+**Sources:** Baesso et al., “EUDAQ2—A flexible data acquisition software framework for common test beams,” *JINST* 14 (2019) P10033, [doi:10.1088/1748-0221/14/10/P10033](https://doi.org/10.1088/1748-0221/14/10/P10033); Partzsch et al., BTTB13 (19 May 2025), [AIDA-2020 TLU high-rate test contribution](https://indico.cern.ch/event/1469148/contributions/6459243/); Partzsch et al., DPG Spring Meeting 2025, [ANEMONE/AIDA-TLU ELSA test abstract](https://www.dpg-verhandlungen.de/year/2025/conference/goettingen/part/t/session/55/contribution/5?lang=en); [BL4S 2027 ELSA feasibility prompt](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf).
