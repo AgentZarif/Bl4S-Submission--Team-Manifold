@@ -143,6 +143,7 @@ class ElsaCommissioningAuditTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["duplicate_track_rows_excluded"], 2)
         self.assertEqual(report["metrics"]["unique_track_ids"], 1)
         self.assertEqual(report["metrics"]["analysis_usable_unique_complete_six_plane_tracks"], 1)
+        self.assertTrue(any("track ID value(s) are duplicated" in warning for warning in report["warnings"]))
 
     def test_missing_intercept_is_not_silently_counted_as_usable(self):
         self.write_tables(
