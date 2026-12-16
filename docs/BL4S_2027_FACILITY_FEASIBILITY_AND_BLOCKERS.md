@@ -210,6 +210,7 @@ screen and regression tests passed in
 [Actions run 49728358209](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49728358209).
 Neither workflow changes the ELSA facility assumptions or runs new Geant4
 transport.
+
 The material-pilot workflow is now manual-only; do not re-trigger the
 50-run campaign for ordinary code or documentation changes.
 
