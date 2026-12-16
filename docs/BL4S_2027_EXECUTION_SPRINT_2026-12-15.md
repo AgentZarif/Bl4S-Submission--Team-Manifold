@@ -284,3 +284,8 @@ All these values are ideal geometric calculations, not detector efficiencies, me
 - On main commit `105e79334846fefce7d6330d2801423239328d64`, MIMOSA26 spacing/material-budget workflow [49731917952](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917952) passed and published artifact 16968536907; archive SHA-256 `62e6e8353a74968555fbdcc0be995d345d15f4383dd51c6d2ca9e1c1145714c4`, contained JSON SHA-256 `34109a738366bfcd553a0c4a3efb022bfb37aa6741cba3573aed7aa04e4d9983`.
 - Material-pilot correction/resolution workflow [49731917944](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917944) passed and published artifact 16968024868; archive SHA-256 `1724d65cdfc38aa5d68cb8fd111f451bb5a32905911366fed7bab3c10698cbbb`.
 - Stage-C workflow [49731917921](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917921) passed the strict pagination check and training-only replay; it is not independent classifier validation.
+
+### Canonical ELSA readout-mode artifact (16 December 2026)
+- Post-merge readout occupancy workflow [49735196077](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49735196077) passed seven tests and uploaded artifact 16969069849. Archive SHA-256: `75e80edc98750ec563d620463fbe6774a7bb195f3f94cd48d3421d60c5314396`; contained JSON SHA-256: `4d5f07a5490410d6595c4b49702b7541c6bde2f17ac482905f5299f4aefb178c`.
+- The same main commit passed material-pilot workflow [49735196087](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49735196087) and Stage-C workflow [49735196045](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49735196045). Stage-C remains a training-only replay.
+
