@@ -90,7 +90,7 @@ class Mimosa26SpacingSensitivityTests(unittest.TestCase):
         )
 
     def test_material_budget_rejects_invalid_plane_count(self):
-        for plane_count in (0, -1, True, 2.5):
+        for plane_count in (0, -1, True, 2.5, 5, 7):
             with self.subTest(plane_count=plane_count):
                 with self.assertRaises(ValueError):
                     build_material_budget_comparison(plane_count=plane_count)
