@@ -331,3 +331,20 @@ Do not add the missing \(x/X_0\) as one equivalent slab without its actual posit
 **Reproduction:** the analytic report now includes `material_budget_comparison` from [calculate_mimosa26_spacing_sensitivity.py](../analysis/calculate_mimosa26_spacing_sensitivity.py). The regression tests check the silicon-only model, the reference six-plane sensor stack and both complete-telescope literature totals. The output remains an accounting comparison; it does not calculate a Highland scattering angle or claim a detector-resolution prediction.
 
 **Source:** Jansen et al., “Performance of the EUDET-type beam telescopes,” *EPJ Techniques and Instrumentation* 3, 7 (2016), [doi:10.1140/epjti/s40485-016-0033-2](https://doi.org/10.1140/epjti/s40485-016-0033-2).
+
+## 10. Canonical post-merge outputs (16 December 2026)
+
+The material-budget calculator and all regression assertions were merged to `main` in commit `105e79334846fefce7d6330d2801423239328d64`. The post-merge MIMOSA26 spacing workflow [49731917952](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917952) passed the twelve-test suite, generated the updated JSON, and uploaded artifact **16968536907**.
+
+- Archive SHA-256: `62e6e8353a74968555fbdcc0be995d345d15f4383dd51c6d2ca9e1c1145714c4`.
+- Contained `mimosa26_spacing_sensitivity.json` SHA-256: `34109a738366bfcd553a0c4a3efb022bfb37aa6741cba3573aed7aa04e4d9983`.
+- The JSON includes the readout-only plane-spacing cases and the six-plane (x/X_0) accounting: current silicon-only model 0.00320341698; six reference silicon/Kapton stacks 0.00451011050; published EUDET-type full-telescope references 0.0048 (20 mm spacing) and 0.0070 (150 mm spacing).
+
+The post-merge material-pilot workflow [49731917944](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917944) also passed and regenerated the corrected material statistics and resolution sensitivity from the checksum-pinned original hit artifact. Output artifact **16968024868** has archive SHA-256 `1724d65cdfc38aa5d68cb8fd111f451bb5a32905911366fed7bab3c10698cbbb`. Contained JSON hashes:
+
+- `material-pilot-corrected.json`: `189392c9e7d042509a2c868601b51eea23c64944a02144508b77d2d80e2df215`.
+- `material-resolution-sensitivity.json`: `dfd4ed8bddd6ac7c421c3ad638c0f898b41ad162c8967d898dcdbeea374f5f6a`.
+
+The corrected paired alumina-minus-AlSi10Mg architecture-contrast difference is −0.0186973 mrad in x (95% interval [−0.0363922, −0.0010024]) and +0.0070605 mrad in y ([−0.0178716, +0.0319926]) at the original 3 μm coordinate-smearing assumption. The x interval overlaps zero in the 3.24, 4, 5 and 6 μm sensitivity cases. The five original Geant4 seed blocks remain the statistical units; the noise augmentations are not new transport replications.
+
+The Stage-C workflow [49731917921](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917921) passed its tests, strict artifact inventory selection, and training-only replay. This remains a training-only workflow check, not independent classifier validation.
