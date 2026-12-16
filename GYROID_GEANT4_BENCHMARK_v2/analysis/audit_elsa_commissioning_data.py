@@ -138,8 +138,8 @@ def _warning_list(integrity: dict[str, Any], metrics: dict[str, Any]) -> list[st
         warnings.append(str(integrity["orphan_time_reference_hits"]) + " time-reference hit(s) refer to unknown trigger IDs.")
     if integrity["time_reference_hits_on_duplicated_trigger_ids"]:
         warnings.append(str(integrity["time_reference_hits_on_duplicated_trigger_ids"]) + " time-reference hit(s) refer to duplicated trigger IDs.")
-    if integrity["duplicate_track_id_values"]:
-        warnings.append(str(integrity["duplicate_track_id_values"]) + " track ID value(s) are duplicated; all rows carrying those IDs are excluded from track metrics.")
+    if metrics["duplicate_track_id_values"]:
+        warnings.append(str(metrics["duplicate_track_id_values"]) + " track ID value(s) are duplicated; all rows carrying those IDs are excluded from track metrics.")
     if integrity["triggers_without_time_reference"]:
         warnings.append(str(integrity["triggers_without_time_reference"]) + " unique trigger ID(s) have no valid time-reference hit.")
     if metrics["associated_tracks_with_unknown_trigger"]:
