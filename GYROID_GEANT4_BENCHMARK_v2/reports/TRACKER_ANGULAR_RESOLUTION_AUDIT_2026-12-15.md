@@ -184,3 +184,106 @@ telescope alignment and covariance model, and track pointing resolution at
 the sample plane. The current experiment concept should retain the
 measurement-first target-minus-empty comparison and should not rely on the
 nominal x-axis material-model difference.
+
+## 6. Analytic sensitivity to intra-arm plane spacing
+
+The current Geant4 tracker geometry uses three equally spaced planes in each
+arm, with 25 mm spacing inside each arm and a 50 mm gap between the two
+innermost planes (the assumed target region). For a plane spacing \(d\) and
+fixed gap \(g=50\) mm, the idealized plane positions are
+
+\[
+\begin{aligned}
+z_{\mathrm{up}}&=(-g/2-2d,\;-g/2-d,\;-g/2),\\
+z_{\mathrm{down}}&=(+g/2,\;+g/2+d,\;+g/2+2d).
+\end{aligned}
+\]
+
+For three equally spaced measurements with independent coordinate uncertainty
+\(\sigma_{\mathrm{hit}}\), the straight-line least-squares slope variance in
+one arm is \(\sigma_{\mathrm{hit}}^2/S_{zz}\), with
+
+\[
+S_{zz}=\sum_i(z_i-\bar z)^2=2d^2.
+\]
+
+The two arm fits use disjoint hit measurements, so their readout-only slope
+difference variance is
+
+\[
+\operatorname{Var}(\Delta\theta) =
+\frac{\sigma_{\mathrm{hit}}^2}{2d^2}
++\frac{\sigma_{\mathrm{hit}}^2}{2d^2}
+=\frac{\sigma_{\mathrm{hit}}^2}{d^2}.
+\]
+
+When \(\sigma_{\mathrm{hit}}\) is entered in μm and \(d\) in mm, the RMS
+measurement error in \(\Delta\theta\) is numerically
+\(\sigma_{\mathrm{hit}}/d\) mrad. The calculation below holds the 50 mm
+innermost-plane gap fixed while varying only the spacing within each arm.
+
+### Readout-only sensitivity at the published MIMOSA26 point-resolution reference
+
+The EUDET-type telescope performance paper describes three movable sensor
+jigs per arm and an adjacent-plane spacing range of 20–150 mm. ANEMONE is
+identified as an EUDET-type replica, but the paper's mechanical range is not
+confirmation of ANEMONE's currently installed plane positions. The table uses
+the published MIMOSA26 intrinsic point-resolution reference of 3.24 μm, not
+the different 1.83 μm track-pointing result reported for a 5 GeV / 20 mm
+specific configuration.
+
+| Adjacent-plane spacing in each arm (mm) | Upstream plane z positions (mm) | \(\sigma_{\Delta\theta,\mathrm{readout}}\) RMS (mrad) | Pure-Gaussian readout \(W_{68}\) (mrad) | Upstream intercept RMS extrapolated to sample (μm) |
+|---:|---:|---:|---:|---:|
+| 20 | −65, −45, −25 | 0.16200 | 0.16110 | 5.484 |
+| 25 (current simulation) | −75, −50, −25 | 0.12960 | 0.12888 | 4.949 |
+| 40 | −105, −65, −25 | 0.08100 | 0.08055 | 4.166 |
+| 60 | −145, −85, −25 | 0.05400 | 0.05370 | 3.746 |
+| 100 | −225, −125, −25 | 0.03240 | 0.03222 | 3.421 |
+| 150 | −325, −175, −25 | 0.02160 | 0.02148 | 3.262 |
+
+The angular column is the measurement-noise contribution from independent
+per-plane point errors only. It is not the total track angular resolution and
+not the width of a target-scattering distribution. The upstream-intercept
+column is the propagated uncertainty of the upstream straight-line fit at
+the sample plane; it quantifies only the point-error component of the
+incoming-position estimate.
+
+For the current assumed 25 mm spacing, changing the point-error RMS from the
+simulation's 3.00 μm to the literature-grounded 3.24 μm reference increases
+the readout-only slope-difference RMS from 0.1200 to 0.1296 mrad. At fixed
+point resolution, increasing \(d\) lowers this isolated slope-fit term in
+inverse proportion to spacing. This does **not** establish that the widest
+spacing is experimentally best: the EUDET-type study reports that its total
+telescope material budget changes from approximately \(4.8\times10^{-3}\)
+at 20 mm spacing to \(7.0\times10^{-3}\) at 150 mm spacing, and multiple
+scattering in the telescope planes, DUT distance, pointing covariance and
+mechanical constraints affect the actual track resolution. Wider spacing
+also expands the longitudinal footprint of the assumed setup.
+
+### Assumptions and exclusions
+
+- The 50 mm gap between innermost planes is held fixed in this sensitivity
+  calculation; it remains an unconfirmed project/ELSA geometry assumption.
+- The model treats the six point errors as independent, Gaussian, equal-RMS
+  measurements. It excludes multiple Coulomb scattering in silicon, Kapton,
+  jigs and supports; correlated alignment/tilt; sensor efficiency and dead
+  areas; cluster finding; and readout/trigger association.
+- The 20–150 mm range is reported for the generic EUDET-type telescope
+  mechanics in Jansen et al.; it is not an operator-confirmed ANEMONE setting.
+- The 1.83 μm telescope track-pointing resolution from the paper is not used
+  in the calculation because it applies to a separate 5 GeV / 20 mm setup and
+  includes a different telescope/DUT geometry.
+- No Geant4 input, transport event or detector assumption has been changed.
+  The reproducible analytic implementation is
+  [calculate_mimosa26_spacing_sensitivity.py](../analysis/calculate_mimosa26_spacing_sensitivity.py);
+  regression tests are
+  [test_mimosa26_spacing_sensitivity.py](../tests/test_mimosa26_spacing_sensitivity.py).
+
+**Sources:** Jansen et al., “Performance of the EUDET-type beam telescopes,”
+*EPJ Techniques and Instrumentation* 3, 7 (2016),
+[doi:10.1140/epjti/s40485-016-0033-2](https://doi.org/10.1140/epjti/s40485-016-0033-2).
+The article describes the adjustable 20–150 mm adjacent-plane spacing and
+reports the associated change in telescope material budget. The official
+[BL4S ELSA feasibility prompt](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf)
+lists ANEMONE's six MIMOSA26 planes but does not provide its installed
+plane-by-plane z coordinates.
