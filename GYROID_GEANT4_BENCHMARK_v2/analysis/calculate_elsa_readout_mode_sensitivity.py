@@ -98,8 +98,8 @@ def analyze_rate(
         "probability_zero_triggers_per_period": p0,
         "probability_one_trigger_per_period": p1,
         "probability_two_or_more_triggers_per_period": p2plus,
-        "mean_triggers_per_230p4us_max_window": mu_double,
-        "probability_two_or_more_triggers_per_230p4us_max_window": p2plus_double,
+        "mean_triggers_per_double_frame_window": mu_double,
+        "probability_two_or_more_triggers_per_double_frame_window": p2plus_double,
         "probability_next_trigger_within_one_25ns_tick": p_next_tick,
     }
 
@@ -240,11 +240,11 @@ def main() -> None:
             "probability_two_or_more_triggers_per_period": round(
                 row["probability_two_or_more_triggers_per_period"], 6
             ),
-            "mean_triggers_per_230p4us_max_window": round(
-                row["mean_triggers_per_230p4us_max_window"], 4
+            "mean_triggers_per_double_frame_window": round(
+                row["mean_triggers_per_double_frame_window"], 4
             ),
-            "probability_two_or_more_triggers_per_230p4us_max_window": round(
-                row["probability_two_or_more_triggers_per_230p4us_max_window"], 9
+            "probability_two_or_more_triggers_per_double_frame_window": round(
+                row["probability_two_or_more_triggers_per_double_frame_window"], 9
             ),
         }
         for row in report["scenarios"]
