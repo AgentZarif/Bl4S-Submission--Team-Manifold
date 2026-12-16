@@ -295,3 +295,39 @@ The latest post-merge reproduction is [Actions run 49728358196](https://github.c
 ## 8. Downloadable plane-spacing calculation
 
 The post-merge workflow [49729757185](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49729757185) passed all seven plane-spacing tests, generated the 12-case JSON report, and uploaded it as artifact **16967392958**. Archive SHA-256: `08ff06fe1ef54ef71be8bce2ecd92c08980a364b56cee931a69f385246083372`. The contained `mimosa26_spacing_sensitivity.json` SHA-256 is `50d68f14b6b56b45b114c3cc2ce6bf9fb5f506be78c7575a652749e4c583f428`. It covers six equal intra-arm spacings (20, 25, 40, 60, 100 and 150 mm) at 3.00 and 3.24 μm independent point-error assumptions. The values are analytical readout-only estimates; they do not include telescope material scattering, alignment, correlations or detector reconstruction effects, and they do not identify ANEMONE's installed positions.
+
+## 9. Tracker material-budget gap: silicon-only simulation versus EUDET-type references
+
+The Geant4 detector construction currently places six 50 μm pure-silicon slabs and no Kapton foils, support jigs, cooling material or other telescope structures. The simulation therefore contains
+
+\[
+x/X_0 = 6(0.050\;\mathrm{mm})/(93.65\;\mathrm{mm})
+= 0.0032034
+\]
+
+from the six active silicon planes. This is a valid simplified sensor-only model, but it must not be described as the total telescope material budget.
+
+The EUDET-type telescope performance paper reports a MIMOSA26 sensor-layer reference consisting of a 54 μm silicon sensor plus a 25 μm Kapton foil on each side. Using the paper's radiation lengths, \(X_{0,Si}=93.65\) mm and \(X_{0,K}=285.6\) mm, the six such sensor-layer stacks contribute:
+
+| Component in six planes | Total physical thickness | \(x/X_0\) |
+|---|---:|---:|
+| MIMOSA26 silicon (54 μm each) | 324 μm | 0.0034597 |
+| Kapton foils (2 × 25 μm each) | 300 μm | 0.0010504 |
+| **Six reference sensor-layer stacks** | — | **0.0045101** |
+
+The paper gives complete EUDET-type telescope material budgets of approximately \(4.8\times10^{-3}X_0\) at 20 mm adjacent-plane spacing and \(7.0\times10^{-3}X_0\) at 150 mm. Subtracting the assumed six sensor-layer stacks leaves inferred support/other-material residuals of \(0.0002899X_0\) and \(0.0024899X_0\), respectively. These residuals are differences between aggregate totals, not a component-by-component breakdown.
+
+Compared with the current Geant4 silicon-only value \(0.0032034X_0\), those complete-telescope reference totals are:
+
+| Literature reference geometry | Complete telescope (x/X_0) | Additional versus current simulation | Increase versus current model |
+|---|---:|---:|---:|
+| EUDET-type 20 mm spacing | 0.0048 | 0.0015966 | 49.84% |
+| EUDET-type 150 mm spacing | 0.0070 | 0.0037966 | 118.52% |
+
+**Interpretation boundary:** these are published EUDET-type reference values, not measured ANEMONE material budgets. The BL4S prompt identifies ANEMONE as six MIMOSA26 planes but does not publish its installed Kapton, support, cooling, jig, board or per-plane material map. The current simulation already transports through its six silicon sensor slabs; the gap identified here is the omitted non-silicon telescope material and the difference between the assumed 50 μm plane and the paper's 54 μm reference.
+
+Do not add the missing \(x/X_0\) as one equivalent slab without its actual position and geometry. Multiple-scattering displacements depend on where material sits relative to the upstream/downstream fits and sample. Moreover, a common empty-reference contribution does not necessarily cancel linearly in a central-68% width. Before a facility-matched Geant4 update, request ANEMONE's per-plane sensor thickness, both foil layers, support/jig/cooling materials, material map along the beam, and installed z coordinates. No Geant4 settings or material volumes were changed by this audit.
+
+**Reproduction:** the analytic report now includes `material_budget_comparison` from [calculate_mimosa26_spacing_sensitivity.py](../analysis/calculate_mimosa26_spacing_sensitivity.py). The regression tests check the silicon-only model, the reference six-plane sensor stack and both complete-telescope literature totals. The output remains an accounting comparison; it does not calculate a Highland scattering angle or claim a detector-resolution prediction.
+
+**Source:** Jansen et al., “Performance of the EUDET-type beam telescopes,” *EPJ Techniques and Instrumentation* 3, 7 (2016), [doi:10.1140/epjti/s40485-016-0033-2](https://doi.org/10.1140/epjti/s40485-016-0033-2).

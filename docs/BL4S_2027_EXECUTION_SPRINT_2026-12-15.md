@@ -175,6 +175,12 @@ The 10,000 accepted reconstructed complete six-plane tracks inside the fixed 16 
 - Added a post-merge upload step; workflow [49729757185](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49729757185) passed and published the 12-case plane-spacing JSON as artifact 16967392958 (archive SHA-256 `08ff06fe1ef54ef71be8bce2ecd92c08980a364b56cee931a69f385246083372`).
 - Cross-checked the 3 μm simulation smearing against MIMOSA26 literature. The EUDET-type telescope paper reports 3.24 ± 0.09 μm intrinsic single-point resolution, distinct from its 1.83 ± 0.03 μm track-pointing result for a particular 5 GeV / 20 mm-spacing setup. ANEMONE is identified as an EUDET-type replica. Added a 3.24 μm raw-hit sensitivity reference; this is not an ELSA calibration or a Geant4 configuration change.
 
+### Tracker material-budget completeness audit (16 December 2026)
+- Inspected the actual Geant4 detector construction: six 50 μm silicon planes, with no Kapton, jigs, support, cooling or board material represented.
+- Calculated the current sensor-only model as 0.0032034 \\(X_0\\). The published EUDET-type reference sandwich (54 μm silicon plus two 25 μm Kapton foils per plane) gives 0.0045101 \\(X_0\\) across six planes.
+- The paper's complete telescope totals are 0.0048 \\(X_0\\) at 20 mm and 0.0070 \\(X_0\\) at 150 mm, 49.84% and 118.52% above the current silicon-only model. These remain EUDET literature references, not confirmed ANEMONE material budgets.
+- Added the reproducible comparison to the MIMOSA26 spacing calculator and its regression workflow. No Geant4 volumes, campaign inputs or results were changed. A scalar material-budget gap is not a substitute for the missing spatial material map.
+
 ### Workflow reliability correction
 - Changed the expensive AlSi10Mg material-pilot workflow to manual-only. Do not add a push trigger for this full 50-run Geant4 campaign.
 - Four duplicate jobs were launched by earlier code pushes during development. All completed successfully, but their repeated 50-run campaigns were redundant. Run 49468162946 is designated the canonical result because its full job, JSON report, raw CSVs and 100 file hashes were verified.

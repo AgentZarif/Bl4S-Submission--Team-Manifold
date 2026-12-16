@@ -19,6 +19,111 @@ GAUSSIAN_W68_FACTOR = 0.994457883209753
 DEFAULT_SPACINGS_MM = (20.0, 25.0, 40.0, 60.0, 100.0, 150.0)
 DEFAULT_RESOLUTIONS_UM = (3.0, 3.24)
 DEFAULT_TARGET_GAP_MM = 50.0
+SILICON_RADIATION_LENGTH_MM = 93.65
+KAPTON_RADIATION_LENGTH_MM = 285.6
+
+
+def build_material_budget_comparison(
+    *,
+    plane_count: int = 6,
+    simulated_silicon_thickness_um: float = 50.0,
+    reference_mimosa_silicon_thickness_um: float = 54.0,
+    reference_kapton_foil_thickness_um: float = 25.0,
+) -> dict:
+    """Compare the model's silicon-only planes with the published EUDET stack.
+
+    This is an X/X0 material-accounting comparison, not a spatial transport
+    model. The published complete-telescope totals are geometry-dependent
+    literature references, not confirmed ANEMONE measurements.
+    """
+    if isinstance(plane_count, bool) or not isinstance(plane_count, int) or plane_count != 6:
+        raise ValueError("The published full-telescope reference comparison is defined for six planes")
+    values = {
+        "simulated_silicon_thickness_um": _positive_finite(
+            "simulated_silicon_thickness_um", simulated_silicon_thickness_um
+        ),
+        "reference_mimosa_silicon_thickness_um": _positive_finite(
+            "reference_mimosa_silicon_thickness_um", reference_mimosa_silicon_thickness_um
+        ),
+        "reference_kapton_foil_thickness_um": _positive_finite(
+            "reference_kapton_foil_thickness_um", reference_kapton_foil_thickness_um
+        ),
+    }
+    current_si_x0 = (
+        plane_count * values["simulated_silicon_thickness_um"] / 1000.0
+        / SILICON_RADIATION_LENGTH_MM
+    )
+    reference_si_x0 = (
+        plane_count * values["reference_mimosa_silicon_thickness_um"] / 1000.0
+        / SILICON_RADIATION_LENGTH_MM
+    )
+    reference_kapton_x0 = (
+        plane_count * 2.0 * values["reference_kapton_foil_thickness_um"] / 1000.0
+        / KAPTON_RADIATION_LENGTH_MM
+    )
+    reference_sensor_stack_x0 = reference_si_x0 + reference_kapton_x0
+
+    telescope_reference = []
+    for spacing_mm, total_x0 in ((20.0, 4.8e-3), (150.0, 7.0e-3)):
+        support_and_other_x0 = total_x0 - reference_sensor_stack_x0
+        if support_and_other_x0 < 0.0:
+            raise ValueError(
+                "Published telescope budget is smaller than the specified sensor stack"
+            )
+        telescope_reference.append({
+            "adjacent_plane_spacing_mm": spacing_mm,
+            "published_total_telescope_x_over_x0": total_x0,
+            "reference_sensor_stack_x_over_x0": reference_sensor_stack_x0,
+            "inferred_support_and_other_material_x_over_x0": support_and_other_x0,
+            "additional_x_over_x0_vs_current_geant4_model": total_x0 - current_si_x0,
+            "percent_more_material_than_current_model": (
+                100.0 * (total_x0 / current_si_x0 - 1.0)
+            ),
+        })
+
+    return {
+        "unit": "fraction_of_radiation_length",
+        "plane_count": plane_count,
+        "radiation_lengths_mm": {
+            "silicon": SILICON_RADIATION_LENGTH_MM,
+            "kapton": KAPTON_RADIATION_LENGTH_MM,
+        },
+        "current_geant4_tracker_model": {
+            "description": "six 50 um silicon planes only; no Kapton foil or support/jig material",
+            "silicon_total_thickness_um": (
+                plane_count * values["simulated_silicon_thickness_um"]
+            ),
+            "silicon_x_over_x0": current_si_x0,
+            "kapton_x_over_x0": 0.0,
+            "total_modelled_x_over_x0": current_si_x0,
+        },
+        "published_eudet_type_sensor_stack_reference": {
+            "description": (
+                "per plane: 54 um MIMOSA26 silicon plus one 25 um Kapton foil "
+                "on each side; values are literature assumptions"
+            ),
+            "silicon_total_thickness_um": (
+                plane_count * values["reference_mimosa_silicon_thickness_um"]
+            ),
+            "kapton_total_thickness_um": (
+                plane_count * 2.0 * values["reference_kapton_foil_thickness_um"]
+            ),
+            "silicon_x_over_x0": reference_si_x0,
+            "kapton_x_over_x0": reference_kapton_x0,
+            "sensor_stack_total_x_over_x0": reference_sensor_stack_x0,
+            "single_plane_stack_x_over_x0": reference_sensor_stack_x0 / plane_count,
+        },
+        "published_eudet_type_complete_telescope_references": telescope_reference,
+        "limitations": [
+            "The published 20 mm and 150 mm complete-telescope budgets are EUDET-type reference configurations, not measured ANEMONE material budgets.",
+            "The inferred support/other-material term is a residual from the published total minus the assumed six sensor stacks; it is not a component-by-component bill of materials.",
+            "A scalar X/X0 sum does not encode the positions and orientations of foils, jigs, supports or boards; it must not be substituted as one equivalent slab in Geant4.",
+            "The current simulation already transports through its six silicon planes; the omission identified here is Kapton and other telescope material, not the silicon planes themselves.",
+            "No Highland angle or detector-resolution estimate is inferred from these totals. Electron transport and track-fit response require a spatial material model and facility geometry.",
+            "The comparison does not establish that ANEMONE has the EUDET reference stack or spacing-dependent material budgets.",
+        ],
+        "source": "Jansen et al., EPJ Techniques and Instrumentation 3, 7 (2016), doi:10.1140/epjti/s40485-016-0033-2",
+    }
 
 
 def _positive_finite(name: str, value: float) -> float:
@@ -163,6 +268,7 @@ def build_report(
             target_gap_mm=gap,
             per_plane_resolution_um=3.0,
         ),
+        "material_budget_comparison": build_material_budget_comparison(),
         "scenarios": scenarios,
         "limitations": [
             "This estimates the contribution from independent point-position errors only.",
