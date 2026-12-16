@@ -490,32 +490,32 @@ def audit_commissioning_tables(
         "warnings": warnings,
         "method_limits": [
             (
-                "This tool audits normalized CSV exports; it does not parse raw ANEMONE, AIDA-TLU, "
-                "EUDAQ2 or FE-I4/ITkPix binary formats."
+                "This tool audits normalized CSV exports; it does not parse raw ANEMONE, "
+                "AIDA-TLU, EUDAQ2 or FE-I4/ITkPix binary formats."
             ),
             (
-                "Association is evaluated only from the supplied trigger_id. Timestamps are validated "
-                "as finite numbers but are not compared or used for association."
+                "Association uses the supplied trigger_id only. Timestamps are checked for "
+                "finite values but are not compared or used for association."
             ),
             (
-                "AIDA trigger-ID association is not independently validated by this tool; the supplied "
+                "AIDA trigger-ID association is not independently validated here; "
                 "association_status must come from documented reconstruction/event-building software."
             ),
             (
-                "Multiple unique time-reference hits per trigger are allowed and counted; the tool does "
-                "not determine whether they represent one or several physical tracks."
+                "Multiple unique time-reference hits per trigger are allowed and counted. "
+                "The tool does not infer how many physical tracks those hits represent."
             ),
             (
-                "Duplicate trigger, hit and track IDs are integrity defects. Duplicate track-ID rows are "
-                "excluded from track metrics; duplicated trigger/hit IDs are not valid references."
+                "Duplicate trigger, hit and track IDs are integrity defects. Duplicate track rows "
+                "are excluded; duplicated trigger/hit IDs are not treated as valid references."
             ),
             (
-                "The analysis-usable count applies only the fixed inclusive incoming-intercept window; "
-                "it applies no additional track-quality or detector-efficiency cuts."
+                "The analysis-usable count applies only the fixed inclusive intercept window. "
+                "No other track-quality or detector-efficiency cuts are applied."
             ),
             (
-                "No pass/fail threshold is imposed. The report quantifies data integrity and usable-track "
-                "counts but does not certify the facility setup."
+                "No pass/fail threshold is imposed. The report quantifies data integrity and "
+                "usable-track counts but does not certify the facility setup."
             ),
         ],
     }
