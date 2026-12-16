@@ -93,7 +93,10 @@ class TestElsaReadoutModeSensitivity(unittest.TestCase):
         self.assertIn("elsa_anemone_aida_tlu_2025_test_100khz", rows)
         self.assertEqual(rows["elsa_anemone_aida_tlu_2025_test_100khz"]["evidence_class"], "elsa_specific_2025_trigger_test")
         self.assertAlmostEqual(report["readout_reference"]["maximum_double_frame_busy_window_us"], 230.4)
-        self.assertTrue(any("busy time between one and two rolling-shutter periods" in value for value in report["readout_reference"]["busy_window_interpretation"] for _ in [0]))
+        self.assertIn(
+            "busy time between one and two rolling-shutter periods",
+            report["readout_reference"]["busy_window_interpretation"],
+        )
         self.assertTrue(any("not interchangeable" in value for value in report["interpretation_limits"]))
 
 
