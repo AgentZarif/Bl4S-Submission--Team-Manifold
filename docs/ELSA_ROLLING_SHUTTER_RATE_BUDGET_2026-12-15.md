@@ -222,3 +222,14 @@ Request an explicit answer to all of the following for the configuration made av
 **Updated disposition:** do not impose 8.68 kHz as a hard track-rate limit merely because it is the MIMOSA26 frame cadence. Prefer an AIDA-TLU plus time-reference configuration if ELSA confirms it is available and the association chain is validated. Continue to treat usable complete-six-plane track rate as an open facility confirmation until measured in the actual assigned configuration.
 
 **Sources:** Baesso et al., “EUDAQ2—A flexible data acquisition software framework for common test beams,” *JINST* 14 (2019) P10033, [doi:10.1088/1748-0221/14/10/P10033](https://doi.org/10.1088/1748-0221/14/10/P10033); Partzsch et al., BTTB13 (19 May 2025), [AIDA-2020 TLU high-rate test contribution](https://indico.cern.ch/event/1469148/contributions/6459243/); Partzsch et al., DPG Spring Meeting 2025, [ANEMONE/AIDA-TLU ELSA test abstract](https://www.dpg-verhandlungen.de/year/2025/conference/goettingen/part/t/session/55/contribution/5?lang=en); [BL4S 2027 ELSA feasibility prompt](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf).
+
+## 9. Canonical readout-mode occupancy output (16 December 2026)
+
+The mode-aware calculator and seven regression tests were merged to `main` in commit `e33893551b292365cdba2451405859c114bc6282`. The post-merge workflow [49735196077](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49735196077) passed all tests, generated the five-scenario JSON and uploaded artifact **16969069849**.
+
+- Archive SHA-256: `75e80edc98750ec563d620463fbe6774a7bb195f3f94cd48d3421d60c5314396`.
+- Contained `elsa_readout_mode_sensitivity.json` SHA-256: `4d5f07a5490410d6595c4b49702b7541c6bde2f17ac482905f5299f4aefb178c`.
+
+The output preserves the five distinct references: 4 kHz legacy EUDET-TLU/global-busy, 8,680.6 Hz frame-cadence equivalent, 90 kHz ELSA AIDA-TLU study, 100 kHz ANEMONE/AIDA-TLU test, and 115 kHz generic EUDAQ2 AIDA-mode reference. These rates are not interchangeable. The 100 kHz row gives mean occupancy 11.52 trigger times per nominal shutter period and Poisson (P(N\geq2)=0.99987568); this is not a failure probability in AIDA mode, and it does not establish the usable six-plane reconstructed-track rate.
+
+The same post-merge commit passed [material-pilot workflow 49735196087](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49735196087) and [Stage-C workflow 49735196045](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49735196045). The Stage-C result is still a training-only replay, not independent classifier validation.
