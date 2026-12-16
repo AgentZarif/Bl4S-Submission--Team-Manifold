@@ -21,9 +21,9 @@ class TestElsaReadoutModeSensitivity(unittest.TestCase):
             0.07855829894431687,
             places=12,
         )
-        self.assertAlmostEqual(row["mean_triggers_per_230p4us_max_window"], 0.9216, places=12)
+        self.assertAlmostEqual(row["mean_triggers_per_double_frame_window"], 0.9216, places=12)
         self.assertAlmostEqual(
-            row["probability_two_or_more_triggers_per_230p4us_max_window"],
+            row["probability_two_or_more_triggers_per_double_frame_window"],
             0.23543010166096512,
             places=12,
         )
@@ -36,9 +36,9 @@ class TestElsaReadoutModeSensitivity(unittest.TestCase):
             0.26424111765711533,
             places=12,
         )
-        self.assertAlmostEqual(row["mean_triggers_per_230p4us_max_window"], 2.0, places=12)
+        self.assertAlmostEqual(row["mean_triggers_per_double_frame_window"], 2.0, places=12)
         self.assertAlmostEqual(
-            row["probability_two_or_more_triggers_per_230p4us_max_window"],
+            row["probability_two_or_more_triggers_per_double_frame_window"],
             0.5939941502901619,
             places=12,
         )
@@ -50,11 +50,11 @@ class TestElsaReadoutModeSensitivity(unittest.TestCase):
         self.assertAlmostEqual(row90["mean_triggers_per_115p2us_period"], 10.368, places=12)
         self.assertAlmostEqual(row100["mean_triggers_per_115p2us_period"], 11.52, places=12)
         self.assertAlmostEqual(row115["mean_triggers_per_115p2us_period"], 13.248, places=12)
-        self.assertAlmostEqual(row90["mean_triggers_per_230p4us_max_window"], 20.736, places=12)
-        self.assertAlmostEqual(row100["mean_triggers_per_230p4us_max_window"], 23.04, places=12)
-        self.assertAlmostEqual(row115["mean_triggers_per_230p4us_max_window"], 26.496, places=12)
+        self.assertAlmostEqual(row90["mean_triggers_per_double_frame_window"], 20.736, places=12)
+        self.assertAlmostEqual(row100["mean_triggers_per_double_frame_window"], 23.04, places=12)
+        self.assertAlmostEqual(row115["mean_triggers_per_double_frame_window"], 26.496, places=12)
         self.assertGreater(row100["probability_two_or_more_triggers_per_period"], 0.9998)
-        self.assertGreater(row100["probability_two_or_more_triggers_per_230p4us_max_window"], 0.99999999)
+        self.assertGreater(row100["probability_two_or_more_triggers_per_double_frame_window"], 0.99999999)
 
     def test_probability_of_next_trigger_within_25ns_tick(self):
         row = analyze_rate(100_000.0)
