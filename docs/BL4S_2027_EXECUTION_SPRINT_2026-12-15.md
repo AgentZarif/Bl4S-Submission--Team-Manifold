@@ -180,6 +180,7 @@ The 10,000 accepted reconstructed complete six-plane tracks inside the fixed 16 
 - Calculated the current sensor-only model as 0.0032034 \\(X_0\\). The published EUDET-type reference sandwich (54 μm silicon plus two 25 μm Kapton foils per plane) gives 0.0045101 \\(X_0\\) across six planes.
 - The paper's complete telescope totals are 0.0048 \\(X_0\\) at 20 mm and 0.0070 \\(X_0\\) at 150 mm, 49.84% and 118.52% above the current silicon-only model. These remain EUDET literature references, not confirmed ANEMONE material budgets.
 - Added the reproducible comparison to the MIMOSA26 spacing calculator and its regression workflow. No Geant4 volumes, campaign inputs or results were changed. A scalar material-budget gap is not a substitute for the missing spatial material map.
+- Cross-checked Fig. 2 in the Jansen paper: \(\varepsilon_{M26}\) is the telescope sensor-plane budget, while \(\varepsilon_{DUT}\) separately includes the DUT and associated material such as PCBs/cooling. The 0.0048/0.0070 \(X_0\) telescope references therefore exclude the gyroid specimen and holder; their material budget must be calculated separately.
 
 ### Workflow reliability correction
 - Changed the expensive AlSi10Mg material-pilot workflow to manual-only. Do not add a push trigger for this full 50-run Geant4 campaign.
