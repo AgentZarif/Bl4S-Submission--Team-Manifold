@@ -143,6 +143,11 @@ def build_report(
             "published_intrinsic_single_point_resolution_um": "3.24 ± 0.09",
             "published_track_pointing_resolution_um": "1.83 ± 0.03 at 5 GeV and 20 mm plane spacing; not transferred to this geometry",
             "published_eudet_type_adjacent_plane_spacing_range_mm": [20, 150],
+            "published_eudet_type_total_telescope_material_budget": {
+                "20_mm_spacing": 4.8e-3,
+                "150_mm_spacing": 7.0e-3,
+                "unit": "fraction_of_radiation_length",
+            },
             "source": "Jansen et al., EPJ Techniques and Instrumentation 3, 7 (2016), doi:10.1140/epjti/s40485-016-0033-2",
             "facility_note": "The BL4S ELSA feasibility prompt describes ANEMONE as six MIMOSA26 planes with a few-micrometre tracking resolution; the 20–150 mm spacing range is published for EUDET-type mechanics, not a confirmed ANEMONE layout.",
         },
