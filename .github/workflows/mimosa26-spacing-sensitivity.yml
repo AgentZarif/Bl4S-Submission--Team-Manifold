@@ -48,7 +48,15 @@ jobs:
           reference = report["current_simulation_reference"]
           assert abs(reference["delta_theta_readout_rms_mrad"] - 0.12) < 1e-12
           assert abs(reference["upstream_intercept_at_sample_rms_um"] - 3.0 * (7.0 / 3.0) ** 0.5) < 1e-12
-          print(json.dumps(report["scenarios"], indent=2))
+          budget = report["material_budget_comparison"]
+          current = budget["current_geant4_tracker_model"]["total_modelled_x_over_x0"]
+          assert abs(current - 0.00320341697811) < 1e-13
+          complete = budget["published_eudet_type_complete_telescope_references"]
+          assert [round(item["published_total_telescope_x_over_x0"], 7) for item in complete] == [0.0048, 0.007]
+          print(json.dumps({
+              "readout_scenarios": report["scenarios"],
+              "material_budget_comparison": budget,
+          }, indent=2))
           PY
 
       - name: Upload analytic plane-spacing sensitivity report
