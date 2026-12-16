@@ -169,7 +169,7 @@ def audit_commissioning_tables(
     time_reference_csv: Path,
     tracks_csv: Path,
     *,
-    livetime_seconds: float | None = None,
+    acquisition_seconds: float | None = None,
     x_limit_mm: float = DEFAULT_X_LIMIT_MM,
     y_limit_mm: float = DEFAULT_Y_LIMIT_MM,
 ) -> dict[str, Any]:
@@ -177,9 +177,9 @@ def audit_commissioning_tables(
     for name, value in (("x_limit_mm", x_limit_mm), ("y_limit_mm", y_limit_mm)):
         if not math.isfinite(float(value)) or float(value) <= 0:
             raise ValueError(f"{name} must be finite and positive")
-    if livetime_seconds is not None:
-        if not math.isfinite(float(livetime_seconds)) or float(livetime_seconds) <= 0:
-            raise ValueError("livetime_seconds must be finite and positive")
+    if acquisition_seconds is not None:
+        if not math.isfinite(float(acquisition_seconds)) or float(acquisition_seconds) <= 0:
+            raise ValueError("acquisition_seconds must be finite and positive")
 
     trigger_rows, trigger_hash = _read_csv(Path(triggers_csv), "triggers")
     time_rows, time_hash = _read_csv(Path(time_reference_csv), "time_reference")
@@ -376,16 +376,16 @@ def audit_commissioning_tables(
         "complete_six_plane_tracks_outside_analysis_window": complete_outside_window,
         "analysis_usable_unique_complete_six_plane_tracks": complete_usable,
     }
-    if livetime_seconds is None:
+    if acquisition_seconds is None:
         rates = None
     else:
         rates = {
-            "livetime_seconds": float(livetime_seconds),
+            "acquisition_seconds": float(acquisition_seconds),
             "associated_complete_six_plane_tracks_per_second": (
-                assoc_valid_complete / float(livetime_seconds)
+                assoc_valid_complete / float(acquisition_seconds)
             ),
             "analysis_usable_tracks_per_second": (
-                complete_usable / float(livetime_seconds)
+                complete_usable / float(acquisition_seconds)
             ),
         }
 
@@ -436,8 +436,8 @@ def audit_commissioning_tables(
                 "y0_abs_max_mm": float(y_limit_mm),
             },
             "association_key": "trigger_id",
-            "livetime_seconds": (
-                None if livetime_seconds is None else float(livetime_seconds)
+            "acquisition_seconds": (
+                None if acquisition_seconds is None else float(acquisition_seconds)
             ),
         },
         "row_counts": {
@@ -467,7 +467,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--time-reference", type=Path, required=True)
     parser.add_argument("--tracks", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--livetime-seconds", type=float, default=None)
+    parser.add_argument("--acquisition-seconds", type=float, default=None)
     parser.add_argument("--x-limit-mm", type=float, default=DEFAULT_X_LIMIT_MM)
     parser.add_argument("--y-limit-mm", type=float, default=DEFAULT_Y_LIMIT_MM)
     args = parser.parse_args(argv)
@@ -477,7 +477,7 @@ def main(argv: list[str] | None = None) -> int:
             args.triggers,
             args.time_reference,
             args.tracks,
-            livetime_seconds=args.livetime_seconds,
+            acquisition_seconds=args.acquisition_seconds,
             x_limit_mm=args.x_limit_mm,
             y_limit_mm=args.y_limit_mm,
         )
