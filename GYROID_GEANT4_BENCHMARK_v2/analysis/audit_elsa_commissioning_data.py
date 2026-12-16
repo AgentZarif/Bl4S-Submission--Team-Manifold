@@ -15,7 +15,7 @@ import hashlib
 import json
 import math
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -128,40 +128,79 @@ def _duplicates(values: list[str]) -> tuple[set[str], int]:
     return duplicate_ids, duplicate_rows
 
 
+def _append_count_warning(warnings: list[str], count: int, message: str) -> None:
+    if count:
+        warnings.append(f"{count} {message}")
+
+
 def _warning_list(integrity: dict[str, Any], metrics: dict[str, Any]) -> list[str]:
     warnings: list[str] = []
-    if integrity["duplicate_trigger_id_values"]:
-        warnings.append(str(integrity["duplicate_trigger_id_values"]) + " trigger ID value(s) occur more than once; tracks referencing those IDs are not counted as uniquely associated.")
-    if integrity["duplicate_time_reference_hit_id_values"]:
-        warnings.append(str(integrity["duplicate_time_reference_hit_id_values"]) + " time-reference hit ID value(s) are duplicated; all rows carrying those IDs are excluded from valid reference hits.")
-    if integrity["orphan_time_reference_hits"]:
-        warnings.append(str(integrity["orphan_time_reference_hits"]) + " time-reference hit(s) refer to unknown trigger IDs.")
-    if integrity["time_reference_hits_on_duplicated_trigger_ids"]:
-        warnings.append(str(integrity["time_reference_hits_on_duplicated_trigger_ids"]) + " time-reference hit(s) refer to duplicated trigger IDs.")
-    if metrics["duplicate_track_id_values"]:
-        warnings.append(str(metrics["duplicate_track_id_values"]) + " track ID value(s) are duplicated; all rows carrying those IDs are excluded from track metrics.")
-    if integrity["triggers_without_time_reference"]:
-        warnings.append(str(integrity["triggers_without_time_reference"]) + " unique trigger ID(s) have no valid time-reference hit.")
-    if metrics["associated_tracks_with_unknown_trigger"]:
-        warnings.append(str(metrics["associated_tracks_with_unknown_trigger"]) + " associated track(s) reference unknown trigger IDs.")
-    if metrics["associated_tracks_with_duplicated_trigger_id"]:
-        warnings.append(str(metrics["associated_tracks_with_duplicated_trigger_id"]) + " associated track(s) reference duplicated trigger IDs.")
-    if metrics["associated_tracks_missing_trigger_id"]:
-        warnings.append(str(metrics["associated_tracks_missing_trigger_id"]) + " track(s) are marked associated but have no trigger ID.")
-    if metrics["associated_tracks_missing_time_reference"]:
-        warnings.append(str(metrics["associated_tracks_missing_time_reference"]) + " associated track(s) reference triggers with no valid time-reference hit.")
-    if metrics["ambiguous_tracks"]:
-        warnings.append(str(metrics["ambiguous_tracks"]) + " track candidate(s) are explicitly marked ambiguous.")
-    if metrics["unassociated_tracks"]:
-        warnings.append(str(metrics["unassociated_tracks"]) + " track candidate(s) are explicitly unassociated.")
-    if metrics["incomplete_track_candidates"]:
-        warnings.append(str(metrics["incomplete_track_candidates"]) + " unique track candidate(s) have fewer than six associated planes.")
-    if metrics["complete_six_plane_tracks_missing_intercept"]:
-        warnings.append(str(metrics["complete_six_plane_tracks_missing_intercept"]) + " otherwise associated complete tracks have a missing x0_mm or y0_mm.")
+    _append_count_warning(
+        warnings, integrity["duplicate_trigger_id_values"],
+        "trigger ID value(s) occur more than once; affected tracks are not uniquely associated.",
+    )
+    _append_count_warning(
+        warnings, integrity["duplicate_time_reference_hit_id_values"],
+        "time-reference hit ID value(s) are duplicated and excluded from valid references.",
+    )
+    _append_count_warning(
+        warnings, integrity["orphan_time_reference_hits"],
+        "time-reference hit(s) refer to unknown trigger IDs.",
+    )
+    _append_count_warning(
+        warnings, integrity["time_reference_hits_on_duplicated_trigger_ids"],
+        "time-reference hit(s) refer to duplicated trigger IDs.",
+    )
+    _append_count_warning(
+        warnings, metrics["duplicate_track_id_values"],
+        "track ID value(s) are duplicated; all rows carrying those IDs are excluded.",
+    )
+    _append_count_warning(
+        warnings, integrity["triggers_without_time_reference"],
+        "unique trigger ID(s) have no valid time-reference hit.",
+    )
+    _append_count_warning(
+        warnings, metrics["associated_tracks_with_unknown_trigger"],
+        "associated track(s) reference unknown trigger IDs.",
+    )
+    _append_count_warning(
+        warnings, metrics["associated_tracks_with_duplicated_trigger_id"],
+        "associated track(s) reference duplicated trigger IDs.",
+    )
+    _append_count_warning(
+        warnings, metrics["associated_tracks_missing_trigger_id"],
+        "track(s) are marked associated but have no trigger ID.",
+    )
+    _append_count_warning(
+        warnings, metrics["associated_tracks_missing_time_reference"],
+        "associated track(s) reference triggers with no valid time-reference hit.",
+    )
+    _append_count_warning(
+        warnings, metrics["ambiguous_tracks"],
+        "track candidate(s) are explicitly marked ambiguous.",
+    )
+    _append_count_warning(
+        warnings, metrics["unassociated_tracks"],
+        "track candidate(s) are explicitly unassociated.",
+    )
+    _append_count_warning(
+        warnings, metrics["incomplete_track_candidates"],
+        "unique track candidate(s) have fewer than six associated planes.",
+    )
+    _append_count_warning(
+        warnings, metrics["complete_six_plane_tracks_missing_intercept"],
+        "otherwise associated complete tracks are missing x0_mm or y0_mm.",
+    )
     if not metrics["unique_track_ids"]:
-        warnings.append("No unique reconstructed track records were available for an efficiency or usable-rate estimate.")
+        warnings.append(
+            "No unique reconstructed track records were available for an "
+            "efficiency or usable-rate estimate."
+        )
     if not integrity["unique_trigger_ids"]:
-        warnings.append("No unique trigger IDs were available; no associated track can be validated against a trigger.")
+        warnings.append(
+            "No unique trigger IDs were available; no associated track can "
+            "be validated against a trigger."
+        )
     return warnings
 
 def audit_commissioning_tables(
@@ -450,13 +489,34 @@ def audit_commissioning_tables(
         "rates": rates,
         "warnings": warnings,
         "method_limits": [
-            "This tool audits normalized CSV exports; it does not parse raw ANEMONE, AIDA-TLU, EUDAQ2 or FE-I4/ITkPix binary formats.",
-            "Track-to-trigger association is evaluated only from the supplied trigger_id. Timestamps are validated as finite numbers but are not compared or used for association.",
-            "AIDA trigger-ID association is not independently validated by this tool; the input association_status must come from a documented reconstruction/event-building process.",
-            "Multiple unique time-reference hits per trigger are allowed and counted; the tool does not determine whether those hits form one or several physical tracks.",
-            "Duplicate trigger IDs, duplicate hit IDs and duplicate track IDs are treated as integrity defects. Duplicate track-ID rows are excluded from track metrics; duplicated trigger/hit IDs are not treated as valid references.",
-            "The analysis-usable count applies the fixed inclusive incoming-intercept window only; it does not apply any other track-quality or detector-efficiency cuts.",
-            "No pass/fail threshold is imposed. The report quantifies data integrity and usable-track counts but does not certify the facility setup.",
+            (
+                "This tool audits normalized CSV exports; it does not parse raw ANEMONE, AIDA-TLU, "
+                "EUDAQ2 or FE-I4/ITkPix binary formats."
+            ),
+            (
+                "Association is evaluated only from the supplied trigger_id. Timestamps are validated "
+                "as finite numbers but are not compared or used for association."
+            ),
+            (
+                "AIDA trigger-ID association is not independently validated by this tool; the supplied "
+                "association_status must come from documented reconstruction/event-building software."
+            ),
+            (
+                "Multiple unique time-reference hits per trigger are allowed and counted; the tool does "
+                "not determine whether they represent one or several physical tracks."
+            ),
+            (
+                "Duplicate trigger, hit and track IDs are integrity defects. Duplicate track-ID rows are "
+                "excluded from track metrics; duplicated trigger/hit IDs are not valid references."
+            ),
+            (
+                "The analysis-usable count applies only the fixed inclusive incoming-intercept window; "
+                "it applies no additional track-quality or detector-efficiency cuts."
+            ),
+            (
+                "No pass/fail threshold is imposed. The report quantifies data integrity and usable-track "
+                "counts but does not certify the facility setup."
+            ),
         ],
     }
 
