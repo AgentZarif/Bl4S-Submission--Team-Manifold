@@ -265,3 +265,24 @@ For a straight, unscattered empty beam, requiring a particle to pass through the
 A separate 10,000-ray NumPy geometric screen using the same model reported 9,751 six-plane accepted rays (97.51%), consistent with the analytic result within Monte Carlo sampling uncertainty. Neither result is a detector-efficiency measurement or a target-run acceptance estimate: sample scattering changes the downstream trajectories, and sensor efficiency, dead regions, smearing, readout association and reconstruction losses are not represented. Use the target-specific complete-six-plane Geant4 event counts as conditional simulation results; facility beam profile/centroid, telescope registration and readout remain unconfirmed.
 
 The assumptions, derivation and offset table are in [ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md](ELSA_ROLLING_SHUTTER_RATE_BUDGET_2026-12-15.md), sections 6–7. No Geant4 inputs or outputs changed.
+
+## 12. MIMOSA26 telescope-spacing model sensitivity (16 December 2026)
+
+The Geant4 baseline assumes 25 mm adjacent-plane spacing within each
+three-plane arm and a 50 mm gap between the innermost planes. An analytic
+readout-only sensitivity calculation varying intra-arm spacing from 20 to
+150 mm, while holding that 50 mm gap fixed, shows the independent point-error
+contribution to the upstream/downstream slope-difference RMS falls from
+0.162 mrad to 0.0216 mrad at a 3.24 μm point-resolution reference. This is
+not total track resolution: plane material scattering, DUT distance, pointing
+covariance and alignment are excluded. The EUDET-type telescope paper reports
+a generic 20–150 mm mechanical spacing range, but that does not confirm the
+currently installed ANEMONE layout. It also reports a larger total telescope
+material budget at wider spacing, so the readout-only trend cannot select an
+optimal configuration. Ask ELSA for the six actual z coordinates, gap to the
+DUT/sample, sensor material stack and measured pointing covariance before
+facility-matching the model.
+
+The formula, assumptions and spacing table are in the
+[tracker angular-resolution audit](../GYROID_GEANT4_BENCHMARK_v2/reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md),
+section 6. No Geant4 parameters or results changed.

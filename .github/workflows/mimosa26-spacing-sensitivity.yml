@@ -1,0 +1,52 @@
+name: MIMOSA26 plane-spacing readout sensitivity
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_mimosa26_spacing_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_mimosa26_spacing_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md"
+      - ".github/workflows/mimosa26-spacing-sensitivity.yml"
+  pull_request:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/calculate_mimosa26_spacing_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_mimosa26_spacing_sensitivity.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md"
+      - ".github/workflows/mimosa26-spacing-sensitivity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spacing-sensitivity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run MIMOSA26 plane-spacing regression tests
+        run: python -m unittest discover -s tests -p "test_mimosa26_spacing_sensitivity.py" -v
+
+      - name: Generate analytic plane-spacing sensitivity report
+        run: |
+          python analysis/calculate_mimosa26_spacing_sensitivity.py \
+            --output /tmp/mimosa26_spacing_sensitivity.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/mimosa26_spacing_sensitivity.json").read_text())
+          reference = report["current_simulation_reference"]
+          assert abs(reference["delta_theta_readout_rms_mrad"] - 0.12) < 1e-12
+          assert abs(reference["upstream_intercept_at_sample_rms_um"] - 3.0 * (7.0 / 3.0) ** 0.5) < 1e-12
+          print(json.dumps(report["scenarios"], indent=2))
+          PY
