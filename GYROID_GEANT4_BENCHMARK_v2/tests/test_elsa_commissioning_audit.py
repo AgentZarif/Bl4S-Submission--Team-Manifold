@@ -66,7 +66,7 @@ class ElsaCommissioningAuditTests(unittest.TestCase):
 
     def test_counts_only_unique_complete_associated_tracks_inside_inclusive_window(self):
         self.write_tables()
-        report = self.audit(livetime_seconds=10.0)
+        report = self.audit(acquisition_seconds=10.0)
         metrics = report["metrics"]
         self.assertEqual(report["status"], "audit_completed_with_warnings")
         self.assertEqual(metrics["associated_tracks_with_valid_trigger_and_time_reference"], 4)
@@ -165,12 +165,12 @@ class ElsaCommissioningAuditTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["unique_track_ids"], 0)
         self.assertTrue(any("No unique reconstructed" in warning for warning in report["warnings"]))
 
-    def test_livetime_must_be_positive_and_finite(self):
+    def test_acquisition_seconds_must_be_positive_and_finite(self):
         self.write_tables()
         for value in (0.0, -1.0, float("nan"), float("inf")):
             with self.subTest(value=value):
-                with self.assertRaisesRegex(ValueError, "livetime_seconds"):
-                    self.audit(livetime_seconds=value)
+                with self.assertRaisesRegex(ValueError, "acquisition_seconds"):
+                    self.audit(acquisition_seconds=value)
 
     def test_malformed_status_plane_count_and_timestamp_are_rejected(self):
         self.write_tables()
