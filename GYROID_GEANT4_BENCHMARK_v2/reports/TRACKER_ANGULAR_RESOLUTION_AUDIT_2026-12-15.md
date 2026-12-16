@@ -66,6 +66,14 @@ facility must clarify whether the quoted resolution is a per-plane point
 resolution, a reconstructed telescope track resolution at a reference
 surface, or another performance metric.
 
+### Published MIMOSA26 point-resolution reference
+
+Jansen et al., *Performance of the EUDET-type beam telescopes* (EPJ Techniques and Instrumentation 3, 7; 2016; [doi:10.1140/epjti/s40485-016-0033-2](https://doi.org/10.1140/epjti/s40485-016-0033-2)), report a mean MIMOSA26 **intrinsic single-point resolution** of \(3.24\pm0.09\;\mu\mathrm m\) across six sensors. The same paper separately estimates a **track-pointing resolution** of \(1.83\pm0.03\;\mu\mathrm m\) halfway between the two inner planes for a 5 GeV electron/positron beam and an equidistant 20 mm plane spacing. It notes that track pointing worsens at lower beam energy because multiple scattering increases. The paper explicitly lists ANEMONE at ELSA among the EUDET-type telescope replicas based on MIMOSA26 sensors and the same DAQ framework.
+
+The BL4S ELSA feasibility prompt independently lists six MIMOSA26 planes, 18.4 μm pitch, 115 μs rolling-shutter readout and “a few μm” tracking spatial resolution ([official ELSA feasibility prompt](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf)). These sources support 3.24 μm as a literature-grounded **sensor point-resolution reference scenario**, but do not establish the current ANEMONE calibration, threshold setting, plane alignment or resolution at the assigned beam conditions. In particular, the published 1.83 μm track-pointing value is not transferable to this project's different assumed plane spacing, target gap and 3.2 GeV beam.
+
+The audit now includes a 3.24 μm total per-plane coordinate-RMS scenario. Starting from the archived 3.00 μm simulation smearing, it adds independent Gaussian noise with \(\sqrt{3.24^2-3.00^2}=1.2238\;\mu\mathrm m\) RMS per coordinate and plane. This is a reduced-order sensitivity scenario, not a change to Geant4 or a claim that ELSA has measured exactly 3.24 μm.
+
 ## 3. Reduced-order hit-resolution augmentation
 
 The 50 raw hit CSVs from the checksum-verified material-pilot artifact
