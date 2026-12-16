@@ -41,7 +41,7 @@ The commissioning package should include:
 5. Reconstructed tracks with a documented association record linking each track to the trigger ID/time-reference hit or marking it ambiguous.
 6. A rate scan across the intended operating range, including the preferred BL4S spill mode, with the sustained unique complete-track rate and run-to-run variation reported.
 
-Do not infer the accepted-track rate by multiplying the beam extraction rate by the ideal 97.48% six-plane empty-beam geometry fraction or the 91.10% incoming-intercept-window fraction. Those are simplified simulation geometry checks, not DAQ efficiency measurements.
+Do not infer the accepted-track rate by multiplying the beam extraction rate by the ideal 97.53% ideal full-active-area beam-containment fraction or the 91.11% ideal incoming-intercept-window fraction. Those are simplified simulation geometry checks, not DAQ efficiency measurements.
 
 ## 4. Required measurements and definitions
 
