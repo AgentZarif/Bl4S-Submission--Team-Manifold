@@ -29,6 +29,12 @@ class Mimosa26SpacingSensitivityTests(unittest.TestCase):
             places=12,
         )
 
+    def test_published_spacing_reference_is_not_mislabelled_as_anemone_setting(self):
+        report = build_report()
+        literature = report["literature_context"]
+        self.assertEqual(literature["published_eudet_type_adjacent_plane_spacing_range_mm"], [20, 150])
+        self.assertIn("not a confirmed ANEMONE layout", literature["facility_note"])
+
     def test_150mm_spacing_gives_expected_readout_only_rms(self):
         result = estimate_geometry(
             spacing_mm=150.0, target_gap_mm=50.0, per_plane_resolution_um=3.24
