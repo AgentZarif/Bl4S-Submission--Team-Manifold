@@ -51,13 +51,13 @@ The facility and team should report the following separately:
 - **TLU trigger rate:** trigger IDs emitted/accepted per second, with the busy/veto convention stated.
 - **MIMOSA26 frame rate:** frame readouts per second; the nominal 115.2 μs rolling-shutter period is about 8,680.6 frame periods per second, but this is not an unconditional trigger-rate ceiling in AIDA mode.
 - **Associated-track rate:** unique reconstructed tracks successfully matched to a trigger/time-reference record per second.
-- **Analysis-usable rate:** associated complete-six-plane tracks that pass the fixed incoming-intercept window \\(|x_0|\\leq8\\) mm and \\(|y_0|\\leq4\\) mm, after duplicate and ambiguous associations are removed.
+- **Analysis-usable rate:** associated complete-six-plane tracks that pass the fixed incoming-intercept window \(|x_0|\leq8\) mm and \(|y_0|\leq4\) mm, after duplicate and ambiguous associations are removed.
 
 For the experiment's planning target, use the measured analysis-usable rate:
 
-\\[
-T_{\\mathrm{acq}}=\\frac{N_{\\mathrm{target}}}{R_{\\mathrm{usable}}}.
-\\]
+\[
+T_{\mathrm{acq}}=\frac{N_{\mathrm{target}}}{R_{\mathrm{usable}}}.
+\]
 
 The current 10,000 accepted-track target is a provisional simulation-based planning threshold, not a validated facility track yield. Use an empirical lower-bound rate from the commissioning runs when estimating the time needed for each acquisition block. Keep spill interruptions, empty-reference runs and facility overhead separate.
 
@@ -73,7 +73,7 @@ The facility should demonstrate, on the empty-beam commissioning sample, that:
 
 Where the telescope geometry allows, a leave-one-plane-out check can estimate per-plane hit efficiency: reconstruct a track from the other five planes, predict its intersection with the omitted plane, and count whether an associated hit is present inside the active area. The facility's standard reconstruction/efficiency procedure should take precedence if it defines a different method.
 
-No numerical pass threshold is imposed here because it must be agreed with the assigned facility configuration and its known detector behavior. The key output is a measured loss/ambiguity budget and a defensible (R_{\\mathrm{usable}}).
+No numerical pass threshold is imposed here because it must be agreed with the assigned facility configuration and its known detector behavior. The key output is a measured loss/ambiguity budget and a defensible \(R_{\mathrm{usable}}\).
 
 ## 6. Decision rule for the BL4S plan
 
