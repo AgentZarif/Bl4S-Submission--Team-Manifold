@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ANALYSIS = ROOT / "analysis"
+ANALYSIS = Path(__file__).resolve().parents[1] / "analysis"
 sys.path.insert(0, str(ANALYSIS))
 from audit_elsa_commissioning_data import audit_commissioning_tables
 
