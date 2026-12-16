@@ -182,7 +182,7 @@ pitch and architecture×pitch contrasts include zero. The paired difference
 between the two nominal material models is −0.01870 mrad in x
 (95% interval [−0.03639, −0.00100]) and +0.00706 mrad in y
 ([−0.01787, +0.03199]). The narrow x-axis material-model difference is not
-robust to the 4–6 μm hit-resolution stress test, where its interval overlaps
+robust to the 3.24–6 μm hit-resolution stress tests, where its interval overlaps
 zero. These are conditional simulation results, not physical or facility
 validation. Full methods, corrected intervals, artifact digest and limitations
 are in
