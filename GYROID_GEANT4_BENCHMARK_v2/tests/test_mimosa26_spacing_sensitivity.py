@@ -5,7 +5,11 @@ from pathlib import Path
 
 ANALYSIS_DIR = Path(__file__).resolve().parents[1] / "analysis"
 sys.path.insert(0, str(ANALYSIS_DIR))
-from calculate_mimosa26_spacing_sensitivity import build_report, estimate_geometry
+from calculate_mimosa26_spacing_sensitivity import (
+    build_material_budget_comparison,
+    build_report,
+    estimate_geometry,
+)
 
 
 class Mimosa26SpacingSensitivityTests(unittest.TestCase):
@@ -53,6 +57,43 @@ class Mimosa26SpacingSensitivityTests(unittest.TestCase):
         self.assertEqual(len(report["scenarios"]), 4)
         current = report["current_simulation_reference"]
         self.assertAlmostEqual(current["delta_theta_readout_rms_mrad"], 0.12, places=12)
+
+    def test_current_geant4_silicon_only_material_budget_is_reproduced(self):
+        result = build_material_budget_comparison()
+        current = result["current_geant4_tracker_model"]
+        self.assertEqual(current["silicon_total_thickness_um"], 300.0)
+        self.assertAlmostEqual(current["total_modelled_x_over_x0"], 0.00320341697811, places=13)
+        self.assertEqual(current["kapton_x_over_x0"], 0.0)
+
+    def test_published_eudet_plane_stack_includes_silicon_and_two_kapton_foils(self):
+        result = build_material_budget_comparison()
+        stack = result["published_eudet_type_sensor_stack_reference"]
+        self.assertEqual(stack["silicon_total_thickness_um"], 324.0)
+        self.assertEqual(stack["kapton_total_thickness_um"], 300.0)
+        self.assertAlmostEqual(stack["single_plane_stack_x_over_x0"], 7.516850841e-4, places=12)
+
+    def test_published_full_telescope_budgets_exceed_current_model(self):
+        result = build_material_budget_comparison()
+        narrow, wide = result["published_eudet_type_complete_telescope_references"]
+        self.assertAlmostEqual(narrow["published_total_telescope_x_over_x0"], 4.8e-3)
+        self.assertAlmostEqual(wide["published_total_telescope_x_over_x0"], 7.0e-3)
+        self.assertAlmostEqual(narrow["additional_x_over_x0_vs_current_geant4_model"], 0.00159658302189, places=13)
+        self.assertAlmostEqual(wide["additional_x_over_x0_vs_current_geant4_model"], 0.00379658302189, places=13)
+        self.assertGreater(wide["percent_more_material_than_current_model"], 100.0)
+
+    def test_spacing_report_exposes_material_budget_comparison(self):
+        report = build_report((25.0,), (3.24,), 50.0)
+        self.assertIn("material_budget_comparison", report)
+        self.assertEqual(
+            len(report["material_budget_comparison"]["published_eudet_type_complete_telescope_references"]),
+            2,
+        )
+
+    def test_material_budget_rejects_invalid_plane_count(self):
+        for plane_count in (0, -1, True, 2.5):
+            with self.subTest(plane_count=plane_count):
+                with self.assertRaises(ValueError):
+                    build_material_budget_comparison(plane_count=plane_count)
 
     def test_invalid_spacing_or_resolution_is_rejected(self):
         for spacing, resolution in ((0.0, 3.24), (25.0, -1.0), (float("nan"), 3.24)):
