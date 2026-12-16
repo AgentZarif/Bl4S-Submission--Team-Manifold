@@ -162,3 +162,7 @@ After the Student-t correction and the 3.24 μm MIMOSA26 reference were merged, 
 - material-resolution-sensitivity.json SHA-256: `dfd4ed8bddd6ac7c421c3ad638c0f898b41ad162c8967d898dcdbeea374f5f6a`.
 
 The resolution output includes the 3.24 μm literature-reference scenario in addition to the 3, 4, 5 and 6 μm scenarios. Its 3.24 μm paired x-axis material-model difference is −0.01610 mrad with 95% interval [−0.03412, +0.00193], so the nominal 3 μm x-only interval exclusion is no longer present at the literature-reference point. These outputs remain reduced-order sensitivity calculations and simulation summaries, not facility measurements.
+
+### Canonical post-merge outputs (16 December 2026)
+
+The corrected material-pilot and resolution JSON were regenerated on `main` from the checksum-pinned original hit artifact in [Actions run 49731917944](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49731917944). Output artifact 16968024868; archive SHA-256 `1724d65cdfc38aa5d68cb8fd111f451bb5a32905911366fed7bab3c10698cbbb`. Inner JSON hashes: material-pilot-corrected.json `189392c9e7d042509a2c868601b51eea23c64944a02144508b77d2d80e2df215`; material-resolution-sensitivity.json `dfd4ed8bddd6ac7c421c3ad638c0f898b41ad162c8967d898dcdbeea374f5f6a`.
