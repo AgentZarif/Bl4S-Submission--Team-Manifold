@@ -1,0 +1,80 @@
+name: ELSA commissioning-data audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/audit_elsa_commissioning_data.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_elsa_commissioning_audit.py"
+      - ".github/workflows/elsa-commissioning-audit.yml"
+  pull_request:
+    paths:
+      - "GYROID_GEANT4_BENCHMARK_v2/analysis/audit_elsa_commissioning_data.py"
+      - "GYROID_GEANT4_BENCHMARK_v2/tests/test_elsa_commissioning_audit.py"
+      - ".github/workflows/elsa-commissioning-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  normalized-data-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: GYROID_GEANT4_BENCHMARK_v2
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run commissioning-audit regression tests
+        run: python -m unittest discover -s tests -p "test_elsa_commissioning_audit.py" -v
+
+      - name: Smoke-test the CLI using explicitly synthetic tables
+        run: |
+          mkdir -p /tmp/elsa-audit-synthetic
+          cat > /tmp/elsa-audit-synthetic/triggers.csv <<'CSV'
+          trigger_id,timestamp_ns
+          000101,1000
+          000102,2000
+          CSV
+          cat > /tmp/elsa-audit-synthetic/time_reference.csv <<'CSV'
+          hit_id,trigger_id,timestamp_ns
+          ref-101,000101,1010
+          ref-102,000102,2010
+          CSV
+          cat > /tmp/elsa-audit-synthetic/tracks.csv <<'CSV'
+          track_id,trigger_id,plane_count,association_status,x0_mm,y0_mm
+          track-101,000101,6,associated,0,0
+          track-102,000102,6,associated,8,-4
+          track-103,000102,6,ambiguous,0,0
+          CSV
+          python analysis/audit_elsa_commissioning_data.py \
+            --triggers /tmp/elsa-audit-synthetic/triggers.csv \
+            --time-reference /tmp/elsa-audit-synthetic/time_reference.csv \
+            --tracks /tmp/elsa-audit-synthetic/tracks.csv \
+            --acquisition-seconds 10 \
+            --output /tmp/elsa-audit-synthetic/report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/elsa-audit-synthetic/report.json").read_text())
+          assert report["metrics"]["analysis_usable_unique_complete_six_plane_tracks"] == 2
+          assert report["metrics"]["associated_complete_six_plane_tracks"] == 2
+          assert report["metrics"]["ambiguous_tracks"] == 1
+          assert report["rates"]["analysis_usable_tracks_per_second"] == 0.2
+          assert report["status"] == "audit_completed_with_warnings"
+          assert len(report["input_files"]["triggers"]["sha256"]) == 64
+          print(json.dumps(report["metrics"], indent=2))
+          PY
+
+      - name: Upload clearly labelled synthetic CLI smoke report
+        uses: actions/upload-artifact@v4
+        with:
+          name: elsa-commissioning-audit-synthetic-smoke
+          path: /tmp/elsa-audit-synthetic/report.json
+          if-no-files-found: error
