@@ -139,9 +139,17 @@ python reports/evaluate_material_pilot.py \
 
 The artifact layout is `results/material_pilot/{alsi10mg,alumina}/...`; rename or move the extracted top-level folders into that layout before using the command above. The report schema is `gyroid-material-mcs-pilot-1.0`.
 
+The 3.24 μm reference scenario is motivated by the published MIMOSA26
+intrinsic single-point resolution of \(3.24\pm0.09\;\mu\mathrm m\)
+(Jansen et al., [EUDET-type telescope performance](https://doi.org/10.1140/epjti/s40485-016-0033-2)).
+That study's separate 1.83 μm track-pointing result was obtained at 5 GeV
+with 20 mm plane spacing and is not used as the point-smearing input here.
+ANEMONE is an EUDET-type replica, but facility-specific threshold and
+alignment calibration remain unconfirmed.
+
 ## 8. Tracker angular-resolution sensitivity
 
-The simulation assumes independent 3 μm RMS x/y coordinate smearing at each tracker plane. A reduced-order augmentation of the checksum-verified hit CSVs increased the total per-hit coordinate RMS to 4, 5 and 6 μm, re-ran the exact six-plane slope reconstruction and 16 × 8 mm² incoming-intercept selection, and recomputed the matched-empty W68 contrasts. Twelve noise augmentations were averaged within each of the original five seed blocks; the five original seed blocks remain the uncertainty unit. This does not create new independent physics or Geant4 blocks.
+The simulation assumes independent 3 μm RMS x/y coordinate smearing at each tracker plane. A reduced-order augmentation of the checksum-verified hit CSVs increased the total per-hit coordinate RMS to 3.24, 4, 5 and 6 μm, re-ran the exact six-plane slope reconstruction and 16 × 8 mm² incoming-intercept selection, and recomputed the matched-empty W68 contrasts. Twelve noise augmentations were averaged within each of the original five seed blocks; the five original seed blocks remain the uncertainty unit. This does not create new independent physics or Geant4 blocks.
 
-All four sheet-minus-network architecture point estimates remained positive, and their corrected five-block 95% Student-t intervals remained above zero through the 6 μm scenario. The paired x-axis difference between the two nominal material models, however, no longer excluded zero at 4–6 μm. Full formulas, tables, reproducibility command and limitations are in [TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md](TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md). This is a reduced-order sensitivity exercise, not a measured ANEMONE resolution or a Geant4 re-transport.
+All four sheet-minus-network architecture point estimates remained positive, and their corrected five-block 95% Student-t intervals remained above zero through the 6 μm scenario. The paired x-axis difference between the two nominal material models, however, already overlaps zero at the 3.24 μm MIMOSA26 intrinsic point-resolution reference and continues to do so at 4–6 μm. The 3.24 μm value is a literature-grounded reference for MIMOSA26 intrinsic single-point resolution, not a measured ANEMONE calibration. Full formulas, tables, reproducibility command and limitations are in [TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md](TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md). This is a reduced-order sensitivity exercise, not a measured ANEMONE resolution or a Geant4 re-transport.
 

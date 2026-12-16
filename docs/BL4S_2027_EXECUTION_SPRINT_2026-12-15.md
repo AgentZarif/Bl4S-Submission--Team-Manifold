@@ -166,9 +166,11 @@ The 10,000 accepted reconstructed complete six-plane tracks inside the fixed 16 
 
 ### Material-pilot interval and hit-resolution audit (15 December 2026)
 - Corrected an off-by-one Student-t critical-value lookup in `evaluate_material_pilot.py`. The table is keyed by sample count, but the old code indexed it by degrees of freedom. Five-block intervals now use t(0.975, 4) = 2.776445 rather than 3.182446; point estimates and between-block SDs are unchanged.
-- Replaced the material-pilot report intervals and updated the interpretation: the nominal x-axis difference between the two material models narrowly excludes zero after the correction, while y does not. The x result is not robust to higher assumed hit-coordinate resolution.
-- Added a reduced-order 4/5/6 μm per-hit noise augmentation audit of the 50 existing target/reference hit files. Twelve noise realizations per scenario were averaged within each original seed block; no new Geant4 transport was run.
+- Replaced the material-pilot report intervals and updated the interpretation: the nominal x-axis difference between the two material models narrowly excludes zero at the original 3 μm assumption, while y does not. The x interval already overlaps zero at the 3.24 μm MIMOSA26 literature-reference point resolution.
+- Added a reduced-order 3.24/4/5/6 μm per-hit noise augmentation audit of the 50 existing target/reference hit files. Twelve noise realizations per scenario were averaged within each original seed block; no new Geant4 transport was run.
 - Added regression tests for the exact three- and five-block t intervals and the hit-resolution formula, plus the reusable script `reports/reproduce_material_resolution_sensitivity.py`. The full method and caveats are in `reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md`.
+
+- Cross-checked the 3 μm simulation smearing against MIMOSA26 literature. The EUDET-type telescope paper reports 3.24 ± 0.09 μm intrinsic single-point resolution, distinct from its 1.83 ± 0.03 μm track-pointing result for a particular 5 GeV / 20 mm-spacing setup. ANEMONE is identified as an EUDET-type replica. Added a 3.24 μm raw-hit sensitivity reference; this is not an ELSA calibration or a Geant4 configuration change.
 
 ### Workflow reliability correction
 - Changed the expensive AlSi10Mg material-pilot workflow to manual-only. Do not add a push trigger for this full 50-run Geant4 campaign.

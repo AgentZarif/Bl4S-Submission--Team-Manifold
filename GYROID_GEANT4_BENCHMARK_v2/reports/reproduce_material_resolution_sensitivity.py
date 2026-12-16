@@ -214,7 +214,7 @@ def run_noise_replicate(
 def build_sensitivity_report(
     results_root: Path,
     seeds: Sequence[int] = DEFAULT_SEEDS,
-    resolutions_um: Sequence[float] = (3.0, 4.0, 5.0, 6.0),
+    resolutions_um: Sequence[float] = (3.0, 3.24, 4.0, 5.0, 6.0),
     augmentation_replicates: int = 12,
 ) -> dict[str, Any]:
     seeds = tuple(int(seed) for seed in seeds)
@@ -367,7 +367,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results-root", type=Path, required=True)
     parser.add_argument("--seeds", type=int, nargs="+", default=list(DEFAULT_SEEDS))
-    parser.add_argument("--resolutions-um", type=float, nargs="+", default=[3.0, 4.0, 5.0, 6.0])
+    parser.add_argument("--resolutions-um", type=float, nargs="+", default=[3.0, 3.24, 4.0, 5.0, 6.0])
     parser.add_argument("--augmentation-replicates", type=int, default=12)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

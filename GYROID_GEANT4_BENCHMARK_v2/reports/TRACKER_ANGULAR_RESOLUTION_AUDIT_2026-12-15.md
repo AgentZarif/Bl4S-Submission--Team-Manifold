@@ -46,10 +46,11 @@ measurement-noise contribution, not a predicted target scattering width.
 |---:|---:|---:|
 | 1 | 0.040 | 0.03978 |
 | 2 | 0.080 | 0.07956 |
-| 3 | 0.120 | 0.11933 |
-| 4 | 0.160 | 0.15911 |
-| 5 | 0.200 | 0.19889 |
-| 6 | 0.240 | 0.23867 |
+| 3 | 0.1200 | 0.11933 |
+| 3.24 | 0.1296 | 0.12888 |
+| 4 | 0.1600 | 0.15911 |
+| 5 | 0.2000 | 0.19889 |
+| 6 | 0.2400 | 0.23867 |
 
 This calculation assumes independent point errors with equal variance in all
 six planes. It does not include correlations, alignment, scattering in the
@@ -65,6 +66,14 @@ an assumed independent coordinate smearing at each idealized plane. The
 facility must clarify whether the quoted resolution is a per-plane point
 resolution, a reconstructed telescope track resolution at a reference
 surface, or another performance metric.
+
+### Published MIMOSA26 point-resolution reference
+
+Jansen et al., *Performance of the EUDET-type beam telescopes* (EPJ Techniques and Instrumentation 3, 7; 2016; [doi:10.1140/epjti/s40485-016-0033-2](https://doi.org/10.1140/epjti/s40485-016-0033-2)), report a mean MIMOSA26 **intrinsic single-point resolution** of \(3.24\pm0.09\;\mu\mathrm m\) across six sensors. The same paper separately estimates a **track-pointing resolution** of \(1.83\pm0.03\;\mu\mathrm m\) halfway between the two inner planes for a 5 GeV electron/positron beam and an equidistant 20 mm plane spacing. It notes that track pointing worsens at lower beam energy because multiple scattering increases. The paper explicitly lists ANEMONE at ELSA among the EUDET-type telescope replicas based on MIMOSA26 sensors and the same DAQ framework.
+
+The BL4S ELSA feasibility prompt independently lists six MIMOSA26 planes, 18.4 μm pitch, 115 μs rolling-shutter readout and “a few μm” tracking spatial resolution ([official ELSA feasibility prompt](https://beamlineforschools.cern/wp-content/uploads/2026/11/Feasibility_Prompt_ELSA-Bonn.pdf)). These sources support 3.24 μm as a literature-grounded **sensor point-resolution reference scenario**, but do not establish the current ANEMONE calibration, threshold setting, plane alignment or resolution at the assigned beam conditions. In particular, the published 1.83 μm track-pointing value is not transferable to this project's different assumed plane spacing, target gap and 3.2 GeV beam.
+
+The audit now includes a 3.24 μm total per-plane coordinate-RMS scenario. Starting from the archived 3.00 μm simulation smearing, it adds independent Gaussian noise with \(\sqrt{3.24^2-3.00^2}=1.2238\;\mu\mathrm m\) RMS per coordinate and plane. This is a reduced-order sensitivity scenario, not a change to Geant4 or a claim that ELSA has measured exactly 3.24 μm.
 
 ## 3. Reduced-order hit-resolution augmentation
 
@@ -84,7 +93,7 @@ The original six-plane slope fits, upstream-intercept reconstruction and
 fixed incoming-intercept fiducial \(|x_0|\leq8\) mm,
 \(|y_0|\leq4\) mm were then reapplied. Each target's W68 was matched to
 its same-seed empty reference. Twelve independently seeded noise
-augmentations were run at each 4, 5 and 6 μm scenario. The 12 augmented
+augmentations were run at each 3.24, 4, 5 and 6 μm scenario. The 12 augmented
 results were averaged within each of the five original Geant4 seed blocks;
 the five original blocks—not the noise augmentations—remain the uncertainty
 unit. The 3 μm row is the original stored data with no extra noise.
@@ -100,12 +109,14 @@ deviation of the grand mean; it is zero for the unaugmented 3 μm row.
 | Total per-hit RMS (μm) | AlSi10Mg x | AlSi10Mg y | Porous alumina x | Porous alumina y | Across-augmentation SD range (mrad) |
 |---:|---:|---:|---:|---:|---:|
 | 3 | +0.05917 [+0.03632, +0.08202] | +0.04953 [+0.03954, +0.05951] | +0.04047 [+0.01923, +0.06172] | +0.05659 [+0.03723, +0.07594] | — |
+| 3.24 | +0.05799 [+0.03444, +0.08155] | +0.05021 [+0.04040, +0.06002] | +0.04190 [+0.02230, +0.06149] | +0.05670 [+0.03941, +0.07398] | 0.00109–0.00152 |
 | 4 | +0.05836 [+0.03512, +0.08160] | +0.05062 [+0.04108, +0.06017] | +0.04405 [+0.02262, +0.06549] | +0.05607 [+0.03829, +0.07385] | 0.00098–0.00179 |
 | 5 | +0.05993 [+0.03559, +0.08427] | +0.05056 [+0.04036, +0.06076] | +0.04499 [+0.02307, +0.06691] | +0.05604 [+0.03671, +0.07536] | 0.00174–0.00202 |
 | 6 | +0.06002 [+0.03534, +0.08469] | +0.05041 [+0.04043, +0.06040] | +0.04645 [+0.02316, +0.06973] | +0.05618 [+0.04055, +0.07182] | 0.00182–0.00336 |
 
 The point estimates stay close to the original values, and all four
-architecture-contrast intervals remain above zero in these 4–6 μm
+architecture-contrast intervals remain above zero at the 3.24 μm
+literature-reference scenario and throughout the 4–6 μm
 noise-augmentation scenarios. This is evidence of robustness to this one
 independent-Gaussian coordinate-noise perturbation of the existing simulated
 hit records; it is not independent experimental validation.
@@ -118,14 +129,17 @@ network architecture contrast.
 | Total per-hit RMS (μm) | x difference (mrad), 95% interval | y difference (mrad), 95% interval |
 |---:|---:|---:|
 | 3 | −0.01870 [−0.03639, −0.00100] | +0.00706 [−0.01787, +0.03199] |
+| 3.24 | −0.01610 [−0.03412, +0.00193] | +0.00648 [−0.01713, +0.03010] |
 | 4 | −0.01431 [−0.03063, +0.00201] | +0.00545 [−0.01926, +0.03015] |
 | 5 | −0.01494 [−0.03175, +0.00187] | +0.00548 [−0.02011, +0.03107] |
 | 6 | −0.01357 [−0.03154, +0.00440] | +0.00577 [−0.01731, +0.02886] |
 
 The nominal 3 μm x-axis interval excludes zero narrowly after the
-Student-t correction, but it overlaps zero in each 4–6 μm scenario. The
-difference between the two nominal material models is therefore not robust
-to this hit-resolution uncertainty screen. The y-axis paired difference
+Student-t correction, but the interval already overlaps zero at 3.24 μm,
+the literature-grounded MIMOSA26 intrinsic point-resolution reference, and
+continues to overlap zero in each 4–6 μm scenario. The apparent difference
+between the two nominal material models is therefore not robust at the
+literature-reference resolution. The y-axis paired difference
 overlaps zero throughout.
 
 ## 4. Student-t interval correction made during this audit

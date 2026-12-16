@@ -182,13 +182,25 @@ pitch and architecture×pitch contrasts include zero. The paired difference
 between the two nominal material models is −0.01870 mrad in x
 (95% interval [−0.03639, −0.00100]) and +0.00706 mrad in y
 ([−0.01787, +0.03199]). The narrow x-axis material-model difference is not
-robust to the 4–6 μm hit-resolution stress test, where its interval overlaps
+robust to the 3.24–6 μm hit-resolution stress tests, where its interval overlaps
 zero. These are conditional simulation results, not physical or facility
 validation. Full methods, corrected intervals, artifact digest and limitations
 are in
 [ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md](../GYROID_GEANT4_BENCHMARK_v2/reports/ALSi10Mg_MATERIAL_PILOT_RESULTS_2026-12-15.md)
 and the
 [tracker angular-resolution audit](../GYROID_GEANT4_BENCHMARK_v2/reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md).
+
+**MIMOSA26 resolution cross-check:** the EUDET-type telescope performance
+study reports a mean MIMOSA26 intrinsic single-point resolution of
+\(3.24\pm0.09\) μm, while its \(1.83\pm0.03\) μm track-pointing value
+applies to a separate 5 GeV, 20 mm-spacing configuration. The paper identifies
+ANEMONE as an EUDET-type replica. This makes 3.24 μm a defensible literature
+reference for a per-plane noise scenario, not a confirmed ANEMONE calibration.
+The ELSA prompt still requires facility confirmation of the actual sensor
+threshold, point residuals, alignment and plane geometry. See the
+[tracker angular-resolution audit](../GYROID_GEANT4_BENCHMARK_v2/reports/TRACKER_ANGULAR_RESOLUTION_AUDIT_2026-12-15.md)
+and the
+[EUDET telescope performance paper](https://doi.org/10.1140/epjti/s40485-016-0033-2).
 
 The material-pilot workflow is now manual-only; do not re-trigger the
 50-run campaign for ordinary code or documentation changes.
