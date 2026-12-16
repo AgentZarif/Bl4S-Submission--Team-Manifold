@@ -36,8 +36,8 @@ def build_material_budget_comparison(
     model. The published complete-telescope totals are geometry-dependent
     literature references, not confirmed ANEMONE measurements.
     """
-    if isinstance(plane_count, bool) or not isinstance(plane_count, int) or plane_count < 1:
-        raise ValueError("plane_count must be a positive integer")
+    if isinstance(plane_count, bool) or not isinstance(plane_count, int) or plane_count != 6:
+        raise ValueError("The published full-telescope reference comparison is defined for six planes")
     values = {
         "simulated_silicon_thickness_um": _positive_finite(
             "simulated_silicon_thickness_um", simulated_silicon_thickness_um
