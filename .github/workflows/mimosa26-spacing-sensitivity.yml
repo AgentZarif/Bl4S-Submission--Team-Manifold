@@ -53,6 +53,10 @@ jobs:
           assert abs(current - 0.00320341697811) < 1e-13
           complete = budget["published_eudet_type_complete_telescope_references"]
           assert [round(item["published_total_telescope_x_over_x0"], 7) for item in complete] == [0.0048, 0.007]
+          scope = budget["published_telescope_budget_scope"]
+          assert scope["includes_six_mimosa26_planes_and_telescope_mechanics"] is True
+          assert scope["includes_device_under_test_or_user_sample"] is False
+          assert scope["dut_material_budget_is_separate"] is True
           print(json.dumps({
               "readout_scenarios": report["scenarios"],
               "material_budget_comparison": budget,
