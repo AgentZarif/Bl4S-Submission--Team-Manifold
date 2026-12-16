@@ -238,3 +238,13 @@ The mode-aware calculator and seven regression tests were merged to `main` in co
 The output preserves the five distinct references: 4 kHz legacy EUDET-TLU/global-busy, 8,680.6 Hz frame-cadence equivalent, 90 kHz ELSA AIDA-TLU study, 100 kHz ANEMONE/AIDA-TLU test, and 115 kHz generic EUDAQ2 AIDA-mode reference. These rates are not interchangeable. The 100 kHz row gives mean occupancy 11.52 trigger times per nominal shutter period and Poisson (P(N\geq2)=0.99987568); this is not a failure probability in AIDA mode, and it does not establish the usable six-plane reconstructed-track rate.
 
 The same post-merge commit passed [material-pilot workflow 49735196087](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49735196087) and [Stage-C workflow 49735196045](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49735196045). The Stage-C result is still a training-only replay, not independent classifier validation.
+
+## 10. Canonical double-frame occupancy output (16 December 2026)
+
+The double-frame busy-window extension was merged to `main` in commit `ae70b5411d99e155900ba066df8972a68f7a1228`. The post-merge workflow [49737433953](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49737433953) passed all eight readout-mode regression tests, generated the five-scenario JSON, and uploaded artifact **16971330757**.
+
+- Archive SHA-256: `b729b771a9bc87b1c233792fe1c780619ec15c49493c1a9e8800147470c564ae`.
+- Contained `elsa_readout_mode_sensitivity.json` SHA-256: `ae22818d119333e4e4774097d1882d6078bebbf2c13c7f2c2e0f34c63d76032c`.
+- At 100 kHz, the JSON gives mean Poisson occupancy 11.52 trigger times in 115.2 μs and 23.04 in the 230.4 μs conservative double-frame window. The corresponding (P(N\geq2)) values are 0.9998756826 and 0.99999999763. These are occupancy screens, not event-failure probabilities or accepted-track rates.
+
+The same main commit passed [Stage-C workflow 49737434024](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49737434024) and [material-pilot workflow 49737434028](https://github.com/AgentZarif/Bl4S-Submission--Team-Manifold/actions/runs/49737434028). Stage-C remains a training-only replay, not independent classifier validation.
