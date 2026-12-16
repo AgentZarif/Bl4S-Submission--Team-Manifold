@@ -1,5 +1,9 @@
-import math
+import sys
 import unittest
+from pathlib import Path
+
+ANALYSIS_DIR = Path(__file__).resolve().parents[1] / "analysis"
+sys.path.insert(0, str(ANALYSIS_DIR))
 
 from calculate_elsa_readout_mode_sensitivity import (
     MIMOSA26_FRAME_CADENCE_HZ,
