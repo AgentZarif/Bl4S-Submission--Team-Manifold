@@ -72,6 +72,21 @@ class Mimosa26SpacingSensitivityTests(unittest.TestCase):
         self.assertEqual(stack["kapton_total_thickness_um"], 300.0)
         self.assertAlmostEqual(stack["single_plane_stack_x_over_x0"], 7.516850841e-4, places=12)
 
+    def test_published_telescope_reference_excludes_dut_material(self):
+        result = build_material_budget_comparison()
+        scope = result["published_telescope_budget_scope"]
+        self.assertTrue(scope["includes_six_mimosa26_planes_and_telescope_mechanics"])
+        self.assertFalse(scope["includes_device_under_test_or_user_sample"])
+        self.assertTrue(scope["dut_material_budget_is_separate"])
+        self.assertTrue(
+            scope["dut_material_budget_includes_user_device_and_associated_material_such_as_pcbs_and_cooling"]
+        )
+        self.assertEqual(scope["source_figure_budget_labels"]["sensor_plane_stack"], "epsilon_M26")
+        self.assertEqual(
+            scope["source_figure_budget_labels"]["device_under_test_and_associated_material"],
+            "epsilon_DUT",
+        )
+
     def test_published_full_telescope_budgets_exceed_current_model(self):
         result = build_material_budget_comparison()
         narrow, wide = result["published_eudet_type_complete_telescope_references"]
